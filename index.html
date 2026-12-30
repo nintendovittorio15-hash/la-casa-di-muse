@@ -741,22 +741,90 @@
         position: absolute; left: 50%; z-index: 7;
         bottom: calc(92px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         transform: translateX(-50%);
-        display: none; gap: 8px; flex-wrap: wrap; justify-content: center;
+        display: none; flex-direction: column; gap: 8px;
         background: linear-gradient(165deg, #d9f4e6, #9fd8bc);
         border: 3px solid #fff; border-radius: 22px; padding: 12px;
-        box-shadow: 0 18px 36px rgba(0,0,0,0.4); max-width: calc(100vw - 24px);
+        box-shadow: 0 18px 36px rgba(0,0,0,0.4);
+        width: min(560px, calc(100vw - 24px));
+        max-height: 52vh; overflow-y: auto;
       }
       .h3d-food.open { display: flex; animation: pop 0.35s ease; }
+      .h3d-food.shake { animation: h3dshake 0.4s ease; }
+      @keyframes h3dshake {
+        0%, 100% { transform: translateX(-50%); }
+        25% { transform: translateX(calc(-50% - 8px)); }
+        75% { transform: translateX(calc(-50% + 8px)); }
+      }
       .h3d-food p {
         width: 100%; margin: 0; text-align: center; font-weight: 800; color: #173f3a;
-        font-family: "Baloo 2", sans-serif; font-size: 1.05rem;
+        font-family: "Baloo 2", sans-serif; font-size: 1.05rem; line-height: 1.3;
+      }
+      .h3d-food .h3d-food-hint {
+        font-family: "Nunito", system-ui, sans-serif; font-size: 0.86rem; color: #2c5a4c;
+      }
+      .h3d-food-grid {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px;
       }
       .h3d-food button {
         border: 0; background: rgba(255,255,255,0.95); border-radius: 16px;
-        padding: 8px 14px; font-weight: 800; color: #2c5a4c; min-height: 3rem;
-        box-shadow: 0 3px 8px rgba(23,63,58,0.18); font-size: 1rem;
+        padding: 8px 10px; font-weight: 800; color: #2c5a4c; min-height: 3.2rem;
+        box-shadow: 0 3px 8px rgba(23,63,58,0.18); font-size: 1rem; line-height: 1.25;
       }
+      .h3d-food button small { display: block; font-size: 0.72rem; font-weight: 700; color: #5d8577; margin-top: 2px; }
       .h3d-food button:active { transform: scale(0.94); }
+      .h3d-food button:disabled { opacity: 0.38; transform: scale(0.96); }
+      .h3d-food-row { display: flex; gap: 8px; }
+      .h3d-food-row button { flex: 1; min-height: 2.7rem; font-size: 0.92rem; }
+      .h3d-food-row .h3d-cancel { background: rgba(255,255,255,0.55); color: #8a3b2a; }
+
+      /* ricetta in corso: cosa fare adesso, passo dopo passo */
+      .h3d-quest {
+        position: absolute; z-index: 6; left: 14px;
+        top: calc(118px + env(safe-area-inset-top, 0px));
+        width: min(308px, 68vw); display: none;
+        background: rgba(255, 246, 223, 0.96); color: #4a3410;
+        border: 3px solid #fff; border-radius: 20px; padding: 11px 13px 12px;
+        box-shadow: 0 14px 30px rgba(0,0,0,0.38);
+      }
+      .h3d-quest.show { display: block; animation: pop 0.35s ease; }
+      .h3d-quest-head { display: flex; align-items: center; gap: 8px; }
+      .h3d-quest-head strong { font-family: "Baloo 2", sans-serif; font-size: 1.05rem; line-height: 1.2; flex: 1; }
+      .h3d-quest-arrow {
+        flex: none; width: 34px; height: 34px; border-radius: 50%;
+        background: var(--mustard); color: #4a2f02; display: grid; place-items: center;
+        font-size: 1.05rem; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.75);
+      }
+      .h3d-quest-arrow span { display: inline-block; line-height: 1; }
+      .h3d-quest-cancel {
+        flex: none; border: 0; background: rgba(255,255,255,0.8); color: #8a3b2a;
+        border-radius: 50%; width: 30px; height: 30px; min-height: 30px; padding: 0;
+        font-weight: 800; display: grid; place-items: center;
+      }
+      .h3d-quest-steps { display: flex; flex-wrap: wrap; gap: 5px; margin: 9px 0 8px; }
+      .h3d-step {
+        background: rgba(255,255,255,0.75); border: 2px solid #e5cf9e; color: #7a5a1e;
+        border-radius: 999px; padding: 3px 9px; font-size: 0.78rem; font-weight: 800; line-height: 1.3;
+      }
+      .h3d-step.done { background: #cdeeda; border-color: #9fd3b8; color: #1d4d33; }
+      .h3d-step.now { background: var(--mustard); border-color: #fff; color: #4a2f02; transform: rotate(-1.5deg) scale(1.07); }
+      .h3d-quest p { margin: 0; font-size: 0.92rem; font-weight: 800; line-height: 1.42; }
+
+      /* cosa hai in mano mentre lo porti in giro */
+      .h3d-carried {
+        position: absolute; left: 50%; z-index: 6; pointer-events: none;
+        bottom: calc(92px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        transform: translateX(-50%);
+        display: none; background: rgba(12, 33, 38, 0.78); color: #fff;
+        border: 2px solid rgba(255,255,255,0.65); border-radius: 999px;
+        padding: 8px 16px; font-weight: 800; font-size: 0.94rem; line-height: 1.3;
+        box-shadow: 0 10px 24px rgba(0,0,0,0.4); backdrop-filter: blur(5px);
+        max-width: calc(100vw - 24px); text-align: center; white-space: nowrap;
+        overflow: hidden; text-overflow: ellipsis;
+      }
+      .h3d-carried.show { display: block; }
+      .house3d.touch .h3d-carried {
+        bottom: calc(154px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
       .h3d-joy {
         position: absolute; z-index: 6; width: 118px; height: 118px; border-radius: 50%;
         left: 18px;
@@ -783,6 +851,10 @@
         .h3d-title span { display: none; }
         .h3d-title strong { font-size: 1rem; }
         .h3d-exit { padding: 10px 14px; }
+        .h3d-quest { top: calc(82px + env(safe-area-inset-top, 0px)); left: 10px; padding: 9px 11px 10px; }
+        .h3d-quest p { font-size: 0.86rem; }
+        .h3d-step { font-size: 0.72rem; padding: 2px 7px; }
+        .h3d-food-grid { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); }
       }
     </style>
   </head>
@@ -798,7 +870,8 @@
           dormo, lavoro, guardo la TV sul divano e mangio a tavola. <strong>Entra in casa</strong>,
           tocca direttamente le mie cose e, se vuoi darmi da mangiare, prima preparalo tu!
           Oppure premi <strong>«Entra in casa 3D»</strong>: tutto diventa tridimensionale come nella realtà
-          e cammini dentro casa mia, faccia a faccia con me!
+          e cammini dentro casa mia, faccia a faccia con me, e sali le scale fino alla mansarda dei tesori! Lì, se vuoi darmi da mangiare, prendi tu
+          gli ingredienti dal frigo, li metti nella ciotola, prepari tutto e me lo porti di persona.
         </p>
         <div class="controls">
           <div class="clock-pill" role="timer" aria-label="Ora reale e ora a casa di Muse">
@@ -1005,19 +1078,27 @@
       <div class="h3d-top">
         <div class="h3d-title">
           <strong>🏠 Sei dentro casa mia, in 3D!</strong>
-          <span>Cammina con W A S D o le frecce, trascina per guardarti intorno. Avvicinati alle cose e a me: puoi aprire il frigo, accendere TV e camino!</span>
+          <span>Cammina con W A S D o le frecce, trascina per guardarti intorno. Sali le scale fino alla mansarda, apri il frigo, prepara gli ingredienti nella ciotola e portami tu da mangiare!</span>
         </div>
         <button type="button" class="h3d-exit" id="exit3dBtn">✕ Esci dalla casa 3D</button>
       </div>
       <div class="h3d-cross" aria-hidden="true"></div>
       <div class="h3d-bubble" id="h3dBubble" aria-live="polite"></div>
-      <div class="h3d-food" id="h3dFood" role="group" aria-label="Scegli qualcosa dal frigo per Muse">
-        <p>🧊 Il frigo di Muse — cosa gli dai?</p>
-        <button type="button" data-food="torta">🍰 Torta</button>
-        <button type="button" data-food="mela">🍎 Mela</button>
-        <button type="button" data-food="formaggio">🧀 Formaggio</button>
-        <button type="button" data-food="latte">🥛 Latte</button>
-        <button type="button" data-food="chiudi">Chiudi</button>
+      <div class="h3d-quest" id="h3dQuest" role="group" aria-label="Ricetta che stai preparando per Muse">
+        <div class="h3d-quest-head">
+          <strong id="h3dQuestTitle"></strong>
+          <span class="h3d-quest-arrow" aria-hidden="true"><span id="h3dQuestArrow">➤</span></span>
+          <button type="button" class="h3d-quest-cancel" id="h3dQuestCancel" aria-label="Annulla la preparazione">✕</button>
+        </div>
+        <div class="h3d-quest-steps" id="h3dQuestSteps"></div>
+        <p id="h3dQuestText" aria-live="polite"></p>
+      </div>
+      <div class="h3d-carried" id="h3dCarried" aria-live="polite"></div>
+      <div class="h3d-food" id="h3dFood" role="group" aria-label="Frigo di Muse: scegli la ricetta o prendi gli ingredienti">
+        <p id="h3dFoodTitle">🧊 Il frigo di Muse</p>
+        <p class="h3d-food-hint" id="h3dFoodHint"></p>
+        <div class="h3d-food-grid" id="h3dFoodGrid"></div>
+        <div class="h3d-food-row" id="h3dFoodRow"></div>
       </div>
       <button type="button" class="h3d-action" id="h3dAction"></button>
       <div class="h3d-joy" id="h3dJoy" aria-hidden="true"><div class="h3d-joy-knob" id="h3dJoyKnob">🚶</div></div>
@@ -2300,6 +2381,16 @@
       var actionBtn = document.getElementById("h3dAction");
       var bubble = document.getElementById("h3dBubble");
       var foodMenu = document.getElementById("h3dFood");
+      var foodTitle = document.getElementById("h3dFoodTitle");
+      var foodHint = document.getElementById("h3dFoodHint");
+      var foodGrid = document.getElementById("h3dFoodGrid");
+      var foodRow = document.getElementById("h3dFoodRow");
+      var questEl = document.getElementById("h3dQuest");
+      var questTitle = document.getElementById("h3dQuestTitle");
+      var questSteps = document.getElementById("h3dQuestSteps");
+      var questText = document.getElementById("h3dQuestText");
+      var questArrow = document.getElementById("h3dQuestArrow");
+      var carriedEl = document.getElementById("h3dCarried");
       var joyEl = document.getElementById("h3dJoy");
       var joyKnob = document.getElementById("h3dJoyKnob");
       var REDUCED3D = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2307,7 +2398,7 @@
 
       var inited = false, isOpen = false, rafId = 0, lastT = 0;
       var renderer, scene, camera, clockHands = null;
-      var player = { pos: null, yaw: 0.12, pitch: -0.04, vel: null, seated: null };
+      var player = { pos: null, yaw: 0.12, pitch: -0.04, vel: null, seated: null, groundY: 0 };
       var keys = {}, joy = { x: 0, y: 0 };
       var colliders = [], interactMeshes = [], currentAction = null;
       var muse = null, museParts = {}, museState = null;
@@ -2316,6 +2407,11 @@
       var fireOn = true, flames = [], fireLight = null;
       var pcOn = false, pcScreenMat = null;
       var particles = [], flyingFood = null, bubbleTimer = 0, greeted = false;
+      /* preparazione in 3D: ingredienti dal frigo, ciotola, forno, consegna a piedi */
+      var bowlG = null, bowlContents = null, ovenWindowMat = null, ovenGlow = null;
+      var cook = null, carrying = null, carriedG = null, stirAnim = 0, bakeSpark = 0;
+      var targetMarker = null, targetRing = null, targetSprite = null, targetEmoji = "";
+      var BOWL_POS = { x: 6.55, z: 0.35 }, OVEN_POS = { x: 6.2, z: -0.85 }, FRIDGE_POS = { x: 6.0, z: -2.6 };
       var skyMats = [], sunLight = null, hemiLight = null, lampMats = [];
       var audioCtx = null;
 
@@ -2369,7 +2465,17 @@
         parent.add(m);
         return m;
       }
-      function collide(x1, x2, z1, z2) { colliders.push({ x1: x1, x2: x2, z1: z1, z2: z2 }); }
+      function collide(x1, x2, z1, z2, kind, rad) { colliders.push({ x1: x1, x2: x2, z1: z1, z2: z2, kind: kind || 0, r: rad }); }
+      /* scale e mansarda: la scala sale lungo la parete sud, la mansarda è sopra la camera */
+      var LOFT_Y = 2.55, STAIR_X_BOT = -0.85, STAIR_X_TOP = -4.55, STAIR_Z1 = 3.92, STAIR_Z2 = 4.92;
+      function groundHeightAt(x, z, currentY) {
+        if (x >= STAIR_X_TOP && x <= STAIR_X_BOT && z >= STAIR_Z1 && z <= STAIR_Z2) {
+          return Math.min(LOFT_Y, (STAIR_X_BOT - x) / (STAIR_X_BOT - STAIR_X_TOP) * LOFT_Y + LOFT_Y / 28);
+        }
+        var inLoft = (x < -3.35 && z > 2.15 && z <= STAIR_Z1) || (x < STAIR_X_TOP && z > STAIR_Z1);
+        if (inLoft) return currentY > 1.1 ? LOFT_Y : 0;
+        return 0;
+      }
       function markInteract(root, id) {
         root.traverse(function (o) {
           if (o.isMesh) { o.userData.actId = id; interactMeshes.push(o); }
@@ -2424,13 +2530,13 @@
         scene.add(rug);
 
         var tealWall = mat(0x175e63, 0.95), creamWall = mat(0xf2e3c8, 0.95), ceilMat = mat(0xfaf3e2, 1);
-        var back = box(scene, 14, 3.5, 0.2, 0, 1.75, -5.1, tealWall);
-        box(scene, 14, 3.5, 0.2, 0, 1.75, 5.1, creamWall);
-        box(scene, 0.2, 3.5, 10.4, -7.1, 1.75, 0, creamWall);
-        box(scene, 0.2, 3.5, 10.4, 7.1, 1.75, 0, mat(0xe8d9b8, 0.95));
-        box(scene, 14.4, 0.2, 10.6, 0, 3.6, 0, ceilMat);
+        var back = box(scene, 14, 5.7, 0.2, 0, 2.85, -5.1, tealWall);
+        box(scene, 14, 5.7, 0.2, 0, 2.85, 5.1, creamWall);
+        box(scene, 0.2, 5.7, 10.4, -7.1, 2.85, 0, creamWall);
+        box(scene, 0.2, 5.7, 10.4, 7.1, 2.85, 0, mat(0xe8d9b8, 0.95));
+        box(scene, 14.4, 0.2, 10.6, 0, 5.75, 0, ceilMat);
         var beamMat = mat(0x7c4a20, 0.85);
-        [-3.2, 0, 3.2].forEach(function (z) { box(scene, 14, 0.22, 0.3, 0, 3.38, z, beamMat); });
+        [-3.2, 0, 3.2].forEach(function (z) { box(scene, 14, 0.22, 0.3, 0, 5.5, z, beamMat); });
         var skirt = mat(0xfffdf6, 0.8);
         box(scene, 14, 0.16, 0.06, 0, 0.08, -4.97, skirt);
         box(scene, 14, 0.16, 0.06, 0, 0.08, 4.97, skirt);
@@ -2463,6 +2569,10 @@
         window_(5.3, 2.1, -4.98, 0, 1.7, 1.5);
         window_(6.98, 2.05, 0.6, -Math.PI / 2, 2.0, 1.6);
         window_(-6.98, 2.1, 2.6, Math.PI / 2, 1.7, 1.5);
+        /* finestre del piano sopra, in mansarda */
+        window_(-5.2, 4.35, 4.98, Math.PI, 1.7, 1.4);
+        window_(-6.98, 4.3, 3.4, Math.PI / 2, 1.5, 1.3);
+        window_(0.4, 4.45, -4.98, 0, 2.0, 1.4);
 
         /* porta d'ingresso alle spalle */
         var doorG = new THREE.Group(); doorG.position.set(0, 0, 4.96); scene.add(doorG);
@@ -2682,6 +2792,41 @@
         collide(5.9, 6.9, -3.22, -1.98);
         markInteract(fridgeG, "frigo");
 
+        /* forno sotto i fornelli: qui cuoce quello che prepari tu */
+        var ovenG = new THREE.Group(); ovenG.position.set(6.2, 0, -0.85); scene.add(ovenG);
+        box(ovenG, 0.07, 0.68, 0.84, 0, 0.46, 0, mat(0x3a4a52, 0.35, 0.55));
+        ovenWindowMat = new THREE.MeshStandardMaterial({
+          color: 0x1c2b33, roughness: 0.25, metalness: 0.3,
+          emissive: 0xff7a2a, emissiveIntensity: 0
+        });
+        box(ovenG, 0.04, 0.36, 0.58, -0.045, 0.45, 0, ovenWindowMat);
+        var ovenHandle = cyl(ovenG, 0.028, 0.028, 0.68, -0.09, 0.85, 0, mat(0x8fa3ab, 0.25, 0.9), 14);
+        ovenHandle.rotation.x = Math.PI / 2;
+        [-0.24, 0, 0.24].forEach(function (z) {
+          var knob = cyl(ovenG, 0.045, 0.045, 0.05, -0.05, 0.72, z, mat(0xf0ad3c, 0.4, 0.6), 16);
+          knob.rotation.z = Math.PI / 2;
+        });
+        ovenGlow = new THREE.PointLight(0xff8c3a, 0, 3.2, 1.8);
+        ovenGlow.position.set(5.8, 0.6, -0.85);
+        scene.add(ovenGlow);
+        markInteract(ovenG, "forno");
+
+        /* la ciotola sul piano cucina: gli ingredienti vanno messi qui, uno alla volta */
+        bowlG = new THREE.Group(); bowlG.position.set(BOWL_POS.x, 0.98, BOWL_POS.z); scene.add(bowlG);
+        var bowlMat = mat(0xd94a35, 0.55); bowlMat.side = THREE.DoubleSide;
+        var bowlWall = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.16, 0.17, 30, 1, true), bowlMat);
+        bowlWall.position.y = 0.085; bowlWall.castShadow = true; bowlWall.receiveShadow = true;
+        bowlG.add(bowlWall);
+        cyl(bowlG, 0.16, 0.13, 0.035, 0, 0.018, 0, mat(0xb93a28, 0.6), 30);
+        var bowlRim = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.022, 12, 36), mat(0xfff3d6, 0.5));
+        bowlRim.rotation.x = Math.PI / 2; bowlRim.position.y = 0.17; bowlRim.castShadow = true;
+        bowlG.add(bowlRim);
+        bowlContents = new THREE.Group(); bowlContents.position.y = 0.1; bowlG.add(bowlContents);
+        var spoon = new THREE.Group(); spoon.position.set(0.16, 0.14, 0.1); spoon.rotation.z = -0.7; bowlG.add(spoon);
+        cyl(spoon, 0.016, 0.016, 0.34, 0, 0.14, 0, mat(0xa9743f, 0.7), 10);
+        ball(spoon, 0.05, 0, -0.04, 0, mat(0xc98a4b, 0.7), 1, 0.45, 1.35);
+        markInteract(bowlG, "ciotola");
+
         /* tavolo da pranzo + sedie */
         var tableG = new THREE.Group(); tableG.position.set(3.9, 0, 1.9); scene.add(tableG);
         cyl(tableG, 0.98, 0.98, 0.08, 0, 0.76, 0, mat(0xa9743f, 0.7), 36);
@@ -2738,7 +2883,7 @@
 
         /* lampade */
         function pendant(x, z) {
-          cyl(scene, 0.018, 0.018, 0.55, x, 3.22, z, mat(0x26343a, 0.6), 8);
+          cyl(scene, 0.018, 0.018, 2.7, x, 4.32, z, mat(0x26343a, 0.6), 8);
           var shade = cyl(scene, 0.09, 0.3, 0.3, x, 2.86, z, mat(0xd94a35, 0.6), 24);
           var bulbMat = new THREE.MeshBasicMaterial({ color: 0xffe9b0 });
           lampMats.push(bulbMat);
@@ -2756,6 +2901,128 @@
         cyl(lampG, 0.028, 0.028, 1.5, 0, 0.78, 0, mat(0x26343a, 0.5), 10);
         cyl(lampG, 0.2, 0.27, 0.36, 0, 1.66, 0, mat(0xf6d9a8, 0.9), 24);
         collide(-4.6, -4.1, 0.3, 0.8);
+
+        /* ---------- scale per salire al piano sopra + mansarda dei tesori ----------
+           La scala sale lungo la parete sud, dalla porta verso la camera, e
+           arriva in mansarda: il soppalco sopra il letto, con ringhiera,
+           scatole dei tesori, poltroncina e lucine. Ci sali camminando tu. */
+        var stairG = new THREE.Group(); scene.add(stairG);
+        var stairWood = mat(0xa9743f, 0.75), stairDark = mat(0x7c4a20, 0.85);
+        var steps = 14, run = (STAIR_X_BOT - STAIR_X_TOP) / steps, rise = LOFT_Y / steps;
+        for (var si = 0; si < steps; si++) {
+          var sx = STAIR_X_BOT - run * (si + 0.5);
+          var sy = rise * (si + 1);
+          box(stairG, run + 0.07, 0.075, 0.98, sx, sy - 0.038, 4.42, si % 2 ? stairWood : mat(0xb57f47, 0.75));
+          box(stairG, 0.045, rise, 0.98, sx + run / 2, sy - rise / 2, 4.42, stairDark);
+        }
+        /* montanti inclinati sotto i gradini */
+        var slope = Math.atan2(LOFT_Y, STAIR_X_BOT - STAIR_X_TOP);
+        var slopeLen = Math.hypot(LOFT_Y, STAIR_X_BOT - STAIR_X_TOP) + 0.3;
+        [3.97, 4.87].forEach(function (z) {
+          var stringer = box(stairG, slopeLen, 0.3, 0.07,
+            (STAIR_X_BOT + STAIR_X_TOP) / 2, LOFT_Y / 2 - 0.22, z, stairDark);
+          stringer.rotation.z = -slope;
+        });
+        /* ringhiera della scala, lato soggiorno */
+        var railMat = mat(0x8a5a33, 0.7);
+        for (var pi = 0; pi <= 6; pi++) {
+          var px = -1.85 - pi * 0.45;
+          var py = (STAIR_X_BOT - px) / (STAIR_X_BOT - STAIR_X_TOP) * LOFT_Y;
+          cyl(stairG, 0.032, 0.032, 0.92, px, py + 0.46, 3.96, railMat, 10);
+        }
+        var handrail = cyl(stairG, 0.045, 0.045, 3.35, -3.2, 2.54, 3.96, railMat, 12);
+        handrail.rotation.z = Math.PI / 2 - slope;
+        ball(stairG, 0.075, -1.78, (STAIR_X_BOT + 1.78) / (STAIR_X_BOT - STAIR_X_TOP) * LOFT_Y + 0.98, 3.96, mat(0xd94a35, 0.6));
+        /* corrimano sul muro */
+        var wallRail = cyl(stairG, 0.04, 0.04, slopeLen - 0.5,
+          (STAIR_X_BOT + STAIR_X_TOP) / 2, LOFT_Y / 2 + 0.92, 4.88, railMat, 12);
+        wallRail.rotation.z = Math.PI / 2 - slope;
+        collide(STAIR_X_TOP, -1.72, 3.93, 3.99, 1, 0.12);
+        markInteract(stairG, "scale");
+
+        /* il pavimento della mansarda, sopra la camera */
+        var loftG = new THREE.Group(); scene.add(loftG);
+        var loftFloorMat = mat(0xb57f47, 0.8);
+        box(loftG, 3.65, 0.16, 1.77, -5.175, LOFT_Y - 0.08, 3.035, loftFloorMat);
+        box(loftG, 2.45, 0.16, 1.1, -5.775, LOFT_Y - 0.08, 4.47, loftFloorMat);
+        box(loftG, 3.65, 0.2, 0.09, -5.175, LOFT_Y - 0.1, 2.16, stairDark);
+        box(loftG, 0.09, 0.2, 1.77, -3.36, LOFT_Y - 0.1, 3.035, stairDark);
+        /* pali che reggono la mansarda */
+        [[-3.48, 2.28], [-3.48, 3.8], [-4.62, 3.8]].forEach(function (pp) {
+          box(loftG, 0.16, LOFT_Y - 0.16, 0.16, pp[0], (LOFT_Y - 0.16) / 2, pp[1], stairDark);
+          collide(pp[0] - 0.09, pp[0] + 0.09, pp[1] - 0.09, pp[1] + 0.09);
+        });
+        /* ringhiera della mansarda, con le lucine */
+        function loftRail(x1, z1, x2, z2) {
+          var len = Math.hypot(x2 - x1, z2 - z1);
+          var n = Math.max(2, Math.round(len / 0.55));
+          for (var i = 0; i <= n; i++) {
+            cyl(loftG, 0.03, 0.03, 0.88,
+              x1 + (x2 - x1) * i / n, LOFT_Y + 0.44, z1 + (z2 - z1) * i / n, railMat, 10);
+          }
+          var top = cyl(loftG, 0.045, 0.045, len, (x1 + x2) / 2, LOFT_Y + 0.9, (z1 + z2) / 2, railMat, 12);
+          top.rotation.z = Math.PI / 2;
+          top.rotation.y = -Math.atan2(z2 - z1, x2 - x1);
+          var mid = cyl(loftG, 0.028, 0.028, len, (x1 + x2) / 2, LOFT_Y + 0.48, (z1 + z2) / 2, railMat, 10);
+          mid.rotation.z = Math.PI / 2;
+          mid.rotation.y = -Math.atan2(z2 - z1, x2 - x1);
+          var bulbCols = [0xffd23a, 0xff8fab, 0x7fd4ff, 0x9fd356];
+          var nb = Math.round(len / 0.34);
+          for (var j = 0; j <= nb; j++) {
+            var bulbM = new THREE.MeshBasicMaterial({ color: bulbCols[j % bulbCols.length] });
+            lampMats.push(bulbM);
+            var lb = ball(loftG, 0.038,
+              x1 + (x2 - x1) * j / nb, LOFT_Y + 0.82 - Math.sin(j * 1.7) * 0.045, z1 + (z2 - z1) * j / nb, bulbM);
+            lb.castShadow = false;
+          }
+        }
+        loftRail(-6.9, 2.24, -3.44, 2.24);
+        loftRail(-3.44, 2.24, -3.44, 3.9);
+        collide(-7, -3.3, 2.2, 2.28, 1, 0.12);
+        collide(-3.48, -3.4, 2.1, 4.0, 1, 0.12);
+
+        /* in mansarda: tappeto, scatole dei tesori, poltroncina, libri */
+        var loftRug = new THREE.Mesh(new THREE.CircleGeometry(1.05, 36),
+          new THREE.MeshStandardMaterial({ color: 0x1d7a72, roughness: 1 }));
+        loftRug.rotation.x = -Math.PI / 2;
+        loftRug.position.set(-5.5, LOFT_Y + 0.012, 3.15);
+        loftRug.receiveShadow = true;
+        loftG.add(loftRug);
+        var treasureG = new THREE.Group(); loftG.add(treasureG);
+        [[-6.45, 4.55, 0xd94a35], [-6.4, 3.85, 0xf0ad3c], [-5.72, 4.62, 0x1d7a72]].forEach(function (b, bi) {
+          box(treasureG, 0.62, 0.44, 0.52, b[0], LOFT_Y + 0.22, b[1], mat(b[2], 0.85), bi * 0.14);
+          box(treasureG, 0.66, 0.09, 0.56, b[0], LOFT_Y + 0.48, b[1], mat(0x8a5a33, 0.8), bi * 0.14);
+        });
+        ball(treasureG, 0.17, -6.42, LOFT_Y + 0.68, 3.85, mat(0xff8fab, 0.9));
+        collide(-6.85, -5.35, 3.5, 4.95, 1, 0.15);
+        var chairG = new THREE.Group(); chairG.position.set(-4.15, LOFT_Y, 2.72); chairG.rotation.y = 0.7; loftG.add(chairG);
+        box(chairG, 0.78, 0.34, 0.72, 0, 0.3, 0, mat(0xd94a35, 1));
+        box(chairG, 0.78, 0.72, 0.2, 0, 0.72, 0.3, mat(0xc2402e, 1));
+        box(chairG, 0.18, 0.3, 0.66, -0.42, 0.58, 0, mat(0xc2402e, 1));
+        box(chairG, 0.18, 0.3, 0.66, 0.42, 0.58, 0, mat(0xc2402e, 1));
+        ball(chairG, 0.2, 0.12, 0.58, 0.12, mat(0xf0ad3c, 1), 1, 0.8, 1);
+        collide(-4.62, -3.68, 2.28, 3.16, 1, 0.15);
+        var loftShelf = new THREE.Group(); loftShelf.position.set(-6.78, LOFT_Y, 2.85); loftG.add(loftShelf);
+        box(loftShelf, 0.34, 1.25, 0.07, 0, 0.63, -0.52, stairDark);
+        box(loftShelf, 0.34, 1.25, 0.07, 0, 0.63, 0.52, stairDark);
+        [0.08, 0.5, 0.92, 1.28].forEach(function (y) { box(loftShelf, 0.34, 0.06, 1.1, 0, y, 0, stairWood); });
+        var loftBookCols = [0xd94a35, 0xf0ad3c, 0x1d7a72, 0x3a7bd5, 0xff8fab];
+        [0.11, 0.53, 0.95].forEach(function (y, row) {
+          var bz = -0.44;
+          while (bz < 0.4) {
+            var bw2 = 0.055 + Math.random() * 0.04;
+            box(loftShelf, 0.24, 0.3, bw2, 0, y + 0.15, bz + bw2 / 2, mat(pick3d(loftBookCols), 0.85));
+            bz += bw2 + 0.014;
+          }
+        });
+        collide(-7, -6.5, 2.25, 3.45, 1, 0.15);
+        ball(loftG, 0.3, -5.15, LOFT_Y + 0.16, 2.62, mat(0xf0ad3c, 1), 1, 0.55, 1);
+        ball(loftG, 0.26, -4.62, LOFT_Y + 0.14, 3.35, mat(0x3a7bd5, 1), 1, 0.55, 1);
+        var loftLamp = new THREE.PointLight(0xffd9a0, 6, 6, 1.7);
+        loftLamp.position.set(-5.4, LOFT_Y + 1.7, 3.4);
+        scene.add(loftLamp);
+        markInteract(treasureG, "mansarda");
+        markInteract(chairG, "mansarda");
       }
 
       function drawTv(t) {
@@ -2871,7 +3138,8 @@
             "Che bella casa che ho! 🏠", "Oggi annaffio le piante, promesso 🪴",
             "Il camino scoppietta che è una meraviglia 🔥", "Mi sa che tra poco faccio uno spuntino…",
             "La tavola da surf mi guarda: vuole surfare sul web 🏄", "Che pace, qui a casa mia ❤️",
-            "Se apri il frigo, io arrivo subito! 🧊", "Un libro, il divano, la TV… la vita è bella 📚"
+            "Se apri il frigo, io arrivo subito! 🧊", "Un libro, il divano, la TV… la vita è bella 📚",
+            "In mansarda ci sono i miei tesori: sali le scale! 🪜✨"
           ]
         };
       }
@@ -2888,6 +3156,8 @@
         var dxP = player.pos.x - p.x, dzP = player.pos.z - p.z;
         var distP = Math.hypot(dxP, dzP);
         var moving = false;
+        /* quando gli porti il piatto pronto, Muse ti aspetta fermo: sei tu che lo porti a lui */
+        var waiting = !!(cook && cook.phase === "portaAMuse");
 
         if (st.eat > 0) {
           st.eat -= dt;
@@ -2897,6 +3167,10 @@
           museParts.armR.rotation.x = -1.9 - Math.sin(t * 9) * 0.25;
           museParts.body.position.y = Math.abs(Math.sin(t * 9)) * 0.035;
           if (st.eat <= 0) { museParts.head.rotation.x = 0; }
+        } else if (waiting) {
+          st.yaw = angleLerp(st.yaw, Math.atan2(dxP, dzP), dt * 7);
+          museParts.head.rotation.x = -0.06 + Math.sin(t * 3.2) * 0.04;
+          museParts.head.rotation.y = Math.sin(t * 2.1) * 0.08;
         } else if (distP < 1.75) {
           st.yaw = angleLerp(st.yaw, Math.atan2(dxP, dzP), dt * 7);
           if (!st.nearPlayer) {
@@ -2957,16 +3231,25 @@
             museParts.armL.rotation.x += ((moving ? -swing * 0.8 : Math.sin(t * 1.6) * 0.07) - museParts.armL.rotation.x) * Math.min(dt * 12, 1);
             museParts.armR.rotation.x += ((moving ? swing * 0.8 : -Math.sin(t * 1.6) * 0.07) - museParts.armR.rotation.x) * Math.min(dt * 12, 1);
           }
-          museParts.body.position.y = moving && !REDUCED3D
-            ? Math.abs(Math.sin(st.phase)) * 0.055
-            : Math.sin(t * 2.1) * 0.012;
+          if (waiting) {
+            /* braccine in alto, in attesa del piatto che gli stai portando */
+            museParts.armR.rotation.z = -2.35 + Math.sin(t * 8) * 0.35;
+            museParts.armR.rotation.x = -0.5;
+            museParts.armL.rotation.z = 2.0 + Math.sin(t * 8 + 1.2) * 0.3;
+            museParts.armL.rotation.x = -0.5;
+          }
+          museParts.body.position.y = waiting && !REDUCED3D
+            ? Math.abs(Math.sin(t * 5.2)) * 0.05
+            : (moving && !REDUCED3D
+              ? Math.abs(Math.sin(st.phase)) * 0.055
+              : Math.sin(t * 2.1) * 0.012);
           museParts.body.rotation.z = moving && !REDUCED3D ? Math.sin(st.phase) * 0.055 : Math.sin(t * 1.3) * 0.015;
         }
         if (st.stretch > 0) {
           st.stretch -= dt;
           var k = Math.sin(Math.max(st.stretch, 0) / 1.1 * Math.PI);
           museParts.body.scale.set(1 - k * 0.05, 1 + k * 0.08, 1);
-          if (st.wave <= 0 && st.eat <= 0) {
+          if (st.wave <= 0 && st.eat <= 0 && !waiting) {
             museParts.armL.rotation.z = 0.26 + k * 2.1;
             museParts.armR.rotation.z = -0.26 - k * 2.1;
           }
@@ -3020,65 +3303,506 @@
         }
       }
 
-      /* ---------- azioni sugli oggetti ---------- */
-      var FOODS3D = {
-        torta: { emoji: "🍰", color: 0xff8fab, line: "La torta! La mia preferita, grazie grazie! 🍰❤️" },
-        mela: { emoji: "🍎", color: 0xd94a35, line: "Una mela croccante! Gnam gnam 🍎" },
-        formaggio: { emoji: "🧀", color: 0xf0ad3c, line: "Formaggio! Sei un ospite fantastico 🧀" },
-        latte: { emoji: "🥛", color: 0xfffdf6, line: "Latte fresco, che buono! 🥛✨" }
-      };
-      function giveFood(key) {
-        var food = FOODS3D[key];
-        foodMenu.classList.remove("open");
-        fridgeOpen = false;
-        if (!food || flyingFood) return;
+      /* ---------- preparare da mangiare per Muse, in 3D ----------
+         Niente cibo che vola da solo: scegli la ricetta al frigo, prendi gli
+         ingredienti uno alla volta, li porti tu alla ciotola sul piano cucina,
+         mescoli oppure metti in forno, poi prendi il piatto pronto e lo porti
+         camminando fino a Muse, che ti aspetta. */
+      var RECIPES3D = [
+        { key: "torta", emoji: "🍰", name: "Torta", color: 0xff8fab, finish: "forno",
+          line: "Gnam gnam! La torta che hai preparato tu e mi hai portato di persona è buonissima! 🍰❤️",
+          steps: [["🌾", "Farina", 0xfff3d6], ["🍬", "Zucchero", 0xffffff], ["🥚", "Uova", 0xf6d9a8], ["🧈", "Burro", 0xf0ad3c], ["🍒", "Ciliegina", 0xd94a35]] },
+        { key: "pizza", emoji: "🍕", name: "Pizza", color: 0xf39c2c, finish: "forno",
+          line: "Pizzaaa! Impasto, pomodoro e mozzarella messi benissimo da te. Gnam gnam! 🍕❤️",
+          steps: [["🫓", "Impasto", 0xf6d9a8], ["🍅", "Pomodoro", 0xd94a35], ["🧀", "Mozzarella", 0xfff3d6], ["🌿", "Basilico", 0x3aa655]] },
+        { key: "biscotti", emoji: "🍪", name: "Biscotti", color: 0xc98a4b, finish: "forno",
+          line: "Crunch crunch! I biscotti che hai preparato tu spariscono troppo in fretta 🍪❤️",
+          steps: [["🌾", "Farina", 0xfff3d6], ["🧈", "Burro", 0xf0ad3c], ["🍬", "Zucchero", 0xffffff], ["🍫", "Cioccolato", 0x6e3f18]] },
+        { key: "succo", emoji: "🧃", name: "Succo d'arancia", color: 0xf39c2c, finish: "mescola",
+          line: "Glug glug glug… il succo d'arancia preparato e portato da te è il mio preferito! 🧃❤️",
+          steps: [["🍊", "Arance", 0xf39c2c], ["🍬", "Zucchero", 0xffffff], ["🧊", "Ghiaccio", 0xbfe8f5]] },
+        { key: "mela", emoji: "🍎", name: "Mela col miele", color: 0xd94a35, finish: "mescola",
+          line: "Crunch! Mela, miele e noci, preparati da te e portati fin qui: perfetta 🍎❤️",
+          steps: [["🍎", "Mela", 0xd94a35], ["🍯", "Miele", 0xf0ad3c], ["🌰", "Noci", 0x8a5a33]] },
+        { key: "formaggio", emoji: "🧀", name: "Panino al formaggio", color: 0xf0ad3c, finish: "mescola",
+          line: "Gnam! Panino al formaggio composto da te, a regola d'arte 🧀❤️",
+          steps: [["🍞", "Pane", 0xc98a4b], ["🧀", "Formaggio", 0xf0ad3c], ["🍅", "Pomodoro", 0xd94a35]] },
+        { key: "latte", emoji: "🥛", name: "Latte e cacao", color: 0xfffdf6, finish: "mescola",
+          line: "Glug glug… baffi di latte e cacao! Li vedi? Sono elegantissimo 🥛✨",
+          steps: [["🥛", "Latte", 0xfffdf6], ["🍫", "Cacao", 0x6e3f18], ["🍯", "Miele", 0xf0ad3c]] },
+        { key: "gelato", emoji: "🍦", name: "Gelato alla fragola", color: 0xff8fab, finish: "mescola",
+          line: "Mmm, gelato alla fragola fatto da te! Freddo, dolce e perfetto 🍦❤️",
+          steps: [["🥛", "Latte", 0xfffdf6], ["🍶", "Panna", 0xfff3d6], ["🍬", "Zucchero", 0xffffff], ["🍓", "Fragole", 0xd94a35]] }
+      ];
+
+      function shuffledIdx(n) {
+        var a = [];
+        for (var i = 0; i < n; i++) a.push(i);
+        for (var j = a.length - 1; j > 0; j--) {
+          var k = Math.floor(Math.random() * (j + 1));
+          var t = a[j]; a[j] = a[k]; a[k] = t;
+        }
+        return a;
+      }
+      function clearBowl() {
+        if (!bowlContents) return;
+        while (bowlContents.children.length) bowlContents.remove(bowlContents.children[0]);
+        bowlContents.rotation.y = 0;
+      }
+      function addToBowl(step, idx) {
+        var ang = idx * 2.4, rad = idx === 0 ? 0 : 0.11;
+        var x = Math.cos(ang) * rad, z = Math.sin(ang) * rad;
+        ball(bowlContents, 0.085, x, 0.03 + idx * 0.018, z, mat(step[2], 0.7), 1, 0.72, 1);
+        var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeSpriteTex(step[0]), transparent: true, depthWrite: false }));
+        sp.scale.set(0.17, 0.17, 1);
+        sp.position.set(x, 0.16 + idx * 0.02, z);
+        bowlContents.add(sp);
+      }
+
+      /* quello che hai in mano, davanti a te, mentre cammini */
+      function buildCarriedVisual() {
+        if (!carriedG) return;
+        while (carriedG.children.length) carriedG.remove(carriedG.children[0]);
+        carriedG.visible = !!carrying;
+        if (!carrying) return;
+        var skin = mat(0xf2c49b, 0.8);
+        ball(carriedG, 0.045, -0.13, -0.075, 0.03, skin, 1, 0.85, 1.15);
+        ball(carriedG, 0.045, 0.13, -0.075, 0.03, skin, 1, 0.85, 1.15);
+        if (carrying.type === "ciotola") {
+          var bm = mat(0xd94a35, 0.55); bm.side = THREE.DoubleSide;
+          var wall = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.1, 0.11, 26, 1, true), bm);
+          wall.position.y = 0.02; carriedG.add(wall);
+          ball(carriedG, 0.13, 0, 0.055, 0, mat(carrying.color, 0.7), 1, 0.45, 1);
+        } else if (carrying.type === "piatto") {
+          cyl(carriedG, 0.17, 0.13, 0.028, 0, -0.045, 0, mat(0xfffdf6, 0.5), 30);
+          ball(carriedG, 0.11, 0, 0.01, 0, mat(carrying.color, 0.65), 1, 0.72, 1);
+        } else {
+          ball(carriedG, 0.095, 0, 0, 0, mat(carrying.color, 0.65), 1, 0.88, 1);
+        }
+        var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeSpriteTex(carrying.emoji), transparent: true, depthWrite: false, depthTest: false }));
+        sp.scale.set(carrying.type === "ingrediente" ? 0.23 : 0.27, carrying.type === "ingrediente" ? 0.23 : 0.27, 1);
+        sp.position.y = carrying.type === "ingrediente" ? 0.02 : 0.1;
+        sp.renderOrder = 25;
+        carriedG.add(sp);
+        carriedG.traverse(function (o) {
+          o.renderOrder = 24;
+          if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; o.material.depthTest = false; }
+        });
+      }
+      function setCarrying(item) {
+        carrying = item;
+        buildCarriedVisual();
+        renderQuest();
+      }
+
+      function cookTarget() {
+        if (!cook) return null;
+        if (cook.phase === "ingredienti") return { x: FRIDGE_POS.x, z: FRIDGE_POS.z, emoji: "🧊", label: "il frigo" };
+        if (cook.phase === "portaIngrediente" || cook.phase === "prepara") return { x: BOWL_POS.x, z: BOWL_POS.z, emoji: "🥣", label: "la ciotola" };
+        if (cook.phase === "portaCiotola" || cook.phase === "forno" || cook.phase === "prontoForno") return { x: OVEN_POS.x, z: OVEN_POS.z, emoji: "🔥", label: "il forno" };
+        if (cook.phase === "portaAMuse") return { x: muse.position.x, z: muse.position.z, emoji: "❤️", label: "Muse" };
+        return null;
+      }
+      function cookInstruction() {
+        if (!cook) return "";
+        var dish = cook.dish, step = dish.steps[cook.step];
+        if (cook.phase === "ingredienti") return "Vai al frigo 🧊 e prendi: " + step[0] + " " + step[1] + " (ingrediente " + (cook.step + 1) + " di " + dish.steps.length + ").";
+        if (cook.phase === "portaIngrediente") return "Hai in mano " + carrying.emoji + " " + carrying.name + ": portalo alla ciotola 🥣 sul piano cucina e mettilo dentro.";
+        if (cook.phase === "prepara" && dish.finish === "forno") return "Tutti gli ingredienti sono nella ciotola! Prendi la ciotola 🥣 e portala al forno 🔥.";
+        if (cook.phase === "prepara" && cook.stir < 3) return "Tutti gli ingredienti sono nella ciotola! Mescola bene 🥄 (" + cook.stir + "/3).";
+        if (cook.phase === "prepara") return "È pronto! Prendi " + dish.emoji + " " + dish.name + " e portalo a Muse di persona ❤️.";
+        if (cook.phase === "portaCiotola") return "Porta la ciotola col " + dish.name.toLowerCase() + " al forno 🔥 e mettila dentro.";
+        if (cook.phase === "forno") return dish.emoji + " " + dish.name + " è in forno… aspetta che cuocia 🔥 " + Math.ceil(cook.bakeT) + "…";
+        if (cook.phase === "prontoForno") return "Ding! 🔔 Prendi " + dish.emoji + " " + dish.name + " dal forno e portalo a Muse.";
+        if (cook.phase === "portaAMuse") return "Ora portalo tu a Muse ❤️: cammina fino a lui, ti sta aspettando!";
+        return "";
+      }
+      function renderQuest() {
+        if (!cook) {
+          questEl.classList.remove("show");
+          carriedEl.classList.remove("show");
+          if (targetMarker) targetMarker.visible = false;
+          return;
+        }
+        var dish = cook.dish;
+        questEl.classList.add("show");
+        questTitle.textContent = "Prepariamo: " + dish.emoji + " " + dish.name;
+        var html = "";
+        dish.steps.forEach(function (st, i) {
+          var cls = i < cook.step || (i === cook.step && cook.phase === "portaIngrediente") ? "done"
+            : (i === cook.step && cook.phase === "ingredienti" ? "now" : "");
+          if (cook.step >= dish.steps.length) cls = "done";
+          html += '<span class="h3d-step ' + cls + '">' + st[0] + " " + st[1] + (cls === "done" ? " ✓" : "") + "</span>";
+        });
+        var finCls = cook.phase === "portaAMuse" ? "done"
+          : (["prepara", "portaCiotola", "forno", "prontoForno"].indexOf(cook.phase) >= 0 ? "now" : "");
+        html += '<span class="h3d-step ' + finCls + '">' + (dish.finish === "forno" ? "🔥 In forno" : "🥄 Mescola") + (finCls === "done" ? " ✓" : "") + "</span>";
+        html += '<span class="h3d-step ' + (cook.phase === "portaAMuse" ? "now" : "") + '">❤️ Portalo a Muse</span>';
+        questSteps.innerHTML = html;
+        questText.textContent = cookInstruction();
+        if (carrying) {
+          carriedEl.textContent = "🤲 In mano: " + carrying.emoji + " " + carrying.name;
+          carriedEl.classList.add("show");
+        } else carriedEl.classList.remove("show");
+      }
+
+      function panelButton(html, fn, cls) {
+        var b = document.createElement("button");
+        b.type = "button";
+        if (cls) b.className = cls;
+        b.innerHTML = html;
+        b.addEventListener("click", fn);
+        return b;
+      }
+      function closeFoodMenu() { foodMenu.classList.remove("open"); }
+      function openDishMenu() {
+        foodTitle.textContent = "🧊 Il frigo di Muse — cosa gli prepari?";
+        foodHint.textContent = "Scegli una ricetta: poi prendi gli ingredienti dal frigo uno alla volta, li metti nella ciotola, prepari tutto e glielo porti tu.";
+        foodGrid.innerHTML = "";
+        RECIPES3D.forEach(function (dish) {
+          foodGrid.appendChild(panelButton(
+            dish.emoji + " " + dish.name + "<small>" + dish.steps.length + " ingredienti · " + (dish.finish === "forno" ? "🔥 in forno" : "🥄 da mescolare") + "</small>",
+            function () { startCook(dish); }
+          ));
+        });
+        foodRow.innerHTML = "";
+        foodRow.appendChild(panelButton("Chiudi il frigo", function () {
+          closeFoodMenu(); fridgeOpen = false; beep3d(640, 380, 0.16);
+        }));
+        foodMenu.classList.add("open");
+      }
+      function openIngredientMenu() {
+        if (!cook) return;
+        var dish = cook.dish;
+        foodTitle.textContent = "🧊 Frigo — ingredienti per " + dish.emoji + " " + dish.name;
+        foodHint.textContent = "Prendi l'ingrediente giusto, nell'ordine della ricetta. Uno alla volta: poi lo porti tu alla ciotola 🥣.";
+        foodGrid.innerHTML = "";
+        cook.shuffled.forEach(function (idx) {
+          var st = dish.steps[idx];
+          var b = panelButton(st[0] + " " + st[1] + (idx < cook.step ? "<small>già nella ciotola ✓</small>" : ""),
+            function () { pickIngredient(idx); });
+          if (idx < cook.step) b.disabled = true;
+          foodGrid.appendChild(b);
+        });
+        foodRow.innerHTML = "";
+        foodRow.appendChild(panelButton("Chiudi", function () { closeFoodMenu(); }));
+        foodRow.appendChild(panelButton("✕ Annulla la preparazione", function () { cancelCook(false); }, "h3d-cancel"));
+        foodMenu.classList.add("open");
+      }
+      function startCook(dish) {
+        cook = { dish: dish, step: 0, phase: "ingredienti", stir: 0, bakeT: 0, shuffled: shuffledIdx(dish.steps.length) };
+        carrying = null; buildCarriedVisual();
+        clearBowl();
+        if (bowlG) bowlG.visible = true;
+        fridgeOpen = true;
+        renderQuest();
+        openIngredientMenu();
+        say3d("Vuoi prepararmi " + dish.emoji + " " + dish.name.toLowerCase() + "? Prendi gli ingredienti dal frigo, mettili nella ciotola e poi portamelo tu! ❤️", 4600);
+        beep3d(520, 880, 0.18);
+      }
+      function pickIngredient(idx) {
+        if (!cook || cook.phase !== "ingredienti") return;
+        var dish = cook.dish, want = dish.steps[cook.step];
+        if (idx !== cook.step) {
+          foodMenu.classList.remove("shake");
+          void foodMenu.offsetWidth;
+          foodMenu.classList.add("shake");
+          foodHint.textContent = "Ops, non ancora! Prima ci va: " + want[0] + " " + want[1] + ".";
+          say3d("Prima ci va " + want[0] + " " + want[1] + "! 😄", 2600);
+          beep3d(220, 150, 0.18);
+          return;
+        }
+        var st = dish.steps[idx];
+        cook.phase = "portaIngrediente";
+        closeFoodMenu();
+        setCarrying({ type: "ingrediente", emoji: st[0], name: st[1], color: st[2] });
+        say3d("Bravo! Ora porta " + st[0] + " " + st[1] + " alla ciotola 🥣 sul piano cucina.", 3400);
+        beep3d(660, 990, 0.15);
+      }
+      function putIngredientInBowl() {
+        if (!cook || cook.phase !== "portaIngrediente" || !carrying) return;
+        var dish = cook.dish, st = dish.steps[cook.step];
+        addToBowl(st, cook.step);
+        cook.step++;
+        carrying = null; buildCarriedVisual();
+        burst3d(new THREE.Vector3(BOWL_POS.x, 1.35, BOWL_POS.z), "spark", 8);
+        beep3d(740, 1180, 0.15);
+        if (cook.step < dish.steps.length) {
+          cook.phase = "ingredienti";
+          var next = dish.steps[cook.step];
+          say3d(st[0] + " " + st[1] + " nella ciotola! Torna al frigo per: " + next[0] + " " + next[1] + " 🧊", 3600);
+        } else {
+          cook.phase = "prepara"; cook.stir = 0;
+          say3d(dish.finish === "forno"
+            ? "Che profumino! Ora prendi la ciotola e portala al forno 🔥"
+            : "Che profumino! Ora mescola bene tutto nella ciotola 🥄", 4000);
+        }
+        renderQuest();
+      }
+      function stirBowl() {
+        if (!cook || cook.phase !== "prepara" || cook.dish.finish !== "mescola" || cook.stir >= 3) return;
+        cook.stir++;
+        stirAnim = 1;
+        burst3d(new THREE.Vector3(BOWL_POS.x, 1.35, BOWL_POS.z), "spark", 6);
+        beep3d(500 + cook.stir * 140, 760 + cook.stir * 160, 0.14);
+        say3d(cook.stir >= 3
+          ? "Perfetto, è pronto! Prendilo e portamelo tu ❤️"
+          : "Mescola, mescola… ancora " + (3 - cook.stir) + "! 🥄", 2600);
+        renderQuest();
+      }
+      function takeBowlToOven() {
+        if (!cook || cook.phase !== "prepara" || cook.dish.finish !== "forno") return;
+        cook.phase = "portaCiotola";
+        if (bowlG) bowlG.visible = false;
+        setCarrying({ type: "ciotola", emoji: cook.dish.emoji, name: "Ciotola con " + cook.dish.name.toLowerCase(), color: cook.dish.color });
+        say3d("Attento a non rovesciarla! Portala al forno 🔥", 3200);
+        beep3d(560, 840, 0.15);
+      }
+      function putInOven() {
+        if (!cook || cook.phase !== "portaCiotola") return;
+        cook.phase = "forno";
+        cook.bakeT = 4.5;
+        carrying = null; buildCarriedVisual();
+        say3d("In forno! 🔥 Aspettiamo che cuocia, che profumino…", 3400);
+        beep3d(420, 700, 0.2);
+        renderQuest();
+      }
+      function pickupDish() {
+        if (!cook) return;
+        var ready = (cook.phase === "prontoForno") ||
+          (cook.phase === "prepara" && cook.dish.finish === "mescola" && cook.stir >= 3);
+        if (!ready) return;
+        cook.phase = "portaAMuse";
+        clearBowl();
+        if (bowlG) bowlG.visible = true;
+        if (ovenWindowMat) ovenWindowMat.emissiveIntensity = 0;
+        if (ovenGlow) ovenGlow.intensity = 0;
+        setCarrying({ type: "piatto", emoji: cook.dish.emoji, name: cook.dish.name, color: cook.dish.color });
+        museState.wave = 1.8;
+        say3d("Che profumino! 😍 Ora portamelo tu, ti aspetto qui!", 4200);
+        beep3d(660, 1180, 0.2);
+      }
+      function giveDishToMuse() {
+        if (!cook || cook.phase !== "portaAMuse" || !carrying || flyingFood) return;
+        var dist = Math.hypot(player.pos.x - muse.position.x, player.pos.z - muse.position.z);
+        if (dist > 2.25) {
+          say3d("Avvicinati e portamelo di persona! Sono qui ❤️", 3200);
+          beep3d(440, 330, 0.16);
+          return;
+        }
+        var dish = cook.dish;
+        cook = null;
+        carrying = null; buildCarriedVisual();
+        renderQuest();
         var g = new THREE.Group();
-        ball(g, 0.14, 0, 0, 0, mat(food.color, 0.65), 1, 0.85, 1);
-        if (!heartTex) { heartTex = makeSpriteTex("❤️"); sparkTex = makeSpriteTex("✨"); }
-        var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeSpriteTex(food.emoji), transparent: true, depthWrite: false }));
+        ball(g, 0.14, 0, 0, 0, mat(dish.color, 0.65), 1, 0.85, 1);
+        var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeSpriteTex(dish.emoji), transparent: true, depthWrite: false }));
         sp.scale.set(0.42, 0.42, 1); sp.position.y = 0.05;
         g.add(sp);
-        g.position.set(5.8, 1.25, -2.6);
+        /* parte dalle tue mani: sei tu che glielo hai portato fin qui */
+        g.position.set(
+          player.pos.x - Math.sin(player.yaw) * 0.45, 1.25,
+          player.pos.z - Math.cos(player.yaw) * 0.45
+        );
         scene.add(g);
-        flyingFood = { g: g, t: 0, food: food, from: g.position.clone() };
-        say3d("Per me?? Arrivo, arrivo! 😍", 2200);
+        flyingFood = { g: g, t: 0, dur: 0.45, food: dish, from: g.position.clone() };
+        say3d("Per me?? Grazie grazie! 😍", 2200);
         beep3d(520, 880, 0.18);
+      }
+      function cancelCook(silent) {
+        var had = !!cook;
+        cook = null;
+        carrying = null; buildCarriedVisual();
+        clearBowl();
+        if (bowlG) bowlG.visible = true;
+        if (ovenWindowMat) ovenWindowMat.emissiveIntensity = 0;
+        if (ovenGlow) ovenGlow.intensity = 0;
+        closeFoodMenu();
+        fridgeOpen = false;
+        renderQuest();
+        if (had && !silent) {
+          say3d("Va bene, lo prepariamo un'altra volta. Il frigo resta lì 🧊", 3200);
+          beep3d(520, 340, 0.16);
+        }
+      }
+      document.getElementById("h3dQuestCancel").addEventListener("click", function () { cancelCook(false); });
+
+      function updateCook(dt, t) {
+        /* freccia e segnale luminoso verso il prossimo posto dove andare */
+        var target = cookTarget();
+        if (target && targetMarker) {
+          targetMarker.visible = true;
+          targetMarker.position.set(target.x, 0, target.z);
+          var pulse = REDUCED3D ? 1 : 1 + Math.sin(t * 4.2) * 0.13;
+          targetRing.scale.set(pulse, pulse, 1);
+          targetSprite.position.y = 2.05 + (REDUCED3D ? 0 : Math.sin(t * 3.1) * 0.09);
+          if (targetEmoji !== target.emoji) {
+            targetEmoji = target.emoji;
+            targetSprite.material.map = makeSpriteTex(target.emoji);
+            targetSprite.material.needsUpdate = true;
+          }
+          var dx = target.x - player.pos.x, dz = target.z - player.pos.z;
+          var rel = Math.atan2(-dx, -dz) - player.yaw;
+          questArrow.style.transform = "rotate(" + (-90 - rel * 180 / Math.PI) + "deg)";
+        } else if (targetMarker) targetMarker.visible = false;
+
+        /* quello che hai in mano ondeggia mentre cammini */
+        if (carriedG && carrying) {
+          var movingNow = Math.hypot(player.vel.x, player.vel.z);
+          var bob = REDUCED3D ? 0 : Math.sin(bobPhase * 2) * 0.012 * Math.min(movingNow / 2.7, 1);
+          carriedG.position.set(
+            REDUCED3D ? 0 : Math.sin(bobPhase) * 0.014 * Math.min(movingNow / 2.7, 1),
+            -0.34 + bob + Math.sin(t * 1.8) * 0.004,
+            -0.68
+          );
+          carriedG.rotation.z = REDUCED3D ? 0 : Math.sin(bobPhase) * 0.03 * Math.min(movingNow / 2.7, 1);
+        }
+
+        /* mescolare fa girare la ciotola */
+        if (stirAnim > 0) {
+          stirAnim = Math.max(stirAnim - dt * 1.6, 0);
+          if (bowlContents) bowlContents.rotation.y += dt * 11 * stirAnim;
+          if (bowlG) bowlG.rotation.y += dt * 3.5 * stirAnim;
+        }
+
+        /* cottura in forno, con il conto alla rovescia */
+        if (cook && cook.phase === "forno") {
+          cook.bakeT -= dt;
+          var flick = REDUCED3D ? 1 : 0.85 + Math.sin(t * 13) * 0.15;
+          if (ovenWindowMat) ovenWindowMat.emissiveIntensity = 1.5 * flick;
+          if (ovenGlow) ovenGlow.intensity = 5 * flick;
+          bakeSpark -= dt;
+          if (bakeSpark <= 0) {
+            bakeSpark = 0.55;
+            burst3d(new THREE.Vector3(OVEN_POS.x - 0.25, 0.75, OVEN_POS.z), "spark", 3);
+          }
+          var bakeSec = Math.ceil(cook.bakeT);
+          if (cook.lastBakeSec !== bakeSec) {
+            cook.lastBakeSec = bakeSec;
+            questText.textContent = cookInstruction();
+          }
+          if (cook.bakeT <= 0) {
+            cook.phase = "prontoForno";
+            if (ovenGlow) ovenGlow.intensity = 1.6;
+            burst3d(new THREE.Vector3(OVEN_POS.x - 0.3, 0.9, OVEN_POS.z), "spark", 12);
+            say3d("Ding! 🔔 " + cook.dish.emoji + " " + cook.dish.name + " è pronto: prendilo dal forno e portamelo!", 4600);
+            beep3d(1180, 1560, 0.22);
+            setTimeout(function () { beep3d(1180, 1560, 0.22); }, 300);
+            renderQuest();
+          }
+        }
+
+        /* se ti allontani dal frigo, il suo menu si chiude: ci torni tu a piedi */
+        if (foodMenu.classList.contains("open")) {
+          var df = Math.hypot(player.pos.x - FRIDGE_POS.x, player.pos.z - FRIDGE_POS.z);
+          if (df > 3.0) closeFoodMenu();
+        }
       }
       function updateFlyingFood(dt) {
         if (!flyingFood) return;
-        flyingFood.t += dt / 0.95;
+        flyingFood.t += dt / (flyingFood.dur || 0.95);
         var t = Math.min(flyingFood.t, 1);
         var mouth = new THREE.Vector3(
           muse.position.x + Math.sin(museState.yaw) * 0.42, 1.18,
           muse.position.z + Math.cos(museState.yaw) * 0.42
         );
         flyingFood.g.position.lerpVectors(flyingFood.from, mouth, t);
-        flyingFood.g.position.y += Math.sin(t * Math.PI) * 0.55;
+        flyingFood.g.position.y += Math.sin(t * Math.PI) * 0.22;
         flyingFood.g.rotation.y += dt * 7;
         var s = 1 - t * 0.45;
         flyingFood.g.scale.set(s, s, s);
         if (t >= 1) {
           scene.remove(flyingFood.g);
-          museState.eat = 1.9;
+          museState.eat = 2.1;
           museState.wave = 0;
-          say3d(flyingFood.food.line, 3800);
-          burst3d(new THREE.Vector3(muse.position.x, 1.75, muse.position.z), "heart", 12);
+          say3d(flyingFood.food.line, 4200);
+          burst3d(new THREE.Vector3(muse.position.x, 1.75, muse.position.z), "heart", 14);
           beep3d(300, 520, 0.22);
           setTimeout(function () { beep3d(380, 640, 0.2); }, 260);
           flyingFood = null;
         }
       }
 
+      /* ---------- azioni sugli oggetti ---------- */
       var ACTIONS = {
         frigo: {
-          label: function () { return fridgeOpen ? "🧊 Chiudi il frigo" : "🧊 Apri il frigo"; },
+          label: function () {
+            if (carrying) return "🧊 Frigo (hai le mani occupate)";
+            if (cook && cook.phase === "ingredienti") {
+              var st = cook.dish.steps[cook.step];
+              return "🧊 Prendi dal frigo: " + st[0] + " " + st[1];
+            }
+            if (cook) return "🧊 Guarda nel frigo";
+            return fridgeOpen ? "🧊 Chiudi il frigo" : "🧊 Apri il frigo e prepara qualcosa";
+          },
           run: function () {
+            if (carrying) {
+              say3d("Hai le mani occupate con " + carrying.emoji + " " + carrying.name + ": " + cookInstruction(), 3800);
+              beep3d(440, 330, 0.15);
+              return;
+            }
+            if (cook && cook.phase === "ingredienti") {
+              fridgeOpen = true;
+              openIngredientMenu();
+              beep3d(420, 720, 0.16);
+              return;
+            }
+            if (cook) {
+              fridgeOpen = true;
+              say3d(cookInstruction(), 3800);
+              beep3d(520, 700, 0.14);
+              return;
+            }
             fridgeOpen = !fridgeOpen;
             beep3d(fridgeOpen ? 420 : 640, fridgeOpen ? 720 : 380, 0.16);
             if (fridgeOpen) {
-              foodMenu.classList.add("open");
-              say3d("Ecco il mio frigo! Scegli qualcosa per me 🧊", 3200);
-            } else foodMenu.classList.remove("open");
+              openDishMenu();
+              say3d("Ecco il mio frigo! Scegli una ricetta e preparala tu 🧊", 3600);
+            } else closeFoodMenu();
+          }
+        },
+        ciotola: {
+          label: function () {
+            if (cook && cook.phase === "portaIngrediente" && carrying) return "🥣 Metti " + carrying.emoji + " " + carrying.name + " nella ciotola";
+            if (cook && cook.phase === "prepara" && cook.dish.finish === "mescola") {
+              return cook.stir >= 3
+                ? "🤲 Prendi " + cook.dish.emoji + " " + cook.dish.name + " e portalo a Muse"
+                : "🥄 Mescola " + cook.dish.emoji + " " + cook.dish.name + " (" + cook.stir + "/3)";
+            }
+            if (cook && cook.phase === "prepara" && cook.dish.finish === "forno") return "🤲 Prendi la ciotola e portala al forno";
+            if (cook && cook.phase === "ingredienti") return "🥣 La ciotola ti aspetta";
+            return "🥣 Guarda la ciotola";
+          },
+          run: function () {
+            if (cook && cook.phase === "portaIngrediente") { putIngredientInBowl(); return; }
+            if (cook && cook.phase === "prepara" && cook.dish.finish === "mescola") {
+              if (cook.stir >= 3) pickupDish(); else stirBowl();
+              return;
+            }
+            if (cook && cook.phase === "prepara" && cook.dish.finish === "forno") { takeBowlToOven(); return; }
+            if (cook) { say3d(cookInstruction(), 3800); beep3d(520, 700, 0.14); return; }
+            say3d("La ciotola è pronta sul piano cucina: apri il frigo, scegli una ricetta e metti qui gli ingredienti, uno alla volta 🥣", 4600);
+            beep3d(620, 930, 0.14);
+          }
+        },
+        forno: {
+          label: function () {
+            if (cook && cook.phase === "portaCiotola") return "🔥 Metti " + cook.dish.emoji + " " + cook.dish.name + " in forno";
+            if (cook && cook.phase === "forno") return "🔥 " + cook.dish.name + " cuoce… " + Math.ceil(cook.bakeT);
+            if (cook && cook.phase === "prontoForno") return "🤲 Prendi " + cook.dish.emoji + " " + cook.dish.name + " dal forno";
+            return "🔥 Guarda il forno";
+          },
+          run: function () {
+            if (cook && cook.phase === "portaCiotola") { putInOven(); return; }
+            if (cook && cook.phase === "prontoForno") { pickupDish(); return; }
+            if (cook && cook.phase === "forno") {
+              say3d("Sta cuocendo! 🔥 Ancora " + Math.ceil(cook.bakeT) + "… che profumino!", 2600);
+              beep3d(700, 980, 0.14);
+              return;
+            }
+            if (cook) { say3d(cookInstruction(), 3800); beep3d(520, 700, 0.14); return; }
+            say3d("Il forno è pronto: torta, pizza e biscotti si preparano nella ciotola e poi si portano qui a cuocere 🔥", 4600);
+            beep3d(620, 930, 0.14);
           }
         },
         tv: {
@@ -3100,6 +3824,7 @@
         divano: {
           label: function () { return player.seated === "divano" ? "🛋️ Alzati dal divano" : "🛋️ Siediti sul divano"; },
           run: function () {
+            if (carrying) { say3d("Con le mani occupate non puoi sederti: " + cookInstruction(), 3800); return; }
             if (player.seated === "divano") { standUp(); return; }
             player.seated = "divano";
             player.pos.set(-1.65, 1.22, -0.62);
@@ -3111,6 +3836,7 @@
         letto: {
           label: function () { return player.seated === "letto" ? "🛏️ Alzati dal letto" : "🛏️ Sdraiati un po'"; },
           run: function () {
+            if (carrying) { say3d("Con le mani occupate non puoi sdraiarti: " + cookInstruction(), 3800); return; }
             if (player.seated === "letto") { standUp(); return; }
             player.seated = "letto";
             player.pos.set(-5.75, 1.02, 3.55);
@@ -3144,8 +3870,9 @@
         tavolo: {
           label: function () { return "🍽️ Guarda la tavola"; },
           run: function () {
+            if (cook) { say3d(cookInstruction(), 3800); beep3d(520, 700, 0.14); return; }
             say3d(pick3d([
-              "La tavola è pronta: manca solo qualcosa dal frigo! 🍽️",
+              "La tavola è pronta: manca solo qualcosa dal frigo, preparato da te! 🍽️",
               "Qui mangiamo insieme, io e te ❤️",
               "Due piatti, due amici, una casa 🏠"
             ]));
@@ -3172,9 +3899,41 @@
             beep3d(520, 390, 0.18);
           }
         },
-        muse: {
-          label: function () { return "❤️ Saluta Muse"; },
+        scale: {
+          label: function () {
+            return player.groundY > 1.1 ? "🪜 Scendi le scale" : "🪜 Sali le scale in mansarda";
+          },
           run: function () {
+            if (player.groundY > 1.1) {
+              say3d("Scendi pure piano piano, gradino dopo gradino 🪜", 3200);
+            } else if (carrying) {
+              say3d("Puoi salire anche con le mani occupate, attento ai gradini! 🪜 " + cookInstruction(), 4200);
+            } else {
+              say3d("Ecco le scale! 🪜 Sali camminando sui gradini, fino alla mansarda dei tesori ✨", 4200);
+            }
+            beep3d(520, 780, 0.15);
+          }
+        },
+        mansarda: {
+          label: function () { return "🧸 Guarda i tesori della mansarda"; },
+          run: function () {
+            say3d(pick3d([
+              "La mansarda dei tesori! Qui sopra il tempo va più piano ✨",
+              "Nelle scatole ci sono ricordi, idee a metà e lucine sempre accese 🧸",
+              "Dalla finestra della mansarda si vede il tramonto intero 🌇",
+              "La poltroncina rossa è per pensare in pace ❤️"
+            ]), 4200);
+            burst3d(new THREE.Vector3(-5.6, LOFT_Y + 1.1, 3.6), "spark", 9);
+            beep3d(700, 1050, 0.14);
+          }
+        },
+        muse: {
+          label: function () {
+            if (cook && cook.phase === "portaAMuse") return "❤️ Dai " + cook.dish.emoji + " " + cook.dish.name + " a Muse";
+            return "❤️ Saluta Muse";
+          },
+          run: function () {
+            if (cook && cook.phase === "portaAMuse") { giveDishToMuse(); return; }
             museState.wave = 1.9;
             say3d(pick3d([
               "Ciao ciao ciao! ❤️", "Sono io, Muse, in carne e pelliccia rossa!",
@@ -3189,30 +3948,32 @@
         if (player.seated === "divano") player.pos.set(-1.65, 1.6, 0.55);
         else if (player.seated === "letto") player.pos.set(-4.0, 1.6, 3.55);
         player.seated = null;
+        player.groundY = 0;
         say3d("In piedi! Continuiamo il giro di casa 🚶", 2400);
       }
       function runCurrentAction() {
         if (currentAction && ACTIONS[currentAction]) ACTIONS[currentAction].run();
       }
       actionBtn.addEventListener("click", runCurrentAction);
-      foodMenu.querySelectorAll("button").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var key = btn.getAttribute("data-food");
-          if (key === "chiudi") { fridgeOpen = false; foodMenu.classList.remove("open"); }
-          else giveFood(key);
-        });
-      });
 
       /* ---------- giocatore: camminata e collisioni ---------- */
       function collidesAt(x, z) {
         var r = 0.34;
         if (x < -6.58 || x > 6.58 || z < -4.58 || z > 4.58) return true;
+        var targetGround = groundHeightAt(x, z, player.groundY);
+        /* non si sale di colpo sul soppalco o di lato sulla scala: si usano i gradini */
+        if (targetGround > player.groundY + 0.5) return true;
         for (var i = 0; i < colliders.length; i++) {
           var c = colliders[i];
-          if (x > c.x1 - r && x < c.x2 + r && z > c.z1 - r && z < c.z2 + r) return true;
+          if (c.kind === 1 && player.groundY < 0.45) continue;
+          if (c.kind === 0 && targetGround > 0.55) continue;
+          var cr = c.r == null ? r : c.r;
+          if (x > c.x1 - cr && x < c.x2 + cr && z > c.z1 - cr && z < c.z2 + cr) return true;
         }
-        var dx = x - muse.position.x, dz = z - muse.position.z;
-        if (dx * dx + dz * dz < 0.55 * 0.55) return true;
+        if (player.groundY < 0.6) {
+          var dx = x - muse.position.x, dz = z - muse.position.z;
+          if (dx * dx + dz * dz < 0.55 * 0.55) return true;
+        }
         return false;
       }
       var bobPhase = 0;
@@ -3237,7 +3998,11 @@
           if (!collidesAt(nx, player.pos.z)) player.pos.x = nx;
           var nz = player.pos.z + player.vel.z * dt;
           if (!collidesAt(player.pos.x, nz)) player.pos.z = nz;
-          player.pos.y += (1.6 - player.pos.y) * Math.min(dt * 8, 1);
+          var targetGround = groundHeightAt(player.pos.x, player.pos.z, player.groundY);
+          var rate = targetGround > player.groundY ? 11 : 7;
+          player.groundY += (targetGround - player.groundY) * Math.min(dt * rate, 1);
+          if (Math.abs(targetGround - player.groundY) < 0.004) player.groundY = targetGround;
+          player.pos.y += (player.groundY + 1.6 - player.pos.y) * Math.min(dt * 12, 1);
         }
         var movingNow = Math.hypot(player.vel.x, player.vel.z);
         if (movingNow > 0.4 && !REDUCED3D && !player.seated) bobPhase += dt * movingNow * 3.4;
@@ -3260,9 +4025,31 @@
           break;
         }
         if (!found && distMuse < 2.3) found = "muse";
+        /* avvicinandoti a frigo, ciotola o forno il pulsante compare anche senza puntare perfetto */
+        if (!found) {
+          var near = [
+            ["frigo", Math.hypot(player.pos.x - FRIDGE_POS.x, player.pos.z - FRIDGE_POS.z)],
+            ["ciotola", Math.hypot(player.pos.x - BOWL_POS.x, player.pos.z - BOWL_POS.z)],
+            ["forno", Math.hypot(player.pos.x - OVEN_POS.x, player.pos.z - OVEN_POS.z)],
+            ["scale", Math.hypot(player.pos.x + 1.15, player.pos.z - 4.42)]
+          ].sort(function (a, b) { return a[1] - b[1]; })[0];
+          if (near[1] < 1.95) found = near[0];
+        }
+        /* mentre prepari e porti le cose, il pulsante giusto compare quando arrivi sul posto */
+        if (cook && !player.seated) {
+          var dBowl = Math.hypot(player.pos.x - BOWL_POS.x, player.pos.z - BOWL_POS.z);
+          var dOven = Math.hypot(player.pos.x - OVEN_POS.x, player.pos.z - OVEN_POS.z);
+          var dFridge = Math.hypot(player.pos.x - FRIDGE_POS.x, player.pos.z - FRIDGE_POS.z);
+          if (cook.phase === "portaAMuse" && distMuse < 2.25) found = "muse";
+          else if ((cook.phase === "portaIngrediente" || cook.phase === "prepara") && dBowl < 1.95) found = "ciotola";
+          else if ((cook.phase === "portaCiotola" || cook.phase === "forno" || cook.phase === "prontoForno") && dOven < 1.95) found = "forno";
+          else if (cook.phase === "ingredienti" && dFridge < 2.05 && !foodMenu.classList.contains("open")) found = "frigo";
+        }
         if (player.seated) found = player.seated === "divano" ? "divano" : "letto";
         currentAction = found;
-        if (found && ACTIONS[found]) {
+        if (foodMenu.classList.contains("open")) {
+          actionBtn.classList.remove("show");
+        } else if (found && ACTIONS[found]) {
           actionBtn.textContent = ACTIONS[found].label();
           actionBtn.classList.add("show");
         } else {
@@ -3325,6 +4112,30 @@
 
         buildRoom();
         buildMuse();
+        /* le tue mani in prima persona, per portare ingredienti, ciotola e piatto */
+        scene.add(camera);
+        carriedG = new THREE.Group();
+        carriedG.position.set(0, -0.34, -0.68);
+        carriedG.visible = false;
+        camera.add(carriedG);
+        /* segnale luminoso sul prossimo posto dove andare mentre prepari */
+        targetMarker = new THREE.Group();
+        targetMarker.visible = false;
+        scene.add(targetMarker);
+        targetRing = new THREE.Mesh(
+          new THREE.TorusGeometry(0.44, 0.035, 12, 44),
+          new THREE.MeshBasicMaterial({ color: 0xf0ad3c, transparent: true, opacity: 0.92, depthWrite: false })
+        );
+        targetRing.rotation.x = Math.PI / 2;
+        targetRing.position.y = 0.045;
+        targetMarker.add(targetRing);
+        targetSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: makeSpriteTex("✨"), transparent: true, depthWrite: false, depthTest: false
+        }));
+        targetSprite.scale.set(0.46, 0.46, 1);
+        targetSprite.position.y = 2.05;
+        targetSprite.renderOrder = 15;
+        targetMarker.add(targetSprite);
         applyTimeOfDay();
         resize3d();
         inited = true;
@@ -3351,6 +4162,7 @@
           updatePlayer(dt);
           updateMuse(dt, t);
           updateParticles(dt);
+          updateCook(dt, t);
           updateFlyingFood(dt);
           /* frigo che si apre piano */
           var target = fridgeOpen ? -1.85 : 0;
@@ -3410,7 +4222,7 @@
           greeted = true;
           museState.wave = 2.2;
           setTimeout(function () {
-            say3d("Ciao! Sei dentro casa mia, in 3D vero! Vieni, cammina pure in giro 🏠❤️", 4600);
+            say3d("Ciao! Sei dentro casa mia, in 3D vero! Sali le scale fino alla mansarda, oppure apri il frigo e prepararmi qualcosa 🏠❤️", 5600);
           }, 350);
         } else {
           museState.wave = 1.6;
@@ -3425,6 +4237,7 @@
         overlay.classList.remove("open");
         document.body.style.overflow = "";
         keys = {}; joy.x = 0; joy.y = 0;
+        cancelCook(true);
         foodMenu.classList.remove("open");
         bubble.classList.remove("show");
         openBtn.focus({ preventScroll: true });
