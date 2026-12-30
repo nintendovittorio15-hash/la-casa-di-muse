@@ -921,9 +921,8 @@
         border: 0; border-radius: 999px; font-weight: 800; padding: 10px 16px; min-height: 2.7rem; flex: none;
       }
       .pc-go { background: var(--mustard); color: #4a2f02; }
-      .pc-out { background: #14555a; color: #fff; }
-      .pc-bookmarks { display: flex; gap: 7px; padding: 0 10px 9px; background: #dde7ec; flex: none; overflow-x: auto; scrollbar-width: none; }
-      .pc-bookmarks::-webkit-scrollbar { display: none; }
+      .pc-out { background: #14555a; color: #fff; text-decoration: none; display: inline-flex; align-items: center; }
+      .pc-bookmarks { display: flex; gap: 7px; padding: 0 10px 9px; background: #dde7ec; flex: none; flex-wrap: wrap; }
       .pc-bookmarks button {
         border: 0; background: rgba(255,255,255,0.85); color: #14555a; border-radius: 999px;
         padding: 7px 13px; font-weight: 800; font-size: 0.86rem; white-space: nowrap; min-height: 2.3rem;
@@ -931,7 +930,35 @@
       .pc-screen { position: relative; flex: 1; min-height: 0; background: #fff; }
       .pc-screen iframe { width: 100%; height: 100%; border: 0; display: none; background: #fff; }
       .pc-screen.browsing iframe { display: block; }
-      .pc-screen.browsing .pc-home { display: none; }
+      .pc-screen.browsing .pc-home, .pc-screen.blocked .pc-home { display: none; }
+      /* sito che non vuole stare in una finestra: niente schermo bianco muto */
+      .pc-blocked {
+        display: none; height: 100%; overflow-y: auto; text-align: center;
+        padding: clamp(18px, 4vw, 42px);
+        background: radial-gradient(700px 380px at 85% -60px, #fbeed3, transparent 60%), linear-gradient(160deg, #e7f1ea, #cfe8fb);
+      }
+      .pc-screen.blocked .pc-blocked { display: block; }
+      .pc-blocked .pc-blocked-ico { font-size: clamp(2.4rem, 7vw, 3.6rem); line-height: 1; }
+      .pc-blocked h2 { font-family: "Baloo 2", sans-serif; font-size: clamp(1.5rem, 4.5vw, 2.2rem); margin: 6px 0 6px; color: #0e3a40; overflow-wrap: anywhere; }
+      .pc-blocked p { margin: 0 auto 18px; font-weight: 700; color: #3d6058; max-width: 540px; line-height: 1.55; }
+      .pc-blocked-row { display: flex; gap: 9px; flex-wrap: wrap; justify-content: center; max-width: 620px; margin: 0 auto; }
+      .pc-blocked-row a, .pc-blocked-row button {
+        border: 0; border-radius: 999px; font-weight: 800; padding: 13px 20px; min-height: 3.1rem;
+        text-decoration: none; display: inline-flex; align-items: center; font-size: 1rem;
+      }
+      .pc-blocked-open { background: var(--coral); color: #fff; }
+      .pc-blocked-search { background: var(--mustard); color: #4a2f02; }
+      .pc-blocked-try { background: rgba(255,255,255,0.9); color: #14555a; }
+      /* salvagente sempre visibile mentre navighi, anche sul telefono */
+      .pc-rescue {
+        position: absolute; right: 12px; bottom: 12px; z-index: 20; display: none;
+        background: #14555a; color: #fff; text-decoration: none; font-weight: 800;
+        border: 2px solid rgba(255,255,255,0.85); border-radius: 999px;
+        padding: 10px 16px; min-height: 2.7rem; align-items: center;
+        box-shadow: 0 10px 24px rgba(8,24,28,0.45); font-size: 0.92rem;
+      }
+      .pc-screen.browsing .pc-rescue { display: inline-flex; }
+      .pc-window .pc-rescue { cursor: pointer; }
       .pc-home {
         height: 100%; overflow-y: auto; padding: clamp(18px, 4vw, 42px);
         background: radial-gradient(700px 380px at 85% -60px, #fbeed3, transparent 60%), linear-gradient(160deg, #e7f1ea, #cfe8fb);
@@ -1035,7 +1062,8 @@
         .h3d-quest p { font-size: 0.86rem; }
         .h3d-step { font-size: 0.72rem; padding: 2px 7px; }
         .h3d-food-grid { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); }
-        .pc-titlebar span, .pc-out { display: none; }
+        .pc-titlebar span { display: none; }
+        .pc-addr { flex-basis: 150px; }
         .pc-window { height: 100%; }
         .h3d-invite { bottom: calc(158px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
         .tv-screenbox { aspect-ratio: 4 / 3.4; }
@@ -1056,7 +1084,7 @@
           Oppure premi <strong>«Entra in casa 3D»</strong>: tutto diventa tridimensionale come nella realtà
           e cammini dentro casa mia, faccia a faccia con me, e sali le scale fino al primo piano, come nella casa in 2D: camera delle stelle, studio col PC, biblioteca e terrazza! Lì, se vuoi darmi da mangiare, prendi tu
           gli ingredienti dal frigo, li metti nella ciotola, prepari tutto e me lo porti di persona.
-          Nel 3D il <strong>PC funziona davvero</strong>: ha il mouse e il browser <strong>MuseWeb</strong> per navigare sul web,
+          Nel 3D il <strong>PC funziona davvero</strong>: ha il mouse e il browser <strong>MuseWeb</strong> per navigare sul web vero, anche scrivendo <strong>google.com</strong> nella barra degli indirizzi,
           la <strong>TV</strong> fa il telegiornale con le notizie vere e una partita a <strong>Pong contro di me</strong>,
           e ogni tanto ti invito io: a mangiare insieme a tavola o a stare sul divano con me.
         </p>
@@ -1313,10 +1341,10 @@
             <button type="button" class="pc-navbtn" id="pcHome" aria-label="Pagina iniziale">⌂</button>
             <form class="pc-addr" id="pcAddrForm">
               <input id="pcAddr" type="text" inputmode="url" autocomplete="off" spellcheck="false"
-                placeholder="Scrivi un sito o cerca: es. wikipedia.org" aria-label="Indirizzo del sito o ricerca" />
+                placeholder="Scrivi qualsiasi sito o cerca: es. google.com" aria-label="Indirizzo del sito o ricerca" />
               <button type="submit" class="pc-go">Vai</button>
             </form>
-            <button type="button" class="pc-out" id="pcOut">Apri fuori ↗</button>
+            <a class="pc-out" id="pcOut" href="https://www.google.com/" target="_blank" rel="noopener">Apri fuori ↗</a>
           </div>
           <div class="pc-bookmarks" id="pcBookmarks" aria-label="Siti preferiti di Muse"></div>
           <div class="pc-screen" id="pcScreen">
@@ -1324,7 +1352,8 @@
               <div class="pc-logo" aria-hidden="true">🏄</div>
               <h2>MuseWeb</h2>
               <p>Ciao! Questo è il mio computer vero: muovi il <strong>mouse</strong>, clicca sulle app qui sotto,
-                cerca qualcosa o scrivi un indirizzo nella barra in alto e fai surf sul web con me.</p>
+                oppure scrivi <strong>qualsiasi indirizzo</strong> nella barra in alto — <strong>google.com</strong>,
+                youtube.com, wikipedia.org… — e fai surf sul web con me.</p>
               <form class="pc-search" id="pcSearchForm">
                 <input id="pcSearch" type="search" autocomplete="off" placeholder="Cerca sul web… es. perché il cielo è blu?" aria-label="Cerca sul web" />
                 <button type="submit">Cerca 🔎</button>
@@ -1332,8 +1361,21 @@
               <div class="pc-apps" id="pcApps"></div>
             </div>
             <iframe id="pcFrame" title="Pagina web aperta in MuseWeb"
-              sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation"
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen
               referrerpolicy="no-referrer"></iframe>
+            <div class="pc-blocked" id="pcBlocked">
+              <div class="pc-blocked-ico" aria-hidden="true">🪟</div>
+              <h2 id="pcBlockedTitle">Questo sito non vuole stare in una finestra</h2>
+              <p id="pcBlockedText"></p>
+              <div class="pc-blocked-row">
+                <a class="pc-blocked-open" id="pcBlockedOpen" href="https://www.google.com/" target="_blank" rel="noopener">Apri fuori ↗</a>
+                <button type="button" class="pc-blocked-search" id="pcBlockedSearch">🔎 Cercalo qui dentro</button>
+                <button type="button" class="pc-blocked-try" id="pcBlockedTry">Prova comunque dentro</button>
+              </div>
+            </div>
+            <a class="pc-rescue" id="pcRescue" href="https://www.google.com/" target="_blank" rel="noopener"
+              title="Se la pagina resta bianca, quel sito non vuole stare in una finestra: aprilo fuori">Schermo bianco? Apri fuori ↗</a>
           </div>
           <div class="pc-status">
             <span id="pcStatus">🖱️ Muovi il mouse e clicca: il PC è tuo!</span>
@@ -4414,56 +4456,167 @@
       /* ---------- PC funzionante: MuseWeb, mouse e web vero ----------
          Il monitor in 3D mostra MuseWeb e la freccia segue il tuo mouse;
          la finestra che si apre è un browser vero: barra degli indirizzi,
-         ricerca, app e siti veri dentro la casa. */
+         ricerca, app e siti veri dentro la casa.
+         Scrivi QUALSIASI indirizzo (google.com, youtube.com, …): tanti siti
+         famosi vietano di stare dentro una finestra altrui e resterebbero
+         bianchi, così MuseWeb li traduce nella loro versione "da finestra"
+         quando esiste (ricerca Google, video YouTube incorporati, …) e per
+         gli altri mostra una pagina onesta con «Apri fuori», mai il bianco. */
       var PC_APPS = [
+        ["🔎", "Google", "cerca sul web vero", "https://www.google.com/"],
+        ["▶️", "YouTube", "cerca e guarda i video qui", "https://www.youtube.com/results?search_query=video+divertenti"],
         ["📚", "Wikipedia", "l'enciclopedia libera", "https://it.wikipedia.org/wiki/Pagina_principale"],
-        ["🔎", "Cerca sul web", "motore di ricerca", "https://www.bing.com/"],
         ["🗺️", "Mappe", "tutto il mondo", "https://www.openstreetmap.org/export/embed.html?bbox=12.35%2C41.82%2C12.58%2C41.98&layer=mapnik"],
         ["🎬", "Archive.org", "film e libri gratis", "https://archive.org"],
         ["📖", "Open Library", "una biblioteca enorme", "https://openlibrary.org"],
-        ["🧳", "Wikivoyage", "guide di viaggio", "https://it.wikivoyage.org/wiki/Pagina_principale"],
-        ["📰", "Notizie ANSA", "ultime notizie", "https://www.ansa.it"]
+        ["🧳", "Wikivoyage", "guide di viaggio", "https://it.wikivoyage.org/wiki/Pagina_principale"]
       ];
+      /* siti che vietano di essere aperti dentro una finestra (schermo bianco) */
+      var PC_BLOCKED = ["instagram.com", "facebook.com", "messenger.com", "github.com",
+        "gitlab.com", "chatgpt.com", "tiktok.com", "x.com", "twitter.com", "netflix.com",
+        "twitch.tv", "spotify.com", "whatsapp.com", "discord.com", "reddit.com",
+        "linkedin.com", "snapchat.com", "telegram.org", "paypal.com", "canva.com",
+        "roblox.com", "accounts.google.com", "mail.google.com", "drive.google.com",
+        "docs.google.com", "outlook.live.com", "login.microsoftonline.com"];
       var pcFrame = document.getElementById("pcFrame");
       var pcScreenEl = document.getElementById("pcScreen");
       var pcAddr = document.getElementById("pcAddr");
       var pcStatus = document.getElementById("pcStatus");
       var pcCursor = document.getElementById("pcCursor");
       var pcWindowEl = document.getElementById("pcWindow");
-      var pcHistory = [], pcHistIdx = -1, pcCurrentUrl = "";
-      function pcNormalize(raw) {
-        var q = (raw || "").trim();
-        if (!q) return "";
-        if (/^(javascript|data|vbscript):/i.test(q)) q = q.replace(/^[a-z]+:/i, "");
-        if (/\s/.test(q) || q.indexOf(".") < 0) {
-          return "https://www.bing.com/search?q=" + encodeURIComponent(q);
-        }
-        if (!/^https?:\/\//i.test(q)) q = "https://" + q;
-        return q;
+      var pcOutEl = document.getElementById("pcOut");
+      var pcRescueEl = document.getElementById("pcRescue");
+      var pcBlockedOpenEl = document.getElementById("pcBlockedOpen");
+      var pcHistory = [], pcHistIdx = -1, pcCurrentUrl = "", pcNote = "", pcForced = false;
+      function pcSearchUrl(q) { return "https://www.bing.com/search?q=" + encodeURIComponent(q); }
+      function pcGoogleUrl(q) {
+        return "https://www.google.com/search?igu=1&hl=it" + (q ? "&q=" + encodeURIComponent(q) : "");
+      }
+      function pcHostIs(host, domain) {
+        return host === domain || host.slice(-(domain.length + 1)) === "." + domain;
       }
       function pcLabelFor(url) {
         try { return new URL(url).hostname.replace(/^www\./, ""); } catch (e) { return url; }
       }
-      function pcNavigate(url, label, push) {
-        if (!url) return;
-        pcCurrentUrl = url;
-        pcSiteLabel = label || pcLabelFor(url);
-        pcAddr.value = url;
-        pcScreenEl.classList.add("browsing");
-        pcStatus.textContent = "⏳ Sto aprendo " + pcSiteLabel + "…";
-        pcFrame.src = url;
+      /* da quello che scrivi tu all'indirizzo che può davvero stare nella finestra */
+      function pcResolve(raw) {
+        var q = (raw || "").trim();
+        if (!q) return null;
+        if (/^museweb:\/\//i.test(q)) return { home: true };
+        if (/^(javascript|data|vbscript|file|blob):/i.test(q)) q = q.replace(/^[a-z]+:/i, "").trim();
+        var bare = q.replace(/^https?:\/\//i, "");
+        if (!/^[^\s]+\.[a-z]{2,}([/?#]\S*)?$/i.test(bare)) {
+          return { original: pcSearchUrl(q), frame: pcSearchUrl(q), label: "Ricerca: " + q, display: q };
+        }
+        var url = /^https?:\/\//i.test(q) ? q.replace(/^http:\/\//i, "https://") : "https://" + q;
+        var u;
+        try { u = new URL(url); } catch (e) {
+          return { original: pcSearchUrl(q), frame: pcSearchUrl(q), label: "Ricerca: " + q, display: q };
+        }
+        var host = u.hostname.toLowerCase(), path = u.pathname || "/", original = u.href;
+        var i, m, id, sq;
+        /* YouTube: i video si guardano qui dentro, incorporati */
+        if (host === "youtu.be" || pcHostIs(host, "youtube.com") || pcHostIs(host, "youtube-nocookie.com")) {
+          id = host === "youtu.be" ? path.slice(1).split("/")[0] : (u.searchParams.get("v") || "");
+          m = path.match(/^\/(shorts|live|embed|v)\/([\w-]{6,})/);
+          if (!id && m) id = m[2];
+          if (id) return { original: original, label: "YouTube ▶️", display: original,
+            frame: "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?rel=0",
+            note: "▶️ Ecco il video dentro MuseWeb: premi play! «Apri fuori ↗» lo apre su YouTube vero." };
+          sq = u.searchParams.get("search_query") || "video divertenti";
+          return { original: original, label: "YouTube ▶️", display: original,
+            frame: "https://www.bing.com/videos/search?q=" + encodeURIComponent(sq),
+            note: "▶️ YouTube non si lascia mettere in finestra: ti cerco i video qui dentro, cliccali e guardali! Oppure «Apri fuori ↗» per YouTube vero. Incolla il link di un video e lo guardi qui." };
+        }
+        /* Google: la sua ricerca in versione "da finestra" funziona davvero */
+        if (/^(www\.)?google\.[a-z.]+$/.test(host)) {
+          if (path === "/" || path === "/webhp" || path.indexOf("/search") === 0) {
+            return { original: original, label: "Google", display: original,
+              frame: pcGoogleUrl(u.searchParams.get("q") || ""),
+              note: "🔎 Ecco Google dentro MuseWeb, cerca pure! Se un risultato resta bianco, premi «Schermo bianco? Apri fuori ↗» in basso a destra." };
+          }
+          return { original: original, frame: original, blocked: true, label: pcLabelFor(original), display: original };
+        }
+        /* altri motori di ricerca: la loro home resta bianca, la ricerca no */
+        if (pcHostIs(host, "bing.com")) {
+          sq = u.searchParams.get("q");
+          if (sq && /^\/(search|videos\/search|images\/search|news\/search)/.test(path)) {
+            return { original: original, frame: original, label: "Ricerca: " + sq, display: original };
+          }
+          return { original: original, label: "Cerca sul web", display: original, frame: pcSearchUrl("web"),
+            note: "🔎 Cerca pure qui dentro! Se un risultato resta bianco, premi «Schermo bianco? Apri fuori ↗» in basso a destra." };
+        }
+        if (pcHostIs(host, "duckduckgo.com") || pcHostIs(host, "ecosia.org") ||
+            pcHostIs(host, "startpage.com") || pcHostIs(host, "qwant.com") ||
+            pcHostIs(host, "search.brave.com") || pcHostIs(host, "search.yahoo.com")) {
+          sq = u.searchParams.get("q") || u.searchParams.get("query") || u.searchParams.get("p") || "";
+          return { original: original, label: sq ? "Ricerca: " + sq : "Cerca sul web", display: original,
+            frame: sq ? pcSearchUrl(sq) : pcGoogleUrl(""),
+            note: "🔎 Quel motore non si lascia mettere in finestra: ti faccio cercare qui dentro, stesso risultato!" };
+        }
+        /* OpenStreetMap: la mappa incorporata si lascia guardare e spostare */
+        if (pcHostIs(host, "openstreetmap.org") && path.indexOf("/export/embed") !== 0) {
+          return { original: original, label: "Mappe 🗺️", display: original,
+            frame: "https://www.openstreetmap.org/export/embed.html?bbox=12.35%2C41.82%2C12.58%2C41.98&layer=mapnik",
+            note: "🗺️ Ecco la mappa dentro MuseWeb: trascinala e zoomala col mouse!" };
+        }
+        /* siti che vietano la finestra: pagina onesta invece dello schermo bianco */
+        for (i = 0; i < PC_BLOCKED.length; i++) {
+          if (pcHostIs(host, PC_BLOCKED[i])) {
+            return { original: original, frame: original, blocked: true, label: pcLabelFor(original), display: original };
+          }
+        }
+        if (/(^|\.)(amazon|ebay|pinterest)\.[a-z.]+$/.test(host)) {
+          return { original: original, frame: original, blocked: true, label: pcLabelFor(original), display: original };
+        }
+        return { original: original, frame: original, label: pcLabelFor(original), display: original };
+      }
+      function pcNavigate(raw, label, push, force) {
+        var r = pcResolve(raw);
+        if (!r) return;
+        if (r.home) { pcGoHome(); return; }
+        pcCurrentUrl = r.original;
+        pcNote = r.note || "";
+        pcForced = !!force;
+        pcSiteLabel = label || r.label || pcLabelFor(r.original);
+        pcAddr.value = r.display || r.original;
+        pcOutEl.href = r.original;
+        pcRescueEl.href = r.original;
+        pcBlockedOpenEl.href = r.original;
+        pcBlockedOpenEl.textContent = "Apri " + pcSiteLabel + " fuori ↗";
         if (push !== false) {
           pcHistory = pcHistory.slice(0, pcHistIdx + 1);
-          pcHistory.push({ url: url, label: pcSiteLabel });
+          pcHistory.push({ url: r.original, label: pcSiteLabel });
           pcHistIdx = pcHistory.length - 1;
+        }
+        if (r.blocked && !force) {
+          pcScreenEl.classList.remove("browsing");
+          pcScreenEl.classList.add("blocked");
+          pcFrame.src = "about:blank";
+          document.getElementById("pcBlockedTitle").textContent =
+            pcSiteLabel + " non vuole stare in una finestra 🪟";
+          document.getElementById("pcBlockedText").textContent =
+            "Non è MuseWeb rotto: " + pcSiteLabel + " vieta agli altri siti di aprirlo dentro " +
+            "una finestra, e resterebbe tutto bianco. Aprilo fuori in una scheda vera, " +
+            "cercalo qui dentro con me, oppure prova comunque.";
+          pcStatus.textContent = "🪟 " + pcSiteLabel + " si apre solo fuori: premi il pulsante rosso!";
+          say3d(pcSiteLabel + " non vuole stare nella mia finestra 🪟 Aprilo fuori col pulsante rosso, o cercalo qui dentro con me!", 5200);
+        } else {
+          pcScreenEl.classList.remove("blocked");
+          pcScreenEl.classList.add("browsing");
+          pcStatus.textContent = "⏳ Sto aprendo " + pcSiteLabel + "…";
+          pcFrame.src = r.frame;
         }
         pcNavButtons(); drawPc();
       }
       function pcGoHome() {
-        pcCurrentUrl = ""; pcSiteLabel = "MuseWeb";
+        pcCurrentUrl = ""; pcNote = ""; pcForced = false; pcSiteLabel = "MuseWeb";
         pcAddr.value = "museweb://casa";
+        pcOutEl.href = "https://www.google.com/";
         pcScreenEl.classList.remove("browsing");
-        pcStatus.textContent = "🖱️ Muovi il mouse e clicca: il PC è tuo!";
+        pcScreenEl.classList.remove("blocked");
+        pcFrame.src = "about:blank";
+        pcStatus.textContent = "🖱️ Muovi il mouse e clicca, o scrivi google.com nella barra: il PC è tuo!";
         drawPc();
       }
       function pcNavButtons() {
@@ -4491,13 +4644,19 @@
       })();
       document.getElementById("pcAddrForm").addEventListener("submit", function (e) {
         e.preventDefault();
-        var url = pcNormalize(pcAddr.value);
-        if (url) { pcNavigate(url); beep3d(700, 1050, 0.1); }
+        if (pcAddr.value.trim()) { pcNavigate(pcAddr.value); beep3d(700, 1050, 0.1); }
+        pcAddr.blur();
       });
       document.getElementById("pcSearchForm").addEventListener("submit", function (e) {
         e.preventDefault();
         var q = document.getElementById("pcSearch").value.trim();
-        if (q) pcNavigate("https://www.bing.com/search?q=" + encodeURIComponent(q), "Ricerca: " + q);
+        if (q) pcNavigate(q);
+      });
+      document.getElementById("pcBlockedSearch").addEventListener("click", function () {
+        if (pcCurrentUrl) pcNavigate(pcLabelFor(pcCurrentUrl) + " sito ufficiale");
+      });
+      document.getElementById("pcBlockedTry").addEventListener("click", function () {
+        if (pcCurrentUrl) pcNavigate(pcCurrentUrl, pcSiteLabel, false, true);
       });
       document.getElementById("pcBack").addEventListener("click", function () {
         if (pcHistIdx > 0) { pcHistIdx--; var h = pcHistory[pcHistIdx]; pcNavigate(h.url, h.label, false); }
@@ -4506,15 +4665,13 @@
         if (pcHistIdx < pcHistory.length - 1) { pcHistIdx++; var h = pcHistory[pcHistIdx]; pcNavigate(h.url, h.label, false); }
       });
       document.getElementById("pcReload").addEventListener("click", function () {
-        if (pcCurrentUrl) pcNavigate(pcCurrentUrl, pcSiteLabel, false); else pcGoHome();
+        if (pcCurrentUrl) pcNavigate(pcCurrentUrl, pcSiteLabel, false, pcForced); else pcGoHome();
       });
       document.getElementById("pcHome").addEventListener("click", pcGoHome);
-      document.getElementById("pcOut").addEventListener("click", function () {
-        if (pcCurrentUrl) window.open(pcCurrentUrl, "_blank", "noopener");
-      });
       pcFrame.addEventListener("load", function () {
-        if (pcCurrentUrl) {
-          pcStatus.textContent = "✅ " + pcSiteLabel + " è aperto! Se vedi tutto bianco, quel sito non vuole stare in una finestra: premi «Apri fuori ↗».";
+        if (pcCurrentUrl && pcScreenEl.classList.contains("browsing")) {
+          pcStatus.textContent = pcNote ||
+            "✅ " + pcSiteLabel + " è aperto! Se resta tutto bianco, quel sito non vuole stare in una finestra: premi «Schermo bianco? Apri fuori ↗» in basso a destra.";
         }
       });
       /* il mouse vero: la freccia segue la mano e il mouse sul tavolo si muove con te */
