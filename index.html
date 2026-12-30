@@ -2786,19 +2786,23 @@
         if (tvTexture) tvTexture.needsUpdate = true;
       }
 
-      /* ---------- Muse in 3D, rosso e peloso ---------- */
+      /* ---------- Muse in 3D: come nell'avatar della chat ----------
+         Corpo unico, rosso e peloso, senza testa separata: niente orecchie,
+         musetto, naso, pancia chiara o codina. Solo la faccina crema ovale
+         con occhietti neri a puntino, guance rosa e cappellino di Natale. */
       function buildMuse() {
         var furTex = canvasTexture(256, 256, function (g, w, h) {
-          g.fillStyle = "#cf4430"; g.fillRect(0, 0, w, h);
-          for (var i = 0; i < 2600; i++) {
-            g.strokeStyle = Math.random() > 0.5 ? "rgba(240,110,80,0.5)" : "rgba(160,42,28,0.5)";
+          g.fillStyle = "#c92418"; g.fillRect(0, 0, w, h);
+          for (var i = 0; i < 3400; i++) {
+            g.strokeStyle = Math.random() > 0.5 ? "rgba(236,84,58,0.55)" : "rgba(150,18,10,0.55)";
             var x = Math.random() * w, y = Math.random() * h;
-            g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - 0.5) * 5, y + 4 + Math.random() * 6); g.stroke();
+            g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - 0.5) * 4, y + 5 + Math.random() * 7); g.stroke();
           }
         });
         furTex.wrapS = furTex.wrapT = THREE.RepeatWrapping;
+        furTex.repeat.set(3, 2);
         var fur = new THREE.MeshStandardMaterial({ map: furTex, roughness: 1 });
-        var furPlain = mat(0xd94a35, 1), cream = mat(0xfff1d8, 0.95), dark = mat(0x2b1a16, 0.6);
+        var cream = mat(0xfff0d4, 0.95), dark = mat(0x1c1210, 0.45);
 
         muse = new THREE.Group();
         muse.position.set(0.8, 0, -1.6);
@@ -2806,53 +2810,54 @@
         var body = new THREE.Group(); muse.add(body);
         museParts.body = body;
 
-        ball(body, 0.43, 0, 0.72, 0, fur, 1, 1.12, 0.92);              /* pancione peloso */
-        ball(body, 0.31, 0, 0.66, 0.2, cream, 0.88, 1.05, 0.62);        /* pancia chiara */
-        ball(body, 0.17, 0, 0.55, -0.42, furPlain);                     /* codina */
+        /* un solo corpo a pera: largo sotto, si stringe verso l'alto */
+        var profile = [
+          [0.001, 0.24], [0.28, 0.26], [0.41, 0.38], [0.47, 0.62], [0.48, 0.88],
+          [0.44, 1.12], [0.39, 1.34], [0.31, 1.5], [0.19, 1.6], [0.001, 1.64]
+        ].map(function (p) { return new THREE.Vector2(p[0], p[1]); });
+        var torso = new THREE.Mesh(new THREE.LatheGeometry(profile, 40), fur);
+        torso.scale.set(1, 1, 0.88);
+        torso.castShadow = true; torso.receiveShadow = true;
+        body.add(torso);
 
-        var head = new THREE.Group(); head.position.set(0, 1.34, 0); body.add(head);
-        museParts.head = head;
-        ball(head, 0.35, 0, 0, 0, fur, 1, 0.96, 0.95);
-        ball(head, 0.19, 0, -0.11, 0.24, cream, 1.15, 0.78, 0.8);       /* musetto */
-        ball(head, 0.065, 0, -0.045, 0.4, mat(0x8e2f22, 0.45), 1.25, 0.8, 0.8); /* naso */
-        var mouth = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.016, 8, 20, Math.PI), dark);
-        mouth.position.set(0, -0.14, 0.385); mouth.rotation.z = Math.PI; mouth.rotation.x = -0.25;
-        head.add(mouth);
+        /* la faccina: ovale crema incassata nella parte alta del corpo */
+        var face = new THREE.Group(); face.position.set(0, 1.24, 0); body.add(face);
+        museParts.head = face;
+        ball(face, 0.3, 0, 0, 0.27, cream, 1.02, 0.74, 0.36);
+        var mouth = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.008, 8, 20, Math.PI), dark);
+        mouth.position.set(0, -0.045, 0.378); mouth.rotation.z = Math.PI;
+        face.add(mouth);
         museParts.mouth = mouth;
-        ball(head, 0.075, -0.17, -0.08, 0.27, mat(0xff9d8a, 1), 1, 0.72, 0.5); /* guance */
-        ball(head, 0.075, 0.17, -0.08, 0.27, mat(0xff9d8a, 1), 1, 0.72, 0.5);
+        ball(face, 0.062, -0.2, -0.075, 0.345, mat(0xff9d8f, 1), 1.15, 0.8, 0.35); /* guance rosa */
+        ball(face, 0.062, 0.2, -0.075, 0.345, mat(0xff9d8f, 1), 1.15, 0.8, 0.35);
         museParts.eyes = [];
-        [-0.135, 0.135].forEach(function (x) {
-          var eye = new THREE.Group(); eye.position.set(x, 0.09, 0.3); head.add(eye);
-          ball(eye, 0.072, 0, 0, 0, mat(0xffffff, 0.35), 1, 1.18, 0.55);
-          ball(eye, 0.037, 0, 0.008, 0.035, dark, 1, 1.15, 0.5);
-          ball(eye, 0.013, 0.014, 0.03, 0.058, mat(0xffffff, 0.2), 1, 1, 0.5);
+        [-0.155, 0.155].forEach(function (x) {                            /* occhietti neri a puntino */
+          var eye = new THREE.Group(); eye.position.set(x, 0.03, 0.368); face.add(eye);
+          ball(eye, 0.037, 0, 0, 0, dark, 1, 1.08, 0.55);
+          ball(eye, 0.011, 0.013, 0.015, 0.018, mat(0xffffff, 0.2), 1, 1, 0.5);
           museParts.eyes.push(eye);
         });
-        [-1, 1].forEach(function (s) {                                   /* orecchie */
-          var ear = ball(head, 0.13, s * 0.3, 0.26, -0.02, furPlain, 1, 1.15, 0.55);
-          ear.rotation.z = s * -0.35;
-          ball(head, 0.07, s * 0.315, 0.27, 0.035, mat(0xffb3a0, 1), 1, 1.15, 0.4);
-        });
-        /* cappellino di Natale */
-        var hat = new THREE.Group(); hat.position.set(0.05, 0.3, 0); hat.rotation.z = -0.22; head.add(hat);
-        var trim = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.075, 12, 32), mat(0xffffff, 1));
-        trim.rotation.x = Math.PI / 2; trim.castShadow = true; hat.add(trim);
-        var cone = new THREE.Mesh(new THREE.ConeGeometry(0.27, 0.58, 28), mat(0xc73a28, 0.95));
-        cone.position.set(0.1, 0.3, 0); cone.rotation.z = -0.42; cone.castShadow = true; hat.add(cone);
-        ball(hat, 0.095, 0.34, 0.52, 0, mat(0xffffff, 1));
 
+        /* cappellino di Natale, appoggiato in cima al corpo */
+        var hat = new THREE.Group(); hat.position.set(0.04, 1.6, 0); hat.rotation.z = -0.14; body.add(hat);
+        var trim = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.072, 12, 36), mat(0xffffff, 1));
+        trim.rotation.x = Math.PI / 2; trim.scale.set(1, 0.9, 1); trim.castShadow = true; hat.add(trim);
+        var cone = new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.54, 28), mat(0xc1271b, 0.95));
+        cone.position.set(0.09, 0.27, 0); cone.rotation.z = -0.45; cone.castShadow = true; hat.add(cone);
+        ball(hat, 0.09, 0.32, 0.47, 0, mat(0xffffff, 1));
+
+        /* braccine e gambette corte, tutte di pelliccia rossa */
         function limb(x, y, len, r, foot) {
           var pivot = new THREE.Group(); pivot.position.set(x, y, 0); body.add(pivot);
-          var seg = cyl(pivot, r * 0.82, r, len, 0, -len / 2, 0, fur, 16);
-          ball(pivot, r * 1.12, 0, -len, foot ? 0.05 : 0, foot ? mat(0x8e2f22, 0.9) : cream, 1, foot ? 0.62 : 1, foot ? 1.45 : 1);
+          cyl(pivot, r * 0.9, r, len, 0, -len / 2, 0, fur, 18);
+          ball(pivot, r * 1.05, 0, -len, foot ? 0.04 : 0, fur, 1, foot ? 0.62 : 1, foot ? 1.3 : 1);
           return pivot;
         }
-        museParts.armL = limb(-0.44, 0.98, 0.46, 0.105, false);
-        museParts.armR = limb(0.44, 0.98, 0.46, 0.105, false);
-        museParts.armL.rotation.z = 0.28; museParts.armR.rotation.z = -0.28;
-        museParts.legL = limb(-0.19, 0.42, 0.36, 0.125, true);
-        museParts.legR = limb(0.19, 0.42, 0.36, 0.125, true);
+        museParts.armL = limb(-0.44, 1.02, 0.5, 0.125, false);
+        museParts.armR = limb(0.44, 1.02, 0.5, 0.125, false);
+        museParts.armL.rotation.z = 0.26; museParts.armR.rotation.z = -0.26;
+        museParts.legL = limb(-0.19, 0.4, 0.32, 0.14, true);
+        museParts.legR = limb(0.19, 0.4, 0.32, 0.14, true);
 
         markInteract(muse, "muse");
         museState = {
@@ -2887,7 +2892,7 @@
         if (st.eat > 0) {
           st.eat -= dt;
           st.yaw = angleLerp(st.yaw, Math.atan2(dxP, dzP), dt * 6);
-          museParts.head.rotation.x = Math.abs(Math.sin(t * 9)) * 0.34;
+          museParts.head.rotation.x = Math.abs(Math.sin(t * 9)) * 0.16;
           museParts.armL.rotation.x = -1.9 + Math.sin(t * 9) * 0.25;
           museParts.armR.rotation.x = -1.9 - Math.sin(t * 9) * 0.25;
           museParts.body.position.y = Math.abs(Math.sin(t * 9)) * 0.035;
@@ -2904,13 +2909,13 @@
             ]));
             beep3d(660, 990, 0.16);
           }
-          museParts.head.rotation.x = -0.08;
+          museParts.head.rotation.x = -0.04;
         } else {
           if (distP > 2.5) st.nearPlayer = false;
-          museParts.head.rotation.x = Math.sin(t * 0.7) * 0.05;
+          museParts.head.rotation.x = Math.sin(t * 0.7) * 0.025;
           if (st.pause > 0) {
             st.pause -= dt;
-            museParts.head.rotation.y = Math.sin(t * 0.55) * 0.45;
+            museParts.head.rotation.y = Math.sin(t * 0.55) * 0.16;
           } else {
             museParts.head.rotation.y *= 0.9;
             var wp = st.waypoints[st.wpIndex];
@@ -2948,7 +2953,7 @@
             museParts.armR.rotation.x = 0;
             museParts.armL.rotation.x += ((moving ? -swing * 0.8 : 0) - museParts.armL.rotation.x) * Math.min(dt * 12, 1);
           } else {
-            museParts.armR.rotation.z += (-0.28 - museParts.armR.rotation.z) * Math.min(dt * 8, 1);
+            museParts.armR.rotation.z += (-0.26 - museParts.armR.rotation.z) * Math.min(dt * 8, 1);
             museParts.armL.rotation.x += ((moving ? -swing * 0.8 : Math.sin(t * 1.6) * 0.07) - museParts.armL.rotation.x) * Math.min(dt * 12, 1);
             museParts.armR.rotation.x += ((moving ? swing * 0.8 : -Math.sin(t * 1.6) * 0.07) - museParts.armR.rotation.x) * Math.min(dt * 12, 1);
           }
@@ -2962,12 +2967,12 @@
           var k = Math.sin(Math.max(st.stretch, 0) / 1.1 * Math.PI);
           museParts.body.scale.set(1 - k * 0.05, 1 + k * 0.08, 1);
           if (st.wave <= 0 && st.eat <= 0) {
-            museParts.armL.rotation.z = 0.28 + k * 2.1;
-            museParts.armR.rotation.z = -0.28 - k * 2.1;
+            museParts.armL.rotation.z = 0.26 + k * 2.1;
+            museParts.armR.rotation.z = -0.26 - k * 2.1;
           }
         } else {
           museParts.body.scale.set(1, 1, 1);
-          museParts.armL.rotation.z += (0.28 - museParts.armL.rotation.z) * Math.min(dt * 8, 1);
+          museParts.armL.rotation.z += (0.26 - museParts.armL.rotation.z) * Math.min(dt * 8, 1);
         }
         st.blink -= dt;
         var eyeScale = st.blink < 0.12 && st.blink > 0 ? 0.12 : 1;
@@ -3044,8 +3049,8 @@
         flyingFood.t += dt / 0.95;
         var t = Math.min(flyingFood.t, 1);
         var mouth = new THREE.Vector3(
-          muse.position.x + Math.sin(museState.yaw) * 0.36, 1.26,
-          muse.position.z + Math.cos(museState.yaw) * 0.36
+          muse.position.x + Math.sin(museState.yaw) * 0.42, 1.18,
+          muse.position.z + Math.cos(museState.yaw) * 0.42
         );
         flyingFood.g.position.lerpVectors(flyingFood.from, mouth, t);
         flyingFood.g.position.y += Math.sin(t * Math.PI) * 0.55;
