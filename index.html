@@ -876,7 +876,7 @@
       }
       .h3d-guide.show { display: block; }
 
-      /* ---------- PC funzionante: MuseWeb con mouse vero ---------- */
+      /* ---------- PC funzionante: MuseWeb Incognito permanente, con mouse vero ---------- */
       .h3d-pc, .h3d-tvpanel {
         position: absolute; inset: 0; z-index: 12; display: none;
         align-items: center; justify-content: center;
@@ -886,45 +886,49 @@
       .h3d-pc.open, .h3d-tvpanel.open { display: flex; }
       .pc-window {
         position: relative; width: min(1060px, 100%); height: min(760px, 100%);
-        background: #eef3f6; border-radius: 20px; overflow: hidden;
-        box-shadow: 0 30px 70px rgba(0,0,0,0.55), inset 0 0 0 3px #26343a;
-        display: flex; flex-direction: column; color: #173f3a;
+        background: #202124; border-radius: 20px; overflow: hidden;
+        box-shadow: 0 30px 70px rgba(0,0,0,0.65), inset 0 0 0 3px #111214;
+        display: flex; flex-direction: column; color: #e8eaed;
         cursor: none;
       }
       .pc-window a, .pc-window button, .pc-window input { cursor: none; }
       .pc-titlebar {
         display: flex; align-items: center; gap: 10px; padding: 9px 12px;
-        background: linear-gradient(90deg, #14555a, #1d7a72); color: #fff; flex: none;
+        background: linear-gradient(90deg, #202124, #303134); color: #fff; flex: none;
       }
       .pc-dots { display: flex; gap: 6px; flex: none; }
       .pc-dots i { width: 13px; height: 13px; border-radius: 50%; display: block; }
       .pc-dots i:nth-child(1) { background: #ff5f57; } .pc-dots i:nth-child(2) { background: #febc2e; } .pc-dots i:nth-child(3) { background: #28c840; }
-      .pc-titlebar strong { font-family: "Baloo 2", sans-serif; font-size: 1.12rem; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .pc-titlebar span { font-size: 0.8rem; font-weight: 700; opacity: 0.85; }
+      .pc-titlebar strong { font-family: "Baloo 2", sans-serif; font-size: 1.12rem; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .pc-private-lock {
+        flex: none; border: 2px solid rgba(255,255,255,0.28); border-radius: 999px;
+        background: rgba(255,255,255,0.1); color: #e8eaed;
+        padding: 6px 11px; font-size: 0.8rem; font-weight: 800; white-space: nowrap;
+      }
       .pc-close, .tv-close {
         border: 0; border-radius: 999px; font-weight: 800; flex: none;
         background: var(--coral); color: #fff; padding: 9px 15px; min-height: 2.6rem;
       }
-      .pc-toolbar { display: flex; gap: 7px; align-items: center; padding: 9px 10px; background: #dde7ec; flex: none; flex-wrap: wrap; }
+      .pc-toolbar { display: flex; gap: 7px; align-items: center; padding: 9px 10px; background: #35363a; flex: none; flex-wrap: wrap; }
       .pc-navbtn {
-        border: 0; background: #fff; color: #14555a; border-radius: 50%;
+        border: 0; background: #4a4d51; color: #fff; border-radius: 50%;
         width: 40px; height: 40px; min-height: 40px; font-weight: 800; font-size: 1.05rem;
-        display: grid; place-items: center; box-shadow: 0 2px 6px rgba(23,63,58,0.18); flex: none; padding: 0;
+        display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,0.35); flex: none; padding: 0;
       }
       .pc-navbtn:disabled { opacity: 0.35; }
       .pc-addr { flex: 1 1 220px; display: flex; gap: 7px; min-width: 0; }
       .pc-addr input {
-        flex: 1; min-width: 0; border: 2px solid #b9cdd6; border-radius: 999px;
-        padding: 10px 16px; min-height: 2.7rem; font-weight: 700; color: #173f3a; background: #fff;
+        flex: 1; min-width: 0; border: 2px solid #5f6368; border-radius: 999px;
+        padding: 10px 16px; min-height: 2.7rem; font-weight: 700; color: #e8eaed; background: #202124;
       }
-      .pc-go, .pc-out {
+      .pc-addr input::placeholder { color: #9aa0a6; }
+      .pc-go {
         border: 0; border-radius: 999px; font-weight: 800; padding: 10px 16px; min-height: 2.7rem; flex: none;
+        background: var(--mustard); color: #4a2f02;
       }
-      .pc-go { background: var(--mustard); color: #4a2f02; }
-      .pc-out { background: #14555a; color: #fff; text-decoration: none; display: inline-flex; align-items: center; }
-      .pc-bookmarks { display: flex; gap: 7px; padding: 0 10px 9px; background: #dde7ec; flex: none; flex-wrap: wrap; }
+      .pc-bookmarks { display: flex; gap: 7px; padding: 0 10px 9px; background: #35363a; flex: none; flex-wrap: wrap; }
       .pc-bookmarks button {
-        border: 0; background: rgba(255,255,255,0.85); color: #14555a; border-radius: 999px;
+        border: 0; background: #4a4d51; color: #e8eaed; border-radius: 999px;
         padding: 7px 13px; font-weight: 800; font-size: 0.86rem; white-space: nowrap; min-height: 2.3rem;
       }
       .pc-screen { position: relative; flex: 1; min-height: 0; background: #fff; }
@@ -935,56 +939,47 @@
       .pc-blocked {
         display: none; height: 100%; overflow-y: auto; text-align: center;
         padding: clamp(18px, 4vw, 42px);
-        background: radial-gradient(700px 380px at 85% -60px, #fbeed3, transparent 60%), linear-gradient(160deg, #e7f1ea, #cfe8fb);
+        background: radial-gradient(700px 380px at 85% -60px, rgba(240,173,60,0.18), transparent 60%), linear-gradient(160deg, #202124, #303134);
       }
       .pc-screen.blocked .pc-blocked { display: block; }
       .pc-blocked .pc-blocked-ico { font-size: clamp(2.4rem, 7vw, 3.6rem); line-height: 1; }
-      .pc-blocked h2 { font-family: "Baloo 2", sans-serif; font-size: clamp(1.5rem, 4.5vw, 2.2rem); margin: 6px 0 6px; color: #0e3a40; overflow-wrap: anywhere; }
-      .pc-blocked p { margin: 0 auto 18px; font-weight: 700; color: #3d6058; max-width: 540px; line-height: 1.55; }
+      .pc-blocked h2 { font-family: "Baloo 2", sans-serif; font-size: clamp(1.5rem, 4.5vw, 2.2rem); margin: 6px 0 6px; color: #fff; overflow-wrap: anywhere; }
+      .pc-blocked p { margin: 0 auto 18px; font-weight: 700; color: #bdc1c6; max-width: 540px; line-height: 1.55; }
       .pc-blocked-row { display: flex; gap: 9px; flex-wrap: wrap; justify-content: center; max-width: 620px; margin: 0 auto; }
-      .pc-blocked-row a, .pc-blocked-row button {
+      .pc-blocked-row button {
         border: 0; border-radius: 999px; font-weight: 800; padding: 13px 20px; min-height: 3.1rem;
-        text-decoration: none; display: inline-flex; align-items: center; font-size: 1rem;
+        display: inline-flex; align-items: center; font-size: 1rem;
       }
-      .pc-blocked-open { background: var(--coral); color: #fff; }
       .pc-blocked-search { background: var(--mustard); color: #4a2f02; }
-      .pc-blocked-try { background: rgba(255,255,255,0.9); color: #14555a; }
-      /* salvagente sempre visibile mentre navighi, anche sul telefono */
-      .pc-rescue {
-        position: absolute; right: 12px; bottom: 12px; z-index: 20; display: none;
-        background: #14555a; color: #fff; text-decoration: none; font-weight: 800;
-        border: 2px solid rgba(255,255,255,0.85); border-radius: 999px;
-        padding: 10px 16px; min-height: 2.7rem; align-items: center;
-        box-shadow: 0 10px 24px rgba(8,24,28,0.45); font-size: 0.92rem;
-      }
-      .pc-screen.browsing .pc-rescue { display: inline-flex; }
-      .pc-window .pc-rescue { cursor: pointer; }
+      .pc-blocked-try { background: #4a4d51; color: #e8eaed; }
       .pc-home {
         height: 100%; overflow-y: auto; padding: clamp(18px, 4vw, 42px);
-        background: radial-gradient(700px 380px at 85% -60px, #fbeed3, transparent 60%), linear-gradient(160deg, #e7f1ea, #cfe8fb);
+        background: radial-gradient(700px 380px at 85% -60px, rgba(240,173,60,0.18), transparent 60%), linear-gradient(160deg, #202124, #303134);
         text-align: center;
       }
       .pc-home .pc-logo { font-size: clamp(2.4rem, 7vw, 3.6rem); line-height: 1; }
-      .pc-home h2 { font-family: "Baloo 2", sans-serif; font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 4px 0 4px; color: #0e3a40; }
-      .pc-home p { margin: 0 auto 18px; font-weight: 700; color: #3d6058; max-width: 520px; line-height: 1.5; }
+      .pc-home h2 { font-family: "Baloo 2", sans-serif; font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 4px 0 4px; color: #fff; }
+      .pc-home p { margin: 0 auto 18px; font-weight: 700; color: #bdc1c6; max-width: 560px; line-height: 1.5; }
+      .pc-home p strong { color: #fff; }
       .pc-search { display: flex; gap: 8px; max-width: 620px; margin: 0 auto 24px; }
       .pc-search input {
-        flex: 1; min-width: 0; border: 3px solid #14555a; border-radius: 999px;
-        padding: 13px 20px; min-height: 3.3rem; font-weight: 700; font-size: 1.02rem; color: #173f3a; background: #fff;
+        flex: 1; min-width: 0; border: 3px solid #5f6368; border-radius: 999px;
+        padding: 13px 20px; min-height: 3.3rem; font-weight: 700; font-size: 1.02rem; color: #e8eaed; background: #202124;
       }
+      .pc-search input::placeholder { color: #9aa0a6; }
       .pc-search button { border: 0; border-radius: 999px; background: var(--coral); color: #fff; font-weight: 800; padding: 13px 22px; min-height: 3.3rem; }
       .pc-apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 12px; max-width: 760px; margin: 0 auto; }
       .pc-app {
-        border: 0; background: rgba(255,253,246,0.95); border-radius: 20px; padding: 16px 8px 13px;
-        display: grid; place-items: center; gap: 5px; font-weight: 800; color: #14555a;
-        box-shadow: 0 8px 20px rgba(20,63,58,0.16); transition: transform 0.15s;
+        border: 0; background: #35363a; border-radius: 20px; padding: 16px 8px 13px;
+        display: grid; place-items: center; gap: 5px; font-weight: 800; color: #e8eaed;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.35); transition: transform 0.15s;
       }
       .pc-app:hover { transform: translateY(-3px) rotate(-1deg); }
       .pc-app .pc-app-ico { font-size: 2rem; line-height: 1.1; }
-      .pc-app small { font-weight: 700; color: #7d968d; font-size: 0.74rem; }
+      .pc-app small { font-weight: 700; color: #9aa0a6; font-size: 0.74rem; }
       .pc-status {
         flex: none; display: flex; gap: 10px; align-items: center; justify-content: space-between;
-        padding: 8px 14px; background: #26343a; color: #d9f4e6; font-weight: 700; font-size: 0.86rem;
+        padding: 8px 14px; background: #111214; color: #d9f4e6; font-weight: 700; font-size: 0.86rem;
       }
       .pc-status .pc-clock { font-variant-numeric: tabular-nums; flex: none; }
       .pc-cursor {
@@ -1062,7 +1057,12 @@
         .h3d-quest p { font-size: 0.86rem; }
         .h3d-step { font-size: 0.72rem; padding: 2px 7px; }
         .h3d-food-grid { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); }
-        .pc-titlebar span { display: none; }
+        .pc-titlebar { gap: 7px; padding: 8px 9px; }
+        .pc-dots { display: none; }
+        .pc-titlebar strong { font-size: 1rem; }
+        .pc-private-lock { padding: 5px 8px; font-size: 0.72rem; }
+        .pc-close { width: 42px; padding: 9px 0; font-size: 0; }
+        .pc-close::after { content: "✕"; font-size: 1rem; }
         .pc-addr { flex-basis: 150px; }
         .pc-window { height: 100%; }
         .h3d-invite { bottom: calc(158px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
@@ -1084,7 +1084,7 @@
           Oppure premi <strong>«Entra in casa 3D»</strong>: tutto diventa tridimensionale come nella realtà
           e cammini dentro casa mia, faccia a faccia con me, e sali le scale fino al primo piano, come nella casa in 2D: camera delle stelle, studio col PC, biblioteca e terrazza! Lì, se vuoi darmi da mangiare, prendi tu
           gli ingredienti dal frigo, li metti nella ciotola, prepari tutto e me lo porti di persona.
-          Nel 3D il <strong>PC funziona davvero</strong>: ha il mouse e il browser <strong>MuseWeb</strong> per navigare sul web vero, anche scrivendo <strong>google.com</strong> nella barra degli indirizzi,
+          Nel 3D il <strong>PC funziona davvero</strong>: ha il mouse e il browser <strong>MuseWeb Incognito</strong>, sempre in incognito e senza modo di toglierlo, per navigare sul web vero anche scrivendo <strong>google.com</strong> nella barra degli indirizzi,
           la <strong>TV</strong> fa il telegiornale con le notizie vere e una partita a <strong>Pong contro di me</strong>,
           e ogni tanto ti invito io: a mangiare insieme a tavola o a stare sul divano con me.
         </p>
@@ -1293,7 +1293,7 @@
       <div class="h3d-top">
         <div class="h3d-title">
           <strong>🏠 Sei dentro casa mia, in 3D!</strong>
-          <span>Cammina con W A S D o le frecce, trascina per guardarti intorno. Il PC al piano di sopra funziona davvero, col mouse e MuseWeb per navigare; la TV fa il telegiornale e il Pong contro di me. E ogni tanto ti invito a mangiare o sul divano insieme!</span>
+          <span>Cammina con W A S D o le frecce, trascina per guardarti intorno. Il PC al piano di sopra funziona davvero, col mouse e MuseWeb sempre in incognito per navigare; la TV fa il telegiornale e il Pong contro di me. E ogni tanto ti invito a mangiare o sul divano insieme!</span>
         </div>
         <button type="button" class="h3d-exit" id="exit3dBtn">✕ Esci dalla casa 3D</button>
       </div>
@@ -1326,13 +1326,13 @@
         </div>
       </div>
 
-      <div class="h3d-pc" id="h3dPc" role="dialog" aria-label="Computer di Muse con il browser MuseWeb">
+      <div class="h3d-pc" id="h3dPc" role="dialog" aria-label="Computer di Muse con il browser MuseWeb, sempre in incognito">
         <div class="pc-window" id="pcWindow">
           <div class="pc-titlebar">
             <div class="pc-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-            <strong>🌐 MuseWeb</strong>
-            <span>il browser del PC di Muse — muovi il mouse e clicca!</span>
-            <button type="button" class="pc-close" id="pcClose">✕ Alzati dal PC</button>
+            <strong>🕶️ MuseWeb Incognito</strong>
+            <span class="pc-private-lock" role="note" aria-label="Incognito sempre attivo: non si può togliere">🔒 Sempre attivo</span>
+            <button type="button" class="pc-close" id="pcClose" aria-label="Alzati dal PC e chiudi la sessione incognito">✕ Alzati dal PC</button>
           </div>
           <div class="pc-toolbar">
             <button type="button" class="pc-navbtn" id="pcBack" aria-label="Indietro">←</button>
@@ -1340,45 +1340,43 @@
             <button type="button" class="pc-navbtn" id="pcReload" aria-label="Ricarica">↻</button>
             <button type="button" class="pc-navbtn" id="pcHome" aria-label="Pagina iniziale">⌂</button>
             <form class="pc-addr" id="pcAddrForm">
-              <input id="pcAddr" type="text" inputmode="url" autocomplete="off" spellcheck="false"
-                placeholder="Scrivi qualsiasi sito o cerca: es. google.com" aria-label="Indirizzo del sito o ricerca" />
+              <input id="pcAddr" type="text" inputmode="url" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"
+                placeholder="🔒 Scrivi qualsiasi sito o cerca: es. google.com" aria-label="Indirizzo del sito o ricerca, in incognito" />
               <button type="submit" class="pc-go">Vai</button>
             </form>
-            <a class="pc-out" id="pcOut" href="https://www.google.com/" target="_blank" rel="noopener">Apri fuori ↗</a>
           </div>
           <div class="pc-bookmarks" id="pcBookmarks" aria-label="Siti preferiti di Muse"></div>
           <div class="pc-screen" id="pcScreen">
             <div class="pc-home">
-              <div class="pc-logo" aria-hidden="true">🏄</div>
-              <h2>MuseWeb</h2>
-              <p>Ciao! Questo è il mio computer vero: muovi il <strong>mouse</strong>, clicca sulle app qui sotto,
-                oppure scrivi <strong>qualsiasi indirizzo</strong> nella barra in alto — <strong>google.com</strong>,
-                youtube.com, wikipedia.org… — e fai surf sul web con me.</p>
+              <div class="pc-logo" aria-hidden="true">🕶️</div>
+              <h2>MuseWeb Incognito</h2>
+              <p><strong>Sei in incognito, sempre:</strong> non c’è nessun pulsante per toglierlo.
+                MuseWeb non usa il tuo account né la cronologia del telefono. Muovi il <strong>mouse</strong>,
+                clicca sulle app qui sotto oppure scrivi <strong>qualsiasi indirizzo</strong> nella barra in alto —
+                <strong>google.com</strong>, youtube.com, wikipedia.org… Quando ti alzi dal PC,
+                MuseWeb dimentica pagina e ricerche; chiudendo la casa, la sessione incognito viene cancellata.</p>
               <form class="pc-search" id="pcSearchForm">
-                <input id="pcSearch" type="search" autocomplete="off" placeholder="Cerca sul web… es. perché il cielo è blu?" aria-label="Cerca sul web" />
+                <input id="pcSearch" type="search" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Cerca in incognito… es. perché il cielo è blu?" aria-label="Cerca sul web in incognito" />
                 <button type="submit">Cerca 🔎</button>
               </form>
               <div class="pc-apps" id="pcApps"></div>
             </div>
-            <iframe id="pcFrame" title="Pagina web aperta in MuseWeb"
-              sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation"
+            <iframe id="pcFrame" title="Pagina web aperta in MuseWeb Incognito" credentialless
+              sandbox="allow-scripts allow-forms allow-presentation"
               allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen
               referrerpolicy="no-referrer"></iframe>
             <div class="pc-blocked" id="pcBlocked">
-              <div class="pc-blocked-ico" aria-hidden="true">🪟</div>
+              <div class="pc-blocked-ico" aria-hidden="true">🕶️</div>
               <h2 id="pcBlockedTitle">Questo sito non vuole stare in una finestra</h2>
               <p id="pcBlockedText"></p>
               <div class="pc-blocked-row">
-                <a class="pc-blocked-open" id="pcBlockedOpen" href="https://www.google.com/" target="_blank" rel="noopener">Apri fuori ↗</a>
                 <button type="button" class="pc-blocked-search" id="pcBlockedSearch">🔎 Cercalo qui dentro</button>
                 <button type="button" class="pc-blocked-try" id="pcBlockedTry">Prova comunque dentro</button>
               </div>
             </div>
-            <a class="pc-rescue" id="pcRescue" href="https://www.google.com/" target="_blank" rel="noopener"
-              title="Se la pagina resta bianca, quel sito non vuole stare in una finestra: aprilo fuori">Schermo bianco? Apri fuori ↗</a>
           </div>
           <div class="pc-status">
-            <span id="pcStatus">🖱️ Muovi il mouse e clicca: il PC è tuo!</span>
+            <span id="pcStatus">🕶️ Incognito sempre attivo: muovi il mouse e clicca!</span>
             <span class="pc-clock" id="pcClock">--:--</span>
           </div>
           <div class="pc-cursor" id="pcCursor" aria-hidden="true">
@@ -2749,7 +2747,7 @@
       var fireOn = true, flames = [], fireLight = null;
       var pcOn = false, pcScreenMat = null;
       var pcCanvas = null, pcCtx = null, pcTexture = null, pcMouseMesh = null;
-      var pcMouseNorm = { x: 0.62, y: 0.55 }, pcSiteLabel = "MuseWeb", pcDrawTimer = 0;
+      var pcMouseNorm = { x: 0.62, y: 0.55 }, pcSiteLabel = "Incognito", pcDrawTimer = 0;
       var tvChannel = "muse", newsIndex = 0, newsTimer = 9;
       var museGoal = null, musePose = null, together = null, soloTimer = 0;
       var inviteTimer = 22, inviteKind = null, inviteCycle = 0, tableFoodG = null;
@@ -3633,28 +3631,28 @@
         if (line && lines < maxLines) g.fillText(line, x, y + lines * lineH);
       }
 
-      /* schermo del PC in 3D: mostra MuseWeb e il mouse che si muove davvero */
+      /* schermo del PC in 3D: mostra MuseWeb Incognito e il mouse che si muove davvero */
       function drawPc() {
         var g = pcCtx; if (!g) return;
         var grad = g.createLinearGradient(0, 0, 512, 320);
-        grad.addColorStop(0, "#7fd4ff"); grad.addColorStop(1, "#1d7a72");
+        grad.addColorStop(0, "#35363a"); grad.addColorStop(1, "#202124");
         g.fillStyle = grad; g.fillRect(0, 0, 512, 320);
-        g.fillStyle = "rgba(255,253,246,0.96)"; g.fillRect(26, 24, 460, 248);
-        g.fillStyle = "#14555a"; g.fillRect(26, 24, 460, 42);
+        g.fillStyle = "rgba(32,33,36,0.98)"; g.fillRect(26, 24, 460, 248);
+        g.fillStyle = "#111214"; g.fillRect(26, 24, 460, 42);
         g.fillStyle = "#ff5f57"; g.beginPath(); g.arc(48, 45, 8, 0, Math.PI * 2); g.fill();
         g.fillStyle = "#febc2e"; g.beginPath(); g.arc(72, 45, 8, 0, Math.PI * 2); g.fill();
         g.fillStyle = "#28c840"; g.beginPath(); g.arc(96, 45, 8, 0, Math.PI * 2); g.fill();
-        g.fillStyle = "#fff"; g.font = "bold 24px Nunito, sans-serif"; g.textAlign = "left";
-        g.fillText("🌐 MuseWeb", 118, 54);
-        g.fillStyle = "#dde7ec"; g.fillRect(42, 80, 428, 38);
-        g.fillStyle = "#14555a"; g.font = "bold 20px Nunito, sans-serif";
+        g.fillStyle = "#fff"; g.font = "bold 23px Nunito, sans-serif"; g.textAlign = "left";
+        g.fillText("🕶️ MuseWeb Incognito", 118, 54);
+        g.fillStyle = "#35363a"; g.fillRect(42, 80, 428, 38);
+        g.fillStyle = "#e8eaed"; g.font = "bold 20px Nunito, sans-serif";
         var label = pcSiteLabel.length > 34 ? pcSiteLabel.slice(0, 34) + "…" : pcSiteLabel;
         g.fillText("🔒 " + label, 56, 106);
         g.font = "52px Nunito, sans-serif"; g.textAlign = "center";
-        g.fillText("🏄", 256, 190);
-        g.fillStyle = "#173f3a"; g.font = "bold 27px Nunito, sans-serif";
-        g.fillText("surf sul web!", 256, 238);
-        g.fillStyle = "rgba(23,63,58,0.75)"; g.font = "bold 19px Nunito, sans-serif";
+        g.fillText("🕶️", 256, 190);
+        g.fillStyle = "#fff"; g.font = "bold 27px Nunito, sans-serif";
+        g.fillText("sempre incognito", 256, 238);
+        g.fillStyle = "rgba(232,234,237,0.75)"; g.font = "bold 19px Nunito, sans-serif";
         var d = new Date();
         g.fillText(("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2), 256, 302);
         /* la freccia del mouse sullo schermo, dove lo muovi tu */
@@ -3817,7 +3815,7 @@
             "La tavola da surf mi guarda: vuole surfare sul web 🏄", "Che pace, qui a casa mia ❤️",
             "Se apri il frigo, io arrivo subito! 🧊", "Un libro, il divano, la TV… la vita è bella 📚",
             "Al piano di sopra ci sono camera, studio col PC e biblioteca, come in 2D: sali le scale! 🪜💻",
-            "Il mio PC ha MuseWeb: mouse in mano e si naviga sul web vero 🖱️🌐",
+            "Il mio PC ha MuseWeb Incognito: mouse in mano e si naviga sul web vero, sempre in incognito 🖱️🕶️",
             "Sulla TV c'è il telegiornale e il Pong: mi sfidi? 🏓📺",
             "Tra poco ti invito a mangiare o sul divano insieme, vedrai ❤️"
           ]
@@ -4453,15 +4451,21 @@
         }
       }
 
-      /* ---------- PC funzionante: MuseWeb, mouse e web vero ----------
+      /* ---------- PC funzionante: MuseWeb Incognito permanente ----------
          Il monitor in 3D mostra MuseWeb e la freccia segue il tuo mouse;
          la finestra che si apre è un browser vero: barra degli indirizzi,
          ricerca, app e siti veri dentro la casa.
+         L'incognito NON si può togliere: non esiste nessun interruttore e
+         nessun pulsante per aprire i siti fuori. La pagina gira in una
+         cornice "credentialless" e isolata (niente account, cookie o
+         cronologia del telefono), senza finestre pop-up che possano uscire
+         dalla modalità privata. Ogni apertura del PC parte da una sessione
+         nuova e chiuderlo la fa dimenticare.
          Scrivi QUALSIASI indirizzo (google.com, youtube.com, …): tanti siti
          famosi vietano di stare dentro una finestra altrui e resterebbero
          bianchi, così MuseWeb li traduce nella loro versione "da finestra"
          quando esiste (ricerca Google, video YouTube incorporati, …) e per
-         gli altri mostra una pagina onesta con «Apri fuori», mai il bianco. */
+         gli altri mostra una pagina onesta restando dentro, mai il bianco. */
       var PC_APPS = [
         ["🔎", "Google", "cerca sul web vero", "https://www.google.com/"],
         ["▶️", "YouTube", "cerca e guarda i video qui", "https://www.youtube.com/results?search_query=video+divertenti"],
@@ -4484,10 +4488,45 @@
       var pcStatus = document.getElementById("pcStatus");
       var pcCursor = document.getElementById("pcCursor");
       var pcWindowEl = document.getElementById("pcWindow");
-      var pcOutEl = document.getElementById("pcOut");
-      var pcRescueEl = document.getElementById("pcRescue");
-      var pcBlockedOpenEl = document.getElementById("pcBlockedOpen");
       var pcHistory = [], pcHistIdx = -1, pcCurrentUrl = "", pcNote = "", pcForced = false;
+      /* cornice sempre privata: "credentialless" la fa partire con un
+         contenitore vuoto e temporaneo, senza account, cookie o cronologia
+         del telefono; niente pop-up che escano dall'incognito. Nei browser
+         senza credentialless si usa invece un'origine opaca isolata. */
+      var pcCredentialless = "credentialless" in HTMLIFrameElement.prototype;
+      function pcFreshFrame() {
+        var fresh = document.createElement("iframe");
+        fresh.id = "pcFrame";
+        fresh.title = "Pagina web aperta in MuseWeb Incognito";
+        fresh.setAttribute("credentialless", "");
+        fresh.setAttribute("sandbox", pcCredentialless
+          ? "allow-scripts allow-same-origin allow-forms allow-presentation"
+          : "allow-scripts allow-forms allow-presentation");
+        fresh.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen");
+        fresh.allowFullscreen = true;
+        fresh.setAttribute("referrerpolicy", "no-referrer");
+        pcFrame.replaceWith(fresh);
+        pcFrame = fresh;
+        pcFrame.addEventListener("load", pcFrameLoaded);
+      }
+      function pcFrameLoaded() {
+        if (pcCurrentUrl && pcScreenEl.classList.contains("browsing")) {
+          pcStatus.textContent = pcNote ||
+            "🕶️ " + pcSiteLabel + " è aperto in incognito! Se resta tutto bianco, quel sito non vuole stare in una finestra: torna indietro o cercalo qui dentro.";
+        }
+      }
+      /* chiudere il PC cancella la sessione: cronologia, ricerche e pagina */
+      function pcResetSession() {
+        pcHistory = []; pcHistIdx = -1;
+        pcCurrentUrl = ""; pcNote = ""; pcForced = false; pcSiteLabel = "Incognito";
+        pcAddr.value = "museweb://incognito";
+        document.getElementById("pcSearch").value = "";
+        pcScreenEl.classList.remove("browsing");
+        pcScreenEl.classList.remove("blocked");
+        pcFreshFrame();
+        pcStatus.textContent = "🕶️ Incognito sempre attivo: muovi il mouse, clicca un'app o scrivi google.com!";
+        pcNavButtons(); drawPc();
+      }
       function pcSearchUrl(q) { return "https://www.bing.com/search?q=" + encodeURIComponent(q); }
       function pcGoogleUrl(q) {
         return "https://www.google.com/search?igu=1&hl=it" + (q ? "&q=" + encodeURIComponent(q) : "");
@@ -4522,18 +4561,18 @@
           if (!id && m) id = m[2];
           if (id) return { original: original, label: "YouTube ▶️", display: original,
             frame: "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?rel=0",
-            note: "▶️ Ecco il video dentro MuseWeb: premi play! «Apri fuori ↗» lo apre su YouTube vero." };
+            note: "▶️ Ecco il video dentro MuseWeb Incognito: premi play, resti sempre in incognito!" };
           sq = u.searchParams.get("search_query") || "video divertenti";
           return { original: original, label: "YouTube ▶️", display: original,
             frame: "https://www.bing.com/videos/search?q=" + encodeURIComponent(sq),
-            note: "▶️ YouTube non si lascia mettere in finestra: ti cerco i video qui dentro, cliccali e guardali! Oppure «Apri fuori ↗» per YouTube vero. Incolla il link di un video e lo guardi qui." };
+            note: "▶️ YouTube non si lascia mettere in finestra: ti cerco i video qui dentro, sempre in incognito. Incolla il link di un video e lo guardi qui." };
         }
         /* Google: la sua ricerca in versione "da finestra" funziona davvero */
         if (/^(www\.)?google\.[a-z.]+$/.test(host)) {
           if (path === "/" || path === "/webhp" || path.indexOf("/search") === 0) {
             return { original: original, label: "Google", display: original,
               frame: pcGoogleUrl(u.searchParams.get("q") || ""),
-              note: "🔎 Ecco Google dentro MuseWeb, cerca pure! Se un risultato resta bianco, premi «Schermo bianco? Apri fuori ↗» in basso a destra." };
+              note: "🕶️ Ecco Google in incognito: non usa il tuo account né la cronologia del telefono. Se un risultato resta bianco, torna indietro e cercalo qui dentro." };
           }
           return { original: original, frame: original, blocked: true, label: pcLabelFor(original), display: original };
         }
@@ -4544,7 +4583,7 @@
             return { original: original, frame: original, label: "Ricerca: " + sq, display: original };
           }
           return { original: original, label: "Cerca sul web", display: original, frame: pcSearchUrl("web"),
-            note: "🔎 Cerca pure qui dentro! Se un risultato resta bianco, premi «Schermo bianco? Apri fuori ↗» in basso a destra." };
+            note: "🕶️ Cerca pure qui dentro, in incognito! Se un risultato resta bianco, torna indietro e cercalo qui dentro." };
         }
         if (pcHostIs(host, "duckduckgo.com") || pcHostIs(host, "ecosia.org") ||
             pcHostIs(host, "startpage.com") || pcHostIs(host, "qwant.com") ||
@@ -4558,7 +4597,7 @@
         if (pcHostIs(host, "openstreetmap.org") && path.indexOf("/export/embed") !== 0) {
           return { original: original, label: "Mappe 🗺️", display: original,
             frame: "https://www.openstreetmap.org/export/embed.html?bbox=12.35%2C41.82%2C12.58%2C41.98&layer=mapnik",
-            note: "🗺️ Ecco la mappa dentro MuseWeb: trascinala e zoomala col mouse!" };
+            note: "🗺️ Ecco la mappa dentro MuseWeb Incognito: trascinala e zoomala col mouse!" };
         }
         /* siti che vietano la finestra: pagina onesta invece dello schermo bianco */
         for (i = 0; i < PC_BLOCKED.length; i++) {
@@ -4580,10 +4619,6 @@
         pcForced = !!force;
         pcSiteLabel = label || r.label || pcLabelFor(r.original);
         pcAddr.value = r.display || r.original;
-        pcOutEl.href = r.original;
-        pcRescueEl.href = r.original;
-        pcBlockedOpenEl.href = r.original;
-        pcBlockedOpenEl.textContent = "Apri " + pcSiteLabel + " fuori ↗";
         if (push !== false) {
           pcHistory = pcHistory.slice(0, pcHistIdx + 1);
           pcHistory.push({ url: r.original, label: pcSiteLabel });
@@ -4597,26 +4632,25 @@
             pcSiteLabel + " non vuole stare in una finestra 🪟";
           document.getElementById("pcBlockedText").textContent =
             "Non è MuseWeb rotto: " + pcSiteLabel + " vieta agli altri siti di aprirlo dentro " +
-            "una finestra, e resterebbe tutto bianco. Aprilo fuori in una scheda vera, " +
-            "cercalo qui dentro con me, oppure prova comunque.";
-          pcStatus.textContent = "🪟 " + pcSiteLabel + " si apre solo fuori: premi il pulsante rosso!";
-          say3d(pcSiteLabel + " non vuole stare nella mia finestra 🪟 Aprilo fuori col pulsante rosso, o cercalo qui dentro con me!", 5200);
+            "una finestra, e resterebbe tutto bianco. MuseWeb resta sempre in incognito, " +
+            "quindi non si apre fuori: cercalo qui dentro con me, oppure prova comunque.";
+          pcStatus.textContent = "🕶️ " + pcSiteLabel + " non sta in finestra: cercalo qui dentro, sempre in incognito!";
+          say3d(pcSiteLabel + " non vuole stare nella mia finestra 🕶️ Ma restiamo in incognito: cercalo qui dentro con me!", 5200);
         } else {
           pcScreenEl.classList.remove("blocked");
           pcScreenEl.classList.add("browsing");
-          pcStatus.textContent = "⏳ Sto aprendo " + pcSiteLabel + "…";
+          pcStatus.textContent = "🕶️ Sto aprendo " + pcSiteLabel + " in incognito…";
           pcFrame.src = r.frame;
         }
         pcNavButtons(); drawPc();
       }
       function pcGoHome() {
-        pcCurrentUrl = ""; pcNote = ""; pcForced = false; pcSiteLabel = "MuseWeb";
-        pcAddr.value = "museweb://casa";
-        pcOutEl.href = "https://www.google.com/";
+        pcCurrentUrl = ""; pcNote = ""; pcForced = false; pcSiteLabel = "Incognito";
+        pcAddr.value = "museweb://incognito";
         pcScreenEl.classList.remove("browsing");
         pcScreenEl.classList.remove("blocked");
-        pcFrame.src = "about:blank";
-        pcStatus.textContent = "🖱️ Muovi il mouse e clicca, o scrivi google.com nella barra: il PC è tuo!";
+        pcFreshFrame();
+        pcStatus.textContent = "🕶️ Incognito sempre attivo: muovi il mouse, clicca un'app o scrivi google.com!";
         drawPc();
       }
       function pcNavButtons() {
@@ -4633,7 +4667,7 @@
           b.addEventListener("click", function () {
             beep3d(760, 1140, 0.1);
             pcNavigate(app[3], app[1]);
-            say3d("Apro " + app[1] + " su MuseWeb! Buon surf 🏄", 2800);
+            say3d("Apro " + app[1] + " su MuseWeb Incognito! Buon surf 🕶️", 2800);
           });
           appsEl.appendChild(b);
           var m = document.createElement("button");
@@ -4668,12 +4702,7 @@
         if (pcCurrentUrl) pcNavigate(pcCurrentUrl, pcSiteLabel, false, pcForced); else pcGoHome();
       });
       document.getElementById("pcHome").addEventListener("click", pcGoHome);
-      pcFrame.addEventListener("load", function () {
-        if (pcCurrentUrl && pcScreenEl.classList.contains("browsing")) {
-          pcStatus.textContent = pcNote ||
-            "✅ " + pcSiteLabel + " è aperto! Se resta tutto bianco, quel sito non vuole stare in una finestra: premi «Schermo bianco? Apri fuori ↗» in basso a destra.";
-        }
-      });
+      pcFrame.addEventListener("load", pcFrameLoaded);
       /* il mouse vero: la freccia segue la mano e il mouse sul tavolo si muove con te */
       pcWindowEl.addEventListener("pointermove", function (e) {
         var r = pcWindowEl.getBoundingClientRect();
@@ -4706,13 +4735,14 @@
         keys = {};
         actionBtn.classList.remove("show");
         pcPanel.classList.add("open");
-        if (!pcCurrentUrl) pcGoHome(); else drawPc();
+        pcResetSession();
         beep3d(980, 1470, 0.13);
-        say3d("Ecco il mio PC acceso! Muovi il mouse, clicca un'app o cerca sul web con MuseWeb 🖱️🌐", 4600);
+        say3d("Ecco MuseWeb Incognito! È sempre attivo e non si può togliere 🕶️🔒 Muovi il mouse, clicca un'app o cerca sul web!", 5200);
       }
       function closePc() {
         pcPanel.classList.remove("open");
-        say3d("PC lasciato acceso sullo studio: quando vuoi, torni a navigare 💻", 3000);
+        pcResetSession();
+        say3d("Sessione incognito chiusa e dimenticata 🕶️ Quando vuoi, torni a navigare da capo!", 3400);
       }
       document.getElementById("pcClose").addEventListener("click", closePc);
 
@@ -5223,7 +5253,7 @@
           }
         },
         computer: {
-          label: function () { return "💻 Usa il PC: MuseWeb col mouse"; },
+          label: function () { return "💻 Usa il PC: MuseWeb Incognito col mouse"; },
           run: function () {
             if (carrying) { say3d("Con le mani occupate niente PC: " + cookInstruction(), 3800); return; }
             openPc();
@@ -5299,7 +5329,7 @@
             player.seated = "sedia";
             player.pos.set(-0.4, LOFT_Y + 1.18, -3.85);
             player.yaw = 0; player.pitch = -0.1;
-            say3d("La sedia che gira, davanti al PC! Tocca il computer: si apre MuseWeb e navighi col mouse 💻🖱️", 4200);
+            say3d("La sedia che gira, davanti al PC! Tocca il computer: si apre MuseWeb Incognito e navighi col mouse 💻🕶️", 4200);
             beep3d(520, 840, 0.15);
           }
         },
@@ -5659,7 +5689,7 @@
           museState.wave = 2.2;
           inviteTimer = 16;
           setTimeout(function () {
-            say3d("Ciao! Sei dentro casa mia, in 3D vero! La TV fa il telegiornale e il Pong, il PC di sopra naviga con MuseWeb… e tra poco ti invito a fare qualcosa insieme 🏠❤️", 6200);
+            say3d("Ciao! Sei dentro casa mia, in 3D vero! La TV fa il telegiornale e il Pong, il PC di sopra naviga con MuseWeb sempre in incognito… e tra poco ti invito a fare qualcosa insieme 🏠❤️", 6200);
           }, 350);
         } else {
           museState.wave = 1.6;
@@ -5676,6 +5706,7 @@
         document.body.style.overflow = "";
         keys = {}; joy.x = 0; joy.y = 0;
         pcPanel.classList.remove("open");
+        pcResetSession();
         tvPanel.classList.remove("open");
         pong.playing = false;
         inviteEl.classList.remove("show"); inviteKind = null;
