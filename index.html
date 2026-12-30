@@ -1337,7 +1337,7 @@
       .phone-screen { flex: 1; min-height: 0; display: flex; flex-direction: column; background: linear-gradient(165deg, #dff4e8, #bfe3ff 58%, #ffe3ae); }
       .phone-view { display: none; flex: 1; min-height: 0; flex-direction: column; overflow: hidden; }
       .phone-view.on { display: flex; }
-      .phone-home { padding: 22px 18px; overflow-y: auto; }
+      .phone-home { flex: 1; min-height: 0; padding: 22px 18px; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
       .phone-home h2 { font-family: "Baloo 2", sans-serif; font-size: 2rem; margin: 4px 0 4px; color: #0e3a40; }
       .phone-home > p { margin: 0 0 18px; font-weight: 700; color: #315c55; line-height: 1.45; }
       .phone-apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
@@ -1360,7 +1360,7 @@
       }
       .phone-back { background: #eef7f1; color: #14555a; }
       .phone-close { background: var(--coral); color: #fff; }
-      .phone-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px; }
+      .phone-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px; touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
       .ai-status {
         border-radius: 16px; padding: 10px 12px; font-weight: 800; line-height: 1.45; margin-bottom: 12px;
         background: #fff3d6; border: 2px dashed #d9a84e; color: #6b4d12;
@@ -1387,7 +1387,7 @@
       .round-btn.send { background: var(--coral); color: #fff; }
       .round-btn.listening { background: #d94a35; color: #fff; animation: micpulse 1s ease-in-out infinite; }
       @keyframes micpulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
-      .call-body { text-align: center; padding: 24px 18px 16px; overflow-y: auto; }
+      .call-body { flex: 1; min-height: 0; text-align: center; padding: 24px 18px 16px; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; }
       .call-avatar {
         width: 148px; height: 148px; object-fit: contain; margin: 4px auto 8px; display: block;
         filter: drop-shadow(0 16px 18px rgba(20,50,40,0.3));
@@ -2061,6 +2061,23 @@
                 <button type="button" class="phone-close" data-phone-close>✕</button>
               </div>
               <div class="phone-body">
+                <p class="settings-note" style="margin:0 0 8px"><strong>🚀 Ottimizzazione anti-lag</strong></p>
+                <label class="settings-note" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px">
+                  <input type="checkbox" id="entityCulling" checked style="width:26px;height:26px;flex:none;margin-top:2px" />
+                  <span><strong>👁️ Entity + occlusion culling</strong><br />
+                  Nasconde ciò che non vedi: alle spalle, lontanissimo e <strong>dietro ai muri</strong> (gli interni degli altri edifici non vengono disegnati finché non ti avvicini alla porta; da dentro un edificio sparisce la città lontana). Vale anche per gli altri giocatori online: se qualcuno guarda una cosa, resta disegnata.</span>
+                </label>
+                <label class="settings-note" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px">
+                  <input type="checkbox" id="adaptiveQuality" checked style="width:26px;height:26px;flex:none;margin-top:2px" />
+                  <span><strong>🎚️ Risoluzione adattiva</strong><br />
+                  Se il gioco lagga, abbassa piano la risoluzione di disegno (e la aggiorna meno spesso per le ombre) finché torna fluido; se va bene, la rialza da sola. I dettagli restano tutti.</span>
+                </label>
+                <label class="settings-note" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px">
+                  <input type="checkbox" id="hideOtherMuse" style="width:26px;height:26px;flex:none;margin-top:2px" />
+                  <span><strong>🙈 Nascondi gli altri Muse</strong><br />
+                  Cittadini e giocatori online spariscono dalla vista: resta solo il Muse originale. Continuano a esistere nel gioco (polizia, ladro, chat e lavori funzionano uguale).</span>
+                </label>
+                <p class="settings-note" id="perfStats" aria-live="polite"></p>
                 <p class="settings-note" id="deviceInfo">📱 Dispositivo rilevato: …</p>
                 <label class="settings-note" style="display:block;margin:14px 0 6px"><strong>Dimensione dei pulsanti</strong>
                   <span id="btnScaleLabel">100%</span></label>
@@ -2075,18 +2092,6 @@
                   <input type="checkbox" id="joyAlways" style="width:26px;height:26px" />
                   Mostra sempre il joystick (anche da PC)
                 </label>
-                <p class="settings-note" style="margin:18px 0 8px"><strong>🚀 Ottimizzazione anti-lag</strong></p>
-                <label class="settings-note" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px">
-                  <input type="checkbox" id="hideOtherMuse" style="width:26px;height:26px;flex:none;margin-top:2px" />
-                  <span><strong>🙈 Nascondi gli altri Muse</strong><br />
-                  Cittadini e giocatori online spariscono dalla vista: resta solo il Muse originale. Continuano a esistere nel gioco (polizia, ladro, chat e lavori funzionano uguale).</span>
-                </label>
-                <label class="settings-note" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px">
-                  <input type="checkbox" id="entityCulling" checked style="width:26px;height:26px;flex:none;margin-top:2px" />
-                  <span><strong>👁️ Entity culling</strong><br />
-                  Nasconde tutto ciò che non stai guardando tu e non sta guardando nessun altro giocatore online: edifici, alberi, oggetti e personaggi alle spalle o lontanissimi non vengono disegnati. Appena qualcuno li guarda, ricompaiono.</span>
-                </label>
-                <p class="settings-note" id="perfStats" aria-live="polite"></p>
                 <div class="ai-status" id="settingsAiStatus"></div>
                 <p class="settings-note"><strong>Trasparenza:</strong> in chiamata e su MuseMessages le risposte sono generate da <strong>Gemini</strong>, con le istruzioni di interpretare il Muse di questo gioco, tramite il proxy Cloudflare del sito. Non devi inserire nessuna chiave.</p>
                 <p class="settings-note">Se il proxy non è raggiungibile, Muse passa automaticamente a un <strong>fallback locale limitato</strong>: capisce comandi e domande semplici sulla città, ma non è un vero modello AI. La città resta giocabile offline.</p>
@@ -3539,7 +3544,7 @@
       var cook = null, carrying = null, carriedG = null, stirAnim = 0, bakeSpark = 0;
       var targetMarker = null, targetRing = null, targetSprite = null, targetEmoji = "";
       var BOWL_POS = { x: 6.55, z: 0.35 }, OVEN_POS = { x: 6.2, z: -0.85 }, FRIDGE_POS = { x: 6.0, z: -2.6 };
-      var skyMats = [], sunLight = null, hemiLight = null, lampMats = [];
+      var skyMats = [], sunLight = null, hemiLight = null, lampMats = [], houseLights = [];
       var cityPanel = document.getElementById("cityPanel");
       var cityPanelTitle = document.getElementById("cityPanelTitle");
       var cityPanelSub = document.getElementById("cityPanelSub");
@@ -3680,8 +3685,12 @@
         return m;
       }
       function ball(parent, r, x, y, z, material, sx, sy, sz) {
-        var m = new THREE.Mesh(cachedGeo("s" + r, function () {
-          return new THREE.SphereGeometry(r, 28, 22);
+        /* in città le sfere piccole hanno meno triangoli: a occhio è
+           identico, ma sono centinaia di dettagli in meno da disegnare.
+           Casa di Muse e Muse (fullShadows) restano com'erano. */
+        var seg = fullShadows ? [28, 22] : (r > 0.55 ? [22, 16] : r > 0.22 ? [16, 12] : [12, 9]);
+        var m = new THREE.Mesh(cachedGeo("s" + r + "," + seg[0], function () {
+          return new THREE.SphereGeometry(r, seg[0], seg[1]);
         }), material);
         m.position.set(x, y, z);
         m.scale.set(sx || 1, sy || 1, sz || 1);
@@ -3690,8 +3699,10 @@
         return m;
       }
       function cyl(parent, r1, r2, h, x, y, z, material, seg) {
-        var m = new THREE.Mesh(cachedGeo("c" + r1 + "," + r2 + "," + h + "," + (seg || 24), function () {
-          return new THREE.CylinderGeometry(r1, r2, h, seg || 24);
+        if (!seg) seg = fullShadows ? 24 : 16;
+        else if (!fullShadows && seg > 16 && Math.max(r1, r2) < 0.4) seg = 16;
+        var m = new THREE.Mesh(cachedGeo("c" + r1 + "," + r2 + "," + h + "," + seg, function () {
+          return new THREE.CylinderGeometry(r1, r2, h, seg);
         }), material);
         m.position.set(x, y, z);
         m.castShadow = fullShadows || h > 0.65 || r1 > 0.24; m.receiveShadow = true;
@@ -3879,7 +3890,7 @@
           flame.position.set(f[0], f[1], f[2]);
           fireG.add(flame); flames.push(flame);
         });
-        fireLight = new THREE.PointLight(0xff8c3a, 14, 7, 1.8);
+        fireLight = new THREE.PointLight(0xff8c3a, 14, 7, 1.8); houseLights.push(fireLight);
         fireLight.position.set(-6.1, 0.8, -2.2);
         scene.add(fireLight);
         ball(fireG, 0.13, 0.05, 1.72, -0.75, mat(0x1d7a72, 0.7));
@@ -4029,7 +4040,7 @@
           var knob = cyl(ovenG, 0.045, 0.045, 0.05, -0.05, 0.72, z, mat(0xf0ad3c, 0.4, 0.6), 16);
           knob.rotation.z = Math.PI / 2;
         });
-        ovenGlow = new THREE.PointLight(0xff8c3a, 0, 3.2, 1.8);
+        ovenGlow = new THREE.PointLight(0xff8c3a, 0, 3.2, 1.8); houseLights.push(ovenGlow);
         ovenGlow.position.set(5.8, 0.6, -0.85);
         scene.add(ovenGlow);
         markInteract(ovenG, "forno");
@@ -4114,6 +4125,7 @@
           var bulb = ball(scene, 0.09, x, 1.88, z, bulbMat);
           bulb.castShadow = false;
           var pl = new THREE.PointLight(0xffd9a0, 7, 8, 1.7);
+          houseLights.push(pl);
           pl.position.set(x, 1.8, z);
           scene.add(pl);
         }
@@ -4238,6 +4250,7 @@
         }
         function upLight(x, z, intensity) {
           var pl = new THREE.PointLight(0xffd9a0, intensity || 6, 7, 1.7);
+          houseLights.push(pl);
           pl.position.set(x, LOFT_Y + 2.05, z);
           scene.add(pl);
           var bulbM = new THREE.MeshBasicMaterial({ color: 0xffe9b0 });
@@ -4338,7 +4351,7 @@
         collide(-7, -6.5, 1.75, 2.95, 1, 0.15);
         ball(loftG, 0.3, -5.15, LOFT_Y + 0.16, 2.35, mat(0xf0ad3c, 1), 1, 0.55, 1);
         ball(loftG, 0.26, -4.62, LOFT_Y + 0.14, 2.1, mat(0x3a7bd5, 1), 1, 0.55, 1);
-        var loftLamp = new THREE.PointLight(0xffd9a0, 5, 6, 1.7);
+        var loftLamp = new THREE.PointLight(0xffd9a0, 5, 6, 1.7); houseLights.push(loftLamp);
         loftLamp.position.set(-5.4, LOFT_Y + 1.7, 3.4);
         scene.add(loftLamp);
         markInteract(treasureG, "mansarda");
@@ -4505,7 +4518,7 @@
         lampMats.push(lanternMat);
         box(lanternG, 0.17, 0.24, 0.17, 0, 0.19, 0, lanternMat).castShadow = false;
         cyl(lanternG, 0.02, 0.16, 0.12, 0, 0.42, 0, mat(0x26343a, 0.5), 4);
-        var terraceLight = new THREE.PointLight(0xffd9a0, 5, 6.5, 1.7);
+        var terraceLight = new THREE.PointLight(0xffd9a0, 5, 6.5, 1.7); houseLights.push(terraceLight);
         terraceLight.position.set(4.5, LOFT_Y + 1.8, 3.4);
         scene.add(terraceLight);
         markInteract(lanternG, "terrazza");
@@ -4921,6 +4934,11 @@
       baseTexture.cache = {};
       var texMatCache = {};
       function texMat(kind, color, rough, rx, ry, metal) {
+        /* ripetizioni quantizzate a mezzi passi: materiali quasi uguali
+           diventano lo stesso materiale e si possono fondere in una
+           draw call sola (a occhio la texture non cambia) */
+        rx = Math.max(0.5, Math.round((rx || 1) * 2) / 2);
+        ry = Math.max(0.5, Math.round((ry || 1) * 2) / 2);
         var cacheKey = [kind, color, rough, rx, ry, metal].join("|");
         if (texMatCache[cacheKey]) return texMatCache[cacheKey];
         var t = baseTexture(kind).clone();
@@ -5847,27 +5865,38 @@
           return true;
         }
         function scatter(count, geo, material, place) {
-          var inst = new THREE.InstancedMesh(geo, material, count);
-          var m4 = new THREE.Matrix4(), q = new THREE.Quaternion(),
-            e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3();
-          var placed = 0, guard = 0;
+          /* diviso in celle da 20 m: le celle alle spalle, lontane o
+             dietro ai muri vengono nascoste dal culling, invece di
+             disegnare sempre tutti i ciuffi della città */
+          var buckets = {}, placed = 0, guard = 0;
           while (placed < count && guard++ < count * 30) {
             var x = -30 + rnd() * 60, z = -11 + rnd() * 43;
             if (!onGrass(x, z)) continue;
             var p = place(x, z, placed);
-            e.set(p.rx || 0, p.ry || 0, p.rz || 0); q.setFromEuler(e);
-            v.set(x, p.y, z); sc.set(p.sx, p.sy, p.sz);
-            m4.compose(v, q, sc);
-            inst.setMatrixAt(placed, m4);
-            if (p.color) inst.setColorAt(placed, new THREE.Color(p.color));
+            var key = Math.floor(x / 20) + "," + Math.floor(z / 20);
+            if (!buckets[key]) buckets[key] = [];
+            buckets[key].push({ x: x, z: z, p: p });
             placed++;
           }
-          inst.count = placed;
-          inst.instanceMatrix.needsUpdate = true;
-          if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
-          inst.castShadow = false; inst.receiveShadow = true;
-          scene.add(inst);
-          return inst;
+          var m4 = new THREE.Matrix4(), q = new THREE.Quaternion(),
+            e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3();
+          Object.keys(buckets).forEach(function (key) {
+            var items = buckets[key];
+            var inst = new THREE.InstancedMesh(geo, material, items.length);
+            items.forEach(function (it, i) {
+              e.set(it.p.rx || 0, it.p.ry || 0, it.p.rz || 0); q.setFromEuler(e);
+              v.set(it.x, it.p.y, it.z); sc.set(it.p.sx, it.p.sy, it.p.sz);
+              m4.compose(v, q, sc);
+              inst.setMatrixAt(i, m4);
+              if (it.p.color) inst.setColorAt(i, new THREE.Color(it.p.color));
+            });
+            inst.instanceMatrix.needsUpdate = true;
+            if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+            inst.castShadow = false; inst.receiveShadow = true;
+            if (inst.computeBoundingBox) inst.computeBoundingBox();
+            inst.computeBoundingSphere();
+            scene.add(inst);
+          });
         }
         scatter(850, new THREE.ConeGeometry(0.09, 0.34, 6),
           new THREE.MeshStandardMaterial({ roughness: 1 }), function () {
@@ -8891,6 +8920,7 @@
           log.scrollTop = log.scrollHeight;
         }
         if (view === "musonia" && typeof renderMusonia === "function") renderMusonia();
+        if (view === "settings" && typeof updatePerfStats === "function") updatePerfStats();
         if (view === "games") drawSnake();
       }
       function openPhone(view) {
@@ -13525,7 +13555,8 @@
           skyDome.userData.uniforms.bottom.value.copy(horizon).multiplyScalar(0.82);
         }
         scene.background = horizon.clone();
-        scene.fog = new THREE.Fog(horizon.clone(), 44, 128);
+        if (!scene.fog) scene.fog = new THREE.Fog(horizon.clone(), 44, 128);
+        else { scene.fog.color.copy(horizon); scene.fog.near = 44; scene.fog.far = 128; }
         /* sole che si muove davvero durante il giorno, luna di notte */
         var dayK = Math.max(0, Math.min(1, (h - 6) / 13.5));
         var sunAng = dayK * Math.PI;
@@ -13534,8 +13565,9 @@
         if (sunLight) {
           sunLight.intensity = sunI;
           sunLight.color.copy(mixColor(a.sunCol, b.sunCol));
-          if (isDay) sunLight.position.copy(sunPos);
-          else sunLight.position.set(18, 30, -12);
+          if (isDay) sunDir.copy(sunPos).normalize();
+          else sunDir.set(18, 30, -12).normalize();
+          updateSunShadow(true);
         }
         if (hemiLight) {
           hemiLight.intensity = hemiI;
@@ -13565,9 +13597,16 @@
       }
 
       function init3d() {
-        renderer = new THREE.WebGLRenderer({ antialias: true });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 760 ? 1.2 : 1.6));
-        maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy() || 4);
+        renderer = new THREE.WebGLRenderer({
+          antialias: true, powerPreference: "high-performance", stencil: false
+        });
+        if (renderer.debug) renderer.debug.checkShaderErrors = false;
+        perfQuality.ratioCap = window.innerWidth < 760 ? 1.25 : 1.6;
+        perfQuality.ratio = Math.min(window.devicePixelRatio || 1,
+          window.innerWidth < 760 ? 1.05 : 1.5);
+        renderer.setPixelRatio(perfQuality.ratio);
+        maxAniso = Math.min(window.innerWidth < 760 ? 4 : 8,
+          renderer.capabilities.getMaxAnisotropy() || 4);
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFShadowMap;
         renderer.shadowMap.autoUpdate = false;
@@ -13589,10 +13628,10 @@
         sunLight.position.set(-14, 24, -10);
         sunLight.castShadow = true;
         sunLight.shadow.mapSize.set(window.innerWidth < 760 ? 1024 : 2048, window.innerWidth < 760 ? 1024 : 2048);
-        sunLight.shadow.camera.left = -37; sunLight.shadow.camera.right = 37;
-        sunLight.shadow.camera.top = 37; sunLight.shadow.camera.bottom = -37;
+        sunLight.shadow.camera.left = -24; sunLight.shadow.camera.right = 24;
+        sunLight.shadow.camera.top = 24; sunLight.shadow.camera.bottom = -24;
         sunLight.shadow.camera.near = 2;
-        sunLight.shadow.camera.far = 110;
+        sunLight.shadow.camera.far = 130;
         sunLight.shadow.bias = -0.00035;
         sunLight.shadow.normalBias = 0.035;
         scene.add(sunLight);
@@ -13603,6 +13642,7 @@
         buildCity();
         fullShadows = true;
         buildMuse();
+        optimizeStaticScene();
         updateHUD();
         /* le tue mani in prima persona, per portare ingredienti, ciotola e piatto */
         scene.add(camera);
@@ -13645,21 +13685,108 @@
       window.addEventListener("resize", function () { if (isOpen) resize3d(); });
 
       /* ---------- ottimizzazione anti-lag (Impostazioni del telefono) ----------
-         1) "Nascondi gli altri Muse": cittadini e giocatori online
-            spariscono dalla vista e resta solo il Muse originale, che
-            non viene mai nascosto. Gli altri continuano a esistere nel
-            gioco: polizia, ladro, chat e lavori funzionano uguale.
-         2) "Entity culling": ogni entità della città (edifici, alberi,
-            oggetti, personaggi) viene nascosta se non la sta guardando
-            né il giocatore né nessun altro giocatore online. Appena
-            qualcuno la guarda ricompare. Nascondere l'intera entità
-            salta disegno, ombre e animazioni: è qui che si risparmia. */
-      var perfOpts = { hideOtherMuse: false, entityCulling: true };
-      var cullEntities = [];     /* {obj,x,y,z,r}: entità statiche registrate */
+         Quattro leve, senza togliere nessun dettaglio:
+         1) Occlusion culling per zone: ogni edificio è una zona. Gli
+            interni (scaffali, mobili, celle, aule...) non vengono
+            disegnati finché non sei dentro quell'edificio o vicino alla
+            sua porta — anche se li stai "guardando" attraverso i muri.
+            Da dentro un edificio, invece, sparisce la città lontana che
+            i muri coprono comunque. Vale per me e per ogni giocatore
+            online: se qualcuno può vedere una cosa, resta disegnata.
+         2) Entity culling: fuori dal cono visivo di tutti o oltre la
+            nebbia = non disegnato. I dettagli minuscoli spariscono
+            prima (LOD per distanza), nella nebbia non si notano.
+         3) Merge statico: le migliaia di pezzetti fermi con lo stesso
+            materiale vengono fusi in poche mesh (per gruppo e per cella
+            di città), così le draw call crollano. Aspetto identico:
+            stessi materiali, stesse ombre, stesse interazioni.
+         4) Qualità adattiva: pixel ratio e frequenza delle ombre si
+            regolano da soli in base agli FPS veri; le ombre seguono il
+            giocatore (mappa piccola e nitida invece di tutta la città)
+            e le luci puntiformi di casa Muse si spengono da lontano,
+            così lo shader di tutta la città costa molto meno. */
+      var perfOpts = { hideOtherMuse: false, entityCulling: true, adaptive: true };
+      var cullEntities = [];     /* {obj,x,y,z,r,zone}: entità registrate */
       var cullKnown = new Set(); /* oggetti già registrati o da ignorare */
       var cullTimer = 0;
       var cullStats = { hidden: 0, total: 0, chars: 0 };
       var CULL_RANGE = 115;      /* oltre è tutto nebbia (fog 44→128) */
+      var perfQuality = {
+        ratio: 1, ratioCap: 1.25, fps: 60, emaMs: 16.7, timer: 0,
+        shadowEvery: 10, cullRange: CULL_RANGE, calls: 0, tris: 0
+      };
+      var mergeStats = { before: 0, after: 0 };
+      var houseLightsOn = true;
+
+      /* zone-edificio: [id, x1, x2, z1, z2, altezza muri, sigillata] */
+      var PERF_ZONES = [
+        ["muse", -7.1, 7.1, -5.1, 5.1, 5.85, 0],
+        ["home", -19, -7, 14.5, 23.5, 3.65, 0],
+        ["shop", 2, 14, 14.5, 23.5, 3.85, 0],
+        ["work", 10.5, 21.5, -5, 5, 4.05, 0],
+        ["viola", -21.5, -10.5, -5, 5, 4.0, 1],
+        ["caffe", 16.25, 24.75, 14.5, 23.5, 3.8, 1],
+        ["serra", -26.75, -20.25, 14.5, 23.5, 3.6, 1],
+        ["polizia", -34, -18, -31, -21, 4.3, 0],
+        ["biblioteca", -15, -1, -31, -21, 4.3, 0],
+        ["ospedale", 2, 18, -31, -21, 4.3, 0],
+        ["detective", 22, 32, -31, -21, 4.1, 0],
+        ["banca", -56, -38, -7, 7, 4.6, 0],
+        ["palestra", -56, -38, 13, 27, 4.4, 0],
+        ["alimentari", 38, 56, -7, 7, 4.4, 0],
+        ["mobili", 38, 56, 13, 27, 4.4, 0],
+        ["tech", 38, 56, -32, -18, 4.4, 0],
+        ["farmacia", -56, -38, -32, -18, 4.4, 0],
+        ["musoniaDepot", 39, 55, 35, 45, 4.4, 0],
+        ["vivaio", -55, -39, 35, 45, 4.0, 0],
+        ["lot1", -29, -19, 24.5, 32.5, 3.7, 0],
+        ["lot2", -5, 5, 24.5, 32.5, 3.7, 0],
+        ["lot3", 19, 29, 24.5, 32.5, 3.7, 0]
+      ].map(function (z) {
+        return { id: z[0], x1: z[1], x2: z[2], z1: z[3], z2: z[4], h: z[5], sealed: !!z[6] };
+      });
+      var perfZoneById = {};
+      PERF_ZONES.forEach(function (z) { perfZoneById[z.id] = z; });
+      /* in che edificio sta un punto (giocatore): null = fuori */
+      function perfZoneAt(x, z) {
+        for (var i = 0; i < PERF_ZONES.length; i++) {
+          var zn = PERF_ZONES[i];
+          if (x > zn.x1 && x < zn.x2 && z > zn.z1 && z < zn.z2) return zn;
+        }
+        return null;
+      }
+      /* a che interno appartiene un oggetto: centro dentro i muri e
+         sotto il tetto (tetti, insegne e finestre restano "fuori") */
+      function perfEntityZone(x, y, z) {
+        for (var i = 0; i < PERF_ZONES.length; i++) {
+          var zn = PERF_ZONES[i];
+          if (x > zn.x1 + 0.08 && x < zn.x2 - 0.08 &&
+              z > zn.z1 + 0.08 && z < zn.z2 - 0.08 && y < zn.h + 0.25) return zn;
+        }
+        return null;
+      }
+      function perfDistToZone(zn, x, z) {
+        var dx = x < zn.x1 ? zn.x1 - x : x > zn.x2 ? x - zn.x2 : 0;
+        var dz = z < zn.z1 ? zn.z1 - z : z > zn.z2 ? z - zn.z2 : 0;
+        return Math.hypot(dx, dz);
+      }
+      /* l'occlusione lascia passare questa entità per almeno uno spettatore? */
+      function perfOcclusionOk(zone, ex, ez, er, viewers) {
+        for (var i = 0; i < viewers.length; i++) {
+          var v = viewers[i];
+          if (zone) {
+            if (v.zone === zone) return true;
+            /* vicino alla porta (e non dentro un altro edificio) si
+               vede dentro: l'interno resta disegnato */
+            if (!v.zone && !zone.sealed && perfDistToZone(zone, v.x, v.z) < 8) return true;
+          } else {
+            if (!v.zone) return true;
+            /* da dentro: fuori si vede solo il vicinato della porta */
+            if (perfDistToZone(v.zone, ex, ez) - er < 20) return true;
+          }
+        }
+        return false;
+      }
 
       /* oggetti la cui visibilità la decide il gioco (upgrade non comprati,
          case dei lotti, carrello, ciotola...) o che si muovono da soli
@@ -13682,27 +13809,315 @@
         cityAnim.birds.forEach(function (b) { ex.add(b.g); });
         return ex;
       }
-      /* registra le entità statiche un po' alla volta, così la prima
-         scansione della città grande non blocca un fotogramma intero */
+
+      /* ---------- merge statico: meno draw call, stesso aspetto ---------- */
+      function perfMatKey(m) {
+        var mat = m.material;
+        return [mat.type, mat.color ? mat.color.getHexString() : "",
+          mat.map ? mat.map.uuid : "", mat.roughness, mat.metalness,
+          mat.emissive ? mat.emissive.getHexString() : "", mat.emissiveIntensity,
+          mat.opacity, mat.side, mat.flatShading ? 1 : 0].join("|");
+      }
+      function perfMergeable(m, noMerge) {
+        return m.isMesh && !m.isInstancedMesh && !noMerge.has(m) &&
+          m.geometry && m.geometry.attributes.position &&
+          m.geometry.attributes.normal && m.geometry.attributes.uv &&
+          m.material && !Array.isArray(m.material) && !m.material.transparent;
+      }
+      function perfMergedMesh(meshes, parent, matrixOf) {
+        var total = 0, i, j;
+        var geos = meshes.map(function (m) {
+          var g = m.geometry.index ? m.geometry.clone().toNonIndexed() : m.geometry.clone();
+          g.applyMatrix4(matrixOf ? matrixOf(m) : (m.updateMatrix(), m.matrix));
+          total += g.attributes.position.count;
+          return g;
+        });
+        var P = new Float32Array(total * 3), N = new Float32Array(total * 3),
+          U = new Float32Array(total * 2), o3 = 0, o2 = 0;
+        geos.forEach(function (g) {
+          P.set(g.attributes.position.array, o3);
+          N.set(g.attributes.normal.array, o3);
+          U.set(g.attributes.uv.array, o2);
+          o3 += g.attributes.position.count * 3;
+          o2 += g.attributes.position.count * 2;
+          g.dispose();
+        });
+        var geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.BufferAttribute(P, 3));
+        geo.setAttribute("normal", new THREE.BufferAttribute(N, 3));
+        geo.setAttribute("uv", new THREE.BufferAttribute(U, 2));
+        geo.computeBoundingSphere();
+        var first = meshes[0];
+        var merged = new THREE.Mesh(geo, first.material);
+        merged.castShadow = first.castShadow;
+        merged.receiveShadow = first.receiveShadow;
+        merged.renderOrder = first.renderOrder;
+        merged.matrixAutoUpdate = false;
+        merged.userData.mergedStatic = true;
+        if (first.userData.actId) {
+          merged.userData.actId = first.userData.actId;
+          interactMeshes.push(merged);
+        }
+        parent.add(merged);
+        for (i = 0; i < meshes.length; i++) {
+          if (meshes[i].parent) meshes[i].parent.remove(meshes[i]);
+          j = interactMeshes.indexOf(meshes[i]);
+          if (j >= 0) interactMeshes.splice(j, 1);
+        }
+        return merged;
+      }
+      /* fonde i figli-mesh diretti di un nodo, per materiale+ombre+azione:
+         i gruppi (porte, chiome, arti) continuano a muoversi come prima */
+      function perfMergeChildren(parent, noMerge, keyFn) {
+        var groups = {}, order = [];
+        parent.children.slice().forEach(function (m) {
+          if (!perfMergeable(m, noMerge)) return;
+          var key = keyFn ? keyFn(m) : "";
+          if (key == null) return;
+          key += "|" + perfMatKey(m) + "|" + (m.castShadow ? 1 : 0) +
+            (m.receiveShadow ? 1 : 0) + "|" + m.renderOrder + "|" + (m.userData.actId || "");
+          if (!groups[key]) { groups[key] = []; order.push(key); }
+          groups[key].push(m);
+        });
+        order.forEach(function (key) {
+          if (groups[key].length >= 2) perfMergedMesh(groups[key], parent);
+        });
+      }
+      function perfMergeRecursive(root, noMerge, skipSubtree) {
+        root.children.slice().forEach(function (child) {
+          if (child.isGroup && !skipSubtree.has(child)) perfMergeRecursive(child, noMerge, skipSubtree);
+        });
+        perfMergeChildren(root, noMerge, null);
+      }
+      /* appiattisce un gruppo-entità: tutti i suoi pezzi fermi con lo
+         stesso materiale diventano una mesh sola (geometria nelle
+         coordinate del gruppo). Visibilità, ombre e interazioni del
+         gruppo restano identiche; le parti che si muovono (porte,
+         chiome, gru, mani dell'orologio...) restano fuori. */
+      function perfFlattenRoot(root, noMerge, dynamicSubtree) {
+        root.updateMatrixWorld(true);
+        var rootInv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+        var found = [];
+        (function collect(node) {
+          node.children.slice().forEach(function (child) {
+            if (dynamicSubtree.has(child)) return;
+            if (perfMergeable(child, noMerge)) found.push(child);
+            if (child.isGroup) collect(child);
+          });
+        })(root);
+        var groups = {}, order = [];
+        found.forEach(function (m) {
+          var key = perfMatKey(m) + "|" + (m.castShadow ? 1 : 0) +
+            (m.receiveShadow ? 1 : 0) + "|" + m.renderOrder + "|" + (m.userData.actId || "");
+          if (!groups[key]) { groups[key] = []; order.push(key); }
+          groups[key].push(m);
+        });
+        var tmp = new THREE.Matrix4();
+        order.forEach(function (key) {
+          if (groups[key].length < 2) return;
+          perfMergedMesh(groups[key], root, function (m) {
+            return tmp.multiplyMatrices(rootInv, m.matrixWorld);
+          });
+        });
+      }
+      function perfCountMeshes() {
+        var n = 0;
+        scene.traverse(function (o) { if (o.isMesh || o.isSprite) n++; });
+        return n;
+      }
+      /* una volta sola, dopo la costruzione: merge + registro entità +
+         congelamento delle matrici statiche */
+      function optimizeStaticScene() {
+        if (!scene) return;
+        mergeStats.before = perfCountMeshes();
+        var excluded = cullExcludedSet();
+        var noMerge = new Set(occluders);
+        cityAnim.flags.forEach(function (f) { noMerge.add(f); });
+        cityAnim.birds.forEach(function (b) { noMerge.add(b.wl); noMerge.add(b.wr); });
+        (life.foam || []).forEach(function (f) { noMerge.add(f.mesh); });
+        flames.forEach(function (f) { noMerge.add(f); });
+        if (pcMouseMesh) noMerge.add(pcMouseMesh);
+        var skipSubtree = new Set();
+        [muse, camera, bowlG, targetMarker, life.cartGroup, life.eatHand].forEach(function (o) {
+          if (o) skipSubtree.add(o);
+        });
+        /* 1) appiattimento globale: tutti i pezzi fermi della città con
+              lo stesso materiale, nella stessa cella da 18 m e nella
+              stessa zona (interno di un edificio o fuori), diventano una
+              mesh sola. Restano fuori: Muse, cittadini/uccelli/nuvole/
+              barche che si muovono, parti animate (porte, chiome, gru)
+              e gruppi la cui visibilità decide il gioco (upgrade, lotti),
+              che si fondono solo al loro interno. */
+        var dynamicSubtree = new Set(skipSubtree);
+        Object.keys(cityDoors).forEach(function (id) { dynamicSubtree.add(cityDoors[id].pivot); });
+        if (fridgeDoor) dynamicSubtree.add(fridgeDoor);
+        if (fridgeInside) dynamicSubtree.add(fridgeInside);
+        if (clockHands) {
+          dynamicSubtree.add(clockHands.h); dynamicSubtree.add(clockHands.m);
+          dynamicSubtree.add(clockHands.s);
+        }
+        cityAnim.sway.forEach(function (sw) { dynamicSubtree.add(sw.g); });
+        Object.keys(life).forEach(function (k) {
+          if (k.indexOf("crane_") === 0) dynamicSubtree.add(life[k]);
+        });
+        var movingRoots = new Set();
+        npcs.forEach(function (n) { movingRoots.add(n.group); });
+        cityAnim.clouds.forEach(function (c) { movingRoots.add(c.g); });
+        cityAnim.birds.forEach(function (b) { movingRoots.add(b.g); });
+        (life.boats || []).forEach(function (b) { movingRoots.add(b.g); });
+        var gameVisRoots = new Set();
+        Object.keys(upgradeGroups).forEach(function (id) { gameVisRoots.add(upgradeGroups[id]); });
+        Object.keys(baseHomeGroups).forEach(function (id) { gameVisRoots.add(baseHomeGroups[id]); });
+        Object.keys(lotGroups).forEach(function (id) {
+          var e = lotGroups[id];
+          if (e.sign) gameVisRoots.add(e.sign);
+          if (e.site) gameVisRoots.add(e.site);
+          if (e.house) gameVisRoots.add(e.house);
+        });
+        /* le parti animate restano gruppi, ma dentro si fondono lo stesso */
+        dynamicSubtree.forEach(function (node) {
+          if (node.isGroup && !skipSubtree.has(node)) perfMergeRecursive(node, noMerge, skipSubtree);
+        });
+        scene.updateMatrixWorld(true);
+        var candidates = [];
+        var tmpV = new THREE.Vector3();
+        function collectStatic(node) {
+          node.children.slice().forEach(function (child) {
+            if (dynamicSubtree.has(child) || movingRoots.has(child) || gameVisRoots.has(child)) return;
+            if (perfMergeable(child, noMerge)) candidates.push(child);
+            if (child.isGroup) collectStatic(child);
+          });
+        }
+        scene.children.slice().forEach(function (child) {
+          if (skipSubtree.has(child)) return;
+          if (child.isGroup) {
+            if (movingRoots.has(child)) perfMergeRecursive(child, noMerge, skipSubtree);
+            else if (gameVisRoots.has(child)) perfFlattenRoot(child, noMerge, dynamicSubtree);
+            else collectStatic(child);
+          } else if (child.isMesh && !excluded.has(child) && !child.userData.actId &&
+                     perfMergeable(child, noMerge)) {
+            if (!child.geometry.boundingSphere) child.geometry.computeBoundingSphere();
+            var bs = child.geometry.boundingSphere;
+            var rr = bs ? bs.radius * Math.max(child.scale.x, child.scale.y, child.scale.z) : 1;
+            if (rr <= 24) candidates.push(child); /* strade/erba/mare interi */
+          }
+        });
+        var groups = {}, order = [];
+        candidates.forEach(function (m) {
+          m.getWorldPosition(tmpV);
+          var zone = perfEntityZone(tmpV.x, tmpV.y, tmpV.z);
+          var key = Math.floor(tmpV.x / 18) + "," + Math.floor(tmpV.z / 18) + "," +
+            (zone ? zone.id : "out") + "|" + perfMatKey(m) + "|" +
+            (m.castShadow ? 1 : 0) + (m.receiveShadow ? 1 : 0) + "|" +
+            m.renderOrder + "|" + (m.userData.actId || "");
+          if (!groups[key]) { groups[key] = { meshes: [], zone: zone }; order.push(key); }
+          groups[key].meshes.push(m);
+        });
+        order.forEach(function (key) {
+          var g = groups[key];
+          if (g.meshes.length < 2) return;
+          var merged = perfMergedMesh(g.meshes, scene, function (m) { return m.matrixWorld; });
+          merged.userData.perfZone = g.zone ? g.zone.id : "";
+        });
+        /* 3) registro delle entità per culling/occlusione */
+        cullEntities = [];
+        cullKnown = new Set();
+        scene.children.slice().forEach(function (obj) {
+          cullKnown.add(obj);
+          if (excluded.has(obj) || obj.isLight || obj.isPoints || obj.isLine) return;
+          if (obj.isSprite) {
+            /* aloni delle lampade: si nascondono come il resto */
+            cullEntities.push({
+              obj: obj, x: obj.position.x, y: obj.position.y, z: obj.position.z,
+              r: Math.max(obj.scale.x, obj.scale.y) / 2,
+              zone: perfEntityZone(obj.position.x, obj.position.y, obj.position.z)
+            });
+            return;
+          }
+          var sphere = perfEntitySphere(obj);
+          if (!sphere || !(sphere.radius > 0.02) || sphere.radius > 55) return; /* terreno/mare/cielo */
+          var zone = obj.userData.perfZone != null
+            ? (obj.userData.perfZone ? perfZoneById[obj.userData.perfZone] : null)
+            : perfEntityZone(sphere.center.x, sphere.center.y, sphere.center.z);
+          cullEntities.push({
+            obj: obj, x: sphere.center.x, y: sphere.center.y, z: sphere.center.z,
+            r: sphere.radius, zone: zone
+          });
+        });
+        /* 4) congela le matrici di tutto ciò che non si muove: ogni
+              fotogramma il browser salta migliaia di ricalcoli */
+        var dynamic = new Set();
+        [sunLight, sunLight && sunLight.target].forEach(function (o) { if (o) dynamic.add(o); });
+        Object.keys(cityDoors).forEach(function (id) { dynamic.add(cityDoors[id].pivot); });
+        if (fridgeDoor) dynamic.add(fridgeDoor);
+        if (clockHands) { dynamic.add(clockHands.h); dynamic.add(clockHands.m); dynamic.add(clockHands.s); }
+        cityAnim.sway.forEach(function (sw) { dynamic.add(sw.g); });
+        flames.forEach(function (f) { dynamic.add(f); });
+        if (pcMouseMesh) dynamic.add(pcMouseMesh);
+        (life.foam || []).forEach(function (f) { dynamic.add(f.mesh); });
+        [sunSprite, moonSprite].forEach(function (o) { if (o) dynamic.add(o); });
+        cityAnim.clouds.forEach(function (c) { dynamic.add(c.g); });
+        cityAnim.birds.forEach(function (b) { dynamic.add(b.g); dynamic.add(b.wl); dynamic.add(b.wr); });
+        (life.boats || []).forEach(function (b) { dynamic.add(b.g); });
+        Object.keys(life).forEach(function (k) {
+          if (k.indexOf("crane_") === 0) dynamic.add(life[k]);
+        });
+        npcs.forEach(function (n) {
+          dynamic.add(n.group);
+          if (n.parts) Object.keys(n.parts).forEach(function (k) { dynamic.add(n.parts[k]); });
+        });
+        (function freeze(node) {
+          node.children.slice().forEach(function (child) {
+            if (skipSubtree.has(child)) return;
+            freeze(child);
+          });
+          if (node !== scene && !dynamic.has(node)) {
+            node.updateMatrix();
+            node.matrixAutoUpdate = false;
+          }
+        })(scene);
+        scene.updateMatrixWorld(true);
+        mergeStats.after = perfCountMeshes();
+        applyPerfCulling();
+      }
+
+      function perfEntitySphere(obj) {
+        if (obj.isInstancedMesh && obj.boundingSphere) return obj.boundingSphere;
+        var box = new THREE.Box3().setFromObject(obj);
+        if (box.isEmpty()) return null;
+        return box.getBoundingSphere(new THREE.Sphere());
+      }
+      /* registra le entità comparse dopo (pacchi, oggetti nuovi) */
       function cullScan() {
         if (!scene) return;
         var ex = cullExcludedSet();
-        var budget = 220, i, obj;
+        var budget = 60, i, obj;
         for (i = 0; i < scene.children.length && budget > 0; i++) {
           obj = scene.children[i];
           if (cullKnown.has(obj)) continue;
-          if (ex.has(obj) || obj.isLight || obj.isSprite || obj.isPoints || obj.isLine) {
+          if (ex.has(obj) || obj.isLight || obj.isPoints || obj.isLine) {
             cullKnown.add(obj); continue;
           }
           if (!obj.visible) continue; /* nascosto dal gioco: riprova più tardi */
           budget--;
-          var box = new THREE.Box3().setFromObject(obj);
-          if (box.isEmpty()) { cullKnown.add(obj); continue; }
-          var sphere = box.getBoundingSphere(new THREE.Sphere());
-          /* terreno, mare e cielo sono enormi: restano sempre visibili */
+          if (obj.isSprite) {
+            cullKnown.add(obj);
+            cullEntities.push({
+              obj: obj, x: obj.position.x, y: obj.position.y, z: obj.position.z,
+              r: Math.max(obj.scale.x, obj.scale.y) / 2,
+              zone: perfEntityZone(obj.position.x, obj.position.y, obj.position.z)
+            });
+            continue;
+          }
+          var sphere = perfEntitySphere(obj);
+          if (!sphere) { cullKnown.add(obj); continue; }
           if (!(sphere.radius > 0.02) || sphere.radius > 55) { cullKnown.add(obj); continue; }
           cullKnown.add(obj);
-          cullEntities.push({ obj: obj, x: sphere.center.x, y: sphere.center.y, z: sphere.center.z, r: sphere.radius });
+          cullEntities.push({
+            obj: obj, x: sphere.center.x, y: sphere.center.y, z: sphere.center.z,
+            r: sphere.radius,
+            zone: perfEntityZone(sphere.center.x, sphere.center.y, sphere.center.z)
+          });
         }
         /* dimentica le entità tolte dalla scena (pacchi raccolti, ecc.) */
         for (i = cullEntities.length - 1; i >= 0; i--) {
@@ -13724,14 +14139,16 @@
         viewers.push({
           id: "me", x: camera.position.x, y: camera.position.y, z: camera.position.z,
           fx: fwd.x, fy: fwd.y, fz: fwd.z,
-          half: Math.min(halfDiag + 0.22, 1.5), range: CULL_RANGE
+          half: Math.min(halfDiag + 0.22, 1.5), range: perfQuality.cullRange,
+          zone: perfZoneAt(camera.position.x, camera.position.z)
         });
         Object.keys(online.players).forEach(function (id) {
           var r = online.players[id];
           viewers.push({
             id: id, x: r.group.position.x, y: r.group.position.y + 1.6, z: r.group.position.z,
             fx: -Math.sin(r.targetYaw), fy: 0, fz: -Math.cos(r.targetYaw),
-            half: 1.25, range: CULL_RANGE
+            half: 1.25, range: CULL_RANGE,
+            zone: perfZoneAt(r.group.position.x, r.group.position.z)
           });
         });
         return viewers;
@@ -13745,7 +14162,12 @@
           var dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
           if (dist < rr + 2.4) return true;         /* vicinissimo: sempre */
           if (dist - rr > v.range) continue;        /* oltre la nebbia */
-          if (r < 0.45 && dist > 62 && v.id === "me") continue; /* dettagli minuscoli lontani */
+          if (v.id === "me") {
+            /* LOD: nella nebbia i dettagli piccoli non si distinguono */
+            if (r < 0.7 && dist > 48) continue;
+            if (r < 1.4 && dist > 78) continue;
+            if (r < 2.2 && dist > 98) continue;
+          }
           var cos = (dx * v.fx + dy * v.fy + dz * v.fz) / dist;
           if (cos > Math.cos(v.half + Math.asin(Math.min(1, rr / dist)))) return true;
         }
@@ -13758,6 +14180,10 @@
             e.obj.userData.culledByPerf = false;
           }
         });
+        if (!houseLightsOn) {
+          houseLightsOn = true;
+          houseLights.forEach(function (l) { l.visible = true; });
+        }
       }
       function applyPerfCulling() {
         if (!scene || !camera) { updatePerfStats(); return; }
@@ -13774,7 +14200,9 @@
         var hidden = 0, chars = 0;
         if (perfOpts.entityCulling) {
           cullEntities.forEach(function (e) {
-            if (cullSeen(viewers, e.x, e.y, e.z, e.r, null)) {
+            var seen = perfOcclusionOk(e.zone, e.x, e.z, e.r, viewers) &&
+              cullSeen(viewers, e.x, e.y, e.z, e.r, null);
+            if (seen) {
               if (e.obj.userData.culledByPerf) {
                 e.obj.visible = true;
                 e.obj.userData.culledByPerf = false;
@@ -13785,19 +14213,36 @@
               hidden++;
             } else if (e.obj.userData.culledByPerf) hidden++;
           });
+          /* luci puntiformi di casa Muse: da lontano spente, così lo
+             shader di tutta la città non le calcola più (isteresi) */
+          var dHouse = Math.hypot(camera.position.x, camera.position.z);
+          if (houseLightsOn && dHouse > 23) {
+            houseLightsOn = false;
+            houseLights.forEach(function (l) { l.visible = false; });
+          } else if (!houseLightsOn && dHouse < 17) {
+            houseLightsOn = true;
+            houseLights.forEach(function (l) { l.visible = true; });
+          }
         } else restoreCulledEntities();
         /* personaggi: cittadini e giocatori online, mai il Muse originale.
-           Un giocatore non conta come spettatore di se stesso. */
+           Un giocatore non conta come spettatore di se stesso, e chi è
+           dietro ai muri di un altro edificio non viene disegnato. */
         npcs.forEach(function (n) {
+          var px = n.group.position.x, pz = n.group.position.z;
           var vis = !n.hidden && !perfOpts.hideOtherMuse &&
-            (!perfOpts.entityCulling || cullSeen(viewers, n.group.position.x, n.group.position.y + 0.9, n.group.position.z, 1.0, null));
+            (!perfOpts.entityCulling ||
+              (perfOcclusionOk(perfEntityZone(px, 1, pz), px, pz, 0.5, viewers) &&
+               cullSeen(viewers, px, n.group.position.y + 0.9, pz, 1.0, null)));
           n.group.visible = vis;
           if (!vis && !n.hidden) chars++;
         });
         Object.keys(online.players).forEach(function (id) {
           var r = online.players[id];
+          var px = r.group.position.x, pz = r.group.position.z;
           var vis = !perfOpts.hideOtherMuse &&
-            (!perfOpts.entityCulling || cullSeen(viewers, r.group.position.x, r.group.position.y + 0.9, r.group.position.z, 1.0, id));
+            (!perfOpts.entityCulling ||
+              (perfOcclusionOk(perfEntityZone(px, 1, pz), px, pz, 0.5, viewers) &&
+               cullSeen(viewers, px, r.group.position.y + 0.9, pz, 1.0, id)));
           r.group.visible = vis;
           if (!vis) chars++;
         });
@@ -13811,17 +14256,56 @@
         cullTimer = 0.12;
         applyPerfCulling();
       }
+
+      /* ---------- qualità adattiva + ombre che seguono il giocatore ---------- */
+      var sunDir = new THREE.Vector3(-0.45, 0.8, -0.3).normalize();
+      var shadowCenter = { x: 1e9, z: 1e9 };
+      function updateSunShadow(force) {
+        if (!sunLight || !player.pos) return;
+        var cx = Math.round(player.pos.x / 4) * 4;
+        var cz = Math.round(player.pos.z / 4) * 4;
+        if (!force && cx === shadowCenter.x && cz === shadowCenter.z) return;
+        shadowCenter.x = cx; shadowCenter.z = cz;
+        sunLight.target.position.set(cx, 0, cz);
+        sunLight.position.set(cx + sunDir.x * 55, Math.max(sunDir.y, 0.25) * 55, cz + sunDir.z * 55);
+        sunLight.target.updateMatrixWorld();
+        if (renderer) renderer.shadowMap.needsUpdate = true;
+      }
+      function applyPixelRatio(r) {
+        r = Math.max(0.75, Math.min(perfQuality.ratioCap, r));
+        if (!renderer || Math.abs(r - perfQuality.ratio) < 0.01) return;
+        perfQuality.ratio = r;
+        renderer.setPixelRatio(r);
+        resize3d();
+      }
+      function updateAdaptiveQuality(rawDt) {
+        if (!perfOpts.adaptive || !renderer || panelOpen()) return;
+        if (!(rawDt > 0) || rawDt > 0.25) return;
+        perfQuality.emaMs += (rawDt * 1000 - perfQuality.emaMs) * 0.06;
+        perfQuality.timer += rawDt;
+        if (perfQuality.timer < 2) return;
+        perfQuality.timer = 0;
+        perfQuality.fps = Math.round(1000 / Math.max(perfQuality.emaMs, 1));
+        if (perfQuality.fps < 45) applyPixelRatio(perfQuality.ratio - 0.15);
+        else if (perfQuality.fps > 57) applyPixelRatio(perfQuality.ratio + 0.1);
+        perfQuality.shadowEvery = perfQuality.fps < 35 ? 24 : perfQuality.fps < 50 ? 14 : 8;
+        perfQuality.cullRange = perfQuality.fps < 35 ? 88 : CULL_RANGE;
+        updatePerfStats();
+      }
       function updatePerfStats() {
         var el = document.getElementById("perfStats");
-        if (!el) return;
+        if (!el || !phoneWrap.classList.contains("open")) return;
         var text;
-        if (!perfOpts.entityCulling && !perfOpts.hideOtherMuse) {
+        if (!perfOpts.entityCulling && !perfOpts.hideOtherMuse && !perfOpts.adaptive) {
           text = "🐢 Ottimizzazioni spente: la città disegna tutto, anche ciò che non guardi.";
         } else if (!scene) {
           text = "🚀 Ottimizzazione pronta: parte appena entri nella casa 3D.";
         } else {
-          text = "🚀 In questo momento: " + cullStats.hidden + " entità nascoste su " + cullStats.total +
+          text = "🚀 Ora: " + cullStats.hidden + " entità nascoste su " + cullStats.total +
             (cullStats.chars ? " · " + cullStats.chars + " altri Muse nascosti" : "") +
+            (perfQuality.calls ? " · " + perfQuality.calls + " draw call" : "") +
+            (mergeStats.before ? " · pezzi fusi " + mergeStats.before + "→" + mergeStats.after : "") +
+            " · ~" + perfQuality.fps + " FPS · risoluzione ×" + perfQuality.ratio.toFixed(2) +
             ". Il Muse originale resta sempre visibile.";
         }
         if (el.textContent !== text) el.textContent = text;
@@ -13829,6 +14313,7 @@
       (function setupPerfOpts() {
         var hideBox = document.getElementById("hideOtherMuse");
         var cullBox = document.getElementById("entityCulling");
+        var adaptBox = document.getElementById("adaptiveQuality");
         if (hideBox) hideBox.addEventListener("change", function () {
           perfOpts.hideOtherMuse = hideBox.checked;
           beep3d(660, 990, 0.1);
@@ -13842,10 +14327,24 @@
           beep3d(660, 990, 0.1);
           applyPerfCulling();
           showGuide(cullBox.checked
-            ? "👁️ Entity culling attivo: nascondo ciò che nessuno sta guardando"
-            : "👁️ Entity culling spento: disegno tutta la città", 3200);
+            ? "👁️ Culling attivo: nascondo ciò che nessuno vede, anche dietro ai muri"
+            : "👁️ Culling spento: disegno tutta la città", 3200);
         });
-        updatePerfStats();
+        if (adaptBox) adaptBox.addEventListener("change", function () {
+          perfOpts.adaptive = adaptBox.checked;
+          beep3d(660, 990, 0.1);
+          if (!adaptBox.checked) {
+            perfQuality.shadowEvery = 8;
+            perfQuality.cullRange = CULL_RANGE;
+            applyPixelRatio(perfQuality.ratioCap);
+          } else {
+            perfQuality.emaMs = 16.7; perfQuality.timer = 0;
+          }
+          updatePerfStats();
+          showGuide(adaptBox.checked
+            ? "🎚️ Risoluzione adattiva attiva: si regola da sola per restare fluida"
+            : "🎚️ Risoluzione adattiva spenta: massima risoluzione fissa", 3200);
+        });
       })();
 
       var frameCount3d = 0, interactTimer3d = 0;
@@ -13853,7 +14352,7 @@
         if (!isOpen) return;
         rafId = requestAnimationFrame(frame3d);
         frameCount3d++;
-        if (renderer && frameCount3d % 16 === 0) renderer.shadowMap.needsUpdate = true;
+        if (renderer && frameCount3d % perfQuality.shadowEvery === 0) renderer.shadowMap.needsUpdate = true;
         var rawDt = (now - lastT) / 1000 || 0.016;
         var dt = Math.min(rawDt, 0.05);
         lastT = now;
@@ -13916,8 +14415,14 @@
           interactTimer3d -= dt;
           if (interactTimer3d <= 0) { interactTimer3d = 0.12; updateInteract(); }
           /* con telefono/pannelli aperti la città resta viva ma si disegna meno spesso */
-          if (!panelOpen() || frameCount3d % 4 === 0) renderer.render(scene, camera);
+          if (!panelOpen() || frameCount3d % 4 === 0) {
+            renderer.render(scene, camera);
+            perfQuality.calls = renderer.info.render.calls;
+            perfQuality.tris = renderer.info.render.triangles;
+          }
           /* ottimizzazione: dopo il disegno, così le posizioni sono aggiornate */
+          updateSunShadow(false);
+          updateAdaptiveQuality(rawDt);
           updatePerfCulling(dt);
           updateBubble();
         } catch (err) {
