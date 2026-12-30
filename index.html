@@ -1937,7 +1937,7 @@
                   <button type="button" class="phone-app" data-phone-view="map"><span class="app-ico">🗺️</span>Mappa<small>tutta la città</small></button>
                   <button type="button" class="phone-app" id="phoneOnlineApp"><span class="app-ico">🌐</span>Online<small>host e codice</small></button>
                   <button type="button" class="phone-app" data-phone-view="musonia"><span class="app-ico">📦</span>Musonia<small>ordina e fatti consegnare</small></button>
-                  <button type="button" class="phone-app" data-phone-view="settings"><span class="app-ico">⚙️</span>Impostazioni<small>pulsanti, dispositivo, Gemini</small></button>
+                  <button type="button" class="phone-app" data-phone-view="settings"><span class="app-ico">⚙️</span>Impostazioni<small>pulsanti, ottimizzazione, Gemini</small></button>
                   <button type="button" class="phone-app" id="phoneShopApp"><span class="app-ico">🛒</span>Negozio<small>cibo e upgrade</small></button>
                   <button type="button" class="phone-app" id="phoneCloseApp"><span class="app-ico">🏠</span>Torna in città<small>chiudi telefono</small></button>
                 </div>
@@ -2057,7 +2057,7 @@
             <section class="phone-view" id="phoneSettingsView" aria-label="Collegamento Gemini">
               <div class="phone-head">
                 <button type="button" class="phone-back" data-phone-home>← App</button>
-                <strong>⚙️ Impostazioni<small>dispositivo, pulsanti e Gemini</small></strong>
+                <strong>⚙️ Impostazioni<small>dispositivo, pulsanti, ottimizzazione e Gemini</small></strong>
                 <button type="button" class="phone-close" data-phone-close>✕</button>
               </div>
               <div class="phone-body">
@@ -2075,6 +2075,18 @@
                   <input type="checkbox" id="joyAlways" style="width:26px;height:26px" />
                   Mostra sempre il joystick (anche da PC)
                 </label>
+                <p class="settings-note" style="margin:18px 0 8px"><strong>🚀 Ottimizzazione anti-lag</strong></p>
+                <label class="settings-note" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px">
+                  <input type="checkbox" id="hideOtherMuse" style="width:26px;height:26px;flex:none;margin-top:2px" />
+                  <span><strong>🙈 Nascondi gli altri Muse</strong><br />
+                  Cittadini e giocatori online spariscono dalla vista: resta solo il Muse originale. Continuano a esistere nel gioco (polizia, ladro, chat e lavori funzionano uguale).</span>
+                </label>
+                <label class="settings-note" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px">
+                  <input type="checkbox" id="entityCulling" checked style="width:26px;height:26px;flex:none;margin-top:2px" />
+                  <span><strong>👁️ Entity culling</strong><br />
+                  Nasconde tutto ciò che non stai guardando tu e non sta guardando nessun altro giocatore online: edifici, alberi, oggetti e personaggi alle spalle o lontanissimi non vengono disegnati. Appena qualcuno li guarda, ricompaiono.</span>
+                </label>
+                <p class="settings-note" id="perfStats" aria-live="polite"></p>
                 <div class="ai-status" id="settingsAiStatus"></div>
                 <p class="settings-note"><strong>Trasparenza:</strong> in chiamata e su MuseMessages le risposte sono generate da <strong>Gemini</strong>, con le istruzioni di interpretare il Muse di questo gioco, tramite il proxy Cloudflare del sito. Non devi inserire nessuna chiave.</p>
                 <p class="settings-note">Se il proxy non è raggiungibile, Muse passa automaticamente a un <strong>fallback locale limitato</strong>: capisce comandi e domande semplici sulla città, ma non è un vero modello AI. La città resta giocabile offline.</p>
@@ -8752,6 +8764,7 @@
           });
           if (frameCount3d % 2 === 0) {
             cityAnim.flags.forEach(function (flag) {
+              if (flag.parent && !flag.parent.visible) return; /* bandiera nascosta dal culling */
               var pos = flag.geometry.attributes.position;
               for (var vi = 0; vi < pos.count; vi++) {
                 var vx = pos.getX(vi);
@@ -9713,6 +9726,7 @@
           r.group.position.lerp(r.target, Math.min(dt * 9, 1));
           r.group.rotation.y = angleLerp(r.group.rotation.y, r.targetYaw + Math.PI, dt * 9);
           var speed = dt > 0 ? before.distanceTo(r.group.position) / dt : 0;
+          if (!r.group.visible) return; /* nascosto dall'ottimizzazione: si muove, ma senza animazione */
           r.moving += ((speed > 0.18 ? 1 : 0) - r.moving) * Math.min(dt * 8, 1);
           r.phase += dt * (4 + speed * 3.2);
           var parts = r.group.userData.parts;
@@ -10673,6 +10687,7 @@
         npc.pause = 0;
       }
       function updateNpcAnim(npc, dt, t, moving, speedNow) {
+        if (!npc.group.visible) return; /* nascosto dall'ottimizzazione: niente animazione */
         var parts = npc.parts;
         npc.phase += dt * (4 + speedNow * 3.4);
         var swing = moving ? Math.sin(npc.phase) * 0.58 : 0;
@@ -13629,6 +13644,210 @@
       }
       window.addEventListener("resize", function () { if (isOpen) resize3d(); });
 
+      /* ---------- ottimizzazione anti-lag (Impostazioni del telefono) ----------
+         1) "Nascondi gli altri Muse": cittadini e giocatori online
+            spariscono dalla vista e resta solo il Muse originale, che
+            non viene mai nascosto. Gli altri continuano a esistere nel
+            gioco: polizia, ladro, chat e lavori funzionano uguale.
+         2) "Entity culling": ogni entità della città (edifici, alberi,
+            oggetti, personaggi) viene nascosta se non la sta guardando
+            né il giocatore né nessun altro giocatore online. Appena
+            qualcuno la guarda ricompare. Nascondere l'intera entità
+            salta disegno, ombre e animazioni: è qui che si risparmia. */
+      var perfOpts = { hideOtherMuse: false, entityCulling: true };
+      var cullEntities = [];     /* {obj,x,y,z,r}: entità statiche registrate */
+      var cullKnown = new Set(); /* oggetti già registrati o da ignorare */
+      var cullTimer = 0;
+      var cullStats = { hidden: 0, total: 0, chars: 0 };
+      var CULL_RANGE = 115;      /* oltre è tutto nebbia (fog 44→128) */
+
+      /* oggetti la cui visibilità la decide il gioco (upgrade non comprati,
+         case dei lotti, carrello, ciotola...) o che si muovono da soli
+         (nuvole, uccelli): il culling non deve mai toccarli */
+      function cullExcludedSet() {
+        var ex = new Set();
+        [muse, camera, targetMarker, bowlG, skyDome, sunSprite, moonSprite,
+          life.cartGroup].forEach(function (o) { if (o) ex.add(o); });
+        Object.keys(upgradeGroups).forEach(function (id) { ex.add(upgradeGroups[id]); });
+        Object.keys(baseHomeGroups).forEach(function (id) { ex.add(baseHomeGroups[id]); });
+        Object.keys(lotGroups).forEach(function (id) {
+          var e = lotGroups[id];
+          if (e.sign) ex.add(e.sign);
+          if (e.site) ex.add(e.site);
+          if (e.house) ex.add(e.house);
+        });
+        npcs.forEach(function (n) { ex.add(n.group); });
+        Object.keys(online.players).forEach(function (id) { ex.add(online.players[id].group); });
+        cityAnim.clouds.forEach(function (c) { ex.add(c.g); });
+        cityAnim.birds.forEach(function (b) { ex.add(b.g); });
+        return ex;
+      }
+      /* registra le entità statiche un po' alla volta, così la prima
+         scansione della città grande non blocca un fotogramma intero */
+      function cullScan() {
+        if (!scene) return;
+        var ex = cullExcludedSet();
+        var budget = 220, i, obj;
+        for (i = 0; i < scene.children.length && budget > 0; i++) {
+          obj = scene.children[i];
+          if (cullKnown.has(obj)) continue;
+          if (ex.has(obj) || obj.isLight || obj.isSprite || obj.isPoints || obj.isLine) {
+            cullKnown.add(obj); continue;
+          }
+          if (!obj.visible) continue; /* nascosto dal gioco: riprova più tardi */
+          budget--;
+          var box = new THREE.Box3().setFromObject(obj);
+          if (box.isEmpty()) { cullKnown.add(obj); continue; }
+          var sphere = box.getBoundingSphere(new THREE.Sphere());
+          /* terreno, mare e cielo sono enormi: restano sempre visibili */
+          if (!(sphere.radius > 0.02) || sphere.radius > 55) { cullKnown.add(obj); continue; }
+          cullKnown.add(obj);
+          cullEntities.push({ obj: obj, x: sphere.center.x, y: sphere.center.y, z: sphere.center.z, r: sphere.radius });
+        }
+        /* dimentica le entità tolte dalla scena (pacchi raccolti, ecc.) */
+        for (i = cullEntities.length - 1; i >= 0; i--) {
+          if (cullEntities[i].obj.parent !== scene) {
+            cullKnown.delete(cullEntities[i].obj);
+            cullEntities.splice(i, 1);
+          }
+        }
+      }
+      /* chi sta guardando: io (cono vero della camera) e ogni altro
+         giocatore online (posizione + direzione, cono largo perché
+         degli altri non conosciamo l'inclinazione della testa) */
+      function cullViewers() {
+        var viewers = [];
+        var fwd = new THREE.Vector3();
+        camera.getWorldDirection(fwd);
+        var halfV = camera.fov * Math.PI / 360;
+        var halfDiag = Math.atan(Math.tan(halfV) * Math.sqrt(1 + camera.aspect * camera.aspect));
+        viewers.push({
+          id: "me", x: camera.position.x, y: camera.position.y, z: camera.position.z,
+          fx: fwd.x, fy: fwd.y, fz: fwd.z,
+          half: Math.min(halfDiag + 0.22, 1.5), range: CULL_RANGE
+        });
+        Object.keys(online.players).forEach(function (id) {
+          var r = online.players[id];
+          viewers.push({
+            id: id, x: r.group.position.x, y: r.group.position.y + 1.6, z: r.group.position.z,
+            fx: -Math.sin(r.targetYaw), fy: 0, fz: -Math.cos(r.targetYaw),
+            half: 1.25, range: CULL_RANGE
+          });
+        });
+        return viewers;
+      }
+      function cullSeen(viewers, x, y, z, r, skipId) {
+        var rr = r + 0.6; /* margine: meglio disegnare un pelo in più */
+        for (var i = 0; i < viewers.length; i++) {
+          var v = viewers[i];
+          if (skipId && v.id === skipId) continue;
+          var dx = x - v.x, dy = y - v.y, dz = z - v.z;
+          var dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+          if (dist < rr + 2.4) return true;         /* vicinissimo: sempre */
+          if (dist - rr > v.range) continue;        /* oltre la nebbia */
+          if (r < 0.45 && dist > 62 && v.id === "me") continue; /* dettagli minuscoli lontani */
+          var cos = (dx * v.fx + dy * v.fy + dz * v.fz) / dist;
+          if (cos > Math.cos(v.half + Math.asin(Math.min(1, rr / dist)))) return true;
+        }
+        return false;
+      }
+      function restoreCulledEntities() {
+        cullEntities.forEach(function (e) {
+          if (e.obj.userData.culledByPerf) {
+            e.obj.visible = true;
+            e.obj.userData.culledByPerf = false;
+          }
+        });
+      }
+      function applyPerfCulling() {
+        if (!scene || !camera) { updatePerfStats(); return; }
+        if (!perfOpts.entityCulling && !perfOpts.hideOtherMuse) {
+          restoreCulledEntities();
+          npcs.forEach(function (n) { n.group.visible = !n.hidden; });
+          Object.keys(online.players).forEach(function (id) { online.players[id].group.visible = true; });
+          cullStats = { hidden: 0, total: cullEntities.length, chars: 0 };
+          updatePerfStats();
+          return;
+        }
+        cullScan();
+        var viewers = perfOpts.entityCulling ? cullViewers() : null;
+        var hidden = 0, chars = 0;
+        if (perfOpts.entityCulling) {
+          cullEntities.forEach(function (e) {
+            if (cullSeen(viewers, e.x, e.y, e.z, e.r, null)) {
+              if (e.obj.userData.culledByPerf) {
+                e.obj.visible = true;
+                e.obj.userData.culledByPerf = false;
+              }
+            } else if (e.obj.visible) {
+              e.obj.visible = false;
+              e.obj.userData.culledByPerf = true;
+              hidden++;
+            } else if (e.obj.userData.culledByPerf) hidden++;
+          });
+        } else restoreCulledEntities();
+        /* personaggi: cittadini e giocatori online, mai il Muse originale.
+           Un giocatore non conta come spettatore di se stesso. */
+        npcs.forEach(function (n) {
+          var vis = !n.hidden && !perfOpts.hideOtherMuse &&
+            (!perfOpts.entityCulling || cullSeen(viewers, n.group.position.x, n.group.position.y + 0.9, n.group.position.z, 1.0, null));
+          n.group.visible = vis;
+          if (!vis && !n.hidden) chars++;
+        });
+        Object.keys(online.players).forEach(function (id) {
+          var r = online.players[id];
+          var vis = !perfOpts.hideOtherMuse &&
+            (!perfOpts.entityCulling || cullSeen(viewers, r.group.position.x, r.group.position.y + 0.9, r.group.position.z, 1.0, id));
+          r.group.visible = vis;
+          if (!vis) chars++;
+        });
+        cullStats = { hidden: hidden, total: cullEntities.length, chars: chars };
+        updatePerfStats();
+      }
+      function updatePerfCulling(dt) {
+        if (!perfOpts.entityCulling && !perfOpts.hideOtherMuse) return;
+        cullTimer -= dt;
+        if (cullTimer > 0) return;
+        cullTimer = 0.12;
+        applyPerfCulling();
+      }
+      function updatePerfStats() {
+        var el = document.getElementById("perfStats");
+        if (!el) return;
+        var text;
+        if (!perfOpts.entityCulling && !perfOpts.hideOtherMuse) {
+          text = "🐢 Ottimizzazioni spente: la città disegna tutto, anche ciò che non guardi.";
+        } else if (!scene) {
+          text = "🚀 Ottimizzazione pronta: parte appena entri nella casa 3D.";
+        } else {
+          text = "🚀 In questo momento: " + cullStats.hidden + " entità nascoste su " + cullStats.total +
+            (cullStats.chars ? " · " + cullStats.chars + " altri Muse nascosti" : "") +
+            ". Il Muse originale resta sempre visibile.";
+        }
+        if (el.textContent !== text) el.textContent = text;
+      }
+      (function setupPerfOpts() {
+        var hideBox = document.getElementById("hideOtherMuse");
+        var cullBox = document.getElementById("entityCulling");
+        if (hideBox) hideBox.addEventListener("change", function () {
+          perfOpts.hideOtherMuse = hideBox.checked;
+          beep3d(660, 990, 0.1);
+          applyPerfCulling();
+          showGuide(hideBox.checked
+            ? "🙈 Altri Muse nascosti: resta solo il Muse originale"
+            : "👀 Altri Muse di nuovo visibili", 3200);
+        });
+        if (cullBox) cullBox.addEventListener("change", function () {
+          perfOpts.entityCulling = cullBox.checked;
+          beep3d(660, 990, 0.1);
+          applyPerfCulling();
+          showGuide(cullBox.checked
+            ? "👁️ Entity culling attivo: nascondo ciò che nessuno sta guardando"
+            : "👁️ Entity culling spento: disegno tutta la città", 3200);
+        });
+        updatePerfStats();
+      })();
+
       var frameCount3d = 0, interactTimer3d = 0;
       function frame3d(now) {
         if (!isOpen) return;
@@ -13698,6 +13917,8 @@
           if (interactTimer3d <= 0) { interactTimer3d = 0.12; updateInteract(); }
           /* con telefono/pannelli aperti la città resta viva ma si disegna meno spesso */
           if (!panelOpen() || frameCount3d % 4 === 0) renderer.render(scene, camera);
+          /* ottimizzazione: dopo il disegno, così le posizioni sono aggiornate */
+          updatePerfCulling(dt);
           updateBubble();
         } catch (err) {
           /* un fotogramma storto non deve bloccare la casa */
