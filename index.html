@@ -847,6 +847,186 @@
         backdrop-filter: blur(6px); max-width: 240px; text-align: right;
       }
       .house3d.touch .h3d-hint { display: none; }
+      /* ---------- inviti di Muse: mangiamo / divano insieme ---------- */
+      .h3d-invite {
+        position: absolute; z-index: 9; left: 50%;
+        bottom: calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        transform: translateX(-50%) translateY(14px) scale(0.95);
+        width: min(430px, calc(100vw - 24px));
+        background: #fffdf6; color: #173f3a; border: 3px solid var(--mustard);
+        border-radius: 22px; padding: 13px 15px 14px;
+        box-shadow: 0 20px 42px rgba(0,0,0,0.45);
+        opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.2,1.4,0.4,1);
+      }
+      .h3d-invite.show { opacity: 1; pointer-events: auto; transform: translateX(-50%); }
+      .h3d-invite strong { font-family: "Baloo 2", sans-serif; font-size: 1.14rem; line-height: 1.25; display: block; }
+      .h3d-invite p { margin: 4px 0 11px; font-weight: 700; color: #3d6058; line-height: 1.45; font-size: 0.94rem; }
+      .h3d-invite-row { display: flex; gap: 8px; flex-wrap: wrap; }
+      .h3d-invite-row button { flex: 1 1 150px; border: 0; border-radius: 999px; font-weight: 800; padding: 11px 14px; min-height: 2.9rem; }
+      .h3d-invite-yes { background: var(--coral); color: #fff; }
+      .h3d-invite-no { background: #f3e9d2; color: #6b4d12; }
+      .h3d-guide {
+        position: absolute; left: 50%; z-index: 6; pointer-events: none;
+        top: calc(96px + env(safe-area-inset-top, 0px));
+        transform: translateX(-50%);
+        display: none; background: rgba(12,33,38,0.82); color: #fff;
+        border: 2px solid rgba(255,255,255,0.65); border-radius: 999px;
+        padding: 9px 17px; font-weight: 800; font-size: 0.95rem; text-align: center;
+        box-shadow: 0 10px 24px rgba(0,0,0,0.4); max-width: calc(100vw - 24px);
+      }
+      .h3d-guide.show { display: block; }
+
+      /* ---------- PC funzionante: MuseWeb con mouse vero ---------- */
+      .h3d-pc, .h3d-tvpanel {
+        position: absolute; inset: 0; z-index: 12; display: none;
+        align-items: center; justify-content: center;
+        padding: calc(14px + env(safe-area-inset-top, 0px)) 14px calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        background: rgba(8, 24, 28, 0.55); backdrop-filter: blur(3px);
+      }
+      .h3d-pc.open, .h3d-tvpanel.open { display: flex; }
+      .pc-window {
+        position: relative; width: min(1060px, 100%); height: min(760px, 100%);
+        background: #eef3f6; border-radius: 20px; overflow: hidden;
+        box-shadow: 0 30px 70px rgba(0,0,0,0.55), inset 0 0 0 3px #26343a;
+        display: flex; flex-direction: column; color: #173f3a;
+        cursor: none;
+      }
+      .pc-window a, .pc-window button, .pc-window input { cursor: none; }
+      .pc-titlebar {
+        display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+        background: linear-gradient(90deg, #14555a, #1d7a72); color: #fff; flex: none;
+      }
+      .pc-dots { display: flex; gap: 6px; flex: none; }
+      .pc-dots i { width: 13px; height: 13px; border-radius: 50%; display: block; }
+      .pc-dots i:nth-child(1) { background: #ff5f57; } .pc-dots i:nth-child(2) { background: #febc2e; } .pc-dots i:nth-child(3) { background: #28c840; }
+      .pc-titlebar strong { font-family: "Baloo 2", sans-serif; font-size: 1.12rem; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .pc-titlebar span { font-size: 0.8rem; font-weight: 700; opacity: 0.85; }
+      .pc-close, .tv-close {
+        border: 0; border-radius: 999px; font-weight: 800; flex: none;
+        background: var(--coral); color: #fff; padding: 9px 15px; min-height: 2.6rem;
+      }
+      .pc-toolbar { display: flex; gap: 7px; align-items: center; padding: 9px 10px; background: #dde7ec; flex: none; flex-wrap: wrap; }
+      .pc-navbtn {
+        border: 0; background: #fff; color: #14555a; border-radius: 50%;
+        width: 40px; height: 40px; min-height: 40px; font-weight: 800; font-size: 1.05rem;
+        display: grid; place-items: center; box-shadow: 0 2px 6px rgba(23,63,58,0.18); flex: none; padding: 0;
+      }
+      .pc-navbtn:disabled { opacity: 0.35; }
+      .pc-addr { flex: 1 1 220px; display: flex; gap: 7px; min-width: 0; }
+      .pc-addr input {
+        flex: 1; min-width: 0; border: 2px solid #b9cdd6; border-radius: 999px;
+        padding: 10px 16px; min-height: 2.7rem; font-weight: 700; color: #173f3a; background: #fff;
+      }
+      .pc-go, .pc-out {
+        border: 0; border-radius: 999px; font-weight: 800; padding: 10px 16px; min-height: 2.7rem; flex: none;
+      }
+      .pc-go { background: var(--mustard); color: #4a2f02; }
+      .pc-out { background: #14555a; color: #fff; }
+      .pc-bookmarks { display: flex; gap: 7px; padding: 0 10px 9px; background: #dde7ec; flex: none; overflow-x: auto; scrollbar-width: none; }
+      .pc-bookmarks::-webkit-scrollbar { display: none; }
+      .pc-bookmarks button {
+        border: 0; background: rgba(255,255,255,0.85); color: #14555a; border-radius: 999px;
+        padding: 7px 13px; font-weight: 800; font-size: 0.86rem; white-space: nowrap; min-height: 2.3rem;
+      }
+      .pc-screen { position: relative; flex: 1; min-height: 0; background: #fff; }
+      .pc-screen iframe { width: 100%; height: 100%; border: 0; display: none; background: #fff; }
+      .pc-screen.browsing iframe { display: block; }
+      .pc-screen.browsing .pc-home { display: none; }
+      .pc-home {
+        height: 100%; overflow-y: auto; padding: clamp(18px, 4vw, 42px);
+        background: radial-gradient(700px 380px at 85% -60px, #fbeed3, transparent 60%), linear-gradient(160deg, #e7f1ea, #cfe8fb);
+        text-align: center;
+      }
+      .pc-home .pc-logo { font-size: clamp(2.4rem, 7vw, 3.6rem); line-height: 1; }
+      .pc-home h2 { font-family: "Baloo 2", sans-serif; font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 4px 0 4px; color: #0e3a40; }
+      .pc-home p { margin: 0 auto 18px; font-weight: 700; color: #3d6058; max-width: 520px; line-height: 1.5; }
+      .pc-search { display: flex; gap: 8px; max-width: 620px; margin: 0 auto 24px; }
+      .pc-search input {
+        flex: 1; min-width: 0; border: 3px solid #14555a; border-radius: 999px;
+        padding: 13px 20px; min-height: 3.3rem; font-weight: 700; font-size: 1.02rem; color: #173f3a; background: #fff;
+      }
+      .pc-search button { border: 0; border-radius: 999px; background: var(--coral); color: #fff; font-weight: 800; padding: 13px 22px; min-height: 3.3rem; }
+      .pc-apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 12px; max-width: 760px; margin: 0 auto; }
+      .pc-app {
+        border: 0; background: rgba(255,253,246,0.95); border-radius: 20px; padding: 16px 8px 13px;
+        display: grid; place-items: center; gap: 5px; font-weight: 800; color: #14555a;
+        box-shadow: 0 8px 20px rgba(20,63,58,0.16); transition: transform 0.15s;
+      }
+      .pc-app:hover { transform: translateY(-3px) rotate(-1deg); }
+      .pc-app .pc-app-ico { font-size: 2rem; line-height: 1.1; }
+      .pc-app small { font-weight: 700; color: #7d968d; font-size: 0.74rem; }
+      .pc-status {
+        flex: none; display: flex; gap: 10px; align-items: center; justify-content: space-between;
+        padding: 8px 14px; background: #26343a; color: #d9f4e6; font-weight: 700; font-size: 0.86rem;
+      }
+      .pc-status .pc-clock { font-variant-numeric: tabular-nums; flex: none; }
+      .pc-cursor {
+        position: absolute; z-index: 30; width: 26px; height: 34px; pointer-events: none;
+        left: 60%; top: 55%; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.45));
+        transition: transform 0.08s ease;
+      }
+      .pc-cursor.click { transform: scale(0.82); }
+      .pc-cursor svg { width: 100%; height: 100%; display: block; }
+
+      /* ---------- TV funzionante: telegiornale + Pong con Muse ---------- */
+      .tv-window {
+        width: min(980px, 100%); max-height: 100%; overflow-y: auto;
+        background: #101c22; border-radius: 24px; padding: 14px;
+        box-shadow: 0 30px 70px rgba(0,0,0,0.6), inset 0 0 0 3px #26343a; color: #fff;
+      }
+      .tv-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 11px; }
+      .tv-head strong { font-family: "Baloo 2", sans-serif; font-size: 1.3rem; flex: 1; min-width: 150px; }
+      .tv-channels { display: flex; gap: 7px; flex-wrap: wrap; }
+      .tv-channels button {
+        border: 2px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.1); color: #fff;
+        border-radius: 999px; padding: 9px 15px; font-weight: 800; min-height: 2.7rem;
+      }
+      .tv-channels button[aria-pressed="true"] { background: var(--mustard); border-color: var(--mustard); color: #4a2f02; }
+      .tv-screenbox {
+        position: relative; border-radius: 16px; overflow: hidden; background: #000;
+        aspect-ratio: 16 / 9; max-height: 62vh; margin: 0 auto; width: 100%;
+      }
+      .tv-view { position: absolute; inset: 0; display: none; }
+      .tv-view.on { display: block; }
+      .tv-news {
+        height: 100%; display: flex; flex-direction: column; justify-content: flex-end;
+        background: linear-gradient(150deg, #1d4e89, #102a4d 60%, #0a1a33); padding: clamp(14px, 3.5vw, 30px);
+      }
+      .tv-news .tv-live {
+        align-self: flex-start; background: #d94a35; color: #fff; font-weight: 800;
+        border-radius: 8px; padding: 4px 12px; font-size: 0.85rem; margin-bottom: auto;
+        letter-spacing: 0.05em;
+      }
+      .tv-news .tv-kicker { font-weight: 800; color: #ffd98a; text-transform: uppercase; letter-spacing: 0.08em; font-size: clamp(0.72rem, 2vw, 0.88rem); margin: 0 0 5px; }
+      .tv-news h3 { font-family: "Baloo 2", sans-serif; font-size: clamp(1.35rem, 4.4vw, 2.4rem); line-height: 1.16; margin: 0 0 8px; }
+      .tv-news p { margin: 0; font-weight: 600; line-height: 1.5; color: rgba(255,255,255,0.88); font-size: clamp(0.88rem, 2.4vw, 1.05rem); max-width: 720px; }
+      .tv-ticker {
+        margin-top: 14px; background: rgba(0,0,0,0.45); border-radius: 10px; padding: 8px 13px;
+        font-weight: 800; font-size: clamp(0.8rem, 2.2vw, 0.95rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .tv-news-nav { display: flex; gap: 8px; align-items: center; margin-top: 11px; flex-wrap: wrap; }
+      .tv-news-nav button {
+        border: 0; background: rgba(255,255,255,0.14); color: #fff; border-radius: 999px;
+        padding: 9px 16px; font-weight: 800; min-height: 2.6rem;
+      }
+      .tv-news-nav span { font-weight: 700; color: rgba(255,255,255,0.75); font-size: 0.86rem; }
+      .tv-news-nav a { color: #ffd98a; font-weight: 800; }
+      #pongCanvas { width: 100%; height: 100%; display: block; touch-action: none; background: #071018; }
+      .tv-muse {
+        height: 100%; display: grid; place-items: center; text-align: center; padding: 20px;
+        background: linear-gradient(140deg, #3a7bd5, #7fd4ff 55%, #1d7a72);
+      }
+      .tv-muse .tv-muse-big { font-size: clamp(3rem, 10vw, 5.2rem); line-height: 1.1; animation: propfloat 2.2s ease-in-out infinite; }
+      .tv-muse strong { font-family: "Baloo 2", sans-serif; font-size: clamp(1.8rem, 6vw, 3rem); display: block; text-shadow: 0 4px 18px rgba(0,0,0,0.35); }
+      .tv-muse span { font-weight: 800; font-size: clamp(1rem, 3vw, 1.3rem); }
+      .tv-foot { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 11px; }
+      .tv-foot p { margin: 0; font-weight: 700; color: rgba(255,255,255,0.82); font-size: 0.92rem; line-height: 1.45; }
+      .tv-pong-btns { display: none; gap: 8px; }
+      .tv-pong-btns.on { display: flex; }
+      .tv-pong-btns button {
+        border: 0; background: var(--mustard); color: #4a2f02; border-radius: 999px;
+        padding: 10px 18px; font-weight: 800; min-height: 2.8rem;
+      }
       @media (max-width: 560px) {
         .h3d-title span { display: none; }
         .h3d-title strong { font-size: 1rem; }
@@ -855,6 +1035,10 @@
         .h3d-quest p { font-size: 0.86rem; }
         .h3d-step { font-size: 0.72rem; padding: 2px 7px; }
         .h3d-food-grid { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); }
+        .pc-titlebar span, .pc-out { display: none; }
+        .pc-window { height: 100%; }
+        .h3d-invite { bottom: calc(158px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+        .tv-screenbox { aspect-ratio: 4 / 3.4; }
       }
     </style>
   </head>
@@ -872,6 +1056,9 @@
           Oppure premi <strong>«Entra in casa 3D»</strong>: tutto diventa tridimensionale come nella realtà
           e cammini dentro casa mia, faccia a faccia con me, e sali le scale fino al primo piano, come nella casa in 2D: camera delle stelle, studio col PC, biblioteca e terrazza! Lì, se vuoi darmi da mangiare, prendi tu
           gli ingredienti dal frigo, li metti nella ciotola, prepari tutto e me lo porti di persona.
+          Nel 3D il <strong>PC funziona davvero</strong>: ha il mouse e il browser <strong>MuseWeb</strong> per navigare sul web,
+          la <strong>TV</strong> fa il telegiornale con le notizie vere e una partita a <strong>Pong contro di me</strong>,
+          e ogni tanto ti invito io: a mangiare insieme a tavola o a stare sul divano con me.
         </p>
         <div class="controls">
           <div class="clock-pill" role="timer" aria-label="Ora reale e ora a casa di Muse">
@@ -1078,7 +1265,7 @@
       <div class="h3d-top">
         <div class="h3d-title">
           <strong>🏠 Sei dentro casa mia, in 3D!</strong>
-          <span>Cammina con W A S D o le frecce, trascina per guardarti intorno. Sali le scale al primo piano — camera, studio col PC, biblioteca e terrazza, come in 2D — oppure apri il frigo, prepara gli ingredienti nella ciotola e portami tu da mangiare!</span>
+          <span>Cammina con W A S D o le frecce, trascina per guardarti intorno. Il PC al piano di sopra funziona davvero, col mouse e MuseWeb per navigare; la TV fa il telegiornale e il Pong contro di me. E ogni tanto ti invito a mangiare o sul divano insieme!</span>
         </div>
         <button type="button" class="h3d-exit" id="exit3dBtn">✕ Esci dalla casa 3D</button>
       </div>
@@ -1101,6 +1288,113 @@
         <div class="h3d-food-row" id="h3dFoodRow"></div>
       </div>
       <button type="button" class="h3d-action" id="h3dAction"></button>
+      <div class="h3d-guide" id="h3dGuide" aria-live="polite"></div>
+      <div class="h3d-invite" id="h3dInvite" role="group" aria-label="Invito di Muse">
+        <strong id="h3dInviteTitle"></strong>
+        <p id="h3dInviteText"></p>
+        <div class="h3d-invite-row">
+          <button type="button" class="h3d-invite-yes" id="h3dInviteYes">Sì, volentieri! ❤️</button>
+          <button type="button" class="h3d-invite-no" id="h3dInviteNo">Magari dopo</button>
+        </div>
+      </div>
+
+      <div class="h3d-pc" id="h3dPc" role="dialog" aria-label="Computer di Muse con il browser MuseWeb">
+        <div class="pc-window" id="pcWindow">
+          <div class="pc-titlebar">
+            <div class="pc-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <strong>🌐 MuseWeb</strong>
+            <span>il browser del PC di Muse — muovi il mouse e clicca!</span>
+            <button type="button" class="pc-close" id="pcClose">✕ Alzati dal PC</button>
+          </div>
+          <div class="pc-toolbar">
+            <button type="button" class="pc-navbtn" id="pcBack" aria-label="Indietro">←</button>
+            <button type="button" class="pc-navbtn" id="pcFwd" aria-label="Avanti">→</button>
+            <button type="button" class="pc-navbtn" id="pcReload" aria-label="Ricarica">↻</button>
+            <button type="button" class="pc-navbtn" id="pcHome" aria-label="Pagina iniziale">⌂</button>
+            <form class="pc-addr" id="pcAddrForm">
+              <input id="pcAddr" type="text" inputmode="url" autocomplete="off" spellcheck="false"
+                placeholder="Scrivi un sito o cerca: es. wikipedia.org" aria-label="Indirizzo del sito o ricerca" />
+              <button type="submit" class="pc-go">Vai</button>
+            </form>
+            <button type="button" class="pc-out" id="pcOut">Apri fuori ↗</button>
+          </div>
+          <div class="pc-bookmarks" id="pcBookmarks" aria-label="Siti preferiti di Muse"></div>
+          <div class="pc-screen" id="pcScreen">
+            <div class="pc-home">
+              <div class="pc-logo" aria-hidden="true">🏄</div>
+              <h2>MuseWeb</h2>
+              <p>Ciao! Questo è il mio computer vero: muovi il <strong>mouse</strong>, clicca sulle app qui sotto,
+                cerca qualcosa o scrivi un indirizzo nella barra in alto e fai surf sul web con me.</p>
+              <form class="pc-search" id="pcSearchForm">
+                <input id="pcSearch" type="search" autocomplete="off" placeholder="Cerca sul web… es. perché il cielo è blu?" aria-label="Cerca sul web" />
+                <button type="submit">Cerca 🔎</button>
+              </form>
+              <div class="pc-apps" id="pcApps"></div>
+            </div>
+            <iframe id="pcFrame" title="Pagina web aperta in MuseWeb"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+              referrerpolicy="no-referrer"></iframe>
+          </div>
+          <div class="pc-status">
+            <span id="pcStatus">🖱️ Muovi il mouse e clicca: il PC è tuo!</span>
+            <span class="pc-clock" id="pcClock">--:--</span>
+          </div>
+          <div class="pc-cursor" id="pcCursor" aria-hidden="true">
+            <svg viewBox="0 0 26 34"><path d="M3 2 L23 17 L14.5 19.5 L19 30 L14.5 32 L10 21.5 L4.5 27 Z" fill="#fff" stroke="#173f3a" stroke-width="2.4" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="h3d-tvpanel" id="h3dTvPanel" role="dialog" aria-label="Televisione di Muse">
+        <div class="tv-window">
+          <div class="tv-head">
+            <strong>📺 La TV di Muse</strong>
+            <div class="tv-channels" role="group" aria-label="Canali TV">
+              <button type="button" data-channel="news" aria-pressed="false">📰 Telegiornale</button>
+              <button type="button" data-channel="pong" aria-pressed="false">🏓 Pong con Muse</button>
+              <button type="button" data-channel="muse" aria-pressed="true">❤️ Muse TV</button>
+            </div>
+            <button type="button" class="tv-close" id="tvClose">✕ Torna sul divano</button>
+          </div>
+          <div class="tv-screenbox">
+            <div class="tv-view" id="tvViewNews">
+              <div class="tv-news">
+                <span class="tv-live">● TG MUSE · 30 DICEMBRE 2026</span>
+                <p class="tv-kicker" id="tvNewsKicker"></p>
+                <h3 id="tvNewsTitle"></h3>
+                <p id="tvNewsBody"></p>
+                <div class="tv-ticker" id="tvTicker"></div>
+              </div>
+            </div>
+            <div class="tv-view" id="tvViewPong">
+              <canvas id="pongCanvas" width="960" height="540" aria-label="Gioco di Pong: tu a sinistra, Muse a destra"></canvas>
+            </div>
+            <div class="tv-view on" id="tvViewMuse">
+              <div class="tv-muse">
+                <div>
+                  <div class="tv-muse-big" aria-hidden="true">❤️🏠✨</div>
+                  <strong>MUSE TV</strong>
+                  <span>Il canale più accogliente del mondo</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tv-news-nav" id="tvNewsNav" hidden>
+            <button type="button" id="tvNewsPrev">← Notizia prima</button>
+            <button type="button" id="tvNewsNext">Notizia dopo →</button>
+            <span id="tvNewsCount"></span>
+            <a id="tvNewsSource" href="#" target="_blank" rel="noopener">Leggi la fonte ↗</a>
+          </div>
+          <div class="tv-foot">
+            <p id="tvFootText">Scegli un canale: le notizie vere di oggi, oppure una partita a Pong contro di me!</p>
+            <div class="tv-pong-btns" id="tvPongBtns">
+              <button type="button" id="pongStart">▶ Gioca a Pong</button>
+              <button type="button" id="pongReset">↻ Nuova partita</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="h3d-joy" id="h3dJoy" aria-hidden="true"><div class="h3d-joy-knob" id="h3dJoyKnob">🚶</div></div>
       <div class="h3d-hint">🚶 W A S D / frecce per camminare<br />👀 trascina per guardare · E per toccare</div>
     </div>
@@ -2391,6 +2685,12 @@
       var questText = document.getElementById("h3dQuestText");
       var questArrow = document.getElementById("h3dQuestArrow");
       var carriedEl = document.getElementById("h3dCarried");
+      var inviteEl = document.getElementById("h3dInvite");
+      var inviteTitle = document.getElementById("h3dInviteTitle");
+      var inviteText = document.getElementById("h3dInviteText");
+      var guideEl = document.getElementById("h3dGuide");
+      var pcPanel = document.getElementById("h3dPc");
+      var tvPanel = document.getElementById("h3dTvPanel");
       var joyEl = document.getElementById("h3dJoy");
       var joyKnob = document.getElementById("h3dJoyKnob");
       var REDUCED3D = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2406,6 +2706,11 @@
       var tvOn = false, tvCanvas = null, tvCtx = null, tvTexture = null, tvTimer = 0;
       var fireOn = true, flames = [], fireLight = null;
       var pcOn = false, pcScreenMat = null;
+      var pcCanvas = null, pcCtx = null, pcTexture = null, pcMouseMesh = null;
+      var pcMouseNorm = { x: 0.62, y: 0.55 }, pcSiteLabel = "MuseWeb", pcDrawTimer = 0;
+      var tvChannel = "muse", newsIndex = 0, newsTimer = 9;
+      var museGoal = null, musePose = null, together = null, soloTimer = 0;
+      var inviteTimer = 22, inviteKind = null, inviteCycle = 0, tableFoodG = null;
       var particles = [], flyingFood = null, bubbleTimer = 0, greeted = false;
       /* preparazione in 3D: ingredienti dal frigo, ciotola, forno, consegna a piedi */
       var bowlG = null, bowlContents = null, ovenWindowMat = null, ovenGlow = null;
@@ -2663,7 +2968,7 @@
         box(tvG, 0.06, 0.4, 0.04, -0.65, 0.36, 0.26, mat(0xf0ad3c, 0.4, 0.6));
         box(tvG, 0.06, 0.4, 0.04, 0.65, 0.36, 0.26, mat(0xf0ad3c, 0.4, 0.6));
         box(tvG, 2.34, 1.36, 0.09, 0, 1.62, -0.05, mat(0x26343a, 0.4));
-        tvCanvas = document.createElement("canvas"); tvCanvas.width = 256; tvCanvas.height = 144;
+        tvCanvas = document.createElement("canvas"); tvCanvas.width = 512; tvCanvas.height = 288;
         tvCtx = tvCanvas.getContext("2d");
         tvTexture = new THREE.CanvasTexture(tvCanvas);
         tvTexture.colorSpace = THREE.SRGBColorSpace;
@@ -3116,27 +3421,18 @@
           box(deskG, 0.07, 0.76, 0.07, p[0], 0.38, p[1], mat(0x6e3f18, 0.8));
         });
         box(deskG, 0.86, 0.55, 0.05, 0, 1.16, -0.2, mat(0x26343a, 0.4));
-        var pcTex = canvasTexture(256, 160, function (g, w, h) {
-          g.fillStyle = "#7fd4ff"; g.fillRect(0, 0, w, h);
-          var wins = [[14, 14, 104, 72, "#fffdf6"], [128, 22, 112, 62, "#fff3d6"],
-            [34, 92, 96, 54, "#d9f4e6"], [140, 92, 92, 54, "#fbe3dc"]];
-          wins.forEach(function (wn) {
-            g.fillStyle = wn[4]; g.fillRect(wn[0], wn[1], wn[2], wn[3]);
-            g.fillStyle = "#14555a"; g.fillRect(wn[0], wn[1], wn[2], 13);
-            g.fillStyle = "#d94a35";
-            g.beginPath(); g.arc(wn[0] + 9, wn[1] + 7, 3.5, 0, Math.PI * 2); g.fill();
-            g.fillStyle = "rgba(23,63,58,0.55)";
-            for (var li = 0; li < 3; li++) g.fillRect(wn[0] + 9, wn[1] + 24 + li * 13, wn[2] - 24 - li * 14, 6);
-          });
-          g.fillStyle = "#173f3a"; g.font = "bold 17px Nunito, sans-serif"; g.textAlign = "center";
-          g.fillText("surf sul web! 🏄", 128, 152);
-        });
-        pcScreenMat = new THREE.MeshBasicMaterial({ map: pcTex, color: 0x2a3f47 });
+        pcCanvas = document.createElement("canvas"); pcCanvas.width = 512; pcCanvas.height = 320;
+        pcCtx = pcCanvas.getContext("2d");
+        pcTexture = new THREE.CanvasTexture(pcCanvas);
+        pcTexture.colorSpace = THREE.SRGBColorSpace;
+        drawPc();
+        pcScreenMat = new THREE.MeshBasicMaterial({ map: pcTexture, color: 0x2a3f47 });
         var pcScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.47), pcScreenMat);
         pcScreen.position.set(0, 1.16, -0.17); deskG.add(pcScreen);
         box(deskG, 0.09, 0.26, 0.09, 0, 0.9, -0.2, mat(0x26343a, 0.4));
         box(deskG, 0.66, 0.03, 0.24, 0, 0.81, 0.14, mat(0xfffdf6, 0.6));
-        ball(deskG, 0.045, 0.48, 0.82, 0.16, mat(0xd94a35, 0.5), 1, 0.6, 1.35);
+        pcMouseMesh = ball(deskG, 0.045, 0.48, 0.82, 0.16, mat(0xd94a35, 0.5), 1, 0.6, 1.35);
+        box(deskG, 0.24, 0.012, 0.3, 0.48, 0.8, 0.16, mat(0x14555a, 0.9));
         /* foglietti ovunque (tutti importantissimi) */
         [[-0.72, 0.15, 0xfff3b8], [-0.6, 0.3, 0xffd9e2], [0.68, -0.05, 0xcdeeda], [0.78, 0.22, 0xcfe8fb]].forEach(function (n) {
           box(deskG, 0.16, 0.012, 0.16, n[0], 0.805, n[1], mat(n[2], 0.95), Math.random() * 0.7 - 0.35);
@@ -3283,30 +3579,111 @@
         markInteract(deck, "terrazza");
       }
 
+      function wrapTvText(g, text, x, y, maxW, lineH, maxLines) {
+        var words = text.split(" "), line = "", lines = 0;
+        for (var i = 0; i < words.length; i++) {
+          var test = line ? line + " " + words[i] : words[i];
+          if (g.measureText(test).width > maxW && line) {
+            g.fillText(line, x, y + lines * lineH); lines++; line = words[i];
+            if (lines >= maxLines) return;
+          } else line = test;
+        }
+        if (line && lines < maxLines) g.fillText(line, x, y + lines * lineH);
+      }
+
+      /* schermo del PC in 3D: mostra MuseWeb e il mouse che si muove davvero */
+      function drawPc() {
+        var g = pcCtx; if (!g) return;
+        var grad = g.createLinearGradient(0, 0, 512, 320);
+        grad.addColorStop(0, "#7fd4ff"); grad.addColorStop(1, "#1d7a72");
+        g.fillStyle = grad; g.fillRect(0, 0, 512, 320);
+        g.fillStyle = "rgba(255,253,246,0.96)"; g.fillRect(26, 24, 460, 248);
+        g.fillStyle = "#14555a"; g.fillRect(26, 24, 460, 42);
+        g.fillStyle = "#ff5f57"; g.beginPath(); g.arc(48, 45, 8, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#febc2e"; g.beginPath(); g.arc(72, 45, 8, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#28c840"; g.beginPath(); g.arc(96, 45, 8, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#fff"; g.font = "bold 24px Nunito, sans-serif"; g.textAlign = "left";
+        g.fillText("🌐 MuseWeb", 118, 54);
+        g.fillStyle = "#dde7ec"; g.fillRect(42, 80, 428, 38);
+        g.fillStyle = "#14555a"; g.font = "bold 20px Nunito, sans-serif";
+        var label = pcSiteLabel.length > 34 ? pcSiteLabel.slice(0, 34) + "…" : pcSiteLabel;
+        g.fillText("🔒 " + label, 56, 106);
+        g.font = "52px Nunito, sans-serif"; g.textAlign = "center";
+        g.fillText("🏄", 256, 190);
+        g.fillStyle = "#173f3a"; g.font = "bold 27px Nunito, sans-serif";
+        g.fillText("surf sul web!", 256, 238);
+        g.fillStyle = "rgba(23,63,58,0.75)"; g.font = "bold 19px Nunito, sans-serif";
+        var d = new Date();
+        g.fillText(("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2), 256, 302);
+        /* la freccia del mouse sullo schermo, dove lo muovi tu */
+        var mx = 26 + pcMouseNorm.x * 460, my = 24 + pcMouseNorm.y * 248;
+        g.beginPath();
+        g.moveTo(mx, my); g.lineTo(mx + 24, my + 17); g.lineTo(mx + 14, my + 20);
+        g.lineTo(mx + 19, my + 33); g.lineTo(mx + 13, my + 36); g.lineTo(mx + 9, my + 23);
+        g.lineTo(mx + 3, my + 30); g.closePath();
+        g.fillStyle = "#fff"; g.fill();
+        g.strokeStyle = "#173f3a"; g.lineWidth = 2.5; g.stroke();
+        if (pcTexture) pcTexture.needsUpdate = true;
+      }
+
       function drawTv(t) {
         var g = tvCtx; if (!g) return;
         if (!tvOn) {
-          g.fillStyle = "#101c22"; g.fillRect(0, 0, 256, 144);
+          g.fillStyle = "#101c22"; g.fillRect(0, 0, 512, 288);
           g.fillStyle = "rgba(255,255,255,0.06)";
-          g.beginPath(); g.moveTo(30, 144); g.lineTo(120, 0); g.lineTo(170, 0); g.lineTo(80, 144); g.fill();
+          g.beginPath(); g.moveTo(60, 288); g.lineTo(240, 0); g.lineTo(340, 0); g.lineTo(160, 288); g.fill();
+        } else if (tvChannel === "news") {
+          var item = NEWS3D[newsIndex % NEWS3D.length];
+          var ng = g.createLinearGradient(0, 0, 512, 288);
+          ng.addColorStop(0, "#1d4e89"); ng.addColorStop(1, "#0a1a33");
+          g.fillStyle = ng; g.fillRect(0, 0, 512, 288);
+          g.fillStyle = "#d94a35"; g.fillRect(22, 20, 218, 36);
+          g.fillStyle = "#fff"; g.font = "bold 21px Nunito, sans-serif"; g.textAlign = "left";
+          g.fillText("● TG MUSE · 30 DIC 2026", 34, 45);
+          g.fillStyle = "#ffd98a"; g.font = "bold 19px Nunito, sans-serif";
+          g.fillText(item.kicker.toUpperCase(), 24, 96);
+          g.fillStyle = "#fff"; g.font = "bold 34px Nunito, sans-serif";
+          wrapTvText(g, item.title, 24, 136, 464, 40, 3);
+          g.fillStyle = "rgba(0,0,0,0.55)"; g.fillRect(0, 244, 512, 44);
+          g.fillStyle = "#fff"; g.font = "bold 21px Nunito, sans-serif";
+          var ticker = NEWS3D.map(function (n) { return n.title; }).join("   +++   ") + "   +++   ";
+          var tw = g.measureText(ticker).width;
+          var tx = 512 - ((t * 85) % (tw + 512));
+          g.fillText(ticker, tx, 273);
+        } else if (tvChannel === "pong") {
+          g.fillStyle = "#071018"; g.fillRect(0, 0, 512, 288);
+          g.strokeStyle = "rgba(255,255,255,0.45)"; g.lineWidth = 3; g.setLineDash([10, 12]);
+          g.beginPath(); g.moveTo(256, 0); g.lineTo(256, 288); g.stroke(); g.setLineDash([]);
+          g.fillStyle = "#fff"; g.font = "bold 44px Nunito, sans-serif"; g.textAlign = "center";
+          g.fillText(pong.scoreYou + "  ·  " + pong.scoreMuse, 256, 52);
+          g.font = "bold 19px Nunito, sans-serif"; g.fillStyle = "#7fd4ff";
+          g.fillText("TU", 90, 82); g.fillStyle = "#ff9d8a"; g.fillText("MUSE ❤️", 422, 82);
+          g.fillStyle = "#7fd4ff";
+          g.fillRect(18, pong.youY / 540 * 288 - 34, 12, 68);
+          g.fillStyle = "#ff7a5c";
+          g.fillRect(482, pong.museY / 540 * 288 - 34, 12, 68);
+          g.fillStyle = "#fff";
+          g.beginPath(); g.arc(pong.ballX / 960 * 512, pong.ballY / 540 * 288, 9, 0, Math.PI * 2); g.fill();
+          if (!pong.playing) {
+            g.font = "bold 27px Nunito, sans-serif";
+            g.fillText(pong.winner ? pong.winner : "🏓 PONG CON MUSE", 256, 250);
+          }
         } else {
           var hue = (t * 24) % 360;
-          var grad = g.createLinearGradient(0, 0, 256, 144);
+          var grad = g.createLinearGradient(0, 0, 512, 288);
           grad.addColorStop(0, "hsl(" + hue + ",75%,62%)");
           grad.addColorStop(1, "hsl(" + ((hue + 70) % 360) + ",80%,42%)");
-          g.fillStyle = grad; g.fillRect(0, 0, 256, 144);
+          g.fillStyle = grad; g.fillRect(0, 0, 512, 288);
           g.fillStyle = "rgba(255,255,255,0.9)";
-          g.beginPath(); g.arc(52 + Math.sin(t * 1.4) * 16, 42, 17, 0, Math.PI * 2); g.fill();
+          g.beginPath(); g.arc(104 + Math.sin(t * 1.4) * 32, 84, 34, 0, Math.PI * 2); g.fill();
           g.fillStyle = "rgba(20,60,50,0.85)";
           g.beginPath();
-          g.moveTo(0, 144); g.lineTo(70, 76); g.lineTo(130, 116); g.lineTo(190, 66); g.lineTo(256, 112); g.lineTo(256, 144);
+          g.moveTo(0, 288); g.lineTo(140, 152); g.lineTo(260, 232); g.lineTo(380, 132); g.lineTo(512, 224); g.lineTo(512, 288);
           g.closePath(); g.fill();
-          g.fillStyle = "#fff";
-          g.font = "bold 25px Nunito, sans-serif";
-          g.textAlign = "center";
-          g.fillText("MUSE TV", 128, 36);
-          g.font = "22px Nunito, sans-serif";
-          g.fillText("❤️ 🏠 ✨", 128, 66);
+          g.fillStyle = "#fff"; g.font = "bold 50px Nunito, sans-serif"; g.textAlign = "center";
+          g.fillText("MUSE TV", 256, 72);
+          g.font = "44px Nunito, sans-serif";
+          g.fillText("❤️ 🏠 ✨", 256, 132);
         }
         if (tvTexture) tvTexture.needsUpdate = true;
       }
@@ -3397,7 +3774,10 @@
             "Il camino scoppietta che è una meraviglia 🔥", "Mi sa che tra poco faccio uno spuntino…",
             "La tavola da surf mi guarda: vuole surfare sul web 🏄", "Che pace, qui a casa mia ❤️",
             "Se apri il frigo, io arrivo subito! 🧊", "Un libro, il divano, la TV… la vita è bella 📚",
-            "Al piano di sopra ci sono camera, studio col PC e biblioteca, come in 2D: sali le scale! 🪜💻"
+            "Al piano di sopra ci sono camera, studio col PC e biblioteca, come in 2D: sali le scale! 🪜💻",
+            "Il mio PC ha MuseWeb: mouse in mano e si naviga sul web vero 🖱️🌐",
+            "Sulla TV c'è il telegiornale e il Pong: mi sfidi? 🏓📺",
+            "Tra poco ti invito a mangiare o sul divano insieme, vedrai ❤️"
           ]
         };
       }
@@ -3413,7 +3793,7 @@
         var st = museState, p = muse.position;
         var dxP = player.pos.x - p.x, dzP = player.pos.z - p.z;
         var distP = Math.hypot(dxP, dzP);
-        var moving = false;
+        var moving = false, goalMoving = false;
         /* quando gli porti il piatto pronto, Muse ti aspetta fermo: sei tu che lo porti a lui */
         var waiting = !!(cook && cook.phase === "portaAMuse");
 
@@ -3429,6 +3809,41 @@
           st.yaw = angleLerp(st.yaw, Math.atan2(dxP, dzP), dt * 7);
           museParts.head.rotation.x = -0.06 + Math.sin(t * 3.2) * 0.04;
           museParts.head.rotation.y = Math.sin(t * 2.1) * 0.08;
+        } else if (museGoal || musePose) {
+          /* Muse va sul posto dell'invito e si siede ad aspettarti */
+          if (museGoal) {
+            var gp = museGoal.path[0];
+            var gdx = gp[0] - p.x, gdz = gp[1] - p.z;
+            var gdist = Math.hypot(gdx, gdz);
+            if (gdist < 0.13) {
+              museGoal.path.shift();
+              if (!museGoal.path.length) {
+                musePose = museGoal.pose;
+                st.poseYaw = museGoal.yaw;
+                museGoal = null;
+              }
+            } else {
+              moving = true; goalMoving = true;
+              var gsp = 1.18;
+              p.x += (gdx / gdist) * gsp * dt;
+              p.z += (gdz / gdist) * gsp * dt;
+              st.yaw = angleLerp(st.yaw, Math.atan2(gdx, gdz), dt * 6);
+              st.phase += dt * 8.6;
+            }
+          }
+          if (musePose && !museGoal) {
+            st.yaw = angleLerp(st.yaw, st.poseYaw == null ? st.yaw : st.poseYaw, dt * 5);
+            if (musePose === "eating") {
+              museParts.head.rotation.x = Math.abs(Math.sin(t * 5.2)) * 0.15;
+              museParts.head.rotation.y = Math.sin(t * 0.9) * 0.1;
+            } else if (musePose === "watching") {
+              museParts.head.rotation.x = Math.sin(t * 0.8) * 0.05;
+              museParts.head.rotation.y = Math.sin(t * 0.45) * 0.14;
+            } else {
+              museParts.head.rotation.x = Math.sin(t * 0.7) * 0.04;
+              museParts.head.rotation.y = Math.sin(t * 0.5) * 0.18;
+            }
+          }
         } else if (distP < 1.75) {
           st.yaw = angleLerp(st.yaw, Math.atan2(dxP, dzP), dt * 7);
           if (!st.nearPlayer) {
@@ -3475,10 +3890,12 @@
         }
 
         muse.rotation.y = st.yaw;
+        muse.position.y = (musePose && !goalMoving && st.eat <= 0 && !waiting) ? 0.3 : 0;
         var swing = moving ? Math.sin(st.phase) * 0.62 : 0;
         if (st.eat <= 0) {
-          museParts.legL.rotation.x += (swing - museParts.legL.rotation.x) * Math.min(dt * 14, 1);
-          museParts.legR.rotation.x += (-swing - museParts.legR.rotation.x) * Math.min(dt * 14, 1);
+          var legSwing = (musePose && !goalMoving) ? -1.12 : swing;
+          museParts.legL.rotation.x += (legSwing - museParts.legL.rotation.x) * Math.min(dt * 14, 1);
+          museParts.legR.rotation.x += ((musePose && !goalMoving ? -1.12 : -swing) - museParts.legR.rotation.x) * Math.min(dt * 14, 1);
           if (st.wave > 0) {
             st.wave -= dt;
             museParts.armR.rotation.z = -2.55 + Math.sin(t * 11) * 0.45;
@@ -3489,6 +3906,17 @@
             museParts.armL.rotation.x += ((moving ? -swing * 0.8 : Math.sin(t * 1.6) * 0.07) - museParts.armL.rotation.x) * Math.min(dt * 12, 1);
             museParts.armR.rotation.x += ((moving ? swing * 0.8 : -Math.sin(t * 1.6) * 0.07) - museParts.armR.rotation.x) * Math.min(dt * 12, 1);
           }
+          if (musePose && !goalMoving && st.wave <= 0) {
+            if (musePose === "eating") {
+              museParts.armL.rotation.x = -0.95 + Math.sin(t * 5.2) * 0.4;
+              museParts.armR.rotation.x = -0.95 - Math.sin(t * 5.2) * 0.4;
+            } else {
+              museParts.armL.rotation.x = -0.42 + Math.sin(t * 1.5) * 0.06;
+              museParts.armR.rotation.x = -0.42 - Math.sin(t * 1.5) * 0.06;
+            }
+            museParts.armL.rotation.z = 0.34;
+            museParts.armR.rotation.z = -0.34;
+          }
           if (waiting) {
             /* braccine in alto, in attesa del piatto che gli stai portando */
             museParts.armR.rotation.z = -2.35 + Math.sin(t * 8) * 0.35;
@@ -3496,7 +3924,9 @@
             museParts.armL.rotation.z = 2.0 + Math.sin(t * 8 + 1.2) * 0.3;
             museParts.armL.rotation.x = -0.5;
           }
-          museParts.body.position.y = waiting && !REDUCED3D
+          museParts.body.position.y = (musePose && !goalMoving)
+            ? Math.sin(t * 2.1) * 0.012
+            : waiting && !REDUCED3D
             ? Math.abs(Math.sin(t * 5.2)) * 0.05
             : (moving && !REDUCED3D
               ? Math.abs(Math.sin(st.phase)) * 0.055
@@ -3951,7 +4381,7 @@
         }
 
         /* se ti allontani dal frigo, il suo menu si chiude: ci torni tu a piedi */
-        if (foodMenu.classList.contains("open")) {
+        if (foodMenu.classList.contains("open") || panelOpen()) {
           var df = Math.hypot(player.pos.x - FRIDGE_POS.x, player.pos.z - FRIDGE_POS.z);
           if (df > 3.0) closeFoodMenu();
         }
@@ -3979,6 +4409,525 @@
           setTimeout(function () { beep3d(380, 640, 0.2); }, 260);
           flyingFood = null;
         }
+      }
+
+      /* ---------- PC funzionante: MuseWeb, mouse e web vero ----------
+         Il monitor in 3D mostra MuseWeb e la freccia segue il tuo mouse;
+         la finestra che si apre è un browser vero: barra degli indirizzi,
+         ricerca, app e siti veri dentro la casa. */
+      var PC_APPS = [
+        ["📚", "Wikipedia", "l'enciclopedia libera", "https://it.wikipedia.org/wiki/Pagina_principale"],
+        ["🔎", "Cerca sul web", "motore di ricerca", "https://www.bing.com/"],
+        ["🗺️", "Mappe", "tutto il mondo", "https://www.openstreetmap.org/export/embed.html?bbox=12.35%2C41.82%2C12.58%2C41.98&layer=mapnik"],
+        ["🎬", "Archive.org", "film e libri gratis", "https://archive.org"],
+        ["📖", "Open Library", "una biblioteca enorme", "https://openlibrary.org"],
+        ["🧳", "Wikivoyage", "guide di viaggio", "https://it.wikivoyage.org/wiki/Pagina_principale"],
+        ["📰", "Notizie ANSA", "ultime notizie", "https://www.ansa.it"]
+      ];
+      var pcFrame = document.getElementById("pcFrame");
+      var pcScreenEl = document.getElementById("pcScreen");
+      var pcAddr = document.getElementById("pcAddr");
+      var pcStatus = document.getElementById("pcStatus");
+      var pcCursor = document.getElementById("pcCursor");
+      var pcWindowEl = document.getElementById("pcWindow");
+      var pcHistory = [], pcHistIdx = -1, pcCurrentUrl = "";
+      function pcNormalize(raw) {
+        var q = (raw || "").trim();
+        if (!q) return "";
+        if (/^(javascript|data|vbscript):/i.test(q)) q = q.replace(/^[a-z]+:/i, "");
+        if (/\s/.test(q) || q.indexOf(".") < 0) {
+          return "https://www.bing.com/search?q=" + encodeURIComponent(q);
+        }
+        if (!/^https?:\/\//i.test(q)) q = "https://" + q;
+        return q;
+      }
+      function pcLabelFor(url) {
+        try { return new URL(url).hostname.replace(/^www\./, ""); } catch (e) { return url; }
+      }
+      function pcNavigate(url, label, push) {
+        if (!url) return;
+        pcCurrentUrl = url;
+        pcSiteLabel = label || pcLabelFor(url);
+        pcAddr.value = url;
+        pcScreenEl.classList.add("browsing");
+        pcStatus.textContent = "⏳ Sto aprendo " + pcSiteLabel + "…";
+        pcFrame.src = url;
+        if (push !== false) {
+          pcHistory = pcHistory.slice(0, pcHistIdx + 1);
+          pcHistory.push({ url: url, label: pcSiteLabel });
+          pcHistIdx = pcHistory.length - 1;
+        }
+        pcNavButtons(); drawPc();
+      }
+      function pcGoHome() {
+        pcCurrentUrl = ""; pcSiteLabel = "MuseWeb";
+        pcAddr.value = "museweb://casa";
+        pcScreenEl.classList.remove("browsing");
+        pcStatus.textContent = "🖱️ Muovi il mouse e clicca: il PC è tuo!";
+        drawPc();
+      }
+      function pcNavButtons() {
+        document.getElementById("pcBack").disabled = pcHistIdx <= 0;
+        document.getElementById("pcFwd").disabled = pcHistIdx >= pcHistory.length - 1;
+      }
+      (function buildPcApps() {
+        var appsEl = document.getElementById("pcApps");
+        var marksEl = document.getElementById("pcBookmarks");
+        PC_APPS.forEach(function (app) {
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "pc-app";
+          b.innerHTML = '<span class="pc-app-ico" aria-hidden="true">' + app[0] + "</span>" + app[1] + "<small>" + app[2] + "</small>";
+          b.addEventListener("click", function () {
+            beep3d(760, 1140, 0.1);
+            pcNavigate(app[3], app[1]);
+            say3d("Apro " + app[1] + " su MuseWeb! Buon surf 🏄", 2800);
+          });
+          appsEl.appendChild(b);
+          var m = document.createElement("button");
+          m.type = "button"; m.textContent = app[0] + " " + app[1];
+          m.addEventListener("click", function () { pcNavigate(app[3], app[1]); });
+          marksEl.appendChild(m);
+        });
+      })();
+      document.getElementById("pcAddrForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var url = pcNormalize(pcAddr.value);
+        if (url) { pcNavigate(url); beep3d(700, 1050, 0.1); }
+      });
+      document.getElementById("pcSearchForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var q = document.getElementById("pcSearch").value.trim();
+        if (q) pcNavigate("https://www.bing.com/search?q=" + encodeURIComponent(q), "Ricerca: " + q);
+      });
+      document.getElementById("pcBack").addEventListener("click", function () {
+        if (pcHistIdx > 0) { pcHistIdx--; var h = pcHistory[pcHistIdx]; pcNavigate(h.url, h.label, false); }
+      });
+      document.getElementById("pcFwd").addEventListener("click", function () {
+        if (pcHistIdx < pcHistory.length - 1) { pcHistIdx++; var h = pcHistory[pcHistIdx]; pcNavigate(h.url, h.label, false); }
+      });
+      document.getElementById("pcReload").addEventListener("click", function () {
+        if (pcCurrentUrl) pcNavigate(pcCurrentUrl, pcSiteLabel, false); else pcGoHome();
+      });
+      document.getElementById("pcHome").addEventListener("click", pcGoHome);
+      document.getElementById("pcOut").addEventListener("click", function () {
+        if (pcCurrentUrl) window.open(pcCurrentUrl, "_blank", "noopener");
+      });
+      pcFrame.addEventListener("load", function () {
+        if (pcCurrentUrl) {
+          pcStatus.textContent = "✅ " + pcSiteLabel + " è aperto! Se vedi tutto bianco, quel sito non vuole stare in una finestra: premi «Apri fuori ↗».";
+        }
+      });
+      /* il mouse vero: la freccia segue la mano e il mouse sul tavolo si muove con te */
+      pcWindowEl.addEventListener("pointermove", function (e) {
+        var r = pcWindowEl.getBoundingClientRect();
+        var x = e.clientX - r.left, y = e.clientY - r.top;
+        pcCursor.style.left = x + "px"; pcCursor.style.top = y + "px";
+        pcMouseNorm.x = Math.max(0, Math.min(1, x / r.width));
+        pcMouseNorm.y = Math.max(0, Math.min(1, y / r.height));
+        if (pcMouseMesh) {
+          pcMouseMesh.position.x = 0.48 + (pcMouseNorm.x - 0.5) * 0.17;
+          pcMouseMesh.position.z = 0.16 + (pcMouseNorm.y - 0.5) * 0.2;
+        }
+      });
+      pcWindowEl.addEventListener("pointerdown", function () {
+        pcCursor.classList.add("click");
+        setTimeout(function () { pcCursor.classList.remove("click"); }, 130);
+      });
+      pcScreenEl.addEventListener("pointerenter", function () {
+        if (pcScreenEl.classList.contains("browsing")) pcCursor.style.opacity = "0";
+      });
+      pcScreenEl.addEventListener("pointerleave", function () { pcCursor.style.opacity = "1"; });
+      function panelOpen() { return pcPanel.classList.contains("open") || tvPanel.classList.contains("open"); }
+      function openPc() {
+        pcOn = true;
+        if (pcScreenMat) pcScreenMat.color.set(0xffffff);
+        if (player.seated !== "sedia") {
+          player.seated = "sedia";
+          player.pos.set(-0.4, LOFT_Y + 1.18, -3.85);
+          player.groundY = LOFT_Y; player.yaw = 0; player.pitch = -0.1;
+        }
+        keys = {};
+        actionBtn.classList.remove("show");
+        pcPanel.classList.add("open");
+        if (!pcCurrentUrl) pcGoHome(); else drawPc();
+        beep3d(980, 1470, 0.13);
+        say3d("Ecco il mio PC acceso! Muovi il mouse, clicca un'app o cerca sul web con MuseWeb 🖱️🌐", 4600);
+      }
+      function closePc() {
+        pcPanel.classList.remove("open");
+        say3d("PC lasciato acceso sullo studio: quando vuoi, torni a navigare 💻", 3000);
+      }
+      document.getElementById("pcClose").addEventListener("click", closePc);
+
+      /* ---------- TV funzionante: telegiornale vero + Pong con Muse ---------- */
+      var NEWS3D = [
+        { kicker: "Italia · Politica", title: "Manovra 2027 è legge: il Senato approva con 107 sì e 60 no",
+          body: "Via libera definitivo alla legge di bilancio da circa 26 miliardi di euro, dopo il voto di fiducia. Tra le misure riportate dai quotidiani: taglio dell'Irpef e abolizione del bollo per le auto elettriche.",
+          source: "https://ilpromptquotidiano.com/oggi/2026-12-30/" },
+        { kicker: "Mondo · Ucraina", title: "Scambio di prigionieri e tregua di Capodanno tra Russia e Ucraina",
+          body: "Russia e Ucraina hanno concordato uno scambio di 700 prigionieri per parte in Bielorussia e una tregua per Capodanno di 48 ore, mediata dagli Stati Uniti, nonostante i missili caduti su Kiev nella notte.",
+          source: "https://www.pietricello.com/news/rassegna-stampa/" },
+        { kicker: "Italia · Vaticano", title: "Papa Leone XIV: ultima udienza generale dell'anno",
+          body: "Oggi alle 10 in Aula Paolo VI il Pontefice tiene l'ultima udienza generale del 2026; domani in San Pietro i Primi Vespri con il Te Deum di ringraziamento per l'anno trascorso.",
+          source: "https://www.pietricello.com/news/rassegna-stampa/" },
+        { kicker: "Mondo · Spagna", title: "Il re Felipe VI propone Feijóo come premier",
+          body: "Il re di Spagna ha designato Alberto Núñez Feijóo, leader del Partito Popolare, candidato alla presidenza del governo: ora dovrà cercare i voti in Parlamento per formare l'esecutivo.",
+          source: "https://www.pietricello.com/news/rassegna-stampa/" },
+        { kicker: "Cultura", title: "Treccani: Ulisse è tra i personaggi dell'anno 2026, c'è anche Kimi Antonelli",
+          body: "Il Libro dell'anno Treccani sceglie per la prima volta anche una figura letteraria, Ulisse, tra i personaggi del 2026: in lista pure il pilota Kimi Antonelli.",
+          source: "https://ilpromptquotidiano.com/oggi/2026-12-30/" },
+        { kicker: "Curiosità", title: "SuperEnalotto: nessun 6, il jackpot sale a 75 milioni di euro",
+          body: "Nell'estrazione di martedì 29 dicembre non è uscito né il 6 né il 5+1: il montepremi sale a 75 milioni. Le estrazioni tornano oggi per Lotto e 10eLotto.",
+          source: "https://ilpromptquotidiano.com/oggi/2026-12-30/" }
+      ];
+      var tvFoot = document.getElementById("tvFootText");
+      function renderNews() {
+        var item = NEWS3D[newsIndex % NEWS3D.length];
+        document.getElementById("tvNewsKicker").textContent = item.kicker;
+        document.getElementById("tvNewsTitle").textContent = item.title;
+        document.getElementById("tvNewsBody").textContent = item.body;
+        document.getElementById("tvTicker").textContent = "+++ " + NEWS3D.map(function (n) { return n.title; }).join("  +++  ");
+        document.getElementById("tvNewsCount").textContent =
+          "Notizia " + (newsIndex % NEWS3D.length + 1) + " di " + NEWS3D.length + " · aggiornate al 30 dicembre 2026";
+        document.getElementById("tvNewsSource").href = item.source;
+        drawTv(performance.now() / 1000);
+      }
+      function setTvChannel(ch) {
+        tvChannel = ch; tvOn = true;
+        document.querySelectorAll(".tv-channels button").forEach(function (b) {
+          b.setAttribute("aria-pressed", b.getAttribute("data-channel") === ch ? "true" : "false");
+        });
+        document.getElementById("tvViewNews").classList.toggle("on", ch === "news");
+        document.getElementById("tvViewPong").classList.toggle("on", ch === "pong");
+        document.getElementById("tvViewMuse").classList.toggle("on", ch === "muse");
+        document.getElementById("tvNewsNav").hidden = ch !== "news";
+        document.getElementById("tvPongBtns").classList.toggle("on", ch === "pong");
+        if (ch === "news") {
+          newsTimer = 11; renderNews();
+          tvFoot.textContent = "📰 Il telegiornale vero di oggi, 30 dicembre 2026: cambia da solo ogni pochi secondi, o usa le frecce qui sopra.";
+          say3d("TG Muse! Le notizie vere di oggi, dal mondo reale 📺📰", 3800);
+        } else if (ch === "pong") {
+          drawPong();
+          tvFoot.textContent = "🏓 Tu sei la racchetta azzurra a sinistra, io quella rossa a destra. Muovi il mouse (o trascina col dito, o usa W/S): primo a 5 vince!";
+          say3d("Pong! Io sono la racchetta rossa: vediamo chi vince, fra 🏓❤️", 3800);
+        } else {
+          tvFoot.textContent = "❤️ Muse TV: il canale più accogliente del mondo. Prova anche il telegiornale o il Pong!";
+        }
+        drawTv(performance.now() / 1000);
+      }
+      document.querySelectorAll(".tv-channels button").forEach(function (b) {
+        b.addEventListener("click", function () { beep3d(880, 1320, 0.1); setTvChannel(b.getAttribute("data-channel")); });
+      });
+      document.getElementById("tvNewsNext").addEventListener("click", function () { newsIndex++; newsTimer = 11; renderNews(); });
+      document.getElementById("tvNewsPrev").addEventListener("click", function () { newsIndex = (newsIndex + NEWS3D.length - 1) % NEWS3D.length; newsTimer = 11; renderNews(); });
+      function openTv(channel) {
+        tvOn = true; keys = {};
+        actionBtn.classList.remove("show");
+        tvPanel.classList.add("open");
+        setTvChannel(channel || tvChannel || "muse");
+        beep3d(880, 1320, 0.14);
+        if (!together && !cook) museJoinSofa();
+      }
+      function closeTv() {
+        tvPanel.classList.remove("open");
+        pong.playing = false;
+        say3d("TV lasciata accesa sul canale " + (tvChannel === "news" ? "telegiornale 📰" : tvChannel === "pong" ? "Pong 🏓" : "Muse TV ❤️") + ": si vede anche da qui!", 3400);
+        drawTv(performance.now() / 1000);
+      }
+      document.getElementById("tvClose").addEventListener("click", closeTv);
+
+      /* Pong: tu contro Muse, sulla TV */
+      var pongCanvas = document.getElementById("pongCanvas");
+      var pongCtx = pongCanvas.getContext("2d");
+      var pong = {
+        playing: false, ballX: 480, ballY: 270, vx: 0, vy: 0,
+        youY: 270, museY: 270, scoreYou: 0, scoreMuse: 0,
+        winner: "", serveTimer: 0, keys: {}, museErr: 0, errTimer: 0
+      };
+      function pongServe(dir) {
+        pong.ballX = 480; pong.ballY = 270;
+        var ang = (Math.random() * 0.7 - 0.35);
+        pong.vx = 430 * dir; pong.vy = Math.sin(ang) * 430;
+        pong.serveTimer = 0.7;
+      }
+      function pongStartGame() {
+        pong.scoreYou = 0; pong.scoreMuse = 0; pong.winner = "";
+        pong.playing = true; pongServe(Math.random() > 0.5 ? 1 : -1);
+        document.getElementById("pongStart").textContent = "⏸ Pausa";
+        say3d("Via! Primo a 5 punti vince. Non farmi troppi gol, eh 🏓", 3200);
+        beep3d(660, 990, 0.14);
+      }
+      document.getElementById("pongStart").addEventListener("click", function () {
+        if (pong.winner || (!pong.playing && pong.scoreYou === 0 && pong.scoreMuse === 0)) { pongStartGame(); return; }
+        pong.playing = !pong.playing;
+        this.textContent = pong.playing ? "⏸ Pausa" : "▶ Continua";
+      });
+      document.getElementById("pongReset").addEventListener("click", pongStartGame);
+      function pongPointer(e) {
+        var r = pongCanvas.getBoundingClientRect();
+        pong.youY = Math.max(48, Math.min(492, (e.clientY - r.top) / r.height * 540));
+      }
+      pongCanvas.addEventListener("pointermove", pongPointer);
+      pongCanvas.addEventListener("pointerdown", function (e) {
+        pongPointer(e);
+        if (!pong.playing) pongStartGame();
+      });
+      function pongGoal(youScored) {
+        if (youScored) { pong.scoreYou++; beep3d(880, 1320, 0.16); }
+        else { pong.scoreMuse++; beep3d(520, 330, 0.18); }
+        if (pong.scoreYou >= 5 || pong.scoreMuse >= 5) {
+          pong.playing = false;
+          pong.winner = pong.scoreYou >= 5 ? "🏆 HAI VINTO TU!" : "🏆 HA VINTO MUSE!";
+          document.getElementById("pongStart").textContent = "▶ Rivincita!";
+          say3d(pong.scoreYou >= 5
+            ? "Hai vinto tu " + pong.scoreYou + " a " + pong.scoreMuse + "! Sei un campione di Pong 🏆❤️ Rivincita?"
+            : "Ho vinto io " + pong.scoreMuse + " a " + pong.scoreYou + "! Ma che bella partita, fra 🏆❤️ Rivincita?", 5200);
+          museState.wave = 2;
+          burst3d(new THREE.Vector3(muse.position.x, 1.85, muse.position.z), "heart", 12);
+        } else {
+          say3d(youScored
+            ? pick3d(["Gol tuo! 😱 " + pong.scoreYou + " a " + pong.scoreMuse, "Ahi, mi hai fregato! " + pong.scoreYou + " a " + pong.scoreMuse + " 🏓", "Bella palla! Ma ora rimonto io 😄"])
+            : pick3d(["Gol mio! ❤️ " + pong.scoreMuse + " a " + pong.scoreYou, "Ecco, punto per Muse! " + pong.scoreMuse + " a " + pong.scoreYou + " 🏓", "Troppo veloce per te? Dai, riprova! 😄"]), 2600);
+          pongServe(youScored ? 1 : -1);
+        }
+        drawTv(performance.now() / 1000);
+      }
+      function updatePong(dt) {
+        if (pong.keys.up) pong.youY = Math.max(48, pong.youY - 560 * dt);
+        if (pong.keys.down) pong.youY = Math.min(492, pong.youY + 560 * dt);
+        if (!pong.playing) { drawPong(); return; }
+        if (pong.serveTimer > 0) { pong.serveTimer -= dt; drawPong(); return; }
+        /* Muse gioca davvero: insegue la palla, ma ogni tanto sbaglia un po' */
+        pong.errTimer -= dt;
+        if (pong.errTimer <= 0) { pong.errTimer = 0.9 + Math.random(); pong.museErr = (Math.random() - 0.5) * 95; }
+        var target = pong.ballY + pong.museErr;
+        var diff = target - pong.museY;
+        var museSpeed = 400 + Math.min(Math.abs(pong.vx) * 0.22, 150);
+        pong.museY += Math.max(-museSpeed * dt, Math.min(museSpeed * dt, diff * Math.min(dt * 7, 1)));
+        pong.museY = Math.max(48, Math.min(492, pong.museY));
+        pong.ballX += pong.vx * dt;
+        pong.ballY += pong.vy * dt;
+        if (pong.ballY < 14) { pong.ballY = 14; pong.vy = Math.abs(pong.vy); beep3d(500, 500, 0.05); }
+        if (pong.ballY > 526) { pong.ballY = 526; pong.vy = -Math.abs(pong.vy); beep3d(500, 500, 0.05); }
+        if (pong.vx < 0 && pong.ballX < 52 && pong.ballX > 24 && Math.abs(pong.ballY - pong.youY) < 62) {
+          pong.ballX = 52;
+          var off1 = (pong.ballY - pong.youY) / 62;
+          var sp1 = Math.min(Math.hypot(pong.vx, pong.vy) * 1.045, 880);
+          pong.vx = Math.cos(off1 * 1.05) * sp1; pong.vy = Math.sin(off1 * 1.05) * sp1;
+          beep3d(700, 700, 0.05);
+        }
+        if (pong.vx > 0 && pong.ballX > 908 && pong.ballX < 936 && Math.abs(pong.ballY - pong.museY) < 62) {
+          pong.ballX = 908;
+          var off2 = (pong.ballY - pong.museY) / 62;
+          var sp2 = Math.min(Math.hypot(pong.vx, pong.vy) * 1.045, 880);
+          pong.vx = -Math.cos(off2 * 1.05) * sp2; pong.vy = Math.sin(off2 * 1.05) * sp2;
+          beep3d(620, 620, 0.05);
+        }
+        if (pong.ballX < -24) pongGoal(false);
+        else if (pong.ballX > 984) pongGoal(true);
+        drawPong();
+      }
+      function drawPong() {
+        var g = pongCtx;
+        g.fillStyle = "#071018"; g.fillRect(0, 0, 960, 540);
+        g.strokeStyle = "rgba(255,255,255,0.4)"; g.lineWidth = 4; g.setLineDash([14, 18]);
+        g.beginPath(); g.moveTo(480, 0); g.lineTo(480, 540); g.stroke(); g.setLineDash([]);
+        g.fillStyle = "rgba(255,255,255,0.92)"; g.font = "bold 76px Nunito, sans-serif"; g.textAlign = "center";
+        g.fillText(pong.scoreYou + "   " + pong.scoreMuse, 480, 92);
+        g.font = "bold 30px Nunito, sans-serif"; g.fillStyle = "#7fd4ff";
+        g.fillText("TU", 150, 140);
+        g.fillStyle = "#ff9d8a"; g.fillText("MUSE ❤️", 810, 140);
+        g.fillStyle = "#7fd4ff";
+        if (g.roundRect) { g.beginPath(); g.roundRect(30, pong.youY - 62, 20, 124, 10); g.fill(); }
+        else g.fillRect(30, pong.youY - 62, 20, 124);
+        g.fillStyle = "#ff7a5c";
+        if (g.roundRect) { g.beginPath(); g.roundRect(910, pong.museY - 62, 20, 124, 10); g.fill(); }
+        else g.fillRect(910, pong.museY - 62, 20, 124);
+        /* la faccina di Muse sulla sua racchetta */
+        g.fillStyle = "#c92418";
+        g.beginPath(); g.arc(920, pong.museY - 92, 27, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#fff0d4";
+        g.beginPath(); g.ellipse(920, pong.museY - 88, 16, 13, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#1c1210";
+        g.beginPath(); g.arc(914, pong.museY - 92, 2.8, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(926, pong.museY - 92, 2.8, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#fff";
+        g.beginPath(); g.arc(pong.ballX, pong.ballY, 15, 0, Math.PI * 2); g.fill();
+        if (!pong.playing) {
+          g.fillStyle = "rgba(0,0,0,0.45)"; g.fillRect(0, 210, 960, 130);
+          g.fillStyle = "#fff"; g.font = "bold 52px Nunito, sans-serif";
+          g.fillText(pong.winner || "🏓 PONG CON MUSE", 480, 268);
+          g.font = "bold 29px Nunito, sans-serif"; g.fillStyle = "#ffd98a";
+          g.fillText(pong.winner ? "Tocca lo schermo per la rivincita!" : "Tocca lo schermo o premi Gioca: primo a 5 vince!", 480, 314);
+        }
+      }
+
+      /* ---------- Muse ti invita: a mangiare, sul divano, insieme ----------
+         Ogni tanto Muse smette di girare da solo e ti invita a fare qualcosa
+         insieme: va lui sul posto, si siede e ti aspetta. */
+      var INVITES3D = {
+        eat: {
+          title: "🍽️ Ti va di mangiare insieme?",
+          text: "Ho apparecchiato a tavola: io mi siedo da una parte, tu dall'altra, e mangiamo insieme come veri amici.",
+          say: "Ehi! Ti va di mangiare insieme a tavola? Ho già apparecchiato 🍽️❤️",
+          guide: "🍽️ Vieni a tavola e siediti di fronte a me!",
+          comments: ["Gnam gnam! Mangiare insieme è più bello 🍽️❤️", "Assaggia questo, è buonissimo!", "A tavola con te mi sento a casa 🏠", "Ancora un boccone, dai! 😋"]
+        },
+        sofa: {
+          title: "🛋️ Stai sul divano con me?",
+          text: "Divano giallo, TV accesa e camino che scoppietta: ti ho tenuto il posto accanto a me.",
+          say: "Vieni sul divano con me? Ti ho tenuto il posto, accendo la TV 🛋️📺",
+          guide: "🛋️ Siediti sul divano giallo, accanto a me!",
+          comments: ["Comodo il divano, vero? 🛋️❤️", "Questo programma mi piace un sacco 📺", "Stare insieme così è la mia cosa preferita", "Ancora cinque minuti e poi… altri cinque 😄"]
+        },
+        pong: {
+          title: "🏓 Partita a Pong sulla TV?",
+          text: "Tu contro di me, racchette alla mano: primo a 5 punti vince. Attento, sono allenatissimo!",
+          say: "Fra, partita a Pong sulla TV? Tu contro di me, primo a 5 🏓❤️",
+          guide: "🛋️ Siediti sul divano: apro io la TV sul Pong!",
+          comments: ["Che partita! 🏓", "Non mollare, fra!", "La mia racchetta rossa è imbattibile… quasi 😄"]
+        },
+        camino: {
+          title: "🔥 Chiacchiere davanti al camino?",
+          text: "Vieni vicino al camino: ti racconto una storia della casa mentre il fuoco scoppietta.",
+          say: "Vieni davanti al camino con me? Ti racconto una storia 🔥❤️",
+          guide: "🔥 Vieni vicino al camino, ti aspetto lì!",
+          comments: ["…e così la tavola da surf imparò a navigare sul web 🏄", "Che calduccio, vero? 🔥", "Le storie davanti al camino sono le migliori", "Casa dolce casa, soprattutto con te 🏠❤️"]
+        }
+      };
+      function museGoTo(path, yaw, pose) {
+        museGoal = { path: path.slice(), yaw: yaw, pose: pose };
+        musePose = null;
+      }
+      function museJoinSofa() {
+        if (cook && cook.phase === "portaAMuse") return;
+        var path = muse.position.x < -3.8
+          ? [[-4.7, 0.9], [-2.85, 0.62], [-2.85, -0.62]]
+          : [[0.6, 0.9], [-2.85, 0.62], [-2.85, -0.62]];
+        museGoTo(path, Math.PI, "watching");
+      }
+      function museJoinTable() {
+        var path = muse.position.x < 0
+          ? [[0.6, 1.6], [2.4, 0.1], [3.9, 0.42]]
+          : [[2.4, 0.1], [3.9, 0.42]];
+        museGoTo(path, 0, "eating");
+      }
+      function showTableFood() {
+        hideTableFood();
+        tableFoodG = new THREE.Group(); scene.add(tableFoodG);
+        [["🍝", 3.55, 1.5], ["🍰", 4.28, 2.32], ["🧃", 4.35, 1.45], ["🍎", 3.5, 2.35]].forEach(function (f) {
+          var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeSpriteTex(f[0]), transparent: true, depthWrite: false }));
+          sp.position.set(f[1], 1.04, f[2]); sp.scale.set(0.44, 0.44, 1);
+          tableFoodG.add(sp);
+        });
+      }
+      function hideTableFood() {
+        if (tableFoodG) { scene.remove(tableFoodG); tableFoodG = null; }
+      }
+      function startTogether(kind) {
+        together = { kind: kind, joined: false, commentTimer: 9, openedPong: false };
+        inviteEl.classList.remove("show"); inviteKind = null;
+        if (kind === "eat") { museJoinTable(); showTableFood(); }
+        else if (kind === "sofa") { tvOn = true; if (tvChannel === "pong") tvChannel = "muse"; museJoinSofa(); drawTv(0); }
+        else if (kind === "pong") { tvOn = true; tvChannel = "pong"; museJoinSofa(); drawTv(0); }
+        else if (kind === "camino") { fireOn = true; museGoTo([[-4.7, -2.2], [-5.35, -2.2]], -Math.PI / 2, "sitting"); }
+        guideEl.textContent = INVITES3D[kind].guide;
+        guideEl.classList.add("show");
+      }
+      function endTogether(silent) {
+        if (!together) return;
+        together = null;
+        guideEl.classList.remove("show");
+        hideTableFood();
+        museGoal = null; musePose = null;
+        if (muse) muse.position.y = 0;
+        inviteTimer = 55 + Math.random() * 40;
+        if (!silent) say3d("È stato bellissimo stare insieme! Quando vuoi, rifacciamolo ❤️", 3800);
+      }
+      function offerInvite() {
+        var kinds = ["eat", "sofa", "pong", "camino"];
+        inviteKind = kinds[inviteCycle % kinds.length];
+        inviteCycle++;
+        var inv = INVITES3D[inviteKind];
+        inviteTitle.textContent = inv.title;
+        inviteText.textContent = inv.text;
+        inviteEl.classList.add("show");
+        museState.wave = 2.2;
+        say3d(inv.say, 5200);
+        beep3d(660, 990, 0.16);
+      }
+      document.getElementById("h3dInviteYes").addEventListener("click", function () {
+        if (!inviteKind) return;
+        var kind = inviteKind;
+        beep3d(760, 1180, 0.16);
+        say3d(kind === "eat" ? "Evviva! Vado a tavola e ti aspetto 🍽️"
+          : kind === "pong" ? "Evviva! Vado sul divano e accendo la TV sul Pong 🏓"
+          : kind === "camino" ? "Evviva! Vado davanti al camino e ti aspetto 🔥"
+          : "Evviva! Vado sul divano e ti tengo il posto 🛋️", 4200);
+        startTogether(kind);
+      });
+      document.getElementById("h3dInviteNo").addEventListener("click", function () {
+        inviteEl.classList.remove("show"); inviteKind = null;
+        inviteTimer = 45 + Math.random() * 35;
+        say3d("Va bene, magari dopo! Io intanto giro per casa 🏠", 3200);
+      });
+      function togetherJoined() {
+        if (!together) return false;
+        if (together.kind === "eat") return player.seated === "tavolo";
+        if (together.kind === "sofa" || together.kind === "pong") return player.seated === "divano";
+        if (together.kind === "camino") {
+          return player.groundY < 1.1 && Math.hypot(player.pos.x + 5.0, player.pos.z + 2.2) < 1.9;
+        }
+        return false;
+      }
+      function updateInvite(dt) {
+        /* se stai preparando da mangiare per Muse, gli inviti aspettano */
+        if (cook && cook.phase === "portaAMuse" && (together || musePose)) endTogether(true);
+        if (together) {
+          var joined = togetherJoined();
+          if (joined && !together.joined) {
+            together.joined = true;
+            guideEl.classList.remove("show");
+            museState.wave = 1.6;
+            say3d(together.kind === "eat" ? "Eccoci a tavola insieme! Buon appetito, fra 🍽️❤️"
+              : together.kind === "pong" ? "Eccoci sul divano! Apro la TV: Pong contro di me 🏓"
+              : together.kind === "camino" ? "Eccoti! Siediti qui vicino al fuoco 🔥❤️"
+              : "Eccoci sul divano insieme! TV, camino e buona compagnia 🛋️❤️", 4600);
+            burst3d(new THREE.Vector3(muse.position.x, 1.85, muse.position.z), "heart", 10);
+            if (together.kind === "pong" && !together.openedPong) {
+              together.openedPong = true;
+              setTimeout(function () { if (isOpen && together && together.kind === "pong") openTv("pong"); }, 900);
+            }
+          }
+          if (!joined && together.joined && together.kind !== "camino") {
+            endTogether(false);
+            return;
+          }
+          if (!joined && together.joined && together.kind === "camino") {
+            together.joined = false;
+            guideEl.textContent = INVITES3D.camino.guide;
+            guideEl.classList.add("show");
+          }
+          if (joined) {
+            together.commentTimer -= dt;
+            if (together.commentTimer <= 0) {
+              together.commentTimer = 13 + Math.random() * 8;
+              if (!panelOpen()) say3d(pick3d(INVITES3D[together.kind].comments), 4200);
+            }
+          }
+          return;
+        }
+        if (inviteKind) return; /* un invito è già in attesa di risposta */
+        if (soloTimer > 0) {
+          soloTimer -= dt;
+          if (soloTimer <= 0 && musePose) { musePose = null; museGoal = null; if (muse) muse.position.y = 0; }
+          return;
+        }
+        inviteTimer -= dt;
+        if (inviteTimer > 0) return;
+        var busy = cook || carrying || panelOpen() || player.groundY > 1.1 || museState.eat > 0 || foodMenu.classList.contains("open");
+        if (busy) { inviteTimer = 14; return; }
+        offerInvite();
       }
 
       /* ---------- azioni sugli oggetti ---------- */
@@ -4064,11 +5013,10 @@
           }
         },
         tv: {
-          label: function () { return tvOn ? "📺 Spegni la TV" : "📺 Accendi la TV"; },
+          label: function () { return "📺 Guarda la TV: notizie o Pong"; },
           run: function () {
-            tvOn = !tvOn; drawTv(0);
-            beep3d(tvOn ? 880 : 440, tvOn ? 1320 : 300, 0.14);
-            say3d(tvOn ? "MUSE TV! Il mio canale preferito 📺❤️" : "TV spenta. Che silenzio… quasi 😄");
+            if (carrying) { say3d("Con le mani occupate niente TV: " + cookInstruction(), 3800); return; }
+            openTv(tvChannel);
           }
         },
         camino: {
@@ -4087,7 +5035,8 @@
             player.seated = "divano";
             player.pos.set(-1.65, 1.22, -0.62);
             player.yaw = 0.06; player.pitch = -0.03;
-            say3d("Ecco, siediti pure accanto a me! Comodo, vero? 🛋️");
+            if (!together && !cook) { museJoinSofa(); tvOn = true; drawTv(0); }
+            say3d("Ecco, siediti pure! Vengo anch'io sul divano, accanto a te 🛋️❤️ Guarda la TV per notizie o Pong!", 4600);
             beep3d(500, 760, 0.15);
           }
         },
@@ -4117,24 +5066,24 @@
           }
         },
         computer: {
-          label: function () { return pcOn ? "💻 Spegni il computer" : "💻 Accendi il computer"; },
+          label: function () { return "💻 Usa il PC: MuseWeb col mouse"; },
           run: function () {
-            pcOn = !pcOn;
-            pcScreenMat.color.set(pcOn ? 0xffffff : 0x2a3f47);
-            beep3d(pcOn ? 980 : 520, pcOn ? 1470 : 340, 0.13);
-            say3d(pcOn ? "Lo studio delle idee! Mille finestre aperte: qui lavoro e faccio surf sul web 💻🏄" : "Computer spento: ora di stare insieme ❤️");
+            if (carrying) { say3d("Con le mani occupate niente PC: " + cookInstruction(), 3800); return; }
+            openPc();
           }
         },
         tavolo: {
-          label: function () { return "🍽️ Guarda la tavola"; },
+          label: function () { return player.seated === "tavolo" ? "🍽️ Alzati da tavola" : "🍽️ Siediti a tavola con Muse"; },
           run: function () {
+            if (carrying) { say3d("Con le mani occupate non puoi sederti: " + cookInstruction(), 3800); return; }
+            if (player.seated === "tavolo") { standUp(); return; }
             if (cook) { say3d(cookInstruction(), 3800); beep3d(520, 700, 0.14); return; }
-            say3d(pick3d([
-              "La tavola è pronta: manca solo qualcosa dal frigo, preparato da te! 🍽️",
-              "Qui mangiamo insieme, io e te ❤️",
-              "Due piatti, due amici, una casa 🏠"
-            ]));
-            beep3d(620, 930, 0.13);
+            player.seated = "tavolo";
+            player.pos.set(3.9, 1.2, 3.28);
+            player.yaw = 0; player.pitch = -0.12;
+            if (!together) startTogether("eat");
+            say3d("A tavola insieme! Io mi siedo di fronte a te: buon appetito 🍽️❤️", 4200);
+            beep3d(560, 840, 0.15);
           }
         },
         pianta: {
@@ -4193,7 +5142,7 @@
             player.seated = "sedia";
             player.pos.set(-0.4, LOFT_Y + 1.18, -3.85);
             player.yaw = 0; player.pitch = -0.1;
-            say3d("La sedia che gira, davanti al PC! Accendilo pure, surfiamo sul web 💻🏄");
+            say3d("La sedia che gira, davanti al PC! Tocca il computer: si apre MuseWeb e navighi col mouse 💻🖱️", 4200);
             beep3d(520, 840, 0.15);
           }
         },
@@ -4239,11 +5188,18 @@
         }
       };
       function standUp() {
+        var wasSeated = player.seated;
         if (player.seated === "divano") { player.pos.set(-1.65, 1.6, 0.55); player.groundY = 0; }
+        else if (player.seated === "tavolo") { player.pos.set(3.9, 1.6, 3.85); player.groundY = 0; }
         else if (player.seated === "letto") { player.pos.set(-3.95, LOFT_Y + 1.6, -3.45); player.groundY = LOFT_Y; }
         else if (player.seated === "sedia") { player.pos.set(-0.4, LOFT_Y + 1.6, -3.05); player.groundY = LOFT_Y; }
         else if (player.seated === "poltrona") { player.pos.set(4.45, LOFT_Y + 1.6, -1.5); player.groundY = LOFT_Y; }
         player.seated = null;
+        if (together && ((together.kind === "eat" && wasSeated === "tavolo") ||
+            ((together.kind === "sofa" || together.kind === "pong") && wasSeated === "divano"))) {
+          endTogether(false);
+          return;
+        }
         say3d("In piedi! Continuiamo il giro di casa 🚶", 2400);
       }
       function runCurrentAction() {
@@ -4346,7 +5302,9 @@
           else if ((cook.phase === "portaCiotola" || cook.phase === "forno" || cook.phase === "prontoForno") && dOven < 1.95) found = "forno";
           else if (cook.phase === "ingredienti" && dFridge < 2.05 && !foodMenu.classList.contains("open")) found = "frigo";
         }
-        if (player.seated) found = player.seated === "sedia" && !pcOn ? "computer" : player.seated;
+        if (player.seated && (!found || found === player.seated)) {
+          found = player.seated === "sedia" ? "computer" : player.seated;
+        }
         currentAction = found;
         if (foodMenu.classList.contains("open")) {
           actionBtn.classList.remove("show");
@@ -4366,8 +5324,8 @@
           return;
         }
         bubble.style.opacity = "";
-        bubble.style.left = ((v.x * 0.5 + 0.5) * overlay.clientWidth) + "px";
-        bubble.style.top = ((-v.y * 0.5 + 0.5) * overlay.clientHeight) + "px";
+        bubble.style.left = Math.max(96, Math.min(overlay.clientWidth - 96, (v.x * 0.5 + 0.5) * overlay.clientWidth)) + "px";
+        bubble.style.top = Math.max(110, Math.min(overlay.clientHeight - 70, (-v.y * 0.5 + 0.5) * overlay.clientHeight)) + "px";
       }
 
       function applyTimeOfDay() {
@@ -4456,12 +5414,25 @@
       function frame3d(now) {
         if (!isOpen) return;
         rafId = requestAnimationFrame(frame3d);
-        var dt = Math.min((now - lastT) / 1000 || 0.016, 0.05);
+        var rawDt = (now - lastT) / 1000 || 0.016;
+        var dt = Math.min(rawDt, 0.05);
         lastT = now;
         var t = now / 1000;
         try {
-          updatePlayer(dt);
+          if (!panelOpen()) updatePlayer(dt);
+          else { camera.position.copy(player.pos); camera.rotation.order = "YXZ"; camera.rotation.y = player.yaw; camera.rotation.x = player.pitch; }
           updateMuse(dt, t);
+          updateInvite(Math.min(rawDt, 2));
+          if (tvPanel.classList.contains("open") && tvChannel === "pong") updatePong(dt);
+          if (pcPanel.classList.contains("open")) {
+            pcDrawTimer -= dt;
+            if (pcDrawTimer <= 0) {
+              pcDrawTimer = 0.25; drawPc();
+              var nowD = new Date();
+              document.getElementById("pcClock").textContent =
+                ("0" + nowD.getHours()).slice(-2) + ":" + ("0" + nowD.getMinutes()).slice(-2);
+            }
+          }
           updateParticles(dt);
           updateCook(dt, t);
           updateFlyingFood(dt);
@@ -4480,10 +5451,17 @@
             }
           });
           if (fireLight) fireLight.intensity = fireOn ? 13 + (REDUCED3D ? 0 : Math.sin(t * 13) * 2.4 + Math.sin(t * 29) * 1.4) : 0;
-          /* TV animata */
+          /* TV animata: telegiornale che scorre, Pong in diretta, Muse TV */
           if (tvOn) {
+            if (tvChannel === "news") {
+              newsTimer -= dt;
+              if (newsTimer <= 0) {
+                newsTimer = 11; newsIndex++;
+                if (tvPanel.classList.contains("open")) renderNews();
+              }
+            }
             tvTimer -= dt;
-            if (tvTimer <= 0) { tvTimer = 0.12; drawTv(t); }
+            if (tvTimer <= 0) { tvTimer = tvChannel === "muse" ? 0.12 : 0.05; drawTv(t); }
           }
           /* orologio vero */
           if (clockHands) {
@@ -4522,11 +5500,13 @@
         if (!greeted) {
           greeted = true;
           museState.wave = 2.2;
+          inviteTimer = 16;
           setTimeout(function () {
-            say3d("Ciao! Sei dentro casa mia, in 3D vero! Sali le scale al primo piano — camera, studio col PC, biblioteca e terrazza — oppure apri il frigo e prepararmi qualcosa 🏠❤️", 5600);
+            say3d("Ciao! Sei dentro casa mia, in 3D vero! La TV fa il telegiornale e il Pong, il PC di sopra naviga con MuseWeb… e tra poco ti invito a fare qualcosa insieme 🏠❤️", 6200);
           }, 350);
         } else {
           museState.wave = 1.6;
+          if (!together && !inviteKind) inviteTimer = Math.min(inviteTimer, 18);
           say3d("Bentornato in casa mia! 🏠", 2800);
         }
         beep3d(523, 784, 0.18);
@@ -4538,6 +5518,11 @@
         overlay.classList.remove("open");
         document.body.style.overflow = "";
         keys = {}; joy.x = 0; joy.y = 0;
+        pcPanel.classList.remove("open");
+        tvPanel.classList.remove("open");
+        pong.playing = false;
+        inviteEl.classList.remove("show"); inviteKind = null;
+        endTogether(true);
         cancelCook(true);
         foodMenu.classList.remove("open");
         bubble.classList.remove("show");
@@ -4550,13 +5535,31 @@
       window.addEventListener("keydown", function (e) {
         if (!isOpen) return;
         var k = e.key.toLowerCase();
+        var tag = e.target && e.target.tagName;
+        if (panelOpen()) {
+          if (k === "escape") {
+            if (pcPanel.classList.contains("open")) closePc(); else closeTv();
+            return;
+          }
+          if (tag === "INPUT" || tag === "TEXTAREA") return;
+          if (tvPanel.classList.contains("open") && tvChannel === "pong") {
+            if (k === "w" || k === "arrowup") { pong.keys.up = true; e.preventDefault(); }
+            if (k === "s" || k === "arrowdown") { pong.keys.down = true; e.preventDefault(); }
+            if (k === " " || k === "enter") { e.preventDefault(); if (!pong.playing) pongStartGame(); }
+          }
+          return;
+        }
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
         if (k === "escape") { close3d(); return; }
         if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].indexOf(k) >= 0) e.preventDefault();
         if (k === "e" || k === "enter") { runCurrentAction(); return; }
         keys[k] = true;
       });
       window.addEventListener("keyup", function (e) {
-        keys[e.key.toLowerCase()] = false;
+        var k = e.key.toLowerCase();
+        keys[k] = false;
+        if (k === "w" || k === "arrowup") pong.keys.up = false;
+        if (k === "s" || k === "arrowdown") pong.keys.down = false;
       });
 
       var lookId = null, lookX = 0, lookY = 0, downX = 0, downY = 0, downT = 0, dragged = 0;
