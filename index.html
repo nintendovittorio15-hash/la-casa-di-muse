@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="game-version" content="2026.12.31.17" />
+    <meta name="game-version" content="2026.12.31.18" />
     <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <link rel="icon" href="data:," />
@@ -894,7 +894,7 @@
         transform: translateX(-50%) translateY(16px) scale(0.92);
         border: 0; border-radius: 999px; font-weight: 800; font-size: 1.02rem;
         background: var(--mustard); color: #4a2f02; padding: calc(13px * var(--ui, 1)) calc(24px * var(--ui, 1));
-        min-height: calc(3.2rem * var(--ui, 1)); font-size: calc(1.02rem * var(--ui, 1));
+        min-height: 3.2rem; font-size: 1.02rem;
         box-shadow: 0 12px 26px rgba(0,0,0,0.4); opacity: 0; pointer-events: none;
         transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.2,1.4,0.4,1);
         white-space: nowrap; max-width: calc(100vw - 24px);
@@ -906,7 +906,7 @@
         bottom: calc(150px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
       .gta-actions button { border: 3px solid #fff; border-radius: 999px; font-weight: 900;
         background: rgba(12,33,38,0.86); color: #fff; padding: 10px 14px; min-height: 3rem;
-        font-size: calc(0.95rem * var(--ui, 1)); box-shadow: 0 10px 22px rgba(0,0,0,0.35); }
+        font-size: 0.95rem; box-shadow: 0 10px 22px rgba(0,0,0,0.35); }
       .gta-actions button:active { transform: scale(0.95); }
       .gta-actions .talk-btn { background: #14555a; }
       .gta-actions .shoot-btn { background: #8a1f1f; }
@@ -950,7 +950,7 @@
         border: 3px solid #fff; border-radius: 999px; font-weight: 800;
         background: #1d7a72; color: #fff;
         padding: calc(11px * var(--ui, 1)) calc(18px * var(--ui, 1));
-        min-height: calc(3rem * var(--ui, 1)); font-size: calc(0.98rem * var(--ui, 1));
+        min-height: 3rem; font-size: 0.98rem;
         box-shadow: 0 12px 26px rgba(0,0,0,0.4);
         white-space: nowrap; max-width: calc(100vw - 24px);
       }
@@ -1063,7 +1063,7 @@
         position: absolute; left: 50%; top: 50%; border-radius: 50%;
         transform: translate(-50%, -50%);
         background: rgba(255,253,246,0.92); box-shadow: 0 6px 16px rgba(0,0,0,0.35);
-        display: grid; place-items: center; font-size: calc(1.25rem * var(--ui, 1)); pointer-events: none;
+        display: grid; place-items: center; font-size: 1.25rem; pointer-events: none;
         width: calc(52px * var(--ui, 1)); height: calc(52px * var(--ui, 1));
       }
       /* minimappa stile GTA: in basso a sinistra, sempre nel 3D.
@@ -1408,8 +1408,8 @@
       }
       .city-dock button {
         border: 3px solid rgba(255,255,255,0.9); border-radius: 999px; font-weight: 800;
-        min-height: calc(3.15rem * var(--ui, 1)); padding: calc(10px * var(--ui, 1)) calc(17px * var(--ui, 1)); text-align: left;
-        box-shadow: 0 12px 26px rgba(0,0,0,0.4); font-size: calc(0.98rem * var(--ui, 1));
+        min-height: 3.15rem; padding: calc(10px * var(--ui, 1)) calc(17px * var(--ui, 1)); text-align: left;
+        box-shadow: 0 12px 26px rgba(0,0,0,0.4); font-size: 0.98rem;
       }
       .city-dock button:active { transform: scale(0.96); }
       .dock-phone { background: #26343a; color: #fff; }
@@ -1792,36 +1792,37 @@
       .house3d { --ui: 1; }
       .house3d.device-phone { --ui: 1.12; }
       .house3d.device-pc .h3d-joy { display: none; }
-      /* dimensione pulsanti: TUTTI i pulsanti di gioco seguono --ui,
-         anche su telefono (le media query qui sopra li fissavano) */
+      /* dimensione schermata: i pulsanti seguono --ui (px) e la
+         font-size radice (rem); il blocco finale dello stile scala
+         anche HUD, minimappa, telefono, pannelli e distanze */
       .house3d .h3d-exit, .house3d .h3d-look {
         padding: calc(10px * var(--ui, 1)) calc(15px * var(--ui, 1));
-        min-height: calc(2.8rem * var(--ui, 1));
-        font-size: calc(0.95rem * var(--ui, 1)); }
+        min-height: 2.8rem;
+        font-size: 0.95rem; }
       .house3d .gta-actions button {
         padding: calc(9px * var(--ui, 1)) calc(13px * var(--ui, 1));
-        min-height: calc(2.9rem * var(--ui, 1));
-        font-size: calc(0.95rem * var(--ui, 1)); }
+        min-height: 2.9rem;
+        font-size: 0.95rem; }
       .house3d .city-dock button {
-        min-height: calc(3rem * var(--ui, 1));
+        min-height: 3rem;
         padding: calc(9px * var(--ui, 1)) calc(15px * var(--ui, 1));
-        font-size: calc(0.95rem * var(--ui, 1)); }
+        font-size: 0.95rem; }
       .house3d .talk-row button, .house3d .h3d-invite-row button {
         padding: calc(11px * var(--ui, 1)) calc(14px * var(--ui, 1));
-        min-height: calc(2.9rem * var(--ui, 1));
-        font-size: calc(0.98rem * var(--ui, 1)); }
+        min-height: 2.9rem;
+        font-size: 0.98rem; }
       .house3d .city-btn {
         padding: calc(11px * var(--ui, 1)) calc(17px * var(--ui, 1));
-        min-height: calc(2.85rem * var(--ui, 1));
-        font-size: calc(1rem * var(--ui, 1)); }
-      .house3d .h3d-food button { font-size: calc(0.98rem * var(--ui, 1)); }
+        min-height: 2.85rem;
+        font-size: 1rem; }
+      .house3d .h3d-food button { font-size: 0.98rem; }
       .house3d .h3d-food-row button {
-        min-height: calc(2.7rem * var(--ui, 1));
-        font-size: calc(0.92rem * var(--ui, 1)); }
+        min-height: 2.7rem;
+        font-size: 0.92rem; }
       .house3d .phone-app {
         min-height: calc(100px * var(--ui, 1));
-        font-size: calc(1rem * var(--ui, 1)); }
-      .house3d .phone-app .app-ico { font-size: calc(2.25rem * var(--ui, 1)); }
+        font-size: 1rem; }
+      .house3d .phone-app .app-ico { font-size: 2.25rem; }
       .house3d .car-color {
         width: calc(34px * var(--ui, 1)); height: calc(34px * var(--ui, 1));
         min-height: calc(34px * var(--ui, 1)); }
@@ -1867,6 +1868,87 @@
       @media (max-width: 700px) {
         .life-track { width: 52px; }
         .prison-banner { top: calc(210px + env(safe-area-inset-top, 0px)); }
+      }
+
+      /* ---------- dimensione di TUTTA la schermata (--ui) ----------
+         Lo slider non ingrandisce piu solo i pulsanti: testi (rem, via
+         font-size radice), HUD, minimappa, telefono, pannelli, PC/TV e
+         distanze dai bordi seguono tutti la stessa scala. */
+      .house3d { --minimap-w: min(calc(176px * var(--ui, 1)), 42vw); }
+      .house3d .city-hud { top: calc(calc(112px * var(--ui, 1)) + env(safe-area-inset-top, 0px)); max-width: min(calc(560px * var(--ui, 1)), calc(100vw - 28px)); }
+      .house3d .city-pill { padding: calc(7px * var(--ui, 1)) calc(13px * var(--ui, 1)); }
+      .house3d .h3d-title { max-width: min(calc(430px * var(--ui, 1)), 62vw); padding: calc(8px * var(--ui, 1)) calc(14px * var(--ui, 1)); }
+      .house3d .gta-bar { height: calc(11px * var(--ui, 1)); }
+      .house3d .gta-minimap { padding: calc(6px * var(--ui, 1)); }
+      .house3d .h3d-quest { width: min(calc(308px * var(--ui, 1)), 86vw); top: calc(calc(118px * var(--ui, 1)) + env(safe-area-inset-top, 0px)); padding: calc(11px * var(--ui, 1)) calc(13px * var(--ui, 1)) calc(12px * var(--ui, 1)); }
+      .house3d .h3d-topstack { top: calc(calc(204px * var(--ui, 1)) + env(safe-area-inset-top, 0px)); width: min(calc(640px * var(--ui, 1)), calc(100vw - 24px)); }
+      .house3d .prison-banner { top: calc(calc(168px * var(--ui, 1)) + env(safe-area-inset-top, 0px)); max-width: min(calc(560px * var(--ui, 1)), calc(100vw - 28px)); padding: calc(10px * var(--ui, 1)) calc(18px * var(--ui, 1)); }
+      .house3d .flight-banner { top: calc(calc(74px * var(--ui, 1)) + env(safe-area-inset-top, 0px)); padding: calc(10px * var(--ui, 1)) calc(18px * var(--ui, 1)); }
+      .house3d .h3d-bubble { max-width: min(calc(300px * var(--ui, 1)), 78vw); padding: calc(8px * var(--ui, 1)) calc(13px * var(--ui, 1)); }
+      .house3d .h3d-hint { max-width: calc(240px * var(--ui, 1)); padding: calc(8px * var(--ui, 1)) calc(13px * var(--ui, 1)); bottom: calc(calc(24px * var(--ui, 1)) + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      .house3d:not(.touch) .h3d-hint { bottom: calc(calc(190px * var(--ui, 1)) + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      .house3d .city-dock { bottom: calc(calc(24px * var(--ui, 1)) + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); gap: calc(9px * var(--ui, 1)); }
+      .house3d .gta-actions { bottom: calc(calc(150px * var(--ui, 1)) + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); gap: calc(8px * var(--ui, 1)); }
+      .house3d.admin-on .gta-actions { bottom: calc(calc(206px * var(--ui, 1)) + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      .house3d .h3d-action { bottom: calc(calc(26px * var(--ui, 1)) + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      .house3d .h3d-roadbtn { bottom: calc(calc(104px * var(--ui, 1)) + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      .house3d .h3d-jumpbtn { bottom: calc(calc(146px * var(--ui, 1)) + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      .house3d.touch .h3d-roadbtn { bottom: calc(calc(96px * var(--ui, 1)) + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      .house3d .talk-box { width: min(calc(520px * var(--ui, 1)), calc(100vw - 24px)); bottom: calc(calc(96px * var(--ui, 1)) + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); padding: calc(14px * var(--ui, 1)); }
+      .house3d .h3d-food { width: min(calc(560px * var(--ui, 1)), calc(100vw - 24px)); bottom: calc(calc(92px * var(--ui, 1)) + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); padding: calc(12px * var(--ui, 1)); }
+      .house3d .h3d-food-grid { grid-template-columns: repeat(auto-fit, minmax(calc(104px * var(--ui, 1)), 1fr)); }
+      .house3d .h3d-invite { width: min(calc(430px * var(--ui, 1)), calc(100vw - 24px)); bottom: calc(calc(96px * var(--ui, 1)) + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); padding: calc(13px * var(--ui, 1)) calc(15px * var(--ui, 1)) calc(14px * var(--ui, 1)); }
+      .house3d .h3d-carried { bottom: calc(calc(92px * var(--ui, 1)) + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); padding: calc(8px * var(--ui, 1)) calc(16px * var(--ui, 1)); }
+      .house3d.touch .h3d-carried { bottom: calc(calc(154px * var(--ui, 1)) + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      .house3d .h3d-buildpill { bottom: calc(calc(154px * var(--ui, 1)) + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); padding: calc(8px * var(--ui, 1)) calc(14px * var(--ui, 1)); }
+      .house3d .city-card { width: min(calc(880px * var(--ui, 1)), 100%); padding: calc(22px * var(--ui, 1)); }
+      .house3d .city-grid { grid-template-columns: repeat(auto-fit, minmax(calc(190px * var(--ui, 1)), 1fr)); }
+      .house3d .admin-grid { grid-template-columns: repeat(auto-fit, minmax(calc(140px * var(--ui, 1)), 1fr)); }
+      .house3d .pc-window { width: min(calc(1060px * var(--ui, 1)), 100%); height: min(calc(760px * var(--ui, 1)), 100%); }
+      .house3d .tv-window { width: min(calc(980px * var(--ui, 1)), 100%); padding: calc(14px * var(--ui, 1)); }
+      .house3d .phone-wrap { width: min(calc(330px * var(--ui, 1)), 88vw); height: min(calc(540px * var(--ui, 1)), 74vh); }
+      .house3d .phone-wrap.expanded { width: auto; height: auto; }
+      .house3d .phone-wrap.expanded .phone-device { width: min(calc(430px * var(--ui, 1)), 100%); height: min(calc(860px * var(--ui, 1)), 100%); }
+      /* telefono espanso: si ridimensiona TUTTO il contenuto (testi,
+         icone, app, chat, mappa), non solo la cornice */
+      @supports (zoom: 1) {
+        .house3d .phone-wrap.expanded .phone-device {
+          zoom: var(--phone-zoom, 1);
+          width: calc(min(calc(430px * var(--ui, 1)), 100%) / var(--phone-zoom, 1));
+          height: calc(min(calc(860px * var(--ui, 1)), 100%) / var(--phone-zoom, 1));
+        }
+      }
+      .house3d .phone-home { padding: calc(22px * var(--ui, 1)) calc(18px * var(--ui, 1)); }
+      .house3d .phone-apps { gap: calc(13px * var(--ui, 1)); }
+      .house3d .phone-body { padding: calc(16px * var(--ui, 1)); }
+      .house3d .phone-head { padding: calc(12px * var(--ui, 1)) calc(14px * var(--ui, 1)); }
+      .house3d .call-avatar { width: calc(148px * var(--ui, 1)); height: calc(148px * var(--ui, 1)); }
+      .house3d .call-controls button { width: calc(64px * var(--ui, 1)); height: calc(64px * var(--ui, 1)); min-height: calc(64px * var(--ui, 1)); }
+      .house3d .round-btn { width: calc(48px * var(--ui, 1)); height: calc(48px * var(--ui, 1)); min-height: calc(48px * var(--ui, 1)); }
+      .house3d #snakeCanvas { width: min(100%, calc(340px * var(--ui, 1))); }
+      .house3d .snake-pad { grid-template-columns: repeat(3, calc(58px * var(--ui, 1))); }
+      .house3d .map-box { height: min(68vh, calc(540px * var(--ui, 1))); min-height: min(calc(430px * var(--ui, 1)), 62vh); }
+      .house3d .memory-card { min-height: calc(82px * var(--ui, 1)); }
+      .house3d .life-overlay-card { max-width: min(calc(420px * var(--ui, 1)), 92vw); }
+      .house3d .life-track { width: calc(74px * var(--ui, 1)); height: calc(12px * var(--ui, 1)); }
+      @media (max-width: 560px) {
+        .house3d .h3d-quest { top: calc(calc(82px * var(--ui, 1)) + env(safe-area-inset-top, 0px)); }
+        .house3d .h3d-invite { bottom: calc(calc(158px * var(--ui, 1)) + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      }
+      @media (max-width: 700px) {
+        .house3d { --minimap-w: min(calc(118px * var(--ui, 1)), 40vw); }
+        .house3d .city-hud { top: calc(calc(86px * var(--ui, 1)) + env(safe-area-inset-top, 0px)); }
+        .house3d .h3d-quest { top: calc(calc(150px * var(--ui, 1)) + env(safe-area-inset-top, 0px)); }
+        .house3d .gta-actions { bottom: calc(calc(196px * var(--ui, 1)) + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+        .house3d.admin-on .gta-actions { bottom: calc(calc(252px * var(--ui, 1)) + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+        .house3d .h3d-action { bottom: calc(calc(196px * var(--ui, 1)) + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+        .house3d .h3d-invite { bottom: calc(calc(292px * var(--ui, 1)) + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+        .house3d .talk-box { bottom: calc(calc(150px * var(--ui, 1)) + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+        .house3d .prison-banner { top: calc(calc(210px * var(--ui, 1)) + env(safe-area-inset-top, 0px)); }
+        .house3d .city-card { padding: calc(18px * var(--ui, 1)) calc(15px * var(--ui, 1)); }
+      }
+      @media (max-width: 380px) {
+        .house3d { --minimap-w: min(calc(104px * var(--ui, 1)), 38vw); }
       }
 
     </style>
@@ -2560,8 +2642,46 @@
                 <p class="settings-note" id="healthLog" aria-live="polite" style="font-size:.82rem;white-space:pre-line">🩺 Registro città: nessun intoppo finora.</p>
                 <label class="settings-note" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px" for="entityCulling">
                   <input type="checkbox" id="entityCulling" checked style="width:26px;height:26px;flex:none;margin-top:2px" />
-                  <span><strong>👁️ Entity + occlusion culling</strong><br />
-                  Nasconde ciò che non vedi: alle spalle, lontanissimo e <strong>dietro ai muri</strong> (gli interni degli altri edifici non vengono disegnati finché non ti avvicini alla porta; da dentro un edificio sparisce la città lontana). Vale anche per gli altri giocatori online: se qualcuno guarda una cosa, resta disegnata.</span>
+                  <span><strong>👁️ Entity + occlusion culling</strong> <small>(attivo di default)</small><br />
+                  Nasconde ciò che non vedi: alle spalle, lontanissimo e <strong>dietro ai muri</strong> (gli interni degli altri edifici non vengono disegnati finché non ti avvicini alla porta; da dentro un edificio sparisce la città lontana). Conta solo la <strong>tua</strong> vista: ciò che vedono gli altri giocatori online non viene disegnato sul tuo telefono.</span>
+                </label>
+                <div class="settings-note" style="margin-bottom:12px">
+                  <label for="drawCallRange" style="display:block;margin-bottom:6px"><strong>🎨 Draw call massime accettate:</strong>
+                    <span id="drawCallLabel">Automatico (nessun limite)</span></label>
+                  <input type="range" id="drawCallRange" min="0" max="6000" step="50" value="0"
+                    aria-label="Draw call massime accettate" style="width:100%;min-height:44px" />
+                  <div class="city-row" style="margin:6px 0 8px">
+                    <button type="button" class="city-btn secondary" data-drawcall="0">Auto</button>
+                    <button type="button" class="city-btn secondary" data-drawcall="800">800</button>
+                    <button type="button" class="city-btn secondary" data-drawcall="1200">1200</button>
+                    <button type="button" class="city-btn secondary" data-drawcall="1800">1800</button>
+                    <button type="button" class="city-btn secondary" data-drawcall="3000">3000</button>
+                  </div>
+                  <span>Decidi tu il tetto: se il gioco lo supera, nasconde prima i dettagli piccoli e lontani, accorcia la distanza di vista e a tetti molto bassi spegne le ombre, finché rientra nel limite. Ciò che hai vicino non sparisce mai. <strong id="drawCallNow"></strong></span>
+                </div>
+                <div class="settings-note" style="margin-bottom:12px">
+                  <label for="viewDistRange" style="display:block;margin-bottom:6px"><strong>🔭 Distanza di vista:</strong>
+                    <span id="viewDistLabel">100%</span></label>
+                  <input type="range" id="viewDistRange" min="40" max="130" step="5" value="100"
+                    aria-label="Distanza di vista" style="width:100%;min-height:44px" />
+                  <span>Più bassa = meno città disegnata e più FPS; la nebbia si avvicina di conseguenza.</span>
+                </div>
+                <label class="settings-note" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px" for="smallDecorCull">
+                  <input type="checkbox" id="smallDecorCull" checked style="width:26px;height:26px;flex:none;margin-top:2px" />
+                  <span><strong>🧹 Decorazioni piccole lontane</strong> <small>(attivo di default)</small><br />
+                  Lampioni minuti, fiori, oggetti piccoli: da lontano non vengono disegnati (nella nebbia non si distinguono), da vicino tornano tutti.</span>
+                </label>
+                <label class="settings-note" style="display:block;margin-bottom:12px" for="shadowModeSel"><strong>🌗 Ombre</strong><br />
+                  <select id="shadowModeSel" aria-label="Ombre" style="width:100%;min-height:48px;margin-top:6px;border:2px solid #b9d2c2;border-radius:14px;padding:10px 12px;font:inherit;font-weight:800;color:#173f3a;background:#fff">
+                    <option value="auto" selected>Automatiche (le regola la modalità prestazioni)</option>
+                    <option value="low">Ridotte (mappa piccola, aggiornate di rado)</option>
+                    <option value="off">Spente (massimo risparmio di draw call)</option>
+                  </select>
+                </label>
+                <label class="settings-note" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px" for="fpsCap30">
+                  <input type="checkbox" id="fpsCap30" style="width:26px;height:26px;flex:none;margin-top:2px" />
+                  <span><strong>🔋 Limita a 30 FPS</strong><br />
+                  Il gioco non disegna più di 30 fotogrammi al secondo: meno calore e batteria, movimento identico. Utile se il telefono scalda.</span>
                 </label>
                 <label class="settings-note" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px" for="adaptiveQuality">
                   <input type="checkbox" id="adaptiveQuality" checked style="width:26px;height:26px;flex:none;margin-top:2px" />
@@ -2574,14 +2694,15 @@
                   Cittadini e giocatori online spariscono dalla vista: resta solo il Muse originale. Continuano a esistere nel gioco (polizia, ladro, chat e lavori funzionano uguale).</span>
                 </label>
                 <p class="settings-note" id="deviceInfo">📱 Dispositivo rilevato: …</p>
-                <label class="settings-note" for="btnScaleRange" style="display:block;margin:14px 0 6px"><strong>Dimensione dei pulsanti</strong>
+                <label class="settings-note" for="btnScaleRange" style="display:block;margin:14px 0 6px"><strong>🖥️ Dimensione di tutta la schermata</strong>
                   <span id="btnScaleLabel">100%</span></label>
-                <input type="range" id="btnScaleRange" min="70" max="160" step="5" value="100"
-                  aria-label="Dimensione dei pulsanti" style="width:100%;min-height:44px" />
+                <input type="range" id="btnScaleRange" min="60" max="180" step="5" value="100"
+                  aria-label="Dimensione di tutta la schermata" style="width:100%;min-height:44px" />
+                <p class="settings-note" style="margin:0 0 6px">Ridimensiona <strong>tutto</strong>: pulsanti, testi, HUD, minimappa, joystick, telefono, pannelli, PC e TV. Anche il telefono espanso con ⛶ ingrandisce tutto il contenuto, non solo la cornice.</p>
                 <div class="city-row" style="margin:6px 0 14px">
-                  <button type="button" class="city-btn secondary" id="btnScaleSmall">Piccoli</button>
-                  <button type="button" class="city-btn secondary" id="btnScaleNormal">Normali</button>
-                  <button type="button" class="city-btn secondary" id="btnScaleBig">Grandi</button>
+                  <button type="button" class="city-btn secondary" id="btnScaleSmall">Piccola</button>
+                  <button type="button" class="city-btn secondary" id="btnScaleNormal">Normale</button>
+                  <button type="button" class="city-btn secondary" id="btnScaleBig">Grande</button>
                 </div>
                 <label class="settings-note" style="display:flex;gap:10px;align-items:center;margin-bottom:14px" for="joyAlways">
                   <input type="checkbox" id="joyAlways" style="width:26px;height:26px" />
@@ -10821,9 +10942,30 @@
       document.getElementById("dockPhone").addEventListener("click", function () {
         if (phoneWrap.classList.contains("open")) closePhone(); else openPhone("home");
       });
+      /* telefono espanso: ridimensiona TUTTO il contenuto (testi,
+         icone, app, chat, mappa), non solo la cornice. Lo zoom viene
+         calcolato dalla misura reale disponibile: il layout interno
+         resta quello del telefono piccolo, ma disegnato piu grande. */
+      function fitPhoneExpand() {
+        if (!phoneWrap.classList.contains("expanded")) {
+          phoneWrap.style.removeProperty("--phone-zoom");
+          return;
+        }
+        var ui = parseFloat(overlay.style.getPropertyValue("--ui")) || 1;
+        var availW = Math.min(430 * ui, window.innerWidth - 28);
+        var availH = Math.min(860 * ui, window.innerHeight - 28);
+        var zoom = Math.max(1, Math.min(1.5,
+          Math.min(availW / 300, availH / 500)));
+        phoneWrap.style.setProperty("--phone-zoom", String(
+          Math.round(zoom * 1000) / 1000));
+      }
       document.getElementById("phoneExpand").addEventListener("click", function () {
         phoneWrap.classList.toggle("expanded");
+        fitPhoneExpand();
         beep3d(660, 990, 0.1);
+      });
+      window.addEventListener("resize", function () {
+        if (phoneWrap.classList.contains("expanded")) fitPhoneExpand();
       });
       document.getElementById("phoneCloseTop").addEventListener("click", closePhone);
       document.getElementById("dockOnline").addEventListener("click", function () { openCityPanel("online"); });
@@ -13234,23 +13376,39 @@
           }
         }
       }
-      /* dispositivo PC/telefono + dimensione pulsanti */
+      /* dispositivo PC/telefono + dimensione di TUTTA la schermata:
+         --ui scala le misure in px (pulsanti, minimappa, telefono,
+         pannelli, distanze) e la font-size radice scala tutti i testi
+         e le misure in rem. Insieme ridimensionano tutto, non solo i
+         pulsanti. La radice si applica solo col 3D aperto, cosi la
+         pagina 2D resta normale. */
       var isPhoneDevice = window.matchMedia("(pointer: coarse)").matches ||
         ("ontouchstart" in window) || window.innerWidth < 820;
+      var uiScalePct = isPhoneDevice ? 112 : 100;
+      var baseRootFontPx = parseFloat(
+        getComputedStyle(document.documentElement).fontSize) || 16;
+      function applyRootUiScale() {
+        document.documentElement.style.fontSize = isOpen
+          ? (baseRootFontPx * uiScalePct / 100) + "px" : "";
+      }
       function applyBtnScale(pct) {
+        pct = Math.max(60, Math.min(180, Math.round(Number(pct) || 100)));
+        uiScalePct = pct;
         overlay.style.setProperty("--ui", String(pct / 100));
+        applyRootUiScale();
         var label = document.getElementById("btnScaleLabel");
         if (label) label.textContent = pct + "%";
         var range = document.getElementById("btnScaleRange");
         if (range && Number(range.value) !== pct) range.value = pct;
+        if (typeof fitPhoneExpand === "function") fitPhoneExpand();
       }
       (function setupDevice() {
         overlay.classList.add(isPhoneDevice ? "device-phone" : "device-pc");
         if (isPhoneDevice) overlay.classList.add("touch");
         var info = document.getElementById("deviceInfo");
         if (info) info.innerHTML = isPhoneDevice
-          ? "📱 <strong>Telefono rilevato:</strong> joystick e pulsanti grandi, pronti per le dita. Puoi ingrandirli o rimpicciolirli qui sotto."
-          : "💻 <strong>PC rilevato:</strong> cammini con W A S D, tocchi con E, pulsanti compatti. Puoi ingrandirli o rimpicciolirli qui sotto.";
+          ? "📱 <strong>Telefono rilevato:</strong> joystick e schermata grandi, pronti per le dita. Puoi ridimensionare tutto qui sotto."
+          : "💻 <strong>PC rilevato:</strong> cammini con W A S D, tocchi con E, schermata compatta. Puoi ridimensionare tutto qui sotto.";
         applyBtnScale(isPhoneDevice ? 112 : 100);
         var range = document.getElementById("btnScaleRange");
         if (range) range.addEventListener("input", function () { applyBtnScale(Number(range.value)); });
@@ -29108,8 +29266,9 @@
             disegnati finché non sei dentro quell'edificio o vicino alla
             sua porta — anche se li stai "guardando" attraverso i muri.
             Da dentro un edificio, invece, sparisce la città lontana che
-            i muri coprono comunque. Vale per me e per ogni giocatore
-            online: se qualcuno può vedere una cosa, resta disegnata.
+            i muri coprono comunque. Conta solo la MIA vista: la
+            visibilita e locale, cio che vedono gli altri giocatori
+            online non viene disegnato sul mio dispositivo.
          2) Entity culling: fuori dal cono visivo di tutti o oltre la
             nebbia = non disegnato. I dettagli minuscoli spariscono
             prima (LOD per distanza), nella nebbia non si notano.
@@ -29122,11 +29281,48 @@
             giocatore (mappa piccola e nitida invece di tutta la città)
             e le luci puntiformi di casa Muse si spengono da lontano,
             così lo shader di tutta la città costa molto meno. */
-      var perfOpts = { hideOtherMuse: false, entityCulling: true, adaptive: true, perfMode: true };
+      /* entity + occlusion culling ATTIVI DI DEFAULT (anche per chi
+         aveva un vecchio salvataggio con la casella spenta: vedi la
+         migrazione cullingDefaultV2 nel caricamento). Il budget di
+         draw call lo decide l'utente: 0 = automatico, nessun limite. */
+      var perfOpts = { hideOtherMuse: false, entityCulling: true, adaptive: true, perfMode: true,
+        drawCallBudget: 0, viewDist: 1, shadowMode: "auto", fpsCap30: false, smallDecor: true };
+      var drawBudget = { extra: 0, hiddenCalls: 0, hiddenCount: 0 };
+      var cullSuspendedUntil = 0; /* riparazione: pausa breve, poi il culling torna da solo */
+      function budgetRangeFactor() {
+        var b = perfOpts.drawCallBudget;
+        if (!b) return 1;
+        if (b >= 2500) return 1;
+        if (b >= 1800) return 0.92;
+        if (b >= 1200) return 0.82;
+        if (b >= 800) return 0.7;
+        if (b >= 500) return 0.58;
+        return 0.48;
+      }
+      function viewRangeFactor() {
+        return Math.max(0.25, perfOpts.viewDist * budgetRangeFactor());
+      }
+      function applyViewDistanceFog() {
+        if (!scene || !scene.fog) return;
+        var T = perfTier(), f = viewRangeFactor();
+        scene.fog.near = Math.max(8, T.fogNear * f);
+        scene.fog.far = Math.max(30, T.fogFar * f);
+      }
+      /* stima delle draw call di un'entita: una per mesh/sprite,
+         piu una per chi proietta ombra (passata delle ombre) */
+      function perfEntityCalls(obj) {
+        var n = 0;
+        obj.traverse(function (o) {
+          if (o.isMesh || o.isSprite || o.isLine || o.isPoints) {
+            n += 1 + (o.castShadow ? 1 : 0);
+          }
+        });
+        return Math.max(1, n);
+      }
       var cullEntities = [];     /* {obj,x,y,z,r,zone}: entità registrate */
       var cullKnown = new Set(); /* oggetti già registrati o da ignorare */
       var cullTimer = 0;
-      var cullStats = { hidden: 0, total: 0, chars: 0 };
+      var cullStats = { hidden: 0, total: 0, chars: 0, visible: 0 };
       var CULL_RANGE = 115;      /* oltre è tutto nebbia (fog 44→128) */
 
       /* ---------- modalità prestazioni automatica: obiettivo 30 FPS ----------
@@ -29171,6 +29367,16 @@
         perfQuality.shadowEvery = T.shadowEvery;
         perfQuality.shadowHalf = T.shadowHalf;
         perfQuality.shadows = T.shadows;
+        /* leve manuali sopra il livello automatico: ombre ridotte/
+           spente, e tetto draw call molto basso = ombre spente */
+        if (perfOpts.shadowMode === "off" ||
+            (perfOpts.shadowMode === "auto" && perfOpts.drawCallBudget &&
+             perfOpts.drawCallBudget <= 550)) {
+          perfQuality.shadows = false;
+        } else if (perfOpts.shadowMode === "low") {
+          perfQuality.shadowEvery = Math.max(T.shadowEvery, 32);
+          perfQuality.shadowHalf = Math.min(T.shadowHalf, 15);
+        }
         perfQuality.cullRange = T.cullRange;
         perfQuality.fogNear = T.fogNear;
         perfQuality.fogFar = T.fogFar;
@@ -29178,21 +29384,25 @@
         perfQuality.cullEvery = T.cullEvery;
         perfQuality.interactEvery = T.interactEvery;
         perfQuality.npcStep = T.npcStep;
-        if (scene && scene.fog) { scene.fog.near = T.fogNear; scene.fog.far = T.fogFar; }
+        applyViewDistanceFog();
         if (sunLight) {
-          if (sunLight.castShadow !== T.shadows) sunLight.castShadow = T.shadows;
-          if (perfQuality.shadowSize !== T.shadowSize) {
-            perfQuality.shadowSize = T.shadowSize;
-            sunLight.shadow.mapSize.set(T.shadowSize, T.shadowSize);
+          if (sunLight.castShadow !== perfQuality.shadows) {
+            sunLight.castShadow = perfQuality.shadows;
+          }
+          var wantShadowSize = perfOpts.shadowMode === "low"
+            ? Math.min(T.shadowSize, 512) : T.shadowSize;
+          if (perfQuality.shadowSize !== wantShadowSize) {
+            perfQuality.shadowSize = wantShadowSize;
+            sunLight.shadow.mapSize.set(wantShadowSize, wantShadowSize);
             if (sunLight.shadow.map) { sunLight.shadow.map.dispose(); sunLight.shadow.map = null; }
           }
           var sc = sunLight.shadow.camera;
-          if (sc.right !== T.shadowHalf) {
-            sc.left = -T.shadowHalf; sc.right = T.shadowHalf;
-            sc.top = T.shadowHalf; sc.bottom = -T.shadowHalf;
+          if (sc.right !== perfQuality.shadowHalf) {
+            sc.left = -perfQuality.shadowHalf; sc.right = perfQuality.shadowHalf;
+            sc.top = perfQuality.shadowHalf; sc.bottom = -perfQuality.shadowHalf;
             sc.updateProjectionMatrix();
           }
-          if (renderer && T.shadows) renderer.shadowMap.needsUpdate = true;
+          if (renderer && perfQuality.shadows) renderer.shadowMap.needsUpdate = true;
         }
         if (!keepRatio && renderer) {
           applyPixelRatio(Math.max(T.ratioFloor, Math.min(T.ratioCap, perfQuality.ratio)));
@@ -29583,7 +29793,7 @@
             /* aloni delle lampade: si nascondono come il resto */
             cullEntities.push({
               obj: obj, x: obj.position.x, y: obj.position.y, z: obj.position.z,
-              r: Math.max(obj.scale.x, obj.scale.y) / 2,
+              r: Math.max(obj.scale.x, obj.scale.y) / 2, calls: 1,
               zone: perfEntityZone(obj.position.x, obj.position.y, obj.position.z)
             });
             return;
@@ -29595,7 +29805,7 @@
             : perfEntityZone(sphere.center.x, sphere.center.y, sphere.center.z);
           cullEntities.push({
             obj: obj, x: sphere.center.x, y: sphere.center.y, z: sphere.center.z,
-            r: sphere.radius, zone: zone
+            r: sphere.radius, zone: zone, calls: perfEntityCalls(obj)
           });
         });
         yield;
@@ -29707,7 +29917,7 @@
             cullKnown.add(obj);
             cullEntities.push({
               obj: obj, x: obj.position.x, y: obj.position.y, z: obj.position.z,
-              r: Math.max(obj.scale.x, obj.scale.y) / 2,
+              r: Math.max(obj.scale.x, obj.scale.y) / 2, calls: 1,
               zone: perfEntityZone(obj.position.x, obj.position.y, obj.position.z)
             });
             continue;
@@ -29718,7 +29928,7 @@
           cullKnown.add(obj);
           cullEntities.push({
             obj: obj, x: sphere.center.x, y: sphere.center.y, z: sphere.center.z,
-            r: sphere.radius,
+            r: sphere.radius, calls: perfEntityCalls(obj),
             zone: perfEntityZone(sphere.center.x, sphere.center.y, sphere.center.z)
           });
         }
@@ -29730,9 +29940,10 @@
           }
         }
       }
-      /* chi sta guardando: io (cono vero della camera) e ogni altro
-         giocatore online (posizione + direzione, cono largo perché
-         degli altri non conosciamo l'inclinazione della testa) */
+      /* chi sta guardando: SOLO io (cono vero della camera). La
+         visibilita e locale a ogni dispositivo: cio che vede un altro
+         giocatore online non deve restare disegnato sul mio telefono,
+         altrimenti in multiplayer il culling non alleggerisce niente. */
       /* pool riusato: il culling gira più volte al secondo e non deve
          allocare oggetti nuovi ogni volta (garbage = scatti) */
       var cullViewerPool = [], cullViewersArr = [], cullFwd = null;
@@ -29751,19 +29962,10 @@
         me.id = "me"; me.x = camera.position.x; me.y = camera.position.y; me.z = camera.position.z;
         me.fx = cullFwd.x; me.fy = cullFwd.y; me.fz = cullFwd.z;
         me.half = Math.min(halfDiag + 0.22, 1.5); me.cosHalf = null;
-        me.range = perfQuality.cullRange;
+        me.range = perfQuality.cullRange * viewRangeFactor();
         me.zone = perfZoneAt(camera.position.x, camera.position.z);
-        var n = 1;
-        Object.keys(online.players).forEach(function (id) {
-          var r = online.players[id];
-          var v = cullViewerAt(n++);
-          v.id = id; v.x = r.group.position.x; v.y = r.group.position.y + 1.6; v.z = r.group.position.z;
-          v.fx = -Math.sin(r.targetYaw); v.fy = 0; v.fz = -Math.cos(r.targetYaw);
-          v.half = 1.25; v.cosHalf = null; v.range = CULL_RANGE;
-          v.zone = perfZoneAt(r.group.position.x, r.group.position.z);
-        });
         cullViewersArr.length = 0;
-        for (var i = 0; i < n; i++) cullViewersArr.push(cullViewerPool[i]);
+        cullViewersArr.push(me);
         return cullViewersArr;
       }
       function cullSeen(viewers, x, y, z, r, skipId) {
@@ -29777,8 +29979,10 @@
           if (dist - rr > v.range) continue;        /* oltre la nebbia */
           if (v.id === "me") {
             /* LOD: nella nebbia i dettagli piccoli non si distinguono;
-               ai livelli prestazioni le distanze si accorciano */
-            var lod = perfQuality.lod;
+               ai livelli prestazioni le distanze si accorciano, e con
+               le decorazioni piccole attive (default) ancora prima */
+            var lod = perfQuality.lod * (perfOpts.smallDecor ? 0.72 : 1);
+            if (perfOpts.smallDecor && r < 0.35 && dist > 26 * lod) continue;
             if (r < 0.7 && dist > 48 * lod) continue;
             if (r < 1.4 && dist > 78 * lod) continue;
             if (r < 2.2 && dist > 98 * lod) continue;
@@ -29803,32 +30007,63 @@
       }
       function applyPerfCulling() {
         if (!scene || !camera) { updatePerfStats(); return; }
-        if (!perfOpts.entityCulling && !perfOpts.hideOtherMuse) {
+        /* il tetto draw call usa il culling come meccanismo: se hai
+           messo un tetto, resta attivo anche con la casella spenta */
+        var cullingOn = (perfOpts.entityCulling || perfOpts.drawCallBudget > 0) &&
+          performance.now() > cullSuspendedUntil;
+        if (!cullingOn && !perfOpts.hideOtherMuse) {
           restoreCulledEntities();
           npcs.forEach(function (n) { n.group.visible = !n.hidden; });
           Object.keys(online.players).forEach(function (id) { online.players[id].group.visible = true; });
-          cullStats = { hidden: 0, total: cullEntities.length, chars: 0 };
+          cullStats = { hidden: 0, total: cullEntities.length, chars: 0,
+            visible: cullEntities.length };
+          drawBudget.hiddenCalls = 0; drawBudget.hiddenCount = 0;
           updatePerfStats();
           return;
         }
         cullScan();
-        var viewers = perfOpts.entityCulling ? cullViewers() : null;
-        var hidden = 0, chars = 0;
-        if (perfOpts.entityCulling) {
+        var viewers = cullingOn ? cullViewers() : null;
+        var hidden = 0, chars = 0, visibleCount = 0;
+        if (cullingOn) {
+          /* budget draw call deciso dall'utente: confronto con le
+             call vere dell'ultimo fotogramma e regolo quante call
+             extra nascondere (isteresi: salgo in fretta, scendo piano,
+             cosi non lampeggia). 0 = automatico, nessun limite. */
+          var budget = perfOpts.drawCallBudget;
+          if (!budget) drawBudget.extra = 0;
+          else if (perfQuality.calls > 0 && buildState.done) {
+            if (perfQuality.calls > budget) {
+              drawBudget.extra = Math.min(9000, drawBudget.extra +
+                Math.ceil((perfQuality.calls - budget) * 0.75) + 8);
+            } else if (perfQuality.calls < budget * 0.8 && drawBudget.extra > 0) {
+              drawBudget.extra = Math.max(0, drawBudget.extra -
+                Math.max(10, Math.ceil(budget * 0.04)));
+            }
+          }
+          var budgetCands = [];
           cullEntities.forEach(function (e) {
-            /* vicino a me tutto resta visibile: un oggetto nascosto dal
-               culling ma col collisore attivo è una barriera invisibile
-               in mezzo alla strada. I pezzi fusi grandi non vengono mai
-               nascosti dall'occlusione di un singolo edificio. */
-            var nearMe = Math.hypot(e.x - camera.position.x,
-              e.z - camera.position.z) - e.r < 30;
-            var seen = nearMe ||
+            /* vicinissimo a me tutto resta visibile: un oggetto nascosto
+               dal culling ma col collisore attivo e una barriera
+               invisibile in mezzo alla strada. Oltre i 9 metri decide
+               il cono visivo (prima erano 30: mezza citta restava
+               disegnata anche alle spalle). I pezzi fusi grandi non
+               vengono mai nascosti dall'occlusione di un edificio. */
+            var edgeDist = Math.hypot(e.x - camera.position.x,
+              e.z - camera.position.z) - e.r;
+            var seen = edgeDist < 9 ||
               ((e.r > 7 || perfOcclusionOk(e.zone, e.x, e.z, e.r, viewers)) &&
               cullSeen(viewers, e.x, e.y, e.z, e.r, null));
             if (seen) {
+              visibleCount++;
               if (e.obj.userData.culledByPerf) {
                 e.obj.visible = true;
                 e.obj.userData.culledByPerf = false;
+              }
+              /* candidati al taglio budget: lontani o piccoli, mai
+                 cio che ho vicino; i pezzi enormi solo da lontanissimo */
+              if (drawBudget.extra > 0 && edgeDist > 14 &&
+                  (e.r <= 7 || edgeDist > 48)) {
+                budgetCands.push({ e: e, score: edgeDist - e.r * 3 });
               }
             } else if (e.obj.visible) {
               e.obj.visible = false;
@@ -29836,6 +30071,22 @@
               hidden++;
             } else if (e.obj.userData.culledByPerf) hidden++;
           });
+          /* taglio budget: nascondo i candidati peggiori (lontani e
+             piccoli per primi) finche le call stimate rientrano */
+          drawBudget.hiddenCalls = 0; drawBudget.hiddenCount = 0;
+          if (drawBudget.extra > 0 && budgetCands.length) {
+            budgetCands.sort(function (a, b) { return b.score - a.score; });
+            for (var bi = 0; bi < budgetCands.length &&
+                 drawBudget.hiddenCalls < drawBudget.extra; bi++) {
+              var be = budgetCands[bi].e;
+              if (!be.obj.visible) continue;
+              be.obj.visible = false;
+              be.obj.userData.culledByPerf = true;
+              drawBudget.hiddenCalls += be.calls || 1;
+              drawBudget.hiddenCount++;
+              hidden++; visibleCount--;
+            }
+          }
           /* luci puntiformi di casa Muse: da lontano spente, così lo
              shader di tutta la città non le calcola più (isteresi) */
           var dHouse = Math.hypot(camera.position.x, camera.position.z);
@@ -29849,13 +30100,13 @@
           }
         } else restoreCulledEntities();
         /* personaggi: cittadini e giocatori online, mai il Muse originale.
-           Un giocatore non conta come spettatore di se stesso, e chi è
-           dietro ai muri di un altro edificio non viene disegnato. */
+           Chi e dietro ai muri di un altro edificio o fuori dal mio
+           cono visivo non viene disegnato sul mio schermo. */
         npcs.forEach(function (n) {
           var px = n.group.position.x, pz = n.group.position.z;
           var vis = !n.hidden && ((n === life.thiefNpc && !!life.thiefTransport) ||
             (!perfOpts.hideOtherMuse &&
-            (!perfOpts.entityCulling ||
+            (!cullingOn ||
               (perfOcclusionOk(perfEntityZone(px, 1, pz), px, pz, 0.5, viewers) &&
                cullSeen(viewers, px, n.group.position.y + 0.9, pz, 1.0, null)))));
           n.group.visible = vis;
@@ -29865,17 +30116,19 @@
           var r = online.players[id];
           var px = r.group.position.x, pz = r.group.position.z;
           var vis = !perfOpts.hideOtherMuse &&
-            (!perfOpts.entityCulling ||
+            (!cullingOn ||
               (perfOcclusionOk(perfEntityZone(px, 1, pz), px, pz, 0.5, viewers) &&
                cullSeen(viewers, px, r.group.position.y + 0.9, pz, 1.0, id)));
           r.group.visible = vis;
           if (!vis) chars++;
         });
-        cullStats = { hidden: hidden, total: cullEntities.length, chars: chars };
+        cullStats = { hidden: hidden, total: cullEntities.length,
+          chars: chars, visible: visibleCount };
         updatePerfStats();
       }
       function updatePerfCulling(dt) {
-        if (!perfOpts.entityCulling && !perfOpts.hideOtherMuse) return;
+        if (!perfOpts.entityCulling && !perfOpts.hideOtherMuse &&
+            !perfOpts.drawCallBudget) return;
         cullTimer -= dt;
         if (cullTimer > 0) return;
         cullTimer = perfQuality.cullEvery;
@@ -29977,7 +30230,16 @@
               ? "🏎️ Livello " + perfTier().name + " · obiettivo 30 FPS"
               : "🚀 Ottimizzazioni manuali") +
             " · ~" + (perfQuality.measured ? perfQuality.fps : "—") + " FPS in gioco" +
-            (perfQuality.calls ? " · " + perfQuality.calls + " draw call" : "") +
+            (perfQuality.calls ? " · " + perfQuality.calls + " draw call" +
+              (perfOpts.drawCallBudget
+                ? " (tetto tuo: " + perfOpts.drawCallBudget +
+                  (drawBudget.hiddenCount
+                    ? ", budget nasconde " + drawBudget.hiddenCount +
+                      " pezzi ≈" + drawBudget.hiddenCalls + " call" : "") + ")"
+                : "") : "") +
+            (perfOpts.viewDist !== 1
+              ? " · vista " + Math.round(perfOpts.viewDist * 100) + "%" : "") +
+            (perfOpts.entityCulling ? " · culling attivo" : " · culling spento") +
             (perfQuality.tris ? " · " + Math.round(perfQuality.tris / 1000) + "k triangoli" : "") +
             " · risoluzione ×" + perfQuality.ratio.toFixed(2) +
             " · ombre " + (perfQuality.shadows ? perfQuality.shadowSize + "px" : "spente") +
@@ -29992,6 +30254,17 @@
             ". Il Muse originale resta sempre visibile.";
         }
         if (el.textContent !== text) el.textContent = text;
+        var nowEl = document.getElementById("drawCallNow");
+        if (nowEl) {
+          var nowText = perfQuality.calls
+            ? "Adesso: " + perfQuality.calls + " draw call" +
+              (perfOpts.drawCallBudget
+                ? (perfQuality.calls <= perfOpts.drawCallBudget
+                    ? " ✅ dentro il tuo tetto." : " ⏳ sto rientrando nel tetto…")
+                : ".")
+            : "";
+          if (nowEl.textContent !== nowText) nowEl.textContent = nowText;
+        }
       }
       (function setupPerfOpts() {
         var perfBox = document.getElementById("perfMode30");
@@ -30027,6 +30300,100 @@
           showGuide(cullBox.checked
             ? "👁️ Culling attivo: nascondo ciò che nessuno vede, anche dietro ai muri"
             : "👁️ Culling spento: disegno tutta la città", 3200);
+        });
+        /* --- tetto draw call deciso dall'utente --- */
+        var drawRange = document.getElementById("drawCallRange");
+        var drawLabel = document.getElementById("drawCallLabel");
+        function syncDrawBudgetUI() {
+          if (drawRange && Number(drawRange.value) !== perfOpts.drawCallBudget) {
+            drawRange.value = perfOpts.drawCallBudget;
+          }
+          if (drawLabel) {
+            drawLabel.textContent = perfOpts.drawCallBudget
+              ? perfOpts.drawCallBudget + " draw call"
+              : "Automatico (nessun limite)";
+          }
+        }
+        window.__syncDrawBudgetUI = syncDrawBudgetUI;
+        function setDrawBudget(v, announce) {
+          v = Math.max(0, Math.min(6000, Math.round(Number(v) || 0)));
+          perfOpts.drawCallBudget = v;
+          drawBudget.extra = 0;
+          syncDrawBudgetUI();
+          if (scene) {
+            applyPerfTier(perfQuality.tier, true); /* ombre/nebbia dal tetto */
+            applyPerfCulling();
+          }
+          updatePerfStats();
+          if (announce) {
+            beep3d(660, 990, 0.1);
+            showGuide(v
+              ? "🎨 Tetto draw call: " + v + ". Se il gioco lo supera, nascondo dettagli lontani finché rientra"
+              : "🎨 Draw call automatiche: nessun tetto, decide la modalità prestazioni", 3800);
+          }
+        }
+        window.__setDrawBudget = setDrawBudget;
+        if (drawRange) {
+          drawRange.addEventListener("input", function () {
+            setDrawBudget(Number(drawRange.value), false);
+          });
+          drawRange.addEventListener("change", function () {
+            setDrawBudget(Number(drawRange.value), true);
+          });
+        }
+        document.querySelectorAll("[data-drawcall]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            setDrawBudget(Number(b.getAttribute("data-drawcall")), true);
+          });
+        });
+        syncDrawBudgetUI();
+        /* --- distanza di vista --- */
+        var viewRange = document.getElementById("viewDistRange");
+        var viewLabel = document.getElementById("viewDistLabel");
+        function syncViewDistUI() {
+          var pct = Math.round(perfOpts.viewDist * 100);
+          if (viewRange && Number(viewRange.value) !== pct) viewRange.value = pct;
+          if (viewLabel) viewLabel.textContent = pct + "%";
+        }
+        window.__syncViewDistUI = syncViewDistUI;
+        if (viewRange) viewRange.addEventListener("input", function () {
+          perfOpts.viewDist = Math.max(0.4, Math.min(1.3,
+            Number(viewRange.value) / 100));
+          syncViewDistUI();
+          applyViewDistanceFog();
+          applyPerfCulling();
+          updatePerfStats();
+        });
+        syncViewDistUI();
+        /* --- decorazioni piccole, ombre, limite FPS --- */
+        var smallBox = document.getElementById("smallDecorCull");
+        if (smallBox) smallBox.addEventListener("change", function () {
+          perfOpts.smallDecor = smallBox.checked;
+          beep3d(660, 990, 0.1);
+          applyPerfCulling();
+          showGuide(smallBox.checked
+            ? "🧹 Decorazioni piccole lontane nascoste: più leggero"
+            : "🧹 Decorazioni piccole sempre disegnate, anche da lontano", 3200);
+        });
+        var shadowSel = document.getElementById("shadowModeSel");
+        if (shadowSel) shadowSel.addEventListener("change", function () {
+          perfOpts.shadowMode = shadowSel.value;
+          beep3d(660, 990, 0.1);
+          if (scene) applyPerfTier(perfQuality.tier, true);
+          updatePerfStats();
+          showGuide(shadowSel.value === "off"
+            ? "🌗 Ombre spente: molte draw call in meno"
+            : shadowSel.value === "low"
+              ? "🌗 Ombre ridotte: mappa piccola, aggiornate di rado"
+              : "🌗 Ombre automatiche: le regola la modalità prestazioni", 3400);
+        });
+        var fpsBox = document.getElementById("fpsCap30");
+        if (fpsBox) fpsBox.addEventListener("change", function () {
+          perfOpts.fpsCap30 = fpsBox.checked;
+          beep3d(660, 990, 0.1);
+          showGuide(fpsBox.checked
+            ? "🔋 Limite 30 FPS attivo: meno calore e batteria"
+            : "🔋 Limite FPS spento: fotogrammi liberi", 3200);
         });
         if (adaptBox) adaptBox.addEventListener("change", function () {
           perfOpts.adaptive = adaptBox.checked;
@@ -30233,7 +30600,13 @@
             entityCulling: boxVal("entityCulling"),
             adaptive: boxVal("adaptiveQuality"),
             hideOtherMuse: boxVal("hideOtherMuse"),
-            joyAlways: boxVal("joyAlways")
+            joyAlways: boxVal("joyAlways"),
+            drawCallBudget: perfOpts.drawCallBudget,
+            viewDist: Math.round(perfOpts.viewDist * 100),
+            shadowMode: perfOpts.shadowMode,
+            fpsCap30: boxVal("fpsCap30"),
+            smallDecor: boxVal("smallDecorCull"),
+            cullingDefaultV2: true
           },
           progress: { gameHour: Math.round(gameHour * 100) / 100 }
         };
@@ -30565,25 +30938,53 @@
         /* trasporto del ladro, se era in corso */
         restoreThiefTransport(l.transport);
         /* impostazioni */
-        if (st.btnScale) applyBtnScale(Math.max(70, Math.min(160, Number(st.btnScale))));
+        if (st.btnScale) applyBtnScale(Math.max(60, Math.min(180, Number(st.btnScale))));
         function setBox(id, val) {
           var b = document.getElementById(id);
           if (b && val != null) b.checked = !!val;
           return b;
         }
         setBox("perfMode30", st.perfMode);
-        setBox("entityCulling", st.entityCulling);
+        /* entity + occlusion culling attivi DI DEFAULT: un vecchio
+           salvataggio (prima di cullingDefaultV2) con la casella
+           spenta viene riacceso una volta; da li in poi la scelta
+           dell'utente viene rispettata e salvata */
+        if (st.cullingDefaultV2) setBox("entityCulling", st.entityCulling);
+        else setBox("entityCulling", true);
         setBox("adaptiveQuality", st.adaptive);
         setBox("hideOtherMuse", st.hideOtherMuse);
+        setBox("fpsCap30", st.fpsCap30);
+        setBox("smallDecorCull", st.smallDecor);
         var joyBox = setBox("joyAlways", st.joyAlways);
         if (joyBox) {
           overlay.classList.toggle("joy-always", joyBox.checked);
           if (joyBox.checked) overlay.classList.add("touch");
         }
         if (st.perfMode != null) perfOpts.perfMode = !!st.perfMode;
-        if (st.entityCulling != null) perfOpts.entityCulling = !!st.entityCulling;
+        perfOpts.entityCulling = st.cullingDefaultV2
+          ? (st.entityCulling != null ? !!st.entityCulling : true)
+          : true;
         if (st.adaptive != null) perfOpts.adaptive = !!st.adaptive;
         if (st.hideOtherMuse != null) perfOpts.hideOtherMuse = !!st.hideOtherMuse;
+        if (st.drawCallBudget != null) {
+          perfOpts.drawCallBudget = Math.max(0, Math.min(6000,
+            Math.round(Number(st.drawCallBudget) || 0)));
+          drawBudget.extra = 0;
+          if (window.__syncDrawBudgetUI) window.__syncDrawBudgetUI();
+        }
+        if (st.viewDist != null) {
+          perfOpts.viewDist = Math.max(0.4, Math.min(1.3,
+            (Number(st.viewDist) || 100) / 100));
+          if (window.__syncViewDistUI) window.__syncViewDistUI();
+        }
+        if (st.shadowMode === "auto" || st.shadowMode === "low" ||
+            st.shadowMode === "off") {
+          perfOpts.shadowMode = st.shadowMode;
+          var shadowSelEl = document.getElementById("shadowModeSel");
+          if (shadowSelEl) shadowSelEl.value = st.shadowMode;
+        }
+        if (st.fpsCap30 != null) perfOpts.fpsCap30 = !!st.fpsCap30;
+        if (st.smallDecor != null) perfOpts.smallDecor = !!st.smallDecor;
         if (scene) applyPerfTier(perfOpts.perfMode ? PERF_START_TIER : 0, true);
         applyPerfCulling();
         if (data.progress && data.progress.gameHour != null) {
@@ -31247,9 +31648,13 @@
             frameHealth.lowFpsSince = 0;
           }
         }
-        /* culling sospetto: quasi tutto nascosto da fuori = guasto */
+        /* culling sospetto: da fuori, con centinaia di entita, quasi
+           NIENTE visibile = guasto vero. (La percentuale nascosta da
+           sola non basta: col cono visivo stretto e normale che la
+           maggior parte della citta lontana sia nascosta.) */
         if (perfOpts.entityCulling && cullStats.total > 200 &&
-            cullStats.hidden / cullStats.total > 0.93 &&
+            cullStats.visible < 12 &&
+            performance.now() > cullSuspendedUntil &&
             player.pos && !perfZoneAt(player.pos.x, player.pos.z)) {
           repairCityRendering("culling", true);
         }
@@ -31264,16 +31669,17 @@
         try {
           /* posizioni sane prima di tutto */
           sanityCity(performance.now() + 10000);
-          /* culling ricostruito da zero; se era il sospettato, si
-             spegne l'occlusione (resta il merge: prestazioni ok) */
+          /* culling ricostruito da zero; se era il sospettato va in
+             PAUSA 45 secondi e poi torna attivo da solo (e il default:
+             spegnerlo per sempre renderebbe il gioco piu pesante,
+             altro che ripararlo). La casella resta spuntata. */
           if (typeof restoreCulledEntities === "function") restoreCulledEntities();
           cullEntities = [];
           cullKnown = new Set();
           cullExcludedCache = null;
+          drawBudget.extra = 0;
           if (reason === "culling" || reason === "fps") {
-            perfOpts.entityCulling = false;
-            var cullBox = document.getElementById("entityCulling");
-            if (cullBox) cullBox.checked = false;
+            cullSuspendedUntil = performance.now() + 45000;
           }
           /* particelle e oggetti temporanei ripuliti */
           for (var i = particles.length - 1; i >= 0; i--) {
@@ -31292,10 +31698,7 @@
               perfQuality.ratio - 0.08), true);
             resize3d();
           }
-          if (perfOpts.entityCulling) applyPerfCulling();
-          else {
-            npcs.forEach(function (n) { n.group.visible = !n.hidden; });
-          }
+          applyPerfCulling();
           /* riavvia il loop di rendering senza perdere lo stato */
           cancelAnimationFrame(rafId);
           lastT = performance.now();
@@ -31426,12 +31829,19 @@
         }, 60000);
       })();
 
-      var frameCount3d = 0, interactTimer3d = 0;
+      var frameCount3d = 0, interactTimer3d = 0, lastFrameAt = 0;
       function frame3d(now) {
         if (!isOpen) return;
         rafId = requestAnimationFrame(frame3d);
-        frameCount3d++;
         frameHealth.lastAt = now;
+        /* limite 30 FPS (se attivo): salto il fotogramma senza
+           aggiornare lastT, cosi il tempo si accumula e il movimento
+           resta identico; col telefono/pannelli aperti niente limite,
+           l'interfaccia resta fluida */
+        if (perfOpts.fpsCap30 && buildState.done && !modalPanelOpen() &&
+            now - lastFrameAt < 31) return;
+        lastFrameAt = now;
+        frameCount3d++;
         if (renderer && buildState.done && perfQuality.shadows && perfQuality.shadowEvery > 0 &&
             frameCount3d % perfQuality.shadowEvery === 0) renderer.shadowMap.needsUpdate = true;
         var rawDt = (now - lastT) / 1000 || 0.016;
@@ -31546,6 +31956,7 @@
         overlay.classList.add("open");
         document.body.style.overflow = "hidden";
         isOpen = true;
+        applyRootUiScale();
         if (!buildState.started) { startBuild3d(); return; }
         if (!buildState.enterable) {
           var loading = document.getElementById("h3dLoading");
@@ -31580,6 +31991,7 @@
       function close3d() {
         if (typeof saveGameAuto === "function") saveGameAuto(true);
         isOpen = false;
+        applyRootUiScale();
         cancelAnimationFrame(rafId);
         overlay.classList.remove("open");
         document.body.style.overflow = "";
