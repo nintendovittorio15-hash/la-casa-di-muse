@@ -907,6 +907,8 @@
       .gta-actions button:active { transform: scale(0.95); }
       .gta-actions .talk-btn { background: #14555a; }
       .gta-actions .shoot-btn { background: #8a1f1f; }
+      .gta-actions .holster-btn { background: #6b5410; }
+      .gta-actions .drop-btn { background: #4a4a4a; }
       .talk-box { position: absolute; left: 50%; transform: translateX(-50%); z-index: 9;
         bottom: calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         width: min(520px, calc(100vw - 24px)); display: none; flex-direction: column; gap: 8px;
@@ -2181,10 +2183,12 @@
         <button type="button" class="dock-online" id="dockOnline">🌐 Online</button>
       </div>
       <div class="h3d-bubble npc-bubble" id="npcBubble" aria-live="polite"></div>
-      <div class="gta-actions" aria-label="Parla, picchia e spara">
+      <div class="gta-actions" aria-label="Parla, picchia, spara, riponi o butta via la pistola">
         <button type="button" class="talk-btn" id="gtaTalkBtn">💬 Parla · F</button>
         <button type="button" id="gtaPunchBtn">👊 Pugno · Q</button>
         <button type="button" class="shoot-btn" id="gtaShootBtn" hidden>🔫 Spara · G</button>
+        <button type="button" class="holster-btn" id="gtaHolsterBtn" hidden>🎒 Riponi pistola · H</button>
+        <button type="button" class="drop-btn" id="gtaDropBtn" hidden>🗑️ Butta via pistola · X</button>
       </div>
       <form class="talk-box" id="talkBox" aria-label="Parla col Muse più vicino">
         <label for="talkText" id="talkLabel">Scrivi cosa dire al Muse vicino</label>
@@ -10252,6 +10256,7 @@
           "; ora reale " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) +
           ". Luoghi della città grande: Casa di Muse, casa tua azzurra e gialla, negozio, lavoro, stazione di polizia (puoi diventare poliziotto; arrestare un innocente = licenziato 1 minuto), agenzia del detective, ladro con stelle ricercato dalla polizia (prigione 20 secondi), biblioteca (Muse ci lavora come bibliotecario), ospedale (rinasci lì se muori), banca, farmacia, palestra, Alimentari Gigante, Mobili & Casa (letti veri), Tech & Giochi, magazzino Musonia, terreni in vendita sul lungomare (casa costruita in 15 secondi), concessionaria Muse Motors sul lungomare est oltre l'Hotel Muse (prima utilitaria GRATIS una volta sola, poi 300 euro; Berlina 600, SUV 1000, Sportiva 1800; auto personale guidabile e salvata), spiaggia e mare a sud. La mappa sul telefono è aggiornata con tutta la città lunga e, scegliendo una destinazione o facendo un lavoro, frecce gialle sulla strada guidano fino al luogo. La città è lunghissima: a est e ovest ci sono i quartieri delle Torri con palazzi alti e l'Hotel Muse sul lungomare est (camera 30 € per dormire). Le auto del traffico hanno un Muse al volante: sorpassano chi è fermo in strada, fanno retromarcia se bloccate, si spostano quando le sorpassi, mantengono la distanza e se si incastrano tra loro si sbuggano da sole (una fa retromarcia e si accosta, l'altra passa piano); mentre guidi la tua auto o quella della polizia c'è il pulsante Torna sulla strada (o tasto R) che la raddrizza sulla corsia più vicina; anche il tassista è un Muse e sa sorpassare; in città girano più taxi gialli con tassisti Muse che vanno a prendere gli altri Muse cittadini, li caricano e li portano a destinazione. Nei negozi si prende il carrello, si prendono i prodotti dagli scaffali e si paga in cassa automatica o da un giocatore cassiere. Sul telefono c'è Musonia per ordinare pacchi a casa. " +
           "Novità: avvicinandosi a ogni Muse, quello reagisce con una frase (Gemini) anche in base al lavoro del giocatore; con F (o pulsante Parla) il giocatore scrive qualcosa al Muse più vicino e lui risponde con Gemini; parolaccia a un poliziotto = 1 stella, pugno a un poliziotto = 3 stelle, a 4 stelle arriva la SWAT; premendo Rapina si diventa ladro automaticamente; la polizia ha le pistole e sparando a un poliziotto durante una rapina arriva l'ambulanza a soccorrerlo; dietro il covo c'è una botola con tunnel segreto, porta segreta e caveau dei ladri con armi e deposito di soldi; a est c'è l'Aeroporto Muse con check-in automatico o da un giocatore online, porta col codice giusto del biglietto e voli di 1 minuto per MuseIsland (isola con palme) e NewMuse City (grattacieli stile New York), con ritorno allo stesso modo; online ci sono le città pubbliche in lista: chi preme Unisciti manda una richiesta all'host e, se accettato, sceglie il nome e spawna nell'ultimo posto in cui si trovava. " +
+          "Se il giocatore è poliziotto, picchiare o sparare NON gli dà stelle: un pugno a un ladro lo ammanetta e lo arresta, e può sempre ammanettare i ladri. La pistola si ripone col pulsante Riponi pistola o tasto H (poi Tira fuori pistola per riprenderla) e si butta via col pulsante Butta via pistola o tasto X. Le chiamate MuseCalls si chiudono sempre col pulsante Chiudi chiamata, anche mentre il mezzo sta arrivando. " +
           "Se il giocatore ti chiede di incontrarvi in un luogo (es. 'incontriamoci al mare'), accetta con entusiasmo e nomina chiaramente il luogo: il gioco ti farà camminare davvero fin lì. " +
           "Rispondi in italiano come Muse del gioco, caldo e concreto; se serve indica il prossimo passo nel gioco.";
       }
@@ -11762,7 +11767,7 @@
         air: 20, underwater: false, airWarned: false,
         alarmUntil: 0, rescueTarget: null, servedCount: 0,
         isRunning: false, staminaExhausted: false, minimapTimer: 0, minimapView: 72,
-        weapon: { has: false, ammo: 0 }, robberyUntil: 0, swearCooldownUntil: 0,
+        weapon: { has: false, ammo: 0, holstered: false }, robberyUntil: 0, swearCooldownUntil: 0,
         punchCooldownUntil: 0, shotCooldownUntil: 0, pendingAmbulance: null,
         vaultMoneyUntil: 0, secretDoorOpen: false, travel: null, flight: null,
         swat: null, socialTimer: 0, geminiSocialBusy: false, geminiSocialAt: 0,
@@ -11870,7 +11875,8 @@
           (life.role ? ROLES[life.role].emoji + " " + ROLES[life.role].name : "🏙️ Cittadino") + '</span>' +
           (life.stars ? '<span class="city-stat"><small>Ricercato</small>' + "⭐".repeat(life.stars) + '</span>' : '') +
           (life.weapon && life.weapon.has
-            ? '<span class="city-stat"><small>Pistola</small>🔫 ' + life.weapon.ammo + ' munizioni</span>' : '');
+            ? '<span class="city-stat"><small>Pistola</small>🔫 ' + life.weapon.ammo + ' munizioni' +
+            (life.weapon.holstered ? ' · riposta 🎒 (H per tirarla fuori)' : ' · in mano (H per riporla)') + '</span>' : '');
       }
       function updateHudExtra() {
         var fill = document.getElementById("hudLifeFill");
@@ -14035,6 +14041,34 @@
           svc.depart + ". Non fare domande e non inventare indirizzi o numeri.";
         return fetchGemini([{ role: "user", text: prompt }], "chat");
       }
+      function closeMuseCall() {
+        var call = life.serviceCall;
+        if (!call) return;
+        var svc = serviceById(call.id);
+        var car = life.serviceVehicles[call.id];
+        if (car) {
+          car.visible = false;
+          if (car.userData.collider) car.userData.collider.disabled = true;
+        }
+        if (call.rescueNpc) {
+          /* niente feriti bloccati a terra per sempre se chiudi tu */
+          var hurt = call.rescueNpc;
+          hurt.downUntil = 0; hurt.wounded = false;
+          if (hurt.parts && hurt.parts.body) {
+            hurt.parts.body.rotation.x = 0; hurt.parts.body.position.y = 0;
+          }
+          call.rescueNpc = null;
+        }
+        if (cityGuideTarget && svc && cityGuideTarget.emoji === svc.emoji) {
+          cityGuideTarget = null;
+        }
+        if (svc && objectiveEl &&
+            objectiveEl.textContent.indexOf(svc.name) >= 0) setObjective("");
+        life.serviceCall = null;
+        showGuide("📵 Chiamata chiusa" + (svc ? " con " + svc.name : "") +
+          ". Puoi chiamare un altro servizio quando vuoi!", 3200);
+        renderMuseCalls();
+      }
       function renderMuseCalls() {
         var body = document.getElementById("musecallsBody");
         if (!body) return;
@@ -14097,6 +14131,14 @@
               '<span class="ci-ico">🧭</span><b>Guidami lì</b></button>' +
               '<button type="button" class="city-item" id="museCallCancel">' +
               '<span class="ci-ico">📵</span><b>Chiudi chiamata</b></button></div>';
+          } else {
+            /* coming / arrived / leaving: il mezzo è in strada, ma la
+               chiamata si deve poter chiudere SEMPRE, altrimenti resta
+               bloccata e non si può chiamare nessun altro servizio */
+            html += '<div class="musecall-actions">' +
+              '<button type="button" class="city-item" id="museCallCancel">' +
+              '<span class="ci-ico">📵</span><b>Chiudi chiamata</b>' +
+              '<small>il mezzo torna indietro e puoi chiamare un altro servizio</small></button></div>';
           }
           html += '</div>';
         } else {
@@ -14154,11 +14196,7 @@
           renderMuseCalls();
         });
         var canc = document.getElementById("museCallCancel");
-        if (canc) canc.addEventListener("click", function () {
-          life.serviceCall = null;
-          showGuide("📵 Chiamata chiusa.", 2600);
-          renderMuseCalls();
-        });
+        if (canc) canc.addEventListener("click", closeMuseCall);
       }
       function startMuseCall(id) {
         var svc = serviceById(id);
@@ -15220,7 +15258,9 @@
         }
         life.role = roleId;
         if (roleId === "polizia") {
+          life.stars = 0; /* un agente in servizio non è ricercato */
           life.weapon.has = true;
+          life.weapon.holstered = false;
           life.weapon.ammo = Math.max(life.weapon.ammo, 24);
           if (typeof updateWeaponUI === "function") updateWeaponUI();
         }
@@ -15251,6 +15291,10 @@
         updateHUD(); sendOnlineState(true);
       }
       function addStars(n, reason) {
+        /* Un poliziotto in servizio NON diventa ricercato: picchiare o
+           fermare un ladro è il suo lavoro e deve poterlo ammanettare.
+           Se arresta un innocente viene licenziato, non prende stelle. */
+        if (life.role === "polizia") { life.stars = 0; updateHUD(); return; }
         life.stars = Math.min(5, life.stars + n);
         life.wantedSince = nowSec();
         life.lastSeenByPolice = nowSec();
@@ -19376,7 +19420,7 @@
         Object.keys(online.players).forEach(function (id) {
           var r = online.players[id];
           consider({ isRemote: true, name: r.name, kind: r.role || "cittadino",
-            role: r.role || "", group: r.group },
+            role: r.role || "", stars: r.stars || 0, group: r.group },
             r.group.position.x, r.group.position.y, r.group.position.z);
         });
         return best;
@@ -19560,19 +19604,20 @@
         var swear = containsSwear(text);
         var isPolice = target.kind === "polizia" || target.kind === "swat" ||
           (target.isRemote && target.role === "polizia");
-        if (swear && isPolice && nowSec() >= life.swearCooldownUntil) {
+        var swearStar = swear && isPolice && life.role !== "polizia";
+        if (swearStar && nowSec() >= life.swearCooldownUntil) {
           life.swearCooldownUntil = nowSec() + 25;
           addStars(1, "Hai detto una parolaccia a un poliziotto! ⭐");
         }
         if (target.isRemote) {
-          sendOnlineEvent({ ev: swear && isPolice ? "insultPolice" : "dm",
+          sendOnlineEvent({ ev: swearStar ? "insultPolice" : "dm",
             to: target.name, from: online.name || game.playerName,
             text: text.slice(0, 240) });
           replyEl.innerHTML = "";
           replyEl.appendChild(document.createTextNode(
             "Tu: «" + text + "» — detto a " + target.name + " in città. 💬"));
           var sm = document.createElement("small");
-          sm.textContent = swear && isPolice
+          sm.textContent = swearStar
             ? "⭐ Parolaccia a un poliziotto online: +1 stella!"
             : "È un giocatore vero: ti risponderà lui in chat.";
           replyEl.appendChild(sm);
@@ -19580,13 +19625,13 @@
           return;
         }
         replyEl.textContent = target.name + " sta pensando… 💭";
-        var fallback = swear && isPolice
+        var fallback = swearStar
           ? "Ehi! Niente parolacce a un agente: ecco 1 stella ⭐ e calmati!"
           : swear ? "Che modi! Non si parla così agli altri Muse. 😠"
           : fallbackReaction(target);
         var prompt = socialContext(target) +
           " Il giocatore, vicino a te, ti dice: «" + text + "». " +
-          (swear && isPolice
+          (swearStar
             ? "Ha detto una parolaccia a te che sei un poliziotto: rimproveralo e digli che gli dai 1 stella. "
             : swear ? "Ha detto una parolaccia: reagisci offeso ma senza parolacce. " : "") +
           "Rispondi in italiano restando nel personaggio, 1-2 frasi, massimo 40 parole, coerente col tuo lavoro e col lavoro del giocatore. Niente virgolette intorno a tutta la risposta, non dire di essere un'AI.";
@@ -19605,16 +19650,47 @@
       }
       /* ---------- pistole, pugni, ambulanza, SWAT ---------- */
       function updateWeaponUI() {
+        var w = life.weapon;
         var btn = document.getElementById("gtaShootBtn");
         if (btn) {
-          btn.hidden = !(life.weapon.has && life.weapon.ammo > 0);
-          btn.textContent = "🔫 Spara · G (" + life.weapon.ammo + ")";
+          btn.hidden = !(w.has && w.ammo > 0 && !w.holstered);
+          btn.textContent = "🔫 Spara · G (" + w.ammo + ")";
         }
+        var hol = document.getElementById("gtaHolsterBtn");
+        if (hol) {
+          hol.hidden = !w.has;
+          hol.textContent = w.holstered
+            ? "🔫 Tira fuori pistola · H" : "🎒 Riponi pistola · H";
+        }
+        var drop = document.getElementById("gtaDropBtn");
+        if (drop) drop.hidden = !w.has;
         if (life.gunView) {
-          life.gunView.visible = !!(life.weapon.has && life.weapon.ammo > 0 &&
+          life.gunView.visible = !!(w.has && w.ammo > 0 && !w.holstered &&
             !life.drivingOwn && !life.drivingPolice && !life.taxiRiding &&
             !life.flight && !player.seated);
         }
+      }
+      function toggleHolsterWeapon() {
+        if (!life.weapon.has) {
+          showGuide("🎒 Non hai nessuna pistola da riporre.", 3200);
+          return;
+        }
+        life.weapon.holstered = !life.weapon.holstered;
+        beep3d(life.weapon.holstered ? 520 : 760,
+          life.weapon.holstered ? 380 : 980, 0.12);
+        showGuide(life.weapon.holstered
+          ? "🎒 Pistola riposta: non la hai più in mano. Premi H o «Tira fuori pistola» per riprenderla."
+          : "🔫 Pistola in mano! Premi H o «Riponi pistola» per metterla via.", 4400);
+        updateWeaponUI(); queueAutosave();
+      }
+      function dropWeapon() {
+        if (!life.weapon.has) return;
+        life.weapon.has = false;
+        life.weapon.ammo = 0;
+        life.weapon.holstered = false;
+        beep3d(420, 240, 0.16);
+        showGuide("🗑️ Pistola buttata via! Se te ne serve un'altra, in stazione di polizia te la ridanno, oppure cercala nel caveau segreto dei ladri.", 6000);
+        updateWeaponUI(); updateHUD(); queueAutosave();
       }
       function dispatchAmbulanceFor(npc) {
         if (!npc) return;
@@ -19659,6 +19735,11 @@
       }
       function shootWeapon() {
         if (combatBlocked()) return;
+        if (life.weapon.has && life.weapon.holstered) {
+          showGuide("🎒 La pistola è riposta: premi H o «Tira fuori pistola» per sparare.", 4400);
+          beep3d(330, 220, 0.15);
+          return;
+        }
         if (!life.weapon.has || life.weapon.ammo <= 0) {
           showGuide("🔫 Non hai una pistola carica: la polizia ce l'ha, e nel caveau segreto dei ladri ci sono armi e munizioni.", 5600);
           beep3d(330, 220, 0.15);
@@ -19691,7 +19772,7 @@
         Object.keys(online.players).forEach(function (id) {
           var r = online.players[id];
           consider({ isRemote: true, name: r.name, kind: r.role || "cittadino",
-            role: r.role || "", group: r.group },
+            role: r.role || "", stars: r.stars || 0, group: r.group },
             r.group.position.x, r.group.position.y, r.group.position.z);
         });
         var fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
@@ -19703,18 +19784,40 @@
           showGuide("🔫 Colpo a vuoto! Mira col centro dello schermo verso un Muse.", 2600);
         } else if (best.isMuse) {
           if (museState) museState.wave = 1.8;
-          say3d("Ehi! Non spararmi, sono Muse! 😱", 4200);
-          addStars(1, "Hai sparato verso Muse!");
+          if (life.role === "polizia") {
+            say3d("Ehi agente! Non spararmi, sono Muse! 😱", 4200);
+            showGuide("🚓 Sei un poliziotto: niente stelle, ma non sparare a Muse!", 4400);
+          } else {
+            say3d("Ehi! Non spararmi, sono Muse! 😱", 4200);
+            addStars(1, "Hai sparato verso Muse!");
+          }
         } else if (best.isRemote) {
-          sendOnlineEvent({ ev: "hurt", to: best.name,
-            from: online.name || game.playerName, amount: 18, kind: "shot" });
-          if (best.role === "polizia") addStars(3, "Hai sparato a un poliziotto online!");
-          else addStars(1, "Hai sparato a " + best.name + "!");
-          showGuide("🔫 Hai colpito " + best.name + "!", 4200);
+          var wantedShot = (best.stars || 0) > 0 || best.role === "ladro";
+          if (life.role === "polizia" && wantedShot) {
+            sendOnlineEvent({ ev: "arrest", to: best.name,
+              from: online.name || game.playerName });
+            showGuide("⛓️ Hai fermato e ammanettato " + best.name +
+              "! Va in prigione per 20 secondi. Niente stelle per te, agente 🚓", 6400);
+            if (!shiftBonus(30, "arresto di un ricercato")) {
+              earnMoney(30, "arresto di un ricercato");
+            }
+          } else if (life.role === "polizia") {
+            showGuide("🚓 Sei un poliziotto: non sparare agli innocenti! Niente stelle, ma fai attenzione agente.", 5400);
+          } else {
+            sendOnlineEvent({ ev: "hurt", to: best.name,
+              from: online.name || game.playerName, amount: 18, kind: "shot" });
+            if (best.role === "polizia") addStars(3, "Hai sparato a un poliziotto online!");
+            else addStars(1, "Hai sparato a " + best.name + "!");
+            showGuide("🔫 Hai colpito " + best.name + "!", 4200);
+          }
         } else {
           var npc = best.npc;
           npc.path = [];
-          if (npc.kind === "polizia" || npc.kind === "swat") {
+          if ((npc.kind === "polizia" || npc.kind === "swat") &&
+              life.role === "polizia") {
+            showNpcBubble(best, "Ehi collega! Attento con quella pistola 🚓", 5200);
+            showGuide("🚓 Era un tuo collega: niente stelle e niente ambulanza, ma mira meglio agente!", 5400);
+          } else if (npc.kind === "polizia" || npc.kind === "swat") {
             var duringRobbery = nowSec() < life.robberyUntil || life.role === "ladro";
             addStars(2, duringRobbery
               ? "Hai sparato a un poliziotto durante la rapina!"
@@ -19722,10 +19825,23 @@
             showNpcBubble(best, "Aiuto! Sono ferito… ambulanza! 🚑", 6500);
             dispatchAmbulanceFor(npc);
             showGuide("🚑 " + npc.name + " è ferito: l'ambulanza sta arrivando a soccorrerlo. Scappa, la polizia ti cerca!", 7600);
-          } else if (npc === life.thiefNpc && life.thiefNpcEvent) {
-            npc.downUntil = nowSec() + 14;
-            showGuide("🔫 Hai fermato il ladro! La polizia lo porta in prigione.", 6200);
-            endThiefEvent(true, false, npcByKind("polizia")[0]);
+          } else if (npc === life.thiefNpc &&
+              (life.thiefNpcEvent || life.role === "polizia")) {
+            if (life.thiefTransport) {
+              showGuide("⛓️ Il ladro è già ammanettato: portalo in prigione!", 4800);
+            } else if (life.role === "polizia") {
+              npc.downUntil = 0;
+              showGuide("🔫 Ladro fermato e ammanettato, agente! Portalo in macchina e poi in prigione. Niente stelle per te!", 6600);
+              if (life.thiefNpcEvent) endThiefEvent(true, true);
+              else startThiefTransport(true);
+            } else {
+              npc.downUntil = nowSec() + 14;
+              showGuide("🔫 Hai fermato il ladro! La polizia lo porta in prigione.", 6200);
+              endThiefEvent(true, false, npcByKind("polizia")[0]);
+            }
+          } else if (life.role === "polizia") {
+            showNpcBubble(best, "Agente, io sono innocente! 😱", 5200);
+            showGuide("🚓 Sei un poliziotto: non sparare ai cittadini innocenti! Niente stelle, ma fai attenzione.", 5400);
           } else {
             npc.downUntil = nowSec() + 12;
             showNpcBubble(best, "Ahi! Mi hai colpito! 😵", 5200);
@@ -19746,26 +19862,70 @@
         life.gunRecoil = 0.6;
         beep3d(180, 90, 0.14);
         burst3d(new THREE.Vector3(target.group.position.x, 1.35, target.group.position.z), "spark", 8);
+        var officer = life.role === "polizia";
         if (target.isMuse) {
           if (museState) museState.wave = 1.8;
-          say3d("Ahi! Perché mi picchi? Sono Muse! 😢", 4200);
-          addStars(1, "Hai picchiato Muse!");
+          if (officer) {
+            say3d("Ahi! Agente, perché mi picchi? Sono Muse! 😢", 4200);
+            showGuide("🚓 Sei un poliziotto: niente stelle, ma non picchiare Muse!", 4400);
+          } else {
+            say3d("Ahi! Perché mi picchi? Sono Muse! 😢", 4200);
+            addStars(1, "Hai picchiato Muse!");
+          }
         } else if (target.isRemote) {
-          sendOnlineEvent({ ev: "hurt", to: target.name,
-            from: online.name || game.playerName, amount: 8, kind: "punch" });
-          if (target.role === "polizia") addStars(3, "Hai picchiato un poliziotto online!");
-          else addStars(1, "Hai picchiato " + target.name + "!");
+          var wantedPunch = (target.stars || 0) > 0 || target.role === "ladro";
+          if (officer && wantedPunch) {
+            sendOnlineEvent({ ev: "arrest", to: target.name,
+              from: online.name || game.playerName });
+            showGuide("⛓️ Pugno e manette! Hai arrestato " + target.name +
+              ": va in prigione per 20 secondi. Niente stelle per te, agente 🚓", 6600);
+            if (!shiftBonus(30, "arresto di un ricercato")) {
+              earnMoney(30, "arresto di un ricercato");
+            }
+            beep3d(760, 1320, 0.2);
+          } else if (officer) {
+            showGuide("🚓 Sei un poliziotto: non picchiare gli innocenti! Niente stelle, ma i ladri ammanettali con un pugno o col pulsante Arresta ⛓️", 6200);
+          } else {
+            sendOnlineEvent({ ev: "hurt", to: target.name,
+              from: online.name || game.playerName, amount: 8, kind: "punch" });
+            if (target.role === "polizia") addStars(3, "Hai picchiato un poliziotto online!");
+            else addStars(1, "Hai picchiato " + target.name + "!");
+          }
         } else {
           var npc = target.npc;
           npc.path = [];
-          npc.downUntil = nowSec() + (npc.kind === "polizia" || npc.kind === "swat" ? 7 : 9);
-          if (npc.kind === "polizia" || npc.kind === "swat") {
-            showNpcBubble(target, "Ahi! Hai picchiato un agente: 3 stelle! 🚓⭐⭐⭐", 6500);
-            addStars(3, "Hai picchiato un poliziotto!");
-          } else if (npc === life.thiefNpc && life.thiefNpcEvent) {
-            showGuide("👊 Pugno al ladro! Ha mollato tutto: la polizia lo prende.", 6200);
-            helpMuseFromThief();
+          if (npc === life.thiefNpc && (life.thiefNpcEvent || officer)) {
+            if (life.thiefTransport) {
+              showGuide("⛓️ Il ladro è già ammanettato: portalo alla macchina e poi in prigione!", 5400);
+            } else if (officer) {
+              npc.downUntil = 0;
+              showGuide("👊⛓️ Pugno al ladro e manette ai polsi, agente! Ora portalo alla macchina della polizia e poi in prigione. Niente stelle per te!", 7600);
+              if (life.thiefNpcEvent) endThiefEvent(true, true);
+              else startThiefTransport(true);
+            } else if (life.thiefNpcEvent.spot &&
+                life.thiefNpcEvent.spot.kind === "muse") {
+              npc.downUntil = 0;
+              showGuide("👊 Pugno al ladro! Ha mollato tutto e scappa: la polizia lo insegue.", 6200);
+              helpMuseFromThief();
+            } else {
+              npc.downUntil = nowSec() + 9;
+              showGuide("👊 Pugno al ladro! La polizia lo ammanetta e lo porta in prigione.", 6200);
+              endThiefEvent(true, false, npcByKind("polizia")[0]);
+            }
+          } else if (npc.kind === "polizia" || npc.kind === "swat") {
+            if (officer) {
+              showNpcBubble(target, "Ehi collega! Niente pugni tra agenti 🚓", 5200);
+              showGuide("🚓 Era un tuo collega: niente stelle, agente. I pugni usali sui ladri per ammanettarli!", 5800);
+            } else {
+              npc.downUntil = nowSec() + 7;
+              showNpcBubble(target, "Ahi! Hai picchiato un agente: 3 stelle! 🚓⭐⭐⭐", 6500);
+              addStars(3, "Hai picchiato un poliziotto!");
+            }
+          } else if (officer) {
+            showNpcBubble(target, "Agente, io sono innocente! 😱", 5200);
+            showGuide("🚓 Sei un poliziotto: non picchiare i cittadini innocenti! Niente stelle, ma i ladri sì: pugno e manette ⛓️", 6200);
           } else {
+            npc.downUntil = nowSec() + 9;
             showNpcBubble(target, "Ahi! Che pugno! 😵", 5200);
             addStars(1, "Hai picchiato " + npc.name + "!");
           }
@@ -19939,6 +20099,8 @@
       document.getElementById("gtaTalkBtn").addEventListener("click", openTalkBox);
       document.getElementById("gtaPunchBtn").addEventListener("click", punchNearest);
       document.getElementById("gtaShootBtn").addEventListener("click", shootWeapon);
+      document.getElementById("gtaHolsterBtn").addEventListener("click", toggleHolsterWeapon);
+      document.getElementById("gtaDropBtn").addEventListener("click", dropWeapon);
       document.getElementById("talkClose").addEventListener("click", closeTalkBox);
       document.getElementById("talkBox").addEventListener("submit", function (e) {
         e.preventDefault();
@@ -20710,6 +20872,7 @@
         label: function () { return "🔫 Prendi pistola e munizioni (+36)"; },
         run: function () {
           life.weapon.has = true;
+          life.weapon.holstered = false;
           life.weapon.ammo += 36;
           updateWeaponUI();
           showGuide("🔫 Pistola presa dal caveau! Munizioni: " + life.weapon.ammo +
@@ -22797,7 +22960,8 @@
               ry: Math.round(life.policeCar.rotation.y * 1000) / 1000
             } : null,
             freeCarUsed: !!life.freeCarUsed,
-            weapon: { has: !!life.weapon.has, ammo: Math.max(0, Math.round(life.weapon.ammo)) },
+            weapon: { has: !!life.weapon.has, ammo: Math.max(0, Math.round(life.weapon.ammo)),
+              holstered: !!life.weapon.holstered },
             vaultMoneyLeft: remainingSec(life.vaultMoneyUntil),
             secretDoorOpen: !!life.secretDoorOpen,
             floorTower: life.floorTower ? life.floorTower.id : null,
@@ -23029,7 +23193,9 @@
         applyUpgradeVisibility();
         life.role = ROLES[l.role] ? l.role : "";
         life.shift = null;
-        life.stars = Math.max(0, Math.min(5, Number(l.stars) || 0));
+        /* un poliziotto salvato con le stelle (vecchio bug) riparte pulito */
+        life.stars = life.role === "polizia" ? 0
+          : Math.max(0, Math.min(5, Number(l.stars) || 0));
         life.lastSeenByPolice = nowSec();
         life.jobCooldowns = {};
         Object.keys(l.jobCooldowns || {}).forEach(function (id) {
@@ -23074,8 +23240,9 @@
             until: nowSec() + Math.max(2, Number(l.construction[lotId]) || 15) };
         });
         life.weapon = (l.weapon && typeof l.weapon === "object")
-          ? { has: !!l.weapon.has, ammo: Math.max(0, Math.min(999, Number(l.weapon.ammo) || 0)) }
-          : { has: false, ammo: 0 };
+          ? { has: !!l.weapon.has, ammo: Math.max(0, Math.min(999, Number(l.weapon.ammo) || 0)),
+              holstered: !!l.weapon.holstered }
+          : { has: false, ammo: 0, holstered: false };
         life.vaultMoneyUntil = nowSec() + (Number(l.vaultMoneyLeft) || 0);
         life.secretDoorOpen = !!l.secretDoorOpen;
         if (life.secretDoorCollider) life.secretDoorCollider.disabled = life.secretDoorOpen;
@@ -24737,6 +24904,8 @@
         if (k === "f") { openTalkBox(); return; }
         if (k === "g") { shootWeapon(); return; }
         if (k === "q") { punchNearest(); return; }
+        if (k === "h") { toggleHolsterWeapon(); return; }
+        if (k === "x") { dropWeapon(); return; }
         if (k === "r" && typeof life !== "undefined" &&
             (life.drivingOwn || life.drivingPolice)) { resetCarToRoad(); return; }
         if (k === "i") { openCityPanel("inventory"); return; }
