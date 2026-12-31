@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="game-version" content="2026.12.31.19" />
+    <meta name="game-version" content="2026.12.31.20" />
     <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <link rel="icon" href="data:," />
@@ -1284,8 +1284,10 @@
         padding: 8px 14px; background: #111214; color: #d9f4e6; font-weight: 700; font-size: 0.86rem;
       }
       .pc-status .pc-clock { font-variant-numeric: tabular-nums; flex: none; }
+      /* il mouse del PC sta SOPRA TUTTO: finestre, app, menu Start,
+         barra delle applicazioni e schermata di avvio/spegnimento */
       .pc-cursor {
-        position: absolute; z-index: 30; width: 26px; height: 34px; pointer-events: none;
+        position: absolute; z-index: 999999; width: 26px; height: 34px; pointer-events: none;
         left: 60%; top: 55%; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.45));
         transition: transform 0.08s ease;
       }
@@ -1293,7 +1295,7 @@
       .pc-cursor svg { width: 100%; height: 100%; display: block; }
 
       /* ---------- MuseOS: il vero desktop del PC ----------
-         Sfondo dipinto, icone (Cestino, Chuse e le app del telefono),
+         Sfondo dipinto, icone (Cestino, Chuse e le app in versione PC),
          finestre che si spostano, si riducono e si ingrandiscono,
          menu Start e barra delle applicazioni con l'orologio. */
       .os-desktop {
@@ -1431,7 +1433,96 @@
       .os-start-apps .os-icon { color: #173f3a; min-height: 5.6rem; }
       .os-start-apps .os-icon span:last-child { background: #eef7f1; }
       .os-start-foot { display: flex; gap: 0.55rem; flex-wrap: wrap; margin-top: 0.9rem; }
+      /* finestre delle app in versione PC: larghe, sul desktop,
+         mai sul telefono. Dentro ci vive la vera app (stessi dati),
+         ma con layout da computer: griglie larghe, chat ampia. */
+      .os-win-app {
+        left: 8.2rem; top: 0.9rem;
+        width: min(54rem, calc(100% - 9.3rem)); height: calc(100% - 5.4rem);
+        background: #fffdf6; color: #173f3a;
+      }
+      .os-app-host {
+        flex: 1; min-height: 0; display: flex; flex-direction: column;
+        overflow: hidden;
+        background: linear-gradient(165deg, #dff4e8, #bfe3ff 58%, #ffe3ae);
+      }
+      .os-win-app .phone-view { display: flex; flex: 1; min-height: 0; }
+      .os-win-app .phone-back, .os-win-app .phone-close { display: none; }
+      .os-win-app .phone-head { padding: 0.65rem 1.1rem; }
+      .os-win-app .phone-body { padding: 1.1rem 1.3rem; }
+      .house3d .os-win-app .city-grid {
+        grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+      }
+      .os-win-app .chat-log { padding: 1.2rem 1.6rem; }
+      .os-win-app .chat-msg { max-width: 62%; }
+      .os-win-app .chat-form { padding: 0.8rem 1.2rem; }
+      .os-win-app .memory-grid { grid-template-columns: repeat(4, 1fr); max-width: 34rem; margin: 0 auto; }
+      .house3d .os-win-app #snakeCanvas { width: min(100%, 26rem); }
+      .house3d .os-win-app .map-box { height: min(58vh, 34rem); min-height: 20rem; }
+      .os-win-app .call-transcript { max-width: 36rem; margin-left: auto; margin-right: auto; }
+      .os-win-app .mtransfer-box { max-width: 48rem; margin-left: auto; margin-right: auto; }
+      .os-win-app #phoneMTransferView .phone-body,
+      .os-win-app #phoneNoUpdView .phone-body {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+        gap: 1rem; align-content: start;
+      }
+      .os-win-app #phoneMTransferView .phone-body > .settings-note:first-child {
+        grid-column: 1 / -1;
+      }
+      .os-win-app #phoneMTransferView .mtransfer-box,
+      .os-win-app #phoneNoUpdView .mtransfer-box { width: 100%; margin: 0; }
+      .os-win-app #phoneSettingsView .phone-body > * {
+        max-width: 54rem; margin-left: auto; margin-right: auto;
+      }
+      .os-win-app .musecall-actions {
+        grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+      }
+      .os-win-app .admin-console-log { max-height: 46vh; }
+      /* pannello città ospitato in una finestra del PC */
+      .house3d .os-win-app .city-card {
+        width: 100%; max-height: none; flex: 1; min-height: 0;
+        overflow-y: auto; border: 0; border-radius: 0; box-shadow: none;
+      }
+      .os-win-app .city-close { display: none; }
+      /* mentre un'app vive sul PC, telefono e pannello città restano
+         nascosti: niente schermate sopra il desktop, mouse incluso */
+      .phone-wrap.pc-hosted, .city-panel.pc-hosted { display: none !important; }
+      /* schermata di avvio / spegnimento / riavvio di MuseOS */
+      .os-power-screen {
+        position: absolute; inset: 0; z-index: 9000; display: none;
+        flex-direction: column; align-items: center; justify-content: center;
+        gap: 0.6rem; text-align: center; padding: 2rem;
+        background: radial-gradient(700px 420px at 50% 30%, #1d7a72, #0e3a40 72%);
+        color: #fff;
+      }
+      .os-power-screen.show { display: flex; }
+      .os-power-logo { font-size: clamp(3.4rem, 10vw, 5.4rem); line-height: 1.1; }
+      .os-power-screen strong {
+        font-family: "Baloo 2", sans-serif; font-size: clamp(2rem, 6vw, 3rem); line-height: 1.1;
+      }
+      .os-power-screen p { margin: 0; font-weight: 800; color: #bfeaf7; font-size: 1.05rem; }
+      .os-power-bar {
+        width: min(22rem, 80%); height: 0.85rem; border-radius: 999px;
+        background: rgba(255,255,255,0.22); overflow: hidden; margin-top: 0.8rem;
+      }
+      .os-power-bar i {
+        display: block; height: 100%; width: 0; border-radius: 999px;
+        background: linear-gradient(90deg, #f0ad3c, #ffd94d);
+      }
+      .os-power-screen.show .os-power-bar i { animation: ospowerfill 1.55s ease forwards; }
+      .os-power-screen.fast .os-power-bar i { animation-duration: 1.15s; }
+      @keyframes ospowerfill { from { width: 0; } to { width: 100%; } }
+      @media (prefers-reduced-motion: reduce) {
+        .os-power-screen.show .os-power-bar i { animation: none; width: 100%; }
+      }
+      .os-start-foot .os-body-btn { flex: 1 1 auto; }
       @media (max-width: 640px) {
+        .os-win-app {
+          left: 0.45rem; top: 0.45rem;
+          width: calc(100% - 0.9rem); height: calc(100% - 4.9rem);
+        }
+        .os-win-app .chat-msg { max-width: 86%; }
+        .os-win-app .phone-body { padding: 0.9rem; }
         .os-icons { grid-auto-columns: 4.9rem; grid-template-rows: repeat(auto-fill, minmax(4.9rem, auto)); left: 0.35rem; top: 0.35rem; }
         .os-icon { min-height: 4.7rem; font-size: 0.72rem; }
         .os-ico { width: 2.6rem; height: 2.6rem; font-size: 1.45rem; }
@@ -2117,7 +2208,7 @@
           Oppure premi <strong>«Entra in casa 3D»</strong>: tutto diventa tridimensionale come nella realtà
           e cammini dentro casa mia, faccia a faccia con me, e sali le scale fino al primo piano, come nella casa in 2D: camera delle stelle, studio col PC, biblioteca e terrazza! Lì, se vuoi darmi da mangiare, prendi tu
           gli ingredienti dal frigo, li metti nella ciotola, prepari tutto e me lo porti di persona.
-          Nel 3D il <strong>PC funziona davvero</strong>: ha il mouse e il sistema operativo <strong>MuseOS</strong>: desktop con <strong>Cestino</strong>, il browser <strong>Chuse</strong> sempre in incognito e senza modo di toglierlo (per navigare sul web vero anche scrivendo <strong>google.com</strong>) e <strong>le stesse app del telefono</strong>,
+          Nel 3D il <strong>PC funziona davvero</strong>: ha il mouse e il sistema operativo <strong>MuseOS</strong>: desktop con <strong>Cestino</strong>, il browser <strong>Chuse</strong> sempre in incognito e senza modo di toglierlo (per navigare sul web vero anche scrivendo <strong>google.com</strong>) e <strong>le app in versione PC</strong> (Musonia, MuseMessages, Mappa e le altre si aprono in finestre sul desktop, mai sul telefono),
           la <strong>TV</strong> fa il telegiornale con le notizie vere e una partita a <strong>Pong contro di me</strong>,
           e ogni tanto ti invito io: a mangiare insieme a tavola o a stare sul divano con me.
           E se il <strong>tuo Muse</strong> è diverso da me, premi <strong>«Cambia Muse da screenshot»</strong>:
@@ -2345,7 +2436,7 @@
       <div class="h3d-top">
         <div class="h3d-title">
           <strong id="h3dTitleMain">🏠 Sei dentro casa mia, in 3D!</strong>
-          <span id="h3dTitleSub">Cammina con W A S D o le frecce, trascina per guardarti intorno. Il PC al piano di sopra funziona davvero: desktop MuseOS col mouse, Cestino, Chuse sempre in incognito per navigare e le app del telefono; la TV fa il telegiornale e il Pong contro di me. E ogni tanto ti invito a mangiare o sul divano insieme!</span>
+          <span id="h3dTitleSub">Cammina con W A S D o le frecce, trascina per guardarti intorno. Il PC al piano di sopra funziona davvero: desktop MuseOS col mouse sempre sopra tutto, Cestino, Chuse sempre in incognito per navigare e le app in versione PC nelle finestre del desktop; dal menu MuseOS puoi anche spegnere o riavviare il PC; la TV fa il telegiornale e il Pong contro di me. E ogni tanto ti invito a mangiare o sul divano insieme!</span>
         </div>
         <div class="h3d-top-actions">
           <button type="button" class="h3d-look" id="look3dBtn">📸 Il tuo Muse</button>
@@ -2387,7 +2478,7 @@
         </div>
       </div>
 
-      <div class="h3d-pc" id="h3dPc" role="dialog" aria-label="Computer di Muse con il sistema operativo MuseOS: desktop con Cestino, Chuse sempre in incognito e le app del telefono">
+      <div class="h3d-pc" id="h3dPc" role="dialog" aria-label="Computer di Muse con il sistema operativo MuseOS: desktop con Cestino, Chuse sempre in incognito e le app in versione PC">
         <div class="pc-window" id="pcWindow">
           <div class="os-desktop" id="osDesktop">
             <svg class="os-wallpaper" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -2511,18 +2602,21 @@
                 <h3>🏠 MuseOS</h3>
                 <p>Il sistema operativo del PC di Muse: desktop con le icone, finestre che si spostano trascinando la barra del titolo, menu Start e barra delle applicazioni.</p>
                 <p>🕶️ <strong>Chuse</strong> è il browser e resta <strong>sempre in incognito</strong>: non si può togliere, e chiudendolo dimentica tutto.</p>
-                <p>📱 Sul desktop trovi anche <strong>le stesse app del telefono</strong>: MuseMessages, Giochi, Mappa, Musonia, Taxi e le altre. Toccale e si aprono davvero.</p>
+                <p>💻 Sul desktop trovi anche <strong>le app in versione PC</strong>: MuseMessages, Giochi, Mappa, Musonia, Taxi e le altre si aprono in finestre larghe qui sul computer, mai sul telefono, con gli stessi dati.</p>
+                <p>⏻ Dal menu <strong>MuseOS</strong> puoi <strong>riavviare</strong> o <strong>spegnere il PC</strong>: se lo spegni ti alzi dalla sedia, e quando torni al computer MuseOS si riavvia da solo.</p>
                 <button type="button" class="os-body-btn" id="aboutOpenChuse">Apri Chuse 🕶️</button>
               </div>
             </section>
 
             <div class="os-startmenu" id="osStartMenu" aria-label="Menu Start di MuseOS">
               <h3>🏠 MuseOS</h3>
-              <p>Tutte le app, come sul telefono. Chuse resta sempre in incognito 🔒</p>
+              <p>Tutte le app, in versione PC: si aprono in finestre qui sul desktop. Chuse resta sempre in incognito 🔒</p>
               <div class="os-start-apps" id="osStartApps"></div>
               <div class="os-start-foot">
                 <button type="button" class="os-body-btn" id="startAboutBtn">ℹ️ MuseOS</button>
-                <button type="button" class="os-body-btn coral" id="startPowerBtn">⏻ Alzati dal PC</button>
+                <button type="button" class="os-body-btn" id="startRestartBtn">🔄 Riavvia il PC</button>
+                <button type="button" class="os-body-btn coral" id="startShutdownBtn">⏻ Spegni il PC</button>
+                <button type="button" class="os-body-btn" id="startPowerBtn">🚶 Alzati dal PC</button>
               </div>
             </div>
 
@@ -2535,6 +2629,12 @@
               </div>
               <button type="button" class="os-power" id="pcClose" aria-label="Alzati dal PC e chiudi la sessione incognito">⏻ Alzati</button>
             </div>
+          </div>
+          <div class="os-power-screen" id="osPowerScreen" role="status" aria-label="MuseOS si sta avviando">
+            <div class="os-power-logo" aria-hidden="true">🏠</div>
+            <strong>MuseOS</strong>
+            <p id="osPowerText">Avvio in corso…</p>
+            <div class="os-power-bar" aria-hidden="true"><i></i></div>
           </div>
           <div class="pc-cursor" id="pcCursor" aria-hidden="true">
             <svg viewBox="0 0 26 34"><path d="M3 2 L23 17 L14.5 19.5 L19 30 L14.5 32 L10 21.5 L4.5 27 Z" fill="#fff" stroke="#173f3a" stroke-width="2.4" stroke-linejoin="round"/></svg>
@@ -2774,7 +2874,7 @@
             <section class="phone-view" id="phoneMusoniaView" aria-label="Musonia: ordina online">
               <div class="phone-head">
                 <button type="button" class="phone-back" data-phone-home>← App</button>
-                <strong>📦 Musonia<small>ordina dal telefono, il pacco arriva a casa</small></strong>
+                <strong>📦 Musonia<small>ordina online, il pacco arriva a casa</small></strong>
                 <button type="button" class="phone-close" data-phone-close>✕</button>
               </div>
               <div class="phone-body" id="musoniaBody"></div>
@@ -4432,6 +4532,9 @@
       var tvOn = false, tvCanvas = null, tvCtx = null, tvTexture = null, tvTimer = 0;
       var fireOn = true, flames = [], fireLight = null;
       var pcOn = false, pcScreenMat = null;
+      /* stato del PC: off | booting | on | shutting | restarting.
+         Spento = monitor nero; quando torni al PC si riavvia. */
+      var pcState = "off", pcPowerTimer = null;
       var pcCanvas = null, pcCtx = null, pcTexture = null, pcMouseMesh = null;
       var pcMouseNorm = { x: 0.62, y: 0.55 }, pcSiteLabel = "Incognito", pcDrawTimer = 0;
       var tvChannel = "muse", newsIndex = 0, newsTimer = 9;
@@ -5555,6 +5658,34 @@
       /* schermo del PC in 3D: mostra il desktop MuseOS e il mouse che si muove davvero */
       function drawPc() {
         var g = pcCtx; if (!g) return;
+        if (pcState !== "on") {
+          /* PC spento, in avvio, in spegnimento o in riavvio:
+             anche il monitor in 3D lo mostra davvero */
+          g.fillStyle = pcState === "off" ? "#05090b" : "#0e3a40";
+          g.fillRect(0, 0, 512, 320);
+          if (pcState === "off") {
+            g.fillStyle = "rgba(255,255,255,0.07)";
+            g.beginPath();
+            g.moveTo(60, 320); g.lineTo(230, 0); g.lineTo(330, 0);
+            g.lineTo(160, 320); g.fill();
+          } else {
+            g.textAlign = "center";
+            g.font = "64px Nunito, sans-serif";
+            g.fillText("🏠", 256, 128);
+            g.fillStyle = "#fff"; g.font = "bold 34px Nunito, sans-serif";
+            g.fillText("MuseOS", 256, 182);
+            g.fillStyle = "#bfeaf7"; g.font = "800 19px Nunito, sans-serif";
+            g.fillText(pcState === "shutting" ? "Spegnimento in corso…"
+              : pcState === "restarting" ? "Riavvio in corso…"
+              : "Avvio in corso…", 256, 220);
+            g.fillStyle = "rgba(255,255,255,0.25)";
+            g.beginPath(); g.roundRect(156, 242, 200, 12, 6); g.fill();
+            g.fillStyle = "#ffd94d";
+            g.beginPath(); g.roundRect(156, 242, 200, 12, 6); g.fill();
+          }
+          if (pcTexture) pcTexture.needsUpdate = true;
+          return;
+        }
         /* monitor in 3D: il desktop MuseOS, con icone, finestra di
            Chuse, barra delle applicazioni e il mouse che si muove */
         var grad = g.createLinearGradient(0, 0, 0, 320);
@@ -8506,7 +8637,7 @@
             "La tavola da surf mi guarda: vuole surfare sul web 🏄", "Che pace, qui a casa mia ❤️",
             "Se apri il frigo, io arrivo subito! 🧊", "Un libro, il divano, la TV… la vita è bella 📚",
             "Al piano di sopra ci sono camera, studio col PC e biblioteca, come in 2D: sali le scale! 🪜💻",
-            "Il mio PC ha MuseOS: desktop, Cestino, Chuse sempre in incognito e le app del telefono 🖱️🕶️",
+            "Il mio PC ha MuseOS: desktop, Cestino, Chuse sempre in incognito e le app in versione PC nelle finestre, col mouse sempre sopra tutto 🖱️🕶️",
             "Sulla TV c'è il telegiornale e il Pong: mi sfidi? 🏓📺",
             "Tra poco ti invito a mangiare o sul divano insieme, vedrai ❤️",
             "Fuori c'è tutta la città: casa tua, il negozio e il lavoro! Apri la porta e vai a vedere 🏙️",
@@ -9533,6 +9664,7 @@
       pcFrame.addEventListener("load", pcFrameLoaded);
       /* il mouse vero: la freccia segue la mano e il mouse sul tavolo si muove con te */
       pcWindowEl.addEventListener("pointermove", function (e) {
+        pcCursor.style.opacity = "1";
         var r = pcWindowEl.getBoundingClientRect();
         var x = e.clientX - r.left, y = e.clientY - r.top;
         pcCursor.style.left = x + "px"; pcCursor.style.top = y + "px";
@@ -9561,9 +9693,84 @@
           (tb2 && tb2.classList.contains("open")) ||
           (phoneWrap.classList.contains("open") && phoneWrap.classList.contains("expanded"));
       }
-      function openPc(seat) {
-        pcOn = true;
+      /* ---------- accensione, spegnimento e riavvio veri ----------
+         Spegni il PC: schermata di spegnimento, monitor nero e ti
+         alzi dalla sedia. Quando torni al PC, MuseOS si avvia da
+         solo con la sua schermata di avvio. Riavvia: spegnimento +
+         avvio restando seduto, desktop e sessione incognito nuovi. */
+      function pcPowerScreen(show, text, fast) {
+        var el = document.getElementById("osPowerScreen");
+        if (!el) return;
+        if (text) document.getElementById("osPowerText").textContent = text;
+        el.classList.toggle("fast", !!fast);
+        el.classList.remove("show");
+        if (show) {
+          void el.offsetWidth; /* la barra riparte da zero */
+          el.classList.add("show");
+          el.setAttribute("aria-label", "MuseOS: " + (text || "attendere"));
+        }
+      }
+      function pcClearPowerTimer() {
+        if (pcPowerTimer) { clearTimeout(pcPowerTimer); pcPowerTimer = null; }
+      }
+      function pcFinishBoot(restarted) {
+        pcPowerTimer = null;
+        pcState = "on"; pcOn = true;
         if (pcScreenMat) pcScreenMat.color.set(0xffffff);
+        pcPowerScreen(false);
+        pcResetSession();
+        osResetDesktop();
+        drawPc();
+        beep3d(980, 1470, 0.13);
+        say3d(restarted
+          ? "PC riavviato! 🔄 MuseOS è ripartito pulito: desktop nuovo, Chuse incognito dimenticata e app in versione PC nelle finestre."
+          : "Ecco MuseOS! Desktop con Cestino, Chuse sempre in incognito (non si può togliere 🕶️🔒) e le app in versione PC: Musonia e le altre si aprono in finestre qui sul computer, mai sul telefono. Dal menu MuseOS puoi spegnere o riavviare il PC!",
+          6200);
+      }
+      function pcBoot(restarted) {
+        pcClearPowerTimer();
+        pcState = "booting"; pcOn = false;
+        if (pcScreenMat) pcScreenMat.color.set(0xffffff);
+        pcPowerScreen(true, restarted ? "Riavvio di MuseOS…" : "Avvio di MuseOS…");
+        drawPc();
+        beep3d(660, 990, 0.12);
+        pcPowerTimer = setTimeout(function () { pcFinishBoot(restarted); }, 1750);
+      }
+      function pcShutdown() {
+        if (pcState !== "on") return;
+        osToggleStart(false);
+        pcClearPowerTimer();
+        pcState = "shutting"; pcOn = false;
+        pcPowerScreen(true, "Spegnimento in corso…", true);
+        drawPc();
+        beep3d(740, 370, 0.16);
+        pcPowerTimer = setTimeout(function () {
+          pcPowerTimer = null;
+          pcState = "off";
+          if (pcScreenMat) pcScreenMat.color.set(0x2a3f47);
+          pcPowerScreen(false);
+          osReturnHostedApps();
+          pcPanel.classList.remove("open");
+          pcResetSession();
+          closeCityPanel();
+          if (callActive) endCall();
+          closePhone();
+          drawPc();
+          if (player.seated && player.seatInfo) standUp();
+          say3d("PC spento ⏻ Ti sei alzato dalla sedia. Quando torni al computer, MuseOS si riavvia da solo!", 4600);
+        }, 1400);
+      }
+      function pcRestart() {
+        if (pcState !== "on") return;
+        osToggleStart(false);
+        pcClearPowerTimer();
+        pcState = "restarting"; pcOn = false;
+        pcPowerScreen(true, "Riavvio in corso…", true);
+        drawPc();
+        beep3d(740, 440, 0.14);
+        pcPowerTimer = setTimeout(function () { pcBoot(true); }, 1300);
+      }
+      function openPc(seat) {
         /* ci si siede alla scrivania di QUESTA casa: mai teletrasporti */
         var info = seat || { id: "sedia", x: -0.4, y: LOFT_Y + 1.18, z: -3.85,
           groundY: LOFT_Y, yaw: 0, stand: [-0.4, LOFT_Y + 1.6, -3.05, LOFT_Y] };
@@ -9575,31 +9782,60 @@
         }
         keys = {};
         actionBtn.classList.remove("show");
+        /* niente telefono o pannelli sopra il desktop del PC */
+        if (!Object.keys(pcHostedViews).length &&
+            phoneWrap.classList.contains("open")) closePhone();
+        if (!pcHostedCity && cityPanel.classList.contains("open")) {
+          closeCityPanel();
+        }
         pcPanel.classList.add("open");
+        if (pcState === "off") {
+          /* il PC era spento: si avvia adesso che ci sei tornato */
+          pcBoot(false);
+          return;
+        }
+        if (pcState !== "on") return; /* avvio/spegnimento in corso */
+        pcOn = true;
+        if (pcScreenMat) pcScreenMat.color.set(0xffffff);
         pcResetSession();
         osResetDesktop();
         beep3d(980, 1470, 0.13);
-        say3d("Ecco MuseOS! Desktop con Cestino, Chuse sempre in incognito (non si può togliere 🕶️🔒) e le app del telefono. Trascina le finestre, apri il menu Start!", 6200);
+        say3d("Ecco MuseOS! Desktop con Cestino, Chuse sempre in incognito (non si può togliere 🕶️🔒) e le app in versione PC: Musonia e le altre si aprono in finestre qui sul computer, mai sul telefono. Dal menu MuseOS puoi spegnere o riavviare il PC!", 6200);
       }
       function closePc() {
         var wasOpen = pcPanel.classList.contains("open");
+        var interrupted = pcState !== "on" && pcState !== "off";
+        pcClearPowerTimer();
+        if (interrupted) {
+          /* alzarsi durante avvio/spegnimento/riavvio: PC spento */
+          pcState = "off"; pcOn = false;
+          if (pcScreenMat) pcScreenMat.color.set(0x2a3f47);
+        }
+        pcPowerScreen(false);
         osToggleStart(false);
+        osReturnHostedApps();
         pcPanel.classList.remove("open");
         pcResetSession();
         closeCityPanel();
         if (callActive) endCall();
         closePhone();
+        drawPc();
         if (wasOpen && player.seated && player.seatInfo) standUp();
-        say3d("Sessione incognito chiusa e dimenticata 🕶️ Quando vuoi, torni a navigare da capo!", 3400);
+        say3d(interrupted
+          ? "PC spento ⏻ Quando torni al computer, MuseOS si riavvia da solo!"
+          : "Sessione incognito chiusa e dimenticata 🕶️ Il PC resta acceso: quando vuoi, torni a navigare da capo!", 3800);
       }
       document.getElementById("pcClose").addEventListener("click", closePc);
 
       /* ---------- MuseOS: desktop, finestre, Start, Cestino ----------
-         Icone sul desktop (Cestino, Chuse e le stesse app del
-         telefono), finestre trascinabili con riduci/ingrandisci/chiudi,
-         barra delle applicazioni e menu Start. Le app del telefono si
-         aprono davvero (stesso telefono, stessi dati); Chuse resta
-         sempre in incognito e chiudendolo dimentica la sessione. */
+         Icone sul desktop (Cestino, Chuse e le app), finestre
+         trascinabili con riduci/ingrandisci/chiudi, barra delle
+         applicazioni e menu Start con Spegni/Riavvia. Le app si
+         aprono in versione PC, in finestre larghe sul desktop e
+         MAI sul telefono: dentro la finestra vive la vera app
+         (stessi dati e stesse funzioni), con layout da computer.
+         Chuse resta sempre in incognito e chiudendolo dimentica
+         la sessione. Il mouse sta sempre sopra ogni schermata. */
       var OS_APPS = [
         { id: "trash", ico: "🗑️", name: "Cestino", win: "trash" },
         { id: "chuse", ico: "", name: "Chuse", win: "chuse", chuse: true },
@@ -9625,6 +9861,15 @@
         about: { el: "osWinAbout", ico: "🏠", name: "MuseOS" }
       };
       var osZ = 10, osFocused = "chuse";
+      /* app ospitate nelle finestre del PC: la vista vera viene
+         spostata nella finestra e rimessa a posto alla chiusura */
+      var OS_VIEW_ELS = { messages: "phoneMessagesView", call: "phoneCallView",
+        games: "phoneGamesView", map: "phoneMapView", settings: "phoneSettingsView",
+        musonia: "phoneMusoniaView", taxi: "phoneTaxiView",
+        mtransfer: "phoneMTransferView", musecalls: "phoneMuseCallsView",
+        noupd: "phoneNoUpdView" };
+      var pcHostedViews = {}; /* view -> id finestra */
+      var pcHostedCity = null; /* { winId, kind } pannello città sul PC */
       var trashItems = [
         { ico: "📄", name: "cronologia-incognito.txt", note: "vuota, sempre: Chuse non la salva mai" },
         { ico: "🧾", name: "ricerche-vecchie.log", note: "dimenticate alla chiusura di Chuse" },
@@ -9657,14 +9902,37 @@
         Object.keys(OS_WINDOWS).forEach(function (wid) {
           osWinEl(wid).classList.toggle("focused", wid === id);
         });
+        if (osZ > 400) {
+          /* rinumera le finestre: restano sempre sotto il mouse */
+          var ordered = Object.keys(OS_WINDOWS).sort(function (a, b) {
+            return (parseInt(osWinEl(a).style.zIndex, 10) || 5) -
+              (parseInt(osWinEl(b).style.zIndex, 10) || 5);
+          });
+          osZ = 10;
+          ordered.forEach(function (wid) {
+            osWinEl(wid).style.zIndex = String(++osZ);
+          });
+        }
         var el = osWinEl(id);
         el.style.zIndex = String(++osZ);
+        var app = OS_WINDOWS[id].app;
+        if (app && app.view) phoneView = app.view;
         osRenderTasks();
       }
       function osOpenWindow(id) {
         var el = osWinEl(id);
+        var wasOpen = el.classList.contains("open");
         el.classList.add("open");
         delete el.dataset.minimized;
+        if (!wasOpen && OS_WINDOWS[id].app && !el.style.left &&
+            (pcWindowEl.clientWidth || window.innerWidth) >= 640) {
+          var openCount = Object.keys(OS_WINDOWS).filter(function (wid) {
+            return osWinEl(wid).classList.contains("open");
+          }).length;
+          var off = (openCount % 5) * 1.5;
+          el.style.left = (8.2 + off) + "rem";
+          el.style.top = (0.9 + off * 0.55) + "rem";
+        }
         osFocus(id);
         beep3d(700, 1050, 0.08);
       }
@@ -9681,6 +9949,13 @@
         el.classList.remove("open", "maximized");
         delete el.dataset.minimized;
         if (osFocused === id) osFocused = "";
+        var app = OS_WINDOWS[id].app;
+        if (app && app.view && pcHostedViews[app.view] === id) {
+          osReturnView(app.view);
+        }
+        if (pcHostedCity && pcHostedCity.winId === id) {
+          osReturnCityCard();
+        }
         if (id === "chuse") {
           /* chiudere Chuse = sessione incognito dimenticata, subito */
           pcResetSession();
@@ -9694,21 +9969,179 @@
         el.classList.toggle("maximized");
         osFocus(id);
       }
+      /* crea (una volta sola) la finestra desktop di un'app */
+      function osEnsureAppWindow(app) {
+        var winId = "app-" + app.id;
+        if (OS_WINDOWS[winId]) {
+          OS_WINDOWS[winId].name = app.name;
+          OS_WINDOWS[winId].app = app;
+          var strong = osWinEl(winId).querySelector(".os-titlebar strong");
+          if (strong) strong.textContent = app.name;
+          return winId;
+        }
+        var el = document.createElement("section");
+        el.className = "os-win os-win-app";
+        el.id = "osWinApp-" + app.id;
+        el.setAttribute("aria-label", app.name + ", versione PC su MuseOS");
+        el.innerHTML =
+          '<div class="os-titlebar" data-os-drag="' + winId + '">' +
+            '<span class="os-win-ico" aria-hidden="true">' + app.ico + '</span>' +
+            '<strong></strong>' +
+            '<span class="os-win-btns">' +
+              '<button type="button" data-os-min="' + winId + '" aria-label="Riduci ' + app.name + ' a icona">—</button>' +
+              '<button type="button" data-os-max="' + winId + '" aria-label="Ingrandisci o ripristina ' + app.name + '">⛶</button>' +
+              '<button type="button" class="os-win-close" data-os-close="' + winId + '" aria-label="Chiudi ' + app.name + '">✕</button>' +
+            '</span></div>' +
+          '<div class="os-app-host"></div>';
+        el.querySelector(".os-titlebar strong").textContent = app.name;
+        var desktop = document.getElementById("osDesktop");
+        desktop.insertBefore(el, document.getElementById("osStartMenu"));
+        OS_WINDOWS[winId] = { el: el.id, ico: app.ico, name: app.name, app: app };
+        el.querySelector("[data-os-close]").addEventListener("click", function () {
+          osCloseWindow(winId);
+        });
+        el.querySelector("[data-os-min]").addEventListener("click", function () {
+          osMinimize(winId);
+        });
+        el.querySelector("[data-os-max]").addEventListener("click", function () {
+          osToggleMax(winId);
+        });
+        osBindDrag(el.querySelector("[data-os-drag]"), winId);
+        return winId;
+      }
+      function osAppHost(winId) {
+        return osWinEl(winId).querySelector(".os-app-host");
+      }
+      /* app del telefono -> finestra larga sul desktop del PC */
+      function osLaunchViewApp(app) {
+        var winId = osEnsureAppWindow(app);
+        var viewEl = document.getElementById(OS_VIEW_ELS[app.view]);
+        if (pcHostedViews[app.view] !== winId) {
+          osAppHost(winId).appendChild(viewEl);
+          pcHostedViews[app.view] = winId;
+        }
+        viewEl.classList.add("on");
+        /* il telefono resta nascosto ma "aperto" per gli aggiornamenti
+           veri dell'app (Musonia, messaggi, mappa, MuseCalls) */
+        phoneWrap.classList.add("open", "pc-hosted");
+        phoneWrap.classList.remove("expanded");
+        phoneView = app.view;
+        updatePhoneClock();
+        updateAiStatusUI();
+        osOpenWindow(winId);
+        if (app.view === "messages") {
+          if (typeof renderContacts === "function") renderContacts();
+          var log = document.getElementById("chatLog");
+          if (log) log.scrollTop = log.scrollHeight;
+        }
+        if (app.view === "musonia" && typeof renderMusonia === "function") renderMusonia();
+        if (app.view === "taxi" && typeof renderTaxi === "function") renderTaxi();
+        if (app.view === "musecalls" && typeof renderMuseCalls === "function") renderMuseCalls();
+        if (app.view === "settings" && typeof updatePerfStats === "function") updatePerfStats();
+        if (app.view === "noupd" && typeof renderNoUpd === "function") renderNoUpd(true);
+        if (app.view === "games") drawSnake();
+        if (app.view === "map" && typeof openPhoneMap === "function") openPhoneMap();
+        if (typeof updateAdminUI === "function") updateAdminUI();
+      }
+      function osReturnView(view) {
+        var winId = pcHostedViews[view];
+        if (!winId) return;
+        delete pcHostedViews[view];
+        var screen = phoneWrap.querySelector(".phone-screen");
+        var viewEl = document.getElementById(OS_VIEW_ELS[view]);
+        /* rimette la vista al suo posto tra le altre del telefono */
+        var order = ["phoneHomeView"].concat(Object.keys(OS_VIEW_ELS).map(
+          function (k) { return OS_VIEW_ELS[k]; }));
+        var idx = order.indexOf(OS_VIEW_ELS[view]);
+        var before = null;
+        for (var i = idx + 1; i < order.length; i++) {
+          var cand = document.getElementById(order[i]);
+          if (cand && cand.parentNode === screen) { before = cand; break; }
+        }
+        screen.insertBefore(viewEl, before);
+        if (view === "games") { snake.playing = false; updateSnakeButtons(); }
+        if (view === "call" && typeof callActive !== "undefined" &&
+            callActive && typeof endCall === "function") endCall();
+        if (view === "call" || view === "messages") {
+          stopListening();
+          if (window.speechSynthesis) window.speechSynthesis.cancel();
+        }
+        var left = Object.keys(pcHostedViews);
+        if (phoneView === view) phoneView = left.length ? left[left.length - 1] : "home";
+        if (!left.length) {
+          phoneWrap.classList.remove("open", "pc-hosted", "expanded");
+          setPhoneView("home");
+        }
+      }
+      /* pannello città (inventario, online, negozio, console) ->
+         finestra sul desktop del PC, mai sopra il desktop */
+      function osLaunchCityApp(app, kind, opener) {
+        var winId = osEnsureAppWindow(app);
+        if (pcHostedCity && pcHostedCity.winId !== winId) {
+          var prev = osWinEl(pcHostedCity.winId);
+          prev.classList.remove("open", "maximized");
+          delete prev.dataset.minimized;
+        }
+        var card = cityPanel.querySelector(".city-card") ||
+          document.querySelector(".os-win-app .city-card");
+        osAppHost(winId).appendChild(card);
+        pcHostedCity = { winId: winId, kind: kind };
+        cityPanel.classList.add("pc-hosted");
+        osOpenWindow(winId);
+        opener();
+      }
+      function osReturnCityCard() {
+        if (!pcHostedCity) return;
+        var card = document.querySelector(".os-win-app .city-card");
+        if (card) cityPanel.appendChild(card);
+        pcHostedCity = null;
+        cityPanel.classList.remove("open", "pc-hosted");
+        cityPanelKind = "";
+        if (typeof stopWorkGame === "function") stopWorkGame();
+      }
+      /* rimette tutte le app a posto (spegnimento, riavvio, alzarsi) */
+      function osReturnHostedApps() {
+        Object.keys(pcHostedViews).slice().forEach(function (view) {
+          var winId = pcHostedViews[view];
+          var el = osWinEl(winId);
+          if (el) {
+            el.classList.remove("open", "maximized");
+            delete el.dataset.minimized;
+          }
+          osReturnView(view);
+        });
+        if (pcHostedCity) {
+          var cel = osWinEl(pcHostedCity.winId);
+          if (cel) {
+            cel.classList.remove("open", "maximized");
+            delete cel.dataset.minimized;
+          }
+          osReturnCityCard();
+        }
+        phoneWrap.classList.remove("pc-hosted");
+        cityPanel.classList.remove("pc-hosted");
+        osRenderTasks();
+      }
       function osLaunchApp(app) {
         osToggleStart(false);
         beep3d(760, 1140, 0.09);
         if (app.win) { osOpenWindow(app.win); return; }
-        if (app.view) { openPhone(app.view); return; }
-        if (app.panel) { openCityPanel(app.panel); return; }
-        if (app.admin) { openAdminPanel(); return; }
+        if (app.view) { osLaunchViewApp(app); return; }
+        if (app.panel) {
+          osLaunchCityApp(app, app.panel, function () {
+            openCityPanel(app.panel);
+          });
+          return;
+        }
+        if (app.admin) {
+          osLaunchCityApp(app, "admin", function () { openAdminPanel(); });
+          return;
+        }
         if (app.shop) {
-          var place = placeAt(player.pos.x, player.pos.z, player.groundY);
-          if (place.id === "shop") openCityPanel("shop");
-          else {
-            closePc();
-            guideToPlace("shop");
-            showGuide("🛒 Il negozio è un posto vero in città: segui il segnale, entra e tocca il bancone.", 5200);
-          }
+          /* anche il Negozio si apre sul PC: catalogo in finestra */
+          osLaunchCityApp(app, "shop", function () {
+            openCityPanel("shop");
+          });
         }
       }
       function osIconButton(app) {
@@ -9783,6 +10216,11 @@
       }
       function osResetDesktop() {
         osToggleStart(false);
+        osReturnHostedApps();
+        if (typeof callActive !== "undefined" && callActive &&
+            typeof endCall === "function") endCall();
+        if (phoneWrap.classList.contains("open")) closePhone();
+        if (cityPanel.classList.contains("open")) closeCityPanel();
         /* schermo largo: Chuse aperto accanto alle icone. Telefono:
            prima il desktop con tutte le icone, Chuse si apre toccandolo
            (o dalla barra delle applicazioni) */
@@ -9800,6 +10238,34 @@
         if (wide) osFocus("chuse");
         else { osFocused = ""; osRenderTasks(); }
       }
+      function osBindDrag(bar, id) {
+        bar.addEventListener("pointerdown", function (e) {
+          if (e.target.closest("button") || e.target.closest("input")) return;
+          var el = osWinEl(id);
+          if (el.classList.contains("maximized")) return;
+          osFocus(id);
+          var desk = document.getElementById("osDesktop").getBoundingClientRect();
+          var rect = el.getBoundingClientRect();
+          var dx = e.clientX - rect.left, dy = e.clientY - rect.top;
+          function move(ev) {
+            var maxX = desk.width - Math.min(rect.width, 180);
+            var maxY = desk.height - 110;
+            el.style.left = Math.max(-rect.width + 180,
+              Math.min(maxX, ev.clientX - desk.left - dx)) + "px";
+            el.style.top = Math.max(0,
+              Math.min(maxY, ev.clientY - desk.top - dy)) + "px";
+          }
+          function up() {
+            window.removeEventListener("pointermove", move);
+            window.removeEventListener("pointerup", up);
+          }
+          window.addEventListener("pointermove", move);
+          window.addEventListener("pointerup", up);
+        });
+        bar.addEventListener("dblclick", function (e) {
+          if (!e.target.closest("button")) osToggleMax(id);
+        });
+      }
       (function bindMuseOs() {
         document.getElementById("osStartBtn").addEventListener("click", function (e) {
           e.stopPropagation(); osToggleStart();
@@ -9808,6 +10274,8 @@
           osToggleStart(false); osOpenWindow("about");
         });
         document.getElementById("startPowerBtn").addEventListener("click", closePc);
+        document.getElementById("startShutdownBtn").addEventListener("click", pcShutdown);
+        document.getElementById("startRestartBtn").addEventListener("click", pcRestart);
         document.getElementById("aboutOpenChuse").addEventListener("click", function () {
           osOpenWindow("chuse");
         });
@@ -9840,33 +10308,7 @@
         });
         /* trascina le finestre dalla barra del titolo (mouse e dito) */
         document.querySelectorAll("[data-os-drag]").forEach(function (bar) {
-          var id = bar.getAttribute("data-os-drag");
-          bar.addEventListener("pointerdown", function (e) {
-            if (e.target.closest("button") || e.target.closest("input")) return;
-            var el = osWinEl(id);
-            if (el.classList.contains("maximized")) return;
-            osFocus(id);
-            var desk = document.getElementById("osDesktop").getBoundingClientRect();
-            var rect = el.getBoundingClientRect();
-            var dx = e.clientX - rect.left, dy = e.clientY - rect.top;
-            function move(ev) {
-              var maxX = desk.width - Math.min(rect.width, 180);
-              var maxY = desk.height - 110;
-              el.style.left = Math.max(-rect.width + 180,
-                Math.min(maxX, ev.clientX - desk.left - dx)) + "px";
-              el.style.top = Math.max(0,
-                Math.min(maxY, ev.clientY - desk.top - dy)) + "px";
-            }
-            function up() {
-              window.removeEventListener("pointermove", move);
-              window.removeEventListener("pointerup", up);
-            }
-            window.addEventListener("pointermove", move);
-            window.addEventListener("pointerup", up);
-          });
-          bar.addEventListener("dblclick", function (e) {
-            if (!e.target.closest("button")) osToggleMax(id);
-          });
+          osBindDrag(bar, bar.getAttribute("data-os-drag"));
         });
         osRenderTrash();
         osBuildIcons();
@@ -11277,6 +11719,18 @@
         workTimer = null; workState = null;
       }
       function openCityPanel(kind) {
+        if (pcPanel.classList.contains("open") &&
+            !(pcHostedCity && pcHostedCity.kind === kind)) {
+          /* sei al PC: il pannello si apre in una finestra MuseOS,
+             mai sopra il desktop e mai sul telefono */
+          var names = { inventory: ["🎒", "Inventario"],
+            online: ["🌐", "Online"], shop: ["🛒", "Negozio"],
+            work: ["💼", "Lavoro"] };
+          var meta = names[kind] || ["🪟", "MuseOS"];
+          osLaunchCityApp({ id: kind, ico: meta[0], name: meta[1] }, kind,
+            function () { openCityPanel(kind); });
+          return;
+        }
         cityPanelKind = kind;
         keys = {}; joy.x = 0; joy.y = 0;
         actionBtn.classList.remove("show");
@@ -11288,6 +11742,7 @@
         beep3d(660, 990, 0.13);
       }
       function closeCityPanel() {
+        if (pcHostedCity) { osCloseWindow(pcHostedCity.winId); return; }
         cityPanel.classList.remove("open");
         cityPanelKind = "";
         stopWorkGame();
@@ -11374,7 +11829,7 @@
       }
       function renderShop() {
         cityPanelTitle.textContent = "🛒 Catalogo dei negozi";
-        cityPanelSub.textContent = "Qui guardi cosa vendono i negozi. Per comprare davvero: prendi il carrello all'ingresso, prendi i prodotti dagli scaffali e paga in cassa automatica o da un giocatore cassiere. Oppure ordina su Musonia dal telefono.";
+        cityPanelSub.textContent = "Qui guardi cosa vendono i negozi. Per comprare davvero: prendi il carrello all'ingresso, prendi i prodotti dagli scaffali e paga in cassa automatica o da un giocatore cassiere. Oppure ordina su Musonia, dal telefono o dal PC.";
         var html = statsHtml() +
           '<div class="city-tabs" role="group" aria-label="Reparti del negozio">' +
           '<button type="button" id="shopTabFood" aria-pressed="' + (shopTab === "food") + '">🍎 Cibo</button>' +
@@ -11807,6 +12262,16 @@
         if (typeof updateAdminUI === "function") updateAdminUI();
       }
       function openPhone(view) {
+        if (pcPanel.classList.contains("open")) {
+          /* sei al PC: l'app si apre in versione PC sul desktop,
+             mai sul telefono. Senza app: menu Start di MuseOS. */
+          var app = OS_APPS.filter(function (a) {
+            return a.view === view;
+          })[0];
+          if (app) { beep3d(740, 1100, 0.12); osLaunchViewApp(app); }
+          else osToggleStart(true);
+          return;
+        }
         /* niente blocco dei controlli: col telefono piccolo in basso
            a destra continui a camminare mentre lo usi */
         updatePhoneClock();
@@ -11816,6 +12281,11 @@
         beep3d(740, 1100, 0.12);
       }
       function closePhone() {
+        if (Object.keys(pcHostedViews).length) {
+          Object.keys(pcHostedViews).slice().forEach(function (view) {
+            osCloseWindow(pcHostedViews[view]);
+          });
+        }
         phoneWrap.classList.remove("open");
         phoneWrap.classList.remove("expanded");
         stopListening();
@@ -12106,7 +12576,7 @@
           (online.connected ? "; città online attiva, altri giocatori visibili: " + Object.keys(online.players).length : "; non è in una stanza online") +
           "; ora reale " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) +
           ". Luoghi della città grande: Casa di Muse, casa tua azzurra e gialla, negozio, lavoro, stazione di polizia (puoi diventare poliziotto; arrestare un innocente = licenziato 1 minuto), agenzia del detective, ladro con stelle ricercato dalla polizia (prigione 20 secondi), biblioteca (Muse ci lavora come bibliotecario), ospedale (rinasci lì se muori), banca, farmacia, palestra, Alimentari Gigante, Mobili & Casa (letti veri), Tech & Giochi, magazzino Musonia, terreni in vendita sul lungomare (casa costruita in 15 secondi), concessionaria Muse Motors sul lungomare est oltre l'Hotel Muse (prima utilitaria GRATIS una volta sola, poi 300 euro; Berlina 600, SUV 1000, Sportiva 1800; auto personale guidabile e salvata), spiaggia e mare a sud. La mappa sul telefono è aggiornata con tutta la città lunga e, scegliendo una destinazione o facendo un lavoro, frecce gialle sulla strada guidano fino al luogo. La città è lunghissima: a est e ovest ci sono i quartieri delle Torri con palazzi alti e l'Hotel Muse sul lungomare est (camera 30 € per dormire). Le auto del traffico hanno un Muse al volante: sorpassano chi è fermo in strada, fanno retromarcia se bloccate, si spostano quando le sorpassi, mantengono la distanza, se si incastrano tra loro si sbuggano da sole (una fa retromarcia e si accosta, l'altra passa piano) e se un'auto guidata dall'AI finisce per sbaglio fuori strada o dentro una casa viene rimessa automaticamente sulla corsia giusta più vicina; mentre guidi la tua auto o quella della polizia c'è il pulsante Torna sulla strada che la raddrizza sulla corsia più vicina e premendo R (o il pulsante Salta) l'auto salta in alto di un bel po' e atterra in sicurezza; anche il tassista è un Muse e sa sorpassare; in città girano più taxi gialli con tassisti Muse che vanno a prendere gli altri Muse cittadini, li caricano e li portano a destinazione. Nei negozi si prende il carrello, si prendono i prodotti dagli scaffali e si paga in cassa automatica o da un giocatore cassiere. Sul telefono c'è Musonia per ordinare pacchi a casa. " +
-          "Novità: avvicinandosi a ogni Muse, quello reagisce con una frase (Gemini) anche in base al lavoro del giocatore; con F (o pulsante Parla) il giocatore scrive qualcosa al Muse più vicino e lui risponde con Gemini; parolaccia a un poliziotto = 1 stella, pugno a un poliziotto = 3 stelle, a 4 stelle arriva la SWAT; premendo Rapina si diventa ladro automaticamente; la polizia ha le pistole e sparando a un poliziotto durante una rapina arriva l'ambulanza a soccorrerlo; dietro il covo c'è una botola con tunnel segreto, porta segreta e caveau dei ladri con armi e deposito di soldi; a est c'è l'Aeroporto Muse con check-in automatico o da un giocatore online, porta col codice giusto del biglietto e voli di 1 minuto per MuseIsland (isola con palme) e NewMuse City (grattacieli stile New York), con ritorno allo stesso modo; online ci sono le città pubbliche in lista: chi preme Unisciti manda una richiesta all'host e, se accettato, sceglie il nome e spawna nell'ultimo posto in cui si trovava. Online il mondo è veramente condiviso e uguale per tutti: l'host simula cittadini, Muse originale, ladro e rapine, polizia, SWAT, ambulanze, taxi, traffico, porte e ora del giorno, e gli ospiti vedono lo stesso mondo in tempo reale; se l'host esce, un ospite diventa host di riserva. I poliziotti hanno la vita: dopo alcuni pugni o colpi svengono a terra e dopo pochi secondi arriva l'ambulanza a soccorrerli. Ovviamente anche polizia e SWAT possono sparare al giocatore ricercato con proiettili veri: tolgono vita, possono mancare se scappi o guidi, e se la vita arriva a zero muori e l'ambulanza ti porta in ospedale, dove rinasci dopo 15 secondi. Sul telefono c'è l'app No-Upd che controlla gli aggiornamenti e li applica senza ricaricare la pagina a mano, salvando posizione e rientrando nella stanza online. Le auto hanno interni veri (sedili, cruscotto con strumenti e schermo, volante che gira, console, portiere) e guidando o a piedi, guardando giù, il giocatore si vede gambe e parte del busto; lo sprint con Shift è molto veloce e consuma la stamina blu. Il PC ha il sistema operativo MuseOS: desktop con Cestino, il browser Chuse sempre in incognito (non si può togliere) e le stesse app del telefono, finestre trascinabili, menu Start e barra delle applicazioni. La mappa è aggiornata ovunque: minimappa GTA con covo, tunnel, caveau, aeroporti, servizi, SWAT, traffico e indicatori al bordo, e mappa sul telefono a regioni (Città, Aeroporto, MuseIsland, NewMuse City, Tunnel/Caveau) con giocatori online, Muse, ladro e polizia in tempo reale. Console admin stile Minecraft: l'admin normale ce l'ha SOLO chi ha creato la città online (chi entra col codice o diventa host di riserva no) e la apre col tasto / o col pulsante Console sul telefono/dock e SCRIVE i comandi: /tp nome (va da quel player), /tphere nome (quel player arriva da lui), /fps nome (vede i suoi FPS veri), /wantedstars nome (vede le sue stelle da ricercato), /help. Senza permessi admin la console è bloccata. Niente teletrasporti a edifici o luoghi e niente altri comandi per l'admin normale: niente dare stelle, spawn, tempo o espulsioni. Solo l'admin completo (sbloccato con un comando nascosto) ha in più /money nome importo per dare soldi a un player o a sé e /moneyremove nome importo per toglierli (mai sotto 0), sincronizzati e salvati sul suo dispositivo, /place tp nome posto per teletrasportarsi a un luogo (banca, negozio, aeroporto, MuseIsland, NewMuse City, covo, caveau...; /place tp lista mostra i posti) e /canceljob [nome] per annullare il lavoro suo (senza nome o /canceljob io) o di un altro player online: niente paga, turno e consegne in corso cancellati, torna cittadino, /kick nome [motivo] per espellere un player dalla città online (può rientrare), /ban nome [tempo] [motivo] per bannarlo SOLO da quella città (senza tempo = permanente; tempo tipo 10m, 2h, 7g oppure 10 minuti), /unban nome per sbannarlo e /banlist per vedere i bannati di quella città. /removestars [nome] [numero] toglie le stelle da ricercato (senza numero le toglie tutte, senza nome le toglie a sé), /addstars [nome] [numero] le aggiunge, /setstars [nome] numero le imposta, /heal [nome] rimette vita/fame/energia/stamina al massimo, /revive [nome] rianima, /release [nome] libera dalla prigione, /setmoney nome importo imposta i soldi esatti, /spawn [nome] riporta allo spawn davanti a casa di Muse, /sendplace nome posto teletrasporta quel player a un posto, /tpall porta tutti i player online dall'admin, /players elenca i player online con lavoro/stelle/FPS, /info [nome] mostra lavoro/stelle/FPS/posizione, /say messaggio è un annuncio a tutti, /version e /clear pulisce la console. Tutti questi comandi extra, kick e ban compresi, sono solo dell'admin completo, mai dell'admin normale. " +
+          "Novità: avvicinandosi a ogni Muse, quello reagisce con una frase (Gemini) anche in base al lavoro del giocatore; con F (o pulsante Parla) il giocatore scrive qualcosa al Muse più vicino e lui risponde con Gemini; parolaccia a un poliziotto = 1 stella, pugno a un poliziotto = 3 stelle, a 4 stelle arriva la SWAT; premendo Rapina si diventa ladro automaticamente; la polizia ha le pistole e sparando a un poliziotto durante una rapina arriva l'ambulanza a soccorrerlo; dietro il covo c'è una botola con tunnel segreto, porta segreta e caveau dei ladri con armi e deposito di soldi; a est c'è l'Aeroporto Muse con check-in automatico o da un giocatore online, porta col codice giusto del biglietto e voli di 1 minuto per MuseIsland (isola con palme) e NewMuse City (grattacieli stile New York), con ritorno allo stesso modo; online ci sono le città pubbliche in lista: chi preme Unisciti manda una richiesta all'host e, se accettato, sceglie il nome e spawna nell'ultimo posto in cui si trovava. Online il mondo è veramente condiviso e uguale per tutti: l'host simula cittadini, Muse originale, ladro e rapine, polizia, SWAT, ambulanze, taxi, traffico, porte e ora del giorno, e gli ospiti vedono lo stesso mondo in tempo reale; se l'host esce, un ospite diventa host di riserva. I poliziotti hanno la vita: dopo alcuni pugni o colpi svengono a terra e dopo pochi secondi arriva l'ambulanza a soccorrerli. Ovviamente anche polizia e SWAT possono sparare al giocatore ricercato con proiettili veri: tolgono vita, possono mancare se scappi o guidi, e se la vita arriva a zero muori e l'ambulanza ti porta in ospedale, dove rinasci dopo 15 secondi. Sul telefono c'è l'app No-Upd che controlla gli aggiornamenti e li applica senza ricaricare la pagina a mano, salvando posizione e rientrando nella stanza online. Le auto hanno interni veri (sedili, cruscotto con strumenti e schermo, volante che gira, console, portiere) e guidando o a piedi, guardando giù, il giocatore si vede gambe e parte del busto; lo sprint con Shift è molto veloce e consuma la stamina blu. Il PC ha il sistema operativo MuseOS: desktop con Cestino, il browser Chuse sempre in incognito (non si può togliere) e le app in versione PC (Musonia, MuseMessages, Giochi, Mappa, Taxi, MuseCalls, MTransfer, No-Upd, Impostazioni, Inventario, Online, Negozio e Console si aprono in finestre larghe sul desktop del PC, mai sul telefono, con gli stessi dati), finestre trascinabili, menu Start e barra delle applicazioni. Il mouse del PC sta sempre sopra tutte le schermate. Dal menu MuseOS ci sono i pulsanti Riavvia il PC e Spegni il PC che funzionano davvero: spegnendo il PC il giocatore si alza dalla sedia e il monitor si spegne, e quando torna al computer MuseOS si riavvia da solo con la schermata di avvio; riavviando resta seduto e il desktop riparte pulito. La mappa è aggiornata ovunque: minimappa GTA con covo, tunnel, caveau, aeroporti, servizi, SWAT, traffico e indicatori al bordo, e mappa sul telefono a regioni (Città, Aeroporto, MuseIsland, NewMuse City, Tunnel/Caveau) con giocatori online, Muse, ladro e polizia in tempo reale. Console admin stile Minecraft: l'admin normale ce l'ha SOLO chi ha creato la città online (chi entra col codice o diventa host di riserva no) e la apre col tasto / o col pulsante Console sul telefono/dock e SCRIVE i comandi: /tp nome (va da quel player), /tphere nome (quel player arriva da lui), /fps nome (vede i suoi FPS veri), /wantedstars nome (vede le sue stelle da ricercato), /help. Senza permessi admin la console è bloccata. Niente teletrasporti a edifici o luoghi e niente altri comandi per l'admin normale: niente dare stelle, spawn, tempo o espulsioni. Solo l'admin completo (sbloccato con un comando nascosto) ha in più /money nome importo per dare soldi a un player o a sé e /moneyremove nome importo per toglierli (mai sotto 0), sincronizzati e salvati sul suo dispositivo, /place tp nome posto per teletrasportarsi a un luogo (banca, negozio, aeroporto, MuseIsland, NewMuse City, covo, caveau...; /place tp lista mostra i posti) e /canceljob [nome] per annullare il lavoro suo (senza nome o /canceljob io) o di un altro player online: niente paga, turno e consegne in corso cancellati, torna cittadino, /kick nome [motivo] per espellere un player dalla città online (può rientrare), /ban nome [tempo] [motivo] per bannarlo SOLO da quella città (senza tempo = permanente; tempo tipo 10m, 2h, 7g oppure 10 minuti), /unban nome per sbannarlo e /banlist per vedere i bannati di quella città. /removestars [nome] [numero] toglie le stelle da ricercato (senza numero le toglie tutte, senza nome le toglie a sé), /addstars [nome] [numero] le aggiunge, /setstars [nome] numero le imposta, /heal [nome] rimette vita/fame/energia/stamina al massimo, /revive [nome] rianima, /release [nome] libera dalla prigione, /setmoney nome importo imposta i soldi esatti, /spawn [nome] riporta allo spawn davanti a casa di Muse, /sendplace nome posto teletrasporta quel player a un posto, /tpall porta tutti i player online dall'admin, /players elenca i player online con lavoro/stelle/FPS, /info [nome] mostra lavoro/stelle/FPS/posizione, /say messaggio è un annuncio a tutti, /version e /clear pulisce la console. Tutti questi comandi extra, kick e ban compresi, sono solo dell'admin completo, mai dell'admin normale. " +
           "Se il giocatore è poliziotto, picchiare o sparare NON gli dà stelle: un pugno a un ladro lo ammanetta e lo arresta, e può sempre ammanettare i ladri. La pistola si ripone col pulsante Riponi pistola o tasto H (poi Tira fuori pistola per riprenderla) e si butta via col pulsante Butta via pistola o tasto X. Le chiamate MuseCalls si chiudono sempre col pulsante Chiudi chiamata, anche mentre il mezzo sta arrivando. " +
           "Se il giocatore ti chiede di incontrarvi in un luogo (es. 'incontriamoci al mare'), accetta con entusiasmo e nomina chiaramente il luogo: il gioco ti farà camminare davvero fin lì. " +
           "Rispondi in italiano come Muse del gioco, caldo e concreto; se serve indica il prossimo passo nel gioco.";
@@ -19913,7 +20383,16 @@
 
       /* ---------- interazioni della città grande ---------- */
       function openCustomPanel(title, sub, html, bind) {
-        cityPanelKind = "custom";
+        if (pcPanel.classList.contains("open") &&
+            !(pcHostedCity && (pcHostedCity.kind === "custom" ||
+              pcHostedCity.kind === "admin"))) {
+          osLaunchCityApp({ id: "panel", ico: "🪟",
+            name: title.replace(/^\S+\s+/, "") || "MuseOS" }, "custom",
+            function () { openCustomPanel(title, sub, html, bind); });
+          return;
+        }
+        cityPanelKind = pcHostedCity && pcHostedCity.kind === "admin"
+          ? "admin" : "custom";
         keys = {}; joy.x = 0; joy.y = 0;
         actionBtn.classList.remove("show");
         cityPanelTitle.textContent = title;
@@ -25332,6 +25811,12 @@
         return false;
       }
       function openAdminPanel() {
+        if (pcPanel.classList.contains("open") &&
+            !(pcHostedCity && pcHostedCity.kind === "admin")) {
+          osLaunchCityApp({ id: "console", ico: "🛡️", name: "Console" },
+            "admin", function () { openAdminPanel(); });
+          return;
+        }
         var players = onlinePlayerList();
         if (!adminConsoleLog.length) {
           adminLog(passcodeAdmin
@@ -32939,8 +33424,16 @@
         overlay.classList.remove("open");
         document.body.style.overflow = "";
         keys = {}; joy.x = 0; joy.y = 0;
+        pcClearPowerTimer();
+        if (pcState !== "on" && pcState !== "off") {
+          pcState = "off"; pcOn = false;
+          if (pcScreenMat) pcScreenMat.color.set(0x2a3f47);
+        }
+        pcPowerScreen(false);
+        osReturnHostedApps();
         pcPanel.classList.remove("open");
         pcResetSession();
+        drawPc();
         tvPanel.classList.remove("open");
         pong.playing = false;
         inviteEl.classList.remove("show"); inviteKind = null;
@@ -33542,18 +34035,34 @@
             var tbEsc = document.getElementById("talkBox");
             if (tbEsc && tbEsc.classList.contains("open")) closeTalkBox();
             else if (lookModal.classList.contains("open")) closeLookModal();
+            else if (pcPanel.classList.contains("open")) {
+              var startMenu = document.getElementById("osStartMenu");
+              if (startMenu && startMenu.classList.contains("open")) {
+                osToggleStart(false);
+              } else if (osFocused && OS_WINDOWS[osFocused] &&
+                  OS_WINDOWS[osFocused].app &&
+                  osWinEl(osFocused).classList.contains("open")) {
+                osCloseWindow(osFocused);
+              } else closePc();
+            }
             else if (phoneWrap.classList.contains("open")) closePhone();
             else if (cityPanel.classList.contains("open")) closeCityPanel();
-            else if (pcPanel.classList.contains("open")) closePc(); else closeTv();
+            else closeTv();
             return;
           }
           if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
           if (e.key === "/" || e.code === "Slash") {
             e.preventDefault();
-            if (cityPanel.classList.contains("open") && cityPanelKind === "admin") {
+            if (pcPanel.classList.contains("open")) {
+              /* al PC la Console si apre in finestra MuseOS */
+              if (pcHostedCity && pcHostedCity.kind === "admin") {
+                osCloseWindow(pcHostedCity.winId);
+              } else if (typeof openAdminPanel === "function") {
+                openAdminPanel();
+              }
+            } else if (cityPanel.classList.contains("open") && cityPanelKind === "admin") {
               closeCityPanel();
             } else if (typeof openAdminPanel === "function" &&
-                !pcPanel.classList.contains("open") &&
                 !tvPanel.classList.contains("open") &&
                 !lookModal.classList.contains("open")) {
               if (phoneWrap.classList.contains("open")) closePhone();
