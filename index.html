@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="game-version" content="2026.12.31.3" />
+    <meta name="game-version" content="2026.12.31.6" />
     <link rel="icon" href="data:," />
     <title>La casa di Muse</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -932,8 +932,10 @@
       .flight-banner.show { display: block; }
       .flight-bar { height: 10px; background: rgba(255,255,255,0.25); border-radius: 999px; overflow: hidden; margin-top: 7px; }
       .flight-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg,#ffd94d,#ff8a5c); }
+      .house3d.admin-on .gta-actions { bottom: calc(206px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
       @media (max-width: 640px) {
         .gta-actions { right: 8px; bottom: calc(196px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+        .house3d.admin-on .gta-actions { bottom: calc(252px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
         .gta-actions button { padding: 8px 11px; min-height: 2.8rem; }
         .talk-box { bottom: calc(150px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
       }
@@ -951,6 +953,10 @@
         white-space: nowrap; max-width: calc(100vw - 24px);
       }
       .h3d-roadbtn.show { display: block; animation: pop 0.3s ease; }
+      .h3d-jumpbtn {
+        right: auto; left: 14px; background: #d94a35;
+        bottom: calc(146px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
       .h3d-roadbtn:active { transform: scale(0.95); }
       .house3d.touch .h3d-roadbtn {
         bottom: calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
@@ -1646,9 +1652,9 @@
       .map-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
       .map-place {
         position: absolute; transform: translate(-50%,-50%); border: 2px solid #fff; border-radius: 12px;
-        background: rgba(255,253,246,0.96); color: #173f3a; padding: 4px 6px; font-weight: 900;
-        font-size: 0.68rem; line-height: 1.15; text-align: center; box-shadow: 0 7px 16px rgba(0,0,0,0.22);
-        min-height: 2.2rem; z-index: 2; max-width: 24%;
+        background: rgba(255,253,246,0.96); color: #173f3a; padding: 2px 4px; font-weight: 900;
+        font-size: 0.56rem; line-height: 1.05; text-align: center; box-shadow: 0 5px 12px rgba(0,0,0,0.22);
+        min-height: 1.75rem; z-index: 2; max-width: 19%; border-width: 1.5px; border-radius: 9px;
       }
       .map-place:active { transform: translate(-50%,-50%) scale(0.95); background: #fff3d6; }
       .map-player {
@@ -1661,6 +1667,19 @@
         font-size: 1.05rem; line-height: 1; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.45));
       }
       .map-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 10px; font-weight: 800; color: #3d6058; font-size: 0.84rem; }
+      .map-regions { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 10px; }
+      .map-regions button {
+        border: 2px solid #b9d2c2; background: rgba(255,253,246,0.95); color: #14555a;
+        border-radius: 999px; padding: 6px 9px; font-weight: 900; min-height: 2.2rem; font-size: 0.78rem;
+      }
+      .map-regions button[aria-pressed="true"] { background: #14555a; border-color: #14555a; color: #fff; }
+      .map-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      .phone-app[hidden], .city-dock button[hidden] { display: none !important; }
+      .dock-admin { background: #7a4fd0; color: #fff; }
+      .admin-sec { margin: 18px 0 8px; font-family: "Baloo 2", sans-serif; color: #0e3a40; font-size: 1.18rem; }
+      .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 9px; }
+      .admin-grid .city-btn { width: 100%; }
+      .admin-status { margin-top: 14px; }
       .settings-note { font-weight: 700; line-height: 1.55; color: #3d6058; }
       .mtransfer-box {
         background: rgba(255,255,255,0.94); border-radius: 22px; padding: 16px;
@@ -1729,6 +1748,39 @@
       .house3d { --ui: 1; }
       .house3d.device-phone { --ui: 1.12; }
       .house3d.device-pc .h3d-joy { display: none; }
+      /* dimensione pulsanti: TUTTI i pulsanti di gioco seguono --ui,
+         anche su telefono (le media query qui sopra li fissavano) */
+      .house3d .h3d-exit, .house3d .h3d-look {
+        padding: calc(10px * var(--ui, 1)) calc(15px * var(--ui, 1));
+        min-height: calc(2.8rem * var(--ui, 1));
+        font-size: calc(0.95rem * var(--ui, 1)); }
+      .house3d .gta-actions button {
+        padding: calc(9px * var(--ui, 1)) calc(13px * var(--ui, 1));
+        min-height: calc(2.9rem * var(--ui, 1));
+        font-size: calc(0.95rem * var(--ui, 1)); }
+      .house3d .city-dock button {
+        min-height: calc(3rem * var(--ui, 1));
+        padding: calc(9px * var(--ui, 1)) calc(15px * var(--ui, 1));
+        font-size: calc(0.95rem * var(--ui, 1)); }
+      .house3d .talk-row button, .house3d .h3d-invite-row button {
+        padding: calc(11px * var(--ui, 1)) calc(14px * var(--ui, 1));
+        min-height: calc(2.9rem * var(--ui, 1));
+        font-size: calc(0.98rem * var(--ui, 1)); }
+      .house3d .city-btn {
+        padding: calc(11px * var(--ui, 1)) calc(17px * var(--ui, 1));
+        min-height: calc(2.85rem * var(--ui, 1));
+        font-size: calc(1rem * var(--ui, 1)); }
+      .house3d .h3d-food button { font-size: calc(0.98rem * var(--ui, 1)); }
+      .house3d .h3d-food-row button {
+        min-height: calc(2.7rem * var(--ui, 1));
+        font-size: calc(0.92rem * var(--ui, 1)); }
+      .house3d .phone-app {
+        min-height: calc(100px * var(--ui, 1));
+        font-size: calc(1rem * var(--ui, 1)); }
+      .house3d .phone-app .app-ico { font-size: calc(2.25rem * var(--ui, 1)); }
+      .house3d .car-color {
+        width: calc(34px * var(--ui, 1)); height: calc(34px * var(--ui, 1));
+        min-height: calc(34px * var(--ui, 1)); }
       .house3d.joy-always .h3d-joy { display: block; }
       .city-pill.life { background: rgba(60,12,18,0.78); }
       .life-track { display: inline-block; width: 74px; height: 12px; border-radius: 999px;
@@ -2045,6 +2097,7 @@
       </div>
       <button type="button" class="h3d-action" id="h3dAction"></button>
       <button type="button" class="h3d-roadbtn" id="h3dRoadBtn">🛣️ Torna sulla strada</button>
+      <button type="button" class="h3d-roadbtn h3d-jumpbtn" id="h3dJumpBtn">🚀 Salta · R</button>
       <div class="h3d-topstack">
         <div class="city-objective" id="cityObjective" aria-live="polite"></div>
         <div class="h3d-guide" id="h3dGuide" aria-live="polite"></div>
@@ -2183,6 +2236,7 @@
         <button type="button" class="dock-phone" id="dockPhone">📱 Telefono</button>
         <button type="button" class="dock-bag" id="dockBag">🎒 Inventario</button>
         <button type="button" class="dock-online" id="dockOnline">🌐 Online</button>
+        <button type="button" class="dock-admin" id="dockAdmin" hidden>🛡️ Admin · /</button>
       </div>
       <div class="h3d-bubble npc-bubble" id="npcBubble" aria-live="polite"></div>
       <div class="gta-actions" aria-label="Parla, picchia, spara, riponi o butta via la pistola">
@@ -2251,6 +2305,7 @@
                   <button type="button" class="phone-app" data-phone-view="musecalls"><span class="app-ico">☎️</span>MuseCalls<small>scrivi dove sei e chiama</small></button>
                   <button type="button" class="phone-app" data-phone-view="mtransfer"><span class="app-ico">🔁</span>MTransfer<small>trasferisci salvataggi</small></button>
                   <button type="button" class="phone-app" data-phone-view="noupd"><span class="app-ico">⬆️</span>No-Upd<small>aggiorna senza ricaricare</small></button>
+                  <button type="button" class="phone-app" id="phoneAdminApp" hidden><span class="app-ico">🛡️</span>Admin<small>comandi host · tasto /</small></button>
                   <button type="button" class="phone-app" data-phone-view="settings"><span class="app-ico">⚙️</span>Impostazioni<small>salvataggio, pulsanti, ottimizzazione</small></button>
                   <button type="button" class="phone-app" id="phoneShopApp"><span class="app-ico">🛒</span>Negozio<small>cibo e upgrade</small></button>
                   <button type="button" class="phone-app" id="phoneCloseApp"><span class="app-ico">🏠</span>Torna in città<small>chiudi telefono</small></button>
@@ -2334,15 +2389,13 @@
                 <button type="button" class="phone-close" data-phone-close>✕</button>
               </div>
               <div class="phone-body">
+                <div class="map-regions" id="mapRegions" role="group" aria-label="Scegli la zona della mappa"></div>
                 <div class="map-box" id="cityMap">
-                  <svg class="map-svg" viewBox="0 0 224 170" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="224" height="170" fill="#8fce9b"/><rect x="0" y="127.16" width="224" height="18.16" fill="#f2ddae"/><rect x="0" y="145.32" width="224" height="24.22" fill="#1e8fd6"/><path d="M0 149.65 Q 28 148.26 56 149.65 T 112 149.65 T 168 149.65 T 224 149.65" fill="none" stroke="#bfeaff" stroke-width="1.1" opacity="0.75"/><path d="M0 155.7 Q 28 154.32 56 155.7 T 112 155.7 T 168 155.7 T 224 155.7" fill="none" stroke="#bfeaff" stroke-width="1.1" opacity="0.75"/><path d="M0 161.75 Q 28 160.37 56 161.75 T 112 161.75 T 168 161.75 T 224 161.75" fill="none" stroke="#bfeaff" stroke-width="1.1" opacity="0.75"/><circle cx="5" cy="79.93" r="7" fill="#b9e4c3" stroke="#ffffff" stroke-width="0.8"/><circle cx="5" cy="79.93" r="2.4" fill="#7fd4f2"/><circle cx="219" cy="79.93" r="7" fill="#b9e4c3" stroke="#ffffff" stroke-width="0.8"/><circle cx="219" cy="79.93" r="2.4" fill="#7fd4f2"/><rect x="0" y="30.88" width="224" height="7.44" fill="#46525a"/><line x1="0" y1="34.6" x2="224" y2="34.6" stroke="#fff3d6" stroke-width="0.8" stroke-dasharray="4 3"/><rect x="0" y="76.21" width="224" height="7.44" fill="#46525a"/><line x1="0" y1="79.93" x2="224" y2="79.93" stroke="#fff3d6" stroke-width="0.8" stroke-dasharray="4 3"/><rect x="0" y="117.38" width="224" height="7.44" fill="#46525a"/><line x1="0" y1="121.1" x2="224" y2="121.1" stroke="#fff3d6" stroke-width="0.8" stroke-dasharray="4 3"/><rect x="27.85" y="30.27" width="4.3" height="95.15" fill="#46525a"/><line x1="30" y1="30.27" x2="30" y2="125.42" stroke="#fff3d6" stroke-width="0.8" stroke-dasharray="4 3"/><rect x="75.85" y="30.27" width="4.3" height="95.15" fill="#46525a"/><line x1="78" y1="30.27" x2="78" y2="125.42" stroke="#fff3d6" stroke-width="0.8" stroke-dasharray="4 3"/><rect x="143.85" y="30.27" width="4.3" height="95.15" fill="#46525a"/><line x1="146" y1="30.27" x2="146" y2="125.42" stroke="#fff3d6" stroke-width="0.8" stroke-dasharray="4 3"/><rect x="191.85" y="30.27" width="4.3" height="95.15" fill="#46525a"/><line x1="194" y1="30.27" x2="194" y2="125.42" stroke="#fff3d6" stroke-width="0.8" stroke-dasharray="4 3"/><rect x="78" y="8.65" width="16" height="17.3" rx="1.2" fill="#bcd2f2" stroke="#ffffff" stroke-width="0.7"/><rect x="97" y="8.65" width="14" height="17.3" rx="1.2" fill="#f6e3c2" stroke="#ffffff" stroke-width="0.7"/><rect x="114" y="8.65" width="16" height="17.3" rx="1.2" fill="#ffffff" stroke="#ffffff" stroke-width="0.7"/><rect x="134" y="8.65" width="10" height="17.3" rx="1.2" fill="#e8dcc8" stroke="#ffffff" stroke-width="0.7"/><rect x="56" y="6.92" width="18" height="24.22" rx="1.2" fill="#cdeeda" stroke="#ffffff" stroke-width="0.7"/><rect x="150" y="6.92" width="18" height="24.22" rx="1.2" fill="#dfe9ff" stroke="#ffffff" stroke-width="0.7"/><rect x="90.5" y="53.63" width="11.0" height="17.3" rx="1.2" fill="#e3d7ff" stroke="#ffffff" stroke-width="0.7"/><rect x="105" y="53.63" width="14" height="17.3" rx="1.2" fill="#bfe8dd" stroke="#ffffff" stroke-width="0.7"/><rect x="122.5" y="53.63" width="11.0" height="17.3" rx="1.2" fill="#ffe3ae" stroke="#ffffff" stroke-width="0.7"/><rect x="56" y="50.17" width="18" height="24.22" rx="1.2" fill="#f3e9d2" stroke="#ffffff" stroke-width="0.7"/><rect x="150" y="50.17" width="18" height="24.22" rx="1.2" fill="#d9f4e6" stroke="#ffffff" stroke-width="0.7"/><rect x="85.25" y="87.36" width="6.5" height="15.57" rx="1.2" fill="#cdeeda" stroke="#ffffff" stroke-width="0.7"/><rect x="93" y="87.36" width="12" height="15.57" rx="1.2" fill="#bfe3ff" stroke="#ffffff" stroke-width="0.7"/><rect x="114" y="87.36" width="12" height="15.57" rx="1.2" fill="#d9f4e6" stroke="#ffffff" stroke-width="0.7"/><rect x="128.25" y="87.36" width="8.5" height="15.57" rx="1.2" fill="#ffd9e2" stroke="#ffffff" stroke-width="0.7"/><rect x="56" y="84.77" width="18" height="24.22" rx="1.2" fill="#ffd9d2" stroke="#ffffff" stroke-width="0.7"/><rect x="150" y="84.77" width="18" height="24.22" rx="1.2" fill="#ffe3ae" stroke="#ffffff" stroke-width="0.7"/><rect x="83" y="104.66" width="10" height="13.84" rx="1.2" fill="#ffd9e2" stroke="#ffffff" stroke-width="0.7"/><rect x="107" y="104.66" width="10" height="13.84" rx="1.2" fill="#cdeeda" stroke="#ffffff" stroke-width="0.7"/><rect x="131" y="104.66" width="10" height="13.84" rx="1.2" fill="#ffe3ae" stroke="#ffffff" stroke-width="0.7"/><rect x="57" y="122.83" width="16" height="17.3" rx="1.2" fill="#cdeeda" stroke="#ffffff" stroke-width="0.7"/><rect x="151" y="122.83" width="16" height="17.3" rx="1.2" fill="#ffe3ae" stroke="#ffffff" stroke-width="0.7"/><rect x="173" y="126.29" width="18" height="15.57" rx="1.2" fill="#f7ead2" stroke="#ffffff" stroke-width="0.7"/><rect x="34" y="126.29" width="16" height="15.57" rx="1.2" fill="#ffd9d2" stroke="#ffffff" stroke-width="0.7"/><rect x="197" y="132.34" width="18" height="12.11" rx="1.2" fill="#dff3f7" stroke="#ffffff" stroke-width="0.7"/><rect x="10" y="8.65" width="16" height="19.03" rx="1.2" fill="#c9d8e8" stroke="#ffffff" stroke-width="0.7"/><rect x="10" y="48.44" width="16" height="19.03" rx="1.2" fill="#c9d8e8" stroke="#ffffff" stroke-width="0.7"/><rect x="10" y="86.5" width="16" height="20.76" rx="1.2" fill="#c9d8e8" stroke="#ffffff" stroke-width="0.7"/><rect x="34" y="8.65" width="16" height="19.03" rx="1.2" fill="#c9d8e8" stroke="#ffffff" stroke-width="0.7"/><rect x="34" y="48.44" width="16" height="19.03" rx="1.2" fill="#c9d8e8" stroke="#ffffff" stroke-width="0.7"/><rect x="34" y="86.5" width="16" height="20.76" rx="1.2" fill="#c9d8e8" stroke="#ffffff" stroke-width="0.7"/><rect x="174" y="8.65" width="16" height="19.03" rx="1.2" fill="#c9d8e8" stroke="#ffffff" stroke-width="0.7"/><rect x="174" y="48.44" width="16" height="19.03" rx="1.2" fill="#c9d8e8" stroke="#ffffff" stroke-width="0.7"/><rect x="174" y="86.5" width="16" height="20.76" rx="1.2" fill="#c9d8e8" stroke="#ffffff" stroke-width="0.7"/><rect x="198" y="8.65" width="16" height="19.03" rx="1.2" fill="#c9d8e8" stroke="#ffffff" stroke-width="0.7"/><rect x="198" y="48.44" width="16" height="19.03" rx="1.2" fill="#c9d8e8" stroke="#ffffff" stroke-width="0.7"/><rect x="198" y="86.5" width="16" height="20.76" rx="1.2" fill="#c9d8e8" stroke="#ffffff" stroke-width="0.7"/><rect x="12.4" y="12.11" width="2.2" height="12.11" fill="#7fa8c9" opacity="0.55"/><rect x="16.9" y="12.11" width="2.2" height="12.11" fill="#7fa8c9" opacity="0.55"/><rect x="21.4" y="12.11" width="2.2" height="12.11" fill="#7fa8c9" opacity="0.55"/><rect x="12.4" y="51.9" width="2.2" height="12.11" fill="#7fa8c9" opacity="0.55"/><rect x="16.9" y="51.9" width="2.2" height="12.11" fill="#7fa8c9" opacity="0.55"/><rect x="21.4" y="51.9" width="2.2" height="12.11" fill="#7fa8c9" opacity="0.55"/><rect x="12.4" y="89.96" width="2.2" height="13.84" fill="#7fa8c9" opacity="0.55"/><rect x="16.9" y="89.96" width="2.2" height="13.84" fill="#7fa8c9" opacity="0.55"/><rect x="21.4" y="89.96" width="2.2" height="13.84" fill="#7fa8c9" opacity="0.55"/><rect x="36.4" y="12.11" width="2.2" height="12.11" fill="#7fa8c9" opacity="0.55"/><rect x="40.9" y="12.11" width="2.2" height="12.11" fill="#7fa8c9" opacity="0.55"/><rect x="45.4" y="12.11" width="2.2" height="12.11" fill="#7fa8c9" opacity="0.55"/><rect x="36.4" y="51.9" width="2.2" height="12.11" fill="#7fa8c9" opacity="0.55"/><rect x="40.9" y="51.9" width="2.2" height="12.11" fill="#7fa8c9" opacity="0.55"/><rect x="45.4" y="51.9" width="2.2" height="12.11" fill="#7fa8c9" opacity="0.55"/><rect x="36.4" y="89.96" width="2.2" height="13.84" fill="#7fa8c9" opacity="0.55"/><rect x="40.9" y="89.96" width="2.2" height="13.84" fill="#7fa8c9" opacity="0.55"/><rect x="45.4" y="89.96" width="2.2" height="13.84" fill="#7fa8c9" opacity="0.55"/><rect x="176.4" y="12.11" width="2.2" height="12.11" fill="#7fa8c9" opacity="0.55"/><rect x="180.9" y="12.11" width="2.2" height="12.11" fill="#7fa8c9" opacity="0.55"/><rect x="185.4" y="12.11" width="2.2" height="12.11" fill="#7fa8c9" opacity="0.55"/><rect x="176.4" y="51.9" width="2.2" height="12.11" fill="#7fa8c9" opacity="0.55"/><rect x="180.9" y="51.9" width="2.2" height="12.11" fill="#7fa8c9" opacity="0.55"/><rect x="185.4" y="51.9" width="2.2" height="12.11" fill="#7fa8c9" opacity="0.55"/><rect x="176.4" y="89.96" width="2.2" height="13.84" fill="#7fa8c9" opacity="0.55"/><rect x="180.9" y="89.96" width="2.2" height="13.84" fill="#7fa8c9" opacity="0.55"/><rect x="185.4" y="89.96" width="2.2" height="13.84" fill="#7fa8c9" opacity="0.55"/><rect x="200.4" y="12.11" width="2.2" height="12.11" fill="#7fa8c9" opacity="0.55"/><rect x="204.9" y="12.11" width="2.2" height="12.11" fill="#7fa8c9" opacity="0.55"/><rect x="209.4" y="12.11" width="2.2" height="12.11" fill="#7fa8c9" opacity="0.55"/><rect x="200.4" y="51.9" width="2.2" height="12.11" fill="#7fa8c9" opacity="0.55"/><rect x="204.9" y="51.9" width="2.2" height="12.11" fill="#7fa8c9" opacity="0.55"/><rect x="209.4" y="51.9" width="2.2" height="12.11" fill="#7fa8c9" opacity="0.55"/><rect x="200.4" y="89.96" width="2.2" height="13.84" fill="#7fa8c9" opacity="0.55"/><rect x="204.9" y="89.96" width="2.2" height="13.84" fill="#7fa8c9" opacity="0.55"/><rect x="209.4" y="89.96" width="2.2" height="13.84" fill="#7fa8c9" opacity="0.55"/><rect x="197" y="124.91" width="18" height="7.44" fill="#5a666e"/><rect x="204.6" y="125.42" width="2.8" height="6.57" fill="none" stroke="#ffd94d" stroke-width="0.8"/><polyline id="mapRoute" points="" fill="none" stroke="#ffcf3f" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 3" opacity="0.95"/><text x="30" y="43.25" text-anchor="middle" font-size="4.6" font-weight="800" fill="#14555a" stroke="#ffffff" stroke-width="0.55" paint-order="stroke">TORRI OVEST</text><text x="194" y="43.25" text-anchor="middle" font-size="4.6" font-weight="800" fill="#14555a" stroke="#ffffff" stroke-width="0.55" paint-order="stroke">TORRI EST</text><text x="65" y="39.44" text-anchor="middle" font-size="4.6" font-weight="800" fill="#14555a" stroke="#ffffff" stroke-width="0.55" paint-order="stroke">Via Nord</text><text x="159" y="39.44" text-anchor="middle" font-size="4.6" font-weight="800" fill="#14555a" stroke="#ffffff" stroke-width="0.55" paint-order="stroke">Via Nord</text><text x="65" y="74.74" text-anchor="middle" font-size="4.6" font-weight="800" fill="#14555a" stroke="#ffffff" stroke-width="0.55" paint-order="stroke">Via Centrale</text><text x="159" y="74.74" text-anchor="middle" font-size="4.6" font-weight="800" fill="#14555a" stroke="#ffffff" stroke-width="0.55" paint-order="stroke">Via Centrale</text><text x="65" y="115.91" text-anchor="middle" font-size="4.6" font-weight="800" fill="#14555a" stroke="#ffffff" stroke-width="0.55" paint-order="stroke">Lungomare</text><text x="159" y="115.91" text-anchor="middle" font-size="4.6" font-weight="800" fill="#14555a" stroke="#ffffff" stroke-width="0.55" paint-order="stroke">Lungomare</text><text x="112" y="141.0" text-anchor="middle" font-size="4.6" font-weight="800" fill="#14555a" stroke="#ffffff" stroke-width="0.55" paint-order="stroke">🏖️ SPIAGGIA</text><text x="112" y="157.43" text-anchor="middle" font-size="4.6" font-weight="800" fill="#14555a" stroke="#ffffff" stroke-width="0.55" paint-order="stroke">🌊 MARE 🌊</text><text x="5" y="65.74" text-anchor="middle" font-size="4.6" font-weight="800" fill="#14555a" stroke="#ffffff" stroke-width="0.55" paint-order="stroke">Parco</text><text x="219" y="65.74" text-anchor="middle" font-size="4.6" font-weight="800" fill="#14555a" stroke="#ffffff" stroke-width="0.55" paint-order="stroke">Parco</text></svg>
-                  <button type="button" class="map-place" data-map-place="torri" style="left:13.4%;top:47.1%" aria-label="Guidami: Quartiere delle Torri ovest">🏙️<br>Torri Ovest</button><button type="button" class="map-place" data-map-place="farmacia" style="left:29.0%;top:11.2%" aria-label="Guidami: Farmacia">💊<br>Farmacia</button><button type="button" class="map-place" data-map-place="banca" style="left:29.0%;top:36.7%" aria-label="Guidami: Banca">🏦<br>Banca</button><button type="button" class="map-place" data-map-place="palestra" style="left:29.0%;top:57.1%" aria-label="Guidami: Palestra">🏋️<br>Palestra</button><button type="button" class="map-place" data-map-place="vivaio" style="left:29.0%;top:77.6%" aria-label="Guidami: Vivaio">🌿<br>Vivaio</button><button type="button" class="map-place" data-map-place="polizia" style="left:38.4%;top:10.2%" aria-label="Guidami: Stazione di polizia">🚓<br>Polizia</button><button type="button" class="map-place" data-map-place="biblioteca" style="left:46.4%;top:10.2%" aria-label="Guidami: Biblioteca">📚<br>Biblioteca</button><button type="button" class="map-place" data-map-place="ospedale" style="left:54.5%;top:10.2%" aria-label="Guidami: Ospedale">🏥<br>Ospedale</button><button type="button" class="map-place" data-map-place="detective" style="left:62.1%;top:10.2%" aria-label="Guidami: Agenzia investigativa">🕵️<br>Detective</button><button type="button" class="map-place" data-map-place="muse" style="left:50.0%;top:36.7%" aria-label="Guidami: Casa di Muse">🏠<br>Casa di Muse</button><button type="button" class="map-place" data-map-place="work" style="left:57.1%;top:36.7%" aria-label="Guidami: Lavoro">💼<br>Lavoro</button><button type="button" class="map-place" data-map-place="home" style="left:44.2%;top:56.1%" aria-label="Guidami: Casa tua">🏡<br>Casa tua</button><button type="button" class="map-place" data-map-place="shop" style="left:53.6%;top:56.1%" aria-label="Guidami: Negozio">🛒<br>Negozio</button><button type="button" class="map-place" data-map-place="caffe" style="left:59.2%;top:56.1%" aria-label="Guidami: Caffè di Nina">☕<br>Caffè</button><button type="button" class="map-place" data-map-place="lotti" style="left:50.0%;top:65.8%" aria-label="Guidami: Terreni in vendita">🏗️<br>Terreni</button><button type="button" class="map-place" data-map-place="tech" style="left:71.0%;top:11.2%" aria-label="Guidami: Tech e Giochi">🎮<br>Tech</button><button type="button" class="map-place" data-map-place="alimentari" style="left:71.0%;top:36.7%" aria-label="Guidami: Alimentari Gigante">🥦<br>Alimentari</button><button type="button" class="map-place" data-map-place="mobili" style="left:71.0%;top:57.1%" aria-label="Guidami: Mobili e Casa">🛋️<br>Mobili</button><button type="button" class="map-place" data-map-place="musonia" style="left:71.0%;top:77.6%" aria-label="Guidami: Magazzino Musonia">📦<br>Musonia</button><button type="button" class="map-place" data-map-place="hotel" style="left:81.2%;top:79.1%" aria-label="Guidami: Hotel Muse">🏨<br>Hotel Muse</button><button type="button" class="map-place" data-map-place="concessionaria" style="left:92.0%;top:79.6%" aria-label="Guidami: Concessionaria Muse Motors: prima utilitaria gratis">🚗<br>Auto</button><button type="button" class="map-place" data-map-place="torriEst" style="left:86.6%;top:47.1%" aria-label="Guidami: Quartiere delle Torri est">🏙️<br>Torri Est</button><button type="button" class="map-place" data-map-place="mare" style="left:50.0%;top:89.8%" aria-label="Guidami: Spiaggia e mare">🌊<br>Mare</button>
-                  <div class="map-marker" id="mapDest" hidden aria-hidden="true">📍</div>
-                  <div class="map-marker" id="mapCar" hidden aria-hidden="true">🚗</div>
-                  <div class="map-player" id="mapPlayer" aria-hidden="true"></div>
+                  <canvas class="map-canvas" id="phoneMapCanvas" width="720" height="560" aria-label="Mappa aggiornata: città, aeroporto, MuseIsland, NewMuse City, tunnel e caveau"></canvas>
+                  <div id="mapPlaces"></div>
                 </div>
-                <div class="map-legend"><span>🔴 Sei tu</span><span>🚗 La tua auto</span><span>📍 Destinazione</span><span>🟡 Percorso</span></div>
-                <p class="settings-note">Tocca un posto: chiudo il telefono e in città compaiono <strong>frecce gialle sulla strada</strong> che ti portano lì, a piedi o guidando. La linea gialla qui sopra è lo stesso percorso.<br>🏙️ I palazzi alti si possono visitare: entra in lobby e prendi l’ascensore!</p>
+                <div class="map-legend"><span>🔴 Sei tu</span><span>🟣 Giocatori online</span><span>❤️ Muse</span><span>🥷 Ladro</span><span>🔵 Polizia</span><span>🚗 La tua auto</span><span>📍 Destinazione</span><span>🟡 Percorso</span></div>
+                <p class="settings-note" id="mapNote">Mappa aggiornata con tutta la città: aeroporto, MuseIsland, NewMuse City, concessionaria, hotel, palazzi, covo, tunnel e caveau. Tocca un posto per farti guidare con le <strong>frecce gialle</strong>.</p>
               </div>
             </section>
 
@@ -2528,7 +2581,7 @@
         </div></div>
       </div>
       <div class="h3d-joy" id="h3dJoy" aria-hidden="true"><div class="h3d-joy-knob" id="h3dJoyKnob">🚶</div></div>
-      <div class="h3d-hint">🚶 W A S D / frecce per camminare · Shift per correre (stamina blu) · E per toccare<br />📱 T telefono · 🎒 I inventario · 🌐 O online · 🗺️ M mappa</div>
+      <div class="h3d-hint">🚶 W A S D / frecce per camminare · Shift per correre (stamina blu) · E per toccare<br />📱 T telefono · 🎒 I inventario · 🌐 O online · 🗺️ M mappa · 🛡️ / comandi admin (solo host)</div>
     </div>
 
     <div class="look-modal" id="lookModal" role="dialog" aria-modal="true" aria-labelledby="lookTitle">
@@ -3907,6 +3960,7 @@
       var exitBtn = document.getElementById("exit3dBtn");
       var actionBtn = document.getElementById("h3dAction");
       var roadBtn = document.getElementById("h3dRoadBtn");
+      var jumpBtn = document.getElementById("h3dJumpBtn");
       var bubble = document.getElementById("h3dBubble");
       var foodMenu = document.getElementById("h3dFood");
       var foodTitle = document.getElementById("h3dFoodTitle");
@@ -5616,7 +5670,9 @@
           ball(pivot0, 0.06, 1.02, 1.05, -0.11, mat(0xf0ad3c, 0.35, 0.7));
           ball(pivot0, 0.06, 1.02, 1.05, 0.11, mat(0xf0ad3c, 0.35, 0.7));
           markInteract(g, "doorMuse");
-          var col0 = collide(x - 0.62, x + 0.62, z - 0.2, z + 0.2, 2, 0.03);
+          var col0 = Math.abs(Math.sin(ry || 0)) > 0.5
+            ? collide(x - 0.2, x + 0.2, z - 0.62, z + 0.62, 2, 0.03)
+            : collide(x - 0.62, x + 0.62, z - 0.2, z + 0.2, 2, 0.03);
           cityDoors[id] = {
             id: id, x: x, z: z, label: label, pivot: pivot0, panel: panel0,
             open: false, angle: 0, collider: col0, openAngle: 1.82
@@ -5661,7 +5717,9 @@
         });
         var actionId = "door" + id.charAt(0).toUpperCase() + id.slice(1);
         markInteract(g, actionId);
-        var col = collide(x - 0.62, x + 0.62, z - 0.2, z + 0.2, 2, 0.03);
+        var col = Math.abs(Math.sin(ry || 0)) > 0.5
+          ? collide(x - 0.2, x + 0.2, z - 0.62, z + 0.62, 2, 0.03)
+          : collide(x - 0.62, x + 0.62, z - 0.2, z + 0.2, 2, 0.03);
         cityDoors[id] = {
           id: id, x: x, z: z, label: label, pivot: pivot, panel: panel,
           open: false, angle: 0, collider: col,
@@ -5967,7 +6025,11 @@
           box(g, 0.08, 0.2, 0.07, lx, 0.57, -0.2, iron);
           ball(g, 0.035, lx, 0.5, -0.22, mat(0xb9c2c7, 0.35, 0.85));
         });
-        collide(x - 0.98, x + 0.98, z - 0.38, z + 0.38, 2, 0.04);
+        if (Math.abs(Math.sin(ry || 0)) > 0.5) {
+          collide(x - 0.38, x + 0.38, z - 0.98, z + 0.98, 2, 0.04);
+        } else {
+          collide(x - 0.98, x + 0.98, z - 0.38, z + 0.38, 2, 0.04);
+        }
       }
       function plantPot(parent, x, y, z, s) {
         var g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(s || 1); parent.add(g);
@@ -6490,8 +6552,11 @@
            e la nascondeva. */
         var hillMats = [texMat("grass", 0x8fc7a8, 1, 16, 6), texMat("grass", 0x76b394, 1, 16, 6),
           texMat("grass", 0xa8d4b8, 1, 16, 6)];
-        [[-128, -62, 40, 15], [-60, -78, 48, 18], [10, -82, 52, 19], [80, -76, 46, 17],
-         [140, -40, 40, 15], [148, 26, 44, 16], [-148, 30, 46, 16], [-142, -18, 42, 15]
+        /* colline lontane da OGNI zona giocabile: prima due colline
+           verdi coprivano l'aeroporto (il "cespuglio" enorme) e altre
+           sfioravano le torri ovest */
+        [[-140, -70, 38, 14], [-60, -82, 48, 18], [10, -86, 52, 19], [80, -80, 46, 17],
+         [150, -80, 36, 14], [208, 2, 26, 11], [-168, 24, 40, 15], [-162, -28, 38, 14]
         ].forEach(function (p, i) {
           var hill = ball(scene, 1, p[0], -p[3] * 0.32, p[1], hillMats[i % 3], p[2], p[3], p[2] * 0.72);
           hill.castShadow = false; hill.receiveShadow = false;
@@ -6519,7 +6584,9 @@
         }
         for (var fz = -18; fz <= 34; fz += 12) {
           farHouse(-124 - farRnd() * 7, fz, Math.PI / 2);
-          farHouse(124 + farRnd() * 7, fz + 4, -Math.PI / 2);
+          /* a est le case lontane stanno OLTRE l'aeroporto (x 104-180):
+             prima nascevano dentro il piazzale e coprivano il terminal */
+          farHouse(192 + farRnd() * 7, fz + 4, -Math.PI / 2);
         }
         /* alberi di sfondo: anello largo intorno alla città, con
            scarto di chi cadrebbe dentro la zona giocabile */
@@ -6527,7 +6594,12 @@
           var ta = farRnd() * Math.PI * 2, tr = 62 + farRnd() * 42;
           var tx = Math.cos(ta) * tr * 1.3, tz = 6 + Math.sin(ta) * tr;
           if (tx > -120 && tx < 120 && tz > -42 && tz < 56) continue;
-          if (Math.abs(tx) > 150 || tz < -64 || tz > 84) continue;
+          /* mai alberi di sfondo dentro aeroporto, isola, NewMuse o caveau */
+          if (tx > 100 && tx < 188 && tz > -44 && tz < 36) continue;
+          if (tx > 198 && tz > 48) continue;
+          if (tx < -118 && tz < -42) continue;
+          if (tx > -204 && tx < -148 && tz > 74 && tz < 104) continue;
+          if (Math.abs(tx) > 215 || tz < -70 || tz > 88) continue;
           ti++;
           var tg = new THREE.Group(); tg.position.set(tx, 0, tz);
           tg.scale.setScalar(1.4 + farRnd() * 1.4); scene.add(tg);
@@ -7462,7 +7534,8 @@
         umbrella.position.set(3.55, 2.42, -0.9); umbrella.castShadow = true; pool.add(umbrella);
         ball(pool, 0.07, 3.55, 2.72, -0.9, woodMat(0x8a5a33, 0.4, 0.4));
         upgradeGroups.pool = pool;
-        collide(-16.1, -9.9, 24.95, 27.35, 2, 0.05);
+        life.poolCollider = collide(-16.1, -9.9, 24.95, 27.35, 2, 0.05);
+        life.poolCollider.disabled = true;
         tree(-20.2, 15.2, 1.0); tree(-5.8, 15.0, 0.9);
 
         yield;
@@ -7651,6 +7724,7 @@
         yield* buildExpansionGen();
         Object.keys(upgradeGroups).forEach(function (id) { upgradeGroups[id].visible = !!game.upgrades[id]; });
         Object.keys(baseHomeGroups).forEach(function (id) { baseHomeGroups[id].visible = !game.upgrades[id]; });
+        if (life.poolCollider) life.poolCollider.disabled = !game.upgrades.pool;
       }
 
       function buildMuse() {
@@ -9271,7 +9345,9 @@
           ? { id: "aeroporto", name: "Aeroporto Muse · terminal", emoji: "✈️" }
           : { id: "aeroporto", name: "Aeroporto Muse", emoji: "✈️" };
         if (x > 205 && x < 286 && z > 55 && z < 136) return { id: "museIsland", name: "MuseIsland", emoji: "🏝️" };
-        if (x > -289 && x < -201 && z > -139 && z < -51) return { id: "newMuseCity", name: "NewMuse City", emoji: "🗽" };
+        if (x > -365 && x < -125 && z > -145 && z < -48) return (z > -102.5 && z < -93.5)
+          ? { id: "newMuseCity", name: "NewMuse City · Muse Avenue", emoji: "🗽" }
+          : { id: "newMuseCity", name: "NewMuse City", emoji: "🗽" };
         if (groundY > 1.1 && x > -7 && x < 7 && z > -5 && z < 5) return { id: "museUp", name: "Casa di Muse · primo piano", emoji: "🏠" };
         if (typeof life !== "undefined" && life.towers) {
           for (var ti = 0; ti < life.towers.length; ti++) {
@@ -9536,8 +9612,12 @@
         [127, -24, 24, 16, "#dff3f7"], [116, -33, 60, 7, "#46525a"],
         [205, 55, 82, 82, "#1e8fd6"], [219, 69, 52, 52, "#f2ddae"],
         [226, 76, 38, 38, "#8fce9b"], [227, 71, 36, 7, "#46525a"],
-        [-289, -139, 88, 88, "#8fa3ad"], [-276, -128, 62, 48, "#c9d4dc"],
-        [-264, -68, 38, 7, "#46525a"], [-198, 80, 44, 18, "#2b2f36"]
+        [-365, -145, 240, 97, "#8fa3ad"], [-358, -101.5, 226, 7, "#46525a"],
+        [-356, -93, 76, 10, "#c9d4dc"], [-212, -93, 76, 10, "#c9d4dc"],
+        [-356, -113, 76, 10, "#b9c9d8"], [-212, -113, 76, 10, "#b9c9d8"],
+        [-356, -133, 216, 10, "#dfe9ff"], [-356, -76, 70, 9, "#f6e3c2"],
+        [-204, -76, 68, 9, "#f6e3c2"], [-264, -68, 38, 7, "#46525a"],
+        [-198, 80, 44, 18, "#2b2f36"]
       ];
       function updateMinimap(dt, t) {
         var health = Math.max(0, Math.min(100, game.health == null ? 100 : game.health));
@@ -9600,10 +9680,20 @@
           g.textAlign = "center"; g.textBaseline = "middle";
           g.fillText(emoji, p[0], p[1] + 1);
         }
-        /* terreno, spiaggia e mare */
-        g.fillStyle = "#79a96b"; g.fillRect(0, 0, W, H);
-        worldRect(-122, 37.5, 244, 10, "#f2ddae");
-        worldRect(-122, 47.5, 244, 28, "#1e8fd6");
+        /* terreno per regione: città, aeroporto, isola, NewMuse, caveau */
+        var mmRegion = (typeof regionAt === "function") ? regionAt(px, pz) : "citta";
+        g.fillStyle = mmRegion === "museIsland" ? "#1e8fd6"
+          : mmRegion === "newMuseCity" ? "#8fa3ad"
+          : mmRegion === "caveau" ? "#22262c" : "#79a96b";
+        g.fillRect(0, 0, W, H);
+        if (mmRegion === "citta" || mmRegion === "aeroporto") {
+          worldRect(-122, 37.5, 302, 10, "#f2ddae");
+          worldRect(-122, 47.5, 302, 28, "#1e8fd6");
+        }
+        if (mmRegion === "caveau") {
+          worldRect(-198, 86, 44, 6, "#4a4238");
+          worldRect(-172, 82, 18, 14, "#5a4a2a", "rgba(255,217,77,0.8)");
+        }
         [-107, 107].forEach(function (parkX) {
           var p = pt(parkX, 0);
           g.beginPath(); g.arc(p[0], p[1], 7 * scale, 0, Math.PI * 2);
@@ -9612,18 +9702,18 @@
         });
         /* strade vere della città */
         [-16, 10.2, 34].forEach(function (rz) {
-          worldRect(-112, rz - 2.6, 224, 5.2, "#46525a");
+          worldRect(-112, rz - 2.6, rz === 10.2 ? 254 : 224, 5.2, "#46525a");
         });
-        [-82, -34, 34, 82].forEach(function (rx) {
+        [-82, -34, 34, 82, 139].forEach(function (rx) {
           worldRect(rx - 2.6, -16, 5.2, 50, "#46525a");
         });
         g.strokeStyle = "rgba(255,243,214,0.85)"; g.lineWidth = 2;
         g.setLineDash([9, 8]);
         [-16, 10.2, 34].forEach(function (rz) {
-          var a = pt(-112, rz), b = pt(112, rz);
+          var a = pt(-112, rz), b = pt(rz === 10.2 ? 142 : 112, rz);
           g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
         });
-        [-82, -34, 34, 82].forEach(function (rx) {
+        [-82, -34, 34, 82, 139].forEach(function (rx) {
           var a = pt(rx, -16), b = pt(rx, 34);
           g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
         });
@@ -9706,8 +9796,71 @@
           dot(tx, tz, 12, "#22262c", "#ff3b30");
           emojiAt(tx, tz, "🥷", 16);
         }
+        /* covo, tunnel, caveau, aeroporti e basi dei servizi */
+        [[-58.5, -2.4, "🥷"], [-61.2, -4, "🕳️"], [-172, 89, "🚪"],
+         [-158.5, 85.6, "🔫"], [-158.5, 92.4, "💰"],
+         [139, -18.5, "🎫"], [139, -24, "🚪"], [162, -29, "✈️"],
+         [235, 84, "🎫"], [254, 74.5, "✈️"],
+         [-235, -74, "🎫"], [-254, -64.5, "✈️"]].forEach(function (poi) {
+          if (Math.hypot(poi[0] - px, poi[1] - pz) > 52) return;
+          dot(poi[0], poi[1], 12, "rgba(8,24,30,0.72)", "rgba(255,255,255,0.9)");
+          emojiAt(poi[0], poi[1], poi[2], 15);
+        });
+        if (typeof MUSECALL_SERVICES !== "undefined" && MUSECALL_SERVICES) {
+          MUSECALL_SERVICES.forEach(function (svc) {
+            if (!svc.base || Math.hypot(svc.base[0] - px, svc.base[1] - pz) > 52) return;
+            dot(svc.base[0], svc.base[1], 12, "rgba(8,24,30,0.72)", "#64c7ff");
+            emojiAt(svc.base[0], svc.base[1], svc.emoji, 15);
+          });
+        }
+        /* traffico e taxi */
+        (life.traffic || []).forEach(function (c) {
+          if (c.g && c.g.visible && Math.hypot(c.g.position.x - px, c.g.position.z - pz) < 46) {
+            dot(c.g.position.x, c.g.position.z, 4, "rgba(70,82,90,0.95)", "#fff");
+          }
+        });
+        (life.ambientTaxis || []).forEach(function (c) {
+          if (c.g && c.g.visible && Math.hypot(c.g.position.x - px, c.g.position.z - pz) < 46) {
+            dot(c.g.position.x, c.g.position.z, 5, "#ffd94d", "#fff");
+          }
+        });
+        /* SWAT: furgone e agenti */
+        if (life.swat && life.swat.active) {
+          if (life.swat.van && life.swat.van.visible) {
+            dot(life.swat.van.position.x, life.swat.van.position.z, 13, "#22262c", "#ff3b30");
+            emojiAt(life.swat.van.position.x, life.swat.van.position.z, "🚨", 16);
+          }
+          (life.swat.agents || []).forEach(function (a) {
+            if (!a.hidden && a.group.visible) {
+              dot(a.group.position.x, a.group.position.z, 6, "#22262c", "#ff3b30");
+            }
+          });
+        }
+        /* indicatori al bordo per obiettivi lontani (stile GTA) */
+        function edgeMark(x, z, emoji, ring) {
+          var p = pt(x, z);
+          if (p[0] >= 18 && p[0] <= W - 18 && p[1] >= 18 && p[1] <= H - 18) return;
+          var ex = Math.max(20, Math.min(W - 20, p[0]));
+          var ey = Math.max(20, Math.min(H - 20, p[1]));
+          g.beginPath(); g.arc(ex, ey, 15, 0, Math.PI * 2);
+          g.fillStyle = "rgba(8,24,30,0.82)"; g.fill();
+          g.strokeStyle = ring; g.lineWidth = 3; g.stroke();
+          g.font = "16px serif"; g.textAlign = "center"; g.textBaseline = "middle";
+          g.fillText(emoji, ex, ey + 1);
+        }
+        if (life.thiefNpcEvent && life.thiefNpc && !life.thiefNpc.hidden) {
+          edgeMark(life.thiefNpc.group.position.x, life.thiefNpc.group.position.z, "🥷", "#ff3b30");
+        }
+        if (typeof muse !== "undefined" && muse && muse.visible &&
+            life.thiefNpcEvent && life.thiefNpcEvent.spot &&
+            life.thiefNpcEvent.spot.kind === "muse") {
+          edgeMark(muse.position.x, muse.position.z, "🆘", "#ff3b30");
+        }
         /* destinazione */
         var dest = game.delivery || cityGuideTarget;
+        if (dest && typeof dest.x === "number") {
+          edgeMark(dest.x, dest.z, dest.emoji || "📍", "#ffcf3f");
+        }
         if (dest && typeof dest.x === "number") {
           dot(dest.x, dest.z, 13, "#7a4fd0", "#fff");
           emojiAt(dest.x, dest.z, dest.emoji || "📍", 16);
@@ -9741,6 +9894,396 @@
           if (label) label.textContent = hereText;
         }
       }
+
+      /* ---------- mappa telefono aggiornata, a regioni ----------
+         Città intera (torri, hotel, concessionaria, covo, servizi),
+         aeroporto, MuseIsland, NewMuse City, tunnel e caveau.
+         Si ridisegna ~5 volte al secondo solo quando è aperta:
+         tu, giocatori online, Muse, ladro, polizia, SWAT, mezzi
+         di servizio, traffico, destinazione e percorso giallo. */
+      var MAP_REGIONS = {
+        citta: { name: "🏙️ Città", x1: -112, x2: 112, z1: -36, z2: 62, bg: "#8fce9b",
+          note: "🏙️ Città di Muse intera: torri visitabili con ascensore, Hotel Muse e Concessionaria sul lungomare est, covo e botola del tunnel dietro la banca, basi di polizia, ambulanza, pompieri e meccanico. A est, oltre il parco, c'è l'aeroporto ✈️" },
+        aeroporto: { name: "✈️ Aeroporto", x1: 104, x2: 180, z1: -38, z2: 30, bg: "#a8c69a",
+          note: "✈️ Aeroporto Muse: check-in automatico o da un giocatore online, porta col codice giusto del biglietto e volo di 1 minuto per MuseIsland 🏝️ o NewMuse City 🗽" },
+        museIsland: { name: "🏝️ MuseIsland", x1: 205, x2: 286, z1: 55, z2: 136, bg: "#1e8fd6",
+          note: "🏝️ MuseIsland: palme, spiaggia, capanne e mare turchese. Per ripartire fai il check-in nel suo aeroporto." },
+        newMuseCity: { name: "🗽 NewMuse City", x1: -365, x2: -125, z1: -145, z2: -48, bg: "#8fa3ad",
+          note: "🗽 NewMuse City, la New York dei Muse: lunghissima! Muse Avenue piena di Muse, negozi, teatri e grattacieli da un capo all'altro, taxi gialli, statua Muse e Muse Park. Per ripartire fai il check-in nel suo aeroporto." },
+        caveau: { name: "🕳️ Tunnel/Caveau", x1: -198, x2: -154, z1: 80, z2: 98, bg: "#2b2f36",
+          note: "🕳️ Tunnel segreto dei ladri: si entra dalla botola dietro il covo (dietro la banca, in città), in fondo c'è la porta segreta e il caveau con armi e deposito di soldi 💰 Shhh!" }
+      };
+      var phoneMapRegion = "citta", phoneMapLastDraw = 0;
+      function mapRegionOf(x, z) {
+        if (typeof regionAt === "function") return regionAt(x, z);
+        return "citta";
+      }
+      function phoneMapPlaces(region) {
+        if (region === "citta") {
+          var list = ["torri", "farmacia", "banca", "palestra", "vivaio", "polizia",
+            "biblioteca", "ospedale", "detective", "muse", "work", "home", "shop",
+            "caffe", "lotti", "tech", "alimentari", "mobili", "musonia", "hotel",
+            "concessionaria", "torriEst", "mare"].map(function (id) {
+            var pl = PLACES[id];
+            return { emoji: pl.emoji, label: pl.name.replace("Quartiere delle Torri · est", "Torri Est")
+              .replace("Quartiere delle Torri", "Torri Ovest")
+              .replace("Concessionaria Muse Motors", "Auto")
+              .replace("Magazzino Musonia", "Musonia")
+              .replace("Stazione di polizia", "Polizia")
+              .replace("Agenzia investigativa", "Detective")
+              .replace("Alimentari Gigante", "Alimentari")
+              .replace("Terreni in vendita", "Terreni")
+              .replace("Spiaggia e mare", "Mare")
+              .replace("Casa di Muse", "Casa Muse")
+              .replace("Tech & Giochi", "Tech")
+              .replace("Mobili & Casa", "Mobili")
+              .replace("Hotel Muse", "Hotel")
+              .replace("Torri Est", "Torri E")
+              .replace("Torri Ovest", "Torri O"),
+              x: pl.x, z: pl.z, place: id };
+          });
+          list.push({ emoji: "🥷", label: "Covo", x: -58.5, z: -2.4,
+            guide: [-58.5, -2.4, "Covo del ladro", "🥷"] });
+          list.push({ emoji: "🕳️", label: "Tunnel", x: -61.2, z: -6.5,
+            guide: [-61.2, -4, "Botola del tunnel segreto", "🕳️"] });
+          list.push({ emoji: "✈️", label: "Aeroporto →", x: 107, z: 10.2, place: "aeroporto" });
+          return list;
+        }
+        if (region === "aeroporto") return [
+          { emoji: "🎫", label: "Check-in", x: 134, z: -18.5, guide: [134, -16.5, "Check-in aeroporto", "🎫"] },
+          { emoji: "🧑‍✈️", label: "Banco", x: 144, z: -18.5, guide: [144, -16.5, "Banco check-in", "🧑‍✈️"] },
+          { emoji: "🚪", label: "Porte codice", x: 139, z: -24, guide: [139, -22, "Porte col codice", "🚪"] },
+          { emoji: "✈️", label: "Aereo", x: 162, z: -29, guide: [156, -26, "Aereo in pista", "✈️"] },
+          { emoji: "🏙️", label: "← Città", x: 108, z: 10.2, guide: [100, 10.2, "Città di Muse", "🏙️"] }
+        ];
+        if (region === "museIsland") return [
+          { emoji: "✈️", label: "Aeroporto", x: 235, z: 88, guide: [235, 88, "Aeroporto MuseIsland", "✈️"] },
+          { emoji: "🎫", label: "Check-in", x: 233, z: 84, guide: [233, 86, "Check-in MuseIsland", "🎫"] },
+          { emoji: "🛫", label: "Pista", x: 254, z: 74.5, guide: [248, 78, "Pista MuseIsland", "🛫"] },
+          { emoji: "🏝️", label: "Villaggio", x: 245, z: 97, guide: [245, 97, "Villaggio di MuseIsland", "🏝️"] },
+          { emoji: "🏖️", label: "Spiaggia", x: 245, z: 116, guide: [245, 116, "Spiaggia di MuseIsland", "🏖️"] }
+        ];
+        if (region === "newMuseCity") return [
+          { emoji: "✈️", label: "Aeroporto", x: -235, z: -78, guide: [-235, -78, "Aeroporto NewMuse", "✈️"] },
+          { emoji: "🎫", label: "Check-in", x: -237, z: -74, guide: [-237, -76, "Check-in NewMuse", "🎫"] },
+          { emoji: "🛫", label: "Pista", x: -254, z: -64.5, guide: [-248, -68, "Pista NewMuse", "🛫"] },
+          { emoji: "🗽", label: "Centro", x: -245, z: -95, guide: [-245, -95, "Centro di NewMuse City", "🗽"] },
+          { emoji: "🏙️", label: "Grattacieli", x: -258, z: -108, guide: [-258, -108, "Grattacieli di NewMuse", "🏙️"] },
+          { emoji: "🚕", label: "Taxi gialli", x: -232, z: -95, guide: [-232, -95, "Taxi gialli", "🚕"] },
+          { emoji: "🌆", label: "Avenue Ovest", x: -322, z: -98, guide: [-322, -94, "Muse Avenue ovest", "🌆"] },
+          { emoji: "🎭", label: "Teatro", x: -298, z: -90, guide: [-298, -94, "Teatro Muse", "🎭"] },
+          { emoji: "🌆", label: "Avenue Est", x: -172, z: -98, guide: [-172, -94, "Muse Avenue est", "🌆"] },
+          { emoji: "🌳", label: "Muse Park", x: -136, z: -98, guide: [-136, -98, "Muse Park", "🌳"] }
+        ];
+        return [
+          { emoji: "🪜", label: "Uscita covo", x: -195.2, z: 89, guide: [-195.2, 89, "Uscita verso il covo", "🪜"] },
+          { emoji: "🕳️", label: "Tunnel", x: -184, z: 89, guide: [-184, 89, "Tunnel segreto", "🕳️"] },
+          { emoji: "🚪", label: "Porta segreta", x: -172, z: 89, guide: [-174, 89, "Porta segreta", "🚪"] },
+          { emoji: "🔫", label: "Armi", x: -158.5, z: 85.6, guide: [-160, 86.5, "Armi del caveau", "🔫"] },
+          { emoji: "💰", label: "Deposito soldi", x: -158.5, z: 92.4, guide: [-160, 91.5, "Deposito di soldi", "💰"] }
+        ];
+      }
+      function renderPhoneMapChrome() {
+        var chips = document.getElementById("mapRegions");
+        var placesBox = document.getElementById("mapPlaces");
+        var note = document.getElementById("mapNote");
+        if (!chips || !placesBox) return;
+        var here = player.pos ? mapRegionOf(player.pos.x, player.pos.z) : "citta";
+        chips.innerHTML = "";
+        Object.keys(MAP_REGIONS).forEach(function (id) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.textContent = MAP_REGIONS[id].name + (id === here ? " 📍" : "");
+          b.setAttribute("aria-pressed", id === phoneMapRegion ? "true" : "false");
+          b.addEventListener("click", function () {
+            phoneMapRegion = id;
+            renderPhoneMapChrome();
+            updatePhoneMap(null, 0, true);
+            beep3d(660, 990, 0.1);
+          });
+          chips.appendChild(b);
+        });
+        var r = MAP_REGIONS[phoneMapRegion];
+        placesBox.innerHTML = "";
+        phoneMapPlaces(phoneMapRegion).forEach(function (pl) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "map-place";
+          b.style.left = ((pl.x - r.x1) / (r.x2 - r.x1) * 100) + "%";
+          b.style.top = ((pl.z - r.z1) / (r.z2 - r.z1) * 100) + "%";
+          b.setAttribute("aria-label", "Guidami: " + pl.label);
+          b.innerHTML = pl.emoji + "<br>" + escHtml(pl.label);
+          b.addEventListener("click", function () { phoneMapGo(pl); });
+          placesBox.appendChild(b);
+        });
+        if (note) note.textContent = r.note +
+          (here !== phoneMapRegion
+            ? " (Tu sei in un'altra zona: tocca un posto e ti guido fin dove si può arrivare.)"
+            : " Tocca un posto: frecce gialle sulla strada e linea gialla qui sopra.");
+      }
+      function phoneMapGo(pl) {
+        var here = player.pos ? mapRegionOf(player.pos.x, player.pos.z) : "citta";
+        closePhone();
+        if (pl.place && PLACES[pl.place]) {
+          if ((here === "museIsland" || here === "newMuseCity") &&
+              phoneMapRegion === "citta") {
+            var ap = here === "museIsland" ? [235, 88] : [-235, -78];
+            cityGuideTarget = { x: ap[0], z: ap[1], emoji: "✈️", label: "Aeroporto" };
+            showGuide("✈️ Per tornare in città devi volare: vai al check-in di questo aeroporto e scegli Muse City!", 7200);
+            return;
+          }
+          guideToPlace(pl.place);
+          return;
+        }
+        var g = pl.guide || [pl.x, pl.z, pl.label, pl.emoji];
+        if (here === phoneMapRegion ||
+            (here === "citta" && phoneMapRegion === "aeroporto") ||
+            (here === "aeroporto" && phoneMapRegion === "citta")) {
+          cityGuideTarget = { x: g[0], z: g[1], emoji: g[3], label: g[2] };
+          setObjective("🧭 Destinazione: " + g[3] + " " + g[2] + " · segui il segnale");
+          showGuide(g[3] + " " + g[2] + ": segui il segnale sulla strada e sulla minimappa!", 5600);
+          beep3d(620, 980, 0.15);
+          return;
+        }
+        if (phoneMapRegion === "museIsland" || phoneMapRegion === "newMuseCity") {
+          guideToPlace("aeroporto");
+          showGuide("✈️ " + MAP_REGIONS[phoneMapRegion].name +
+            " si raggiunge in aereo: check-in in aeroporto, porta col codice giusto e volo di 1 minuto!", 7600);
+          return;
+        }
+        if (phoneMapRegion === "caveau") {
+          cityGuideTarget = { x: -61.2, z: -4, emoji: "🕳️", label: "Botola del tunnel" };
+          showGuide("🕳️ Il tunnel si entra dalla botola dietro il covo, dietro la banca: segui il segnale!", 7200);
+          return;
+        }
+        if (here === "caveau") {
+          cityGuideTarget = { x: -195.2, z: 89, emoji: "🪜", label: "Uscita verso il covo" };
+          showGuide("🪜 Prima risali al covo dall'uscita del tunnel, poi sei di nuovo in città!", 7200);
+          return;
+        }
+        var homeAp = here === "museIsland" ? [235, 88] : [-235, -78];
+        cityGuideTarget = { x: homeAp[0], z: homeAp[1], emoji: "✈️", label: "Aeroporto" };
+        showGuide("✈️ Per cambiare zona devi volare: vai al check-in di questo aeroporto!", 7200);
+      }
+      function openPhoneMap() {
+        if (player.pos) phoneMapRegion = mapRegionOf(player.pos.x, player.pos.z);
+        renderPhoneMapChrome();
+        updatePhoneMap(null, 0, true);
+      }
+      function updatePhoneMap(target, t, force) {
+        var canvas = document.getElementById("phoneMapCanvas");
+        if (!canvas || !player.pos) return;
+        var now = performance.now();
+        if (!force && now - phoneMapLastDraw < 200) return;
+        phoneMapLastDraw = now;
+        var r = MAP_REGIONS[phoneMapRegion];
+        var g = canvas.getContext("2d");
+        if (!g) return;
+        var W = canvas.width, H = canvas.height;
+        function X(x) { return (x - r.x1) / (r.x2 - r.x1) * W; }
+        function Y(z) { return (z - r.z1) / (r.z2 - r.z1) * H; }
+        function rect(x, z, w, d, fill, stroke) {
+          g.beginPath();
+          g.rect(X(x), Y(z), w / (r.x2 - r.x1) * W, d / (r.z2 - r.z1) * H);
+          if (fill) { g.fillStyle = fill; g.fill(); }
+          if (stroke) { g.strokeStyle = stroke; g.lineWidth = 2; g.stroke(); }
+        }
+        function dot(x, z, rad, fill, stroke) {
+          if (x < r.x1 - 4 || x > r.x2 + 4 || z < r.z1 - 4 || z > r.z2 + 4) return;
+          g.beginPath(); g.arc(X(x), Y(z), rad, 0, Math.PI * 2);
+          g.fillStyle = fill; g.fill();
+          if (stroke) { g.strokeStyle = stroke; g.lineWidth = 3; g.stroke(); }
+        }
+        function emojiAt(x, z, emoji, size) {
+          if (x < r.x1 - 4 || x > r.x2 + 4 || z < r.z1 - 4 || z > r.z2 + 4) return;
+          g.font = size + "px serif"; g.textAlign = "center"; g.textBaseline = "middle";
+          g.fillText(emoji, X(x), Y(z) + 1);
+        }
+        function label(x, z, text, size) {
+          g.font = "900 " + (size || 17) + "px Nunito, sans-serif";
+          g.textAlign = "center"; g.textBaseline = "middle";
+          g.lineWidth = 5; g.strokeStyle = "rgba(255,255,255,0.85)";
+          g.strokeText(text, X(x), Y(z));
+          g.fillStyle = "#14555a"; g.fillText(text, X(x), Y(z));
+        }
+        g.fillStyle = r.bg; g.fillRect(0, 0, W, H);
+        if (phoneMapRegion === "citta" || phoneMapRegion === "aeroporto") {
+          rect(-122, 37.5, 302, 10, "#f2ddae");
+          rect(-122, 47.5, 302, 28, "#1e8fd6");
+          [-107, 107].forEach(function (parkX) {
+            g.beginPath(); g.arc(X(parkX), Y(0), 7 / (r.x2 - r.x1) * W, 0, Math.PI * 2);
+            g.fillStyle = "#b9e4c3"; g.fill();
+            g.strokeStyle = "#fff"; g.lineWidth = 2; g.stroke();
+          });
+          [-16, 10.2, 34].forEach(function (rz) {
+            rect(-112, rz - 2.6, rz === 10.2 ? 254 : 224, 5.2, "#46525a");
+          });
+          [-82, -34, 34, 82, 139].forEach(function (rx) {
+            rect(rx - 2.6, -16, 5.2, 50, "#46525a");
+          });
+          g.strokeStyle = "rgba(255,243,214,0.85)"; g.lineWidth = 2;
+          g.setLineDash([10, 8]);
+          [-16, 10.2, 34].forEach(function (rz) {
+            g.beginPath(); g.moveTo(X(-112), Y(rz));
+            g.lineTo(X(rz === 10.2 ? 142 : 112), Y(rz)); g.stroke();
+          });
+          [-82, -34, 34, 82, 139].forEach(function (rx) {
+            g.beginPath(); g.moveTo(X(rx), Y(-16)); g.lineTo(X(rx), Y(34)); g.stroke();
+          });
+          g.setLineDash([]);
+        }
+        /* edifici veri (stessi blocchi della minimappa) */
+        MINIMAP_BLOCKS.forEach(function (b) {
+          if (b[0] + b[2] < r.x1 || b[0] > r.x2 || b[1] + b[3] < r.z1 || b[1] > r.z2) return;
+          rect(b[0], b[1], b[2], b[3], b[4], "rgba(255,255,255,0.85)");
+        });
+        (life.towers || []).forEach(function (tw) {
+          if (tw.cx < r.x1 || tw.cx > r.x2 || tw.cz < r.z1 || tw.cz > r.z2) return;
+          rect(tw.cx - tw.w / 2, tw.cz - tw.d / 2, tw.w, tw.d, "#b9c9d8", "#fff");
+        });
+        if (phoneMapRegion === "citta") {
+          label(-82, -8, "TORRI OVEST"); label(82, -8, "TORRI EST");
+          label(-58, -19.5, "Via Nord", 14); label(58, -19.5, "Via Nord", 14);
+          label(-58, 6.5, "Via Centrale", 14); label(58, 6.5, "Via Centrale", 14);
+          label(0, 42.5, "🏖️ SPIAGGIA"); label(0, 55, "🌊 MARE 🌊");
+          label(-107, 0, "Parco", 13); label(107, 0, "Parco", 13);
+        } else if (phoneMapRegion === "aeroporto") {
+          rect(116, -33, 60, 7, "#46525a", "#fff");
+          label(146, -36.5, "PISTA 09 · MUSE CITY", 15);
+          label(139, -13, "TERMINAL", 15);
+        } else if (phoneMapRegion === "museIsland") {
+          rect(227, 71, 36, 7, "#46525a", "#fff");
+          label(245, 67, "PISTA MUSEISLAND", 15);
+          label(245, 104, "🏝️ MUSEISLAND", 19);
+        } else if (phoneMapRegion === "newMuseCity") {
+          rect(-358, -101.5, 226, 7, "#46525a");
+          for (var gx = 0; gx < 14; gx++) {
+            var bx2 = -356 + gx * 16.5;
+            rect(bx2, -93, 12, 9, ["#c9d4dc", "#dfe9ff", "#f6e3c2"][gx % 3],
+              "rgba(255,255,255,0.8)");
+            rect(bx2, -112, 12, 9, ["#b9c9d8", "#c9d4dc", "#ffd9e2"][gx % 3],
+              "rgba(255,255,255,0.8)");
+            rect(bx2, -132, 12, 9, ["#dfe9ff", "#b9c9d8", "#cdeeda"][gx % 3],
+              "rgba(255,255,255,0.8)");
+          }
+          rect(-264, -68, 38, 7, "#46525a", "#fff");
+          label(-245, -58, "PISTA NEWMUSE CITY", 14);
+          label(-245, -88, "🗽 NEWMUSE CITY · MUSE AVENUE", 17);
+          label(-322, -120, "OVEST", 14); label(-168, -120, "EST", 14);
+        } else if (phoneMapRegion === "caveau") {
+          rect(-198, 86, 44, 6, "#4a4238", "#8a7a5a");
+          rect(-172, 82, 18, 14, "#5a4a2a", "#ffd94d");
+          label(-184, 84.5, "TUNNEL", 15);
+          label(-163, 84, "CAVEAU", 15);
+        }
+        /* percorso giallo */
+        if (navState.route && navState.route.length > 1) {
+          g.beginPath();
+          var started = false;
+          navState.route.forEach(function (pt) {
+            if (pt.x < r.x1 - 6 || pt.x > r.x2 + 6 || pt.z < r.z1 - 6 || pt.z > r.z2 + 6) {
+              started = false; return;
+            }
+            if (!started) { g.moveTo(X(pt.x), Y(pt.z)); started = true; }
+            else g.lineTo(X(pt.x), Y(pt.z));
+          });
+          g.strokeStyle = "#ffcf3f"; g.lineWidth = 6;
+          g.lineJoin = "round"; g.lineCap = "round"; g.stroke();
+        }
+        /* basi servizi */
+        if (typeof MUSECALL_SERVICES !== "undefined" && MUSECALL_SERVICES) {
+          MUSECALL_SERVICES.forEach(function (svc) {
+            if (!svc.base) return;
+            dot(svc.base[0], svc.base[1], 13, "rgba(8,24,30,0.72)", "#64c7ff");
+            emojiAt(svc.base[0], svc.base[1], svc.emoji, 16);
+          });
+        }
+        /* traffico, taxi, cittadini, polizia */
+        (life.traffic || []).forEach(function (c) {
+          if (c.g && c.g.visible) dot(c.g.position.x, c.g.position.z, 4, "rgba(70,82,90,0.95)", "#fff");
+        });
+        (life.ambientTaxis || []).forEach(function (c) {
+          if (c.g && c.g.visible) dot(c.g.position.x, c.g.position.z, 5, "#ffd94d", "#fff");
+        });
+        if (typeof npcs !== "undefined" && npcs) {
+          npcs.forEach(function (npc) {
+            if (npc.hidden || !npc.group || npc === life.thiefNpc) return;
+            var nx = npc.group.position.x, nz = npc.group.position.z;
+            if (npc.kind === "polizia") dot(nx, nz, 6, "#2a7fff", "#fff");
+            else if (npc.kind === "swat") dot(nx, nz, 6, "#22262c", "#ff3b30");
+            else dot(nx, nz, 3.5, "rgba(255,255,255,0.9)");
+          });
+        }
+        if (life.swat && life.swat.active && life.swat.van && life.swat.van.visible) {
+          dot(life.swat.van.position.x, life.swat.van.position.z, 14, "#22262c", "#ff3b30");
+          emojiAt(life.swat.van.position.x, life.swat.van.position.z, "🚨", 17);
+        }
+        Object.keys(life.serviceVehicles || {}).forEach(function (id) {
+          var car = life.serviceVehicles[id];
+          if (!car || !car.visible) return;
+          var svc = typeof serviceById === "function" ? serviceById(id) : null;
+          dot(car.position.x, car.position.z, 13, "rgba(8,24,30,0.78)", "#64c7ff");
+          emojiAt(car.position.x, car.position.z, svc ? svc.emoji : "🚓", 16);
+        });
+        if (life.ownCar && life.ownCarModel && life.ownCar.visible) {
+          dot(life.ownCar.position.x, life.ownCar.position.z, 12, "rgba(8,24,30,0.75)", "#ffd94d");
+          emojiAt(life.ownCar.position.x, life.ownCar.position.z, "🚗", 16);
+        }
+        if (typeof muse !== "undefined" && muse && muse.visible) {
+          var robbed = life.thiefNpcEvent && life.thiefNpcEvent.spot &&
+            life.thiefNpcEvent.spot.kind === "muse";
+          dot(muse.position.x, muse.position.z, robbed ? 16 : 13,
+            robbed ? "#c40f0f" : "rgba(8,24,30,0.75)", "#fff");
+          emojiAt(muse.position.x, muse.position.z, robbed ? "🆘" : "❤️", 17);
+        }
+        if (life.thiefNpc && !life.thiefNpc.hidden && life.thiefNpc.group.visible) {
+          var tx = life.thiefNpc.group.position.x, tz = life.thiefNpc.group.position.z;
+          if (life.thiefNpcEvent && tx >= r.x1 && tx <= r.x2 && tz >= r.z1 && tz <= r.z2) {
+            g.beginPath(); g.arc(X(tx), Y(tz), 20, 0, Math.PI * 2);
+            g.strokeStyle = "#ff3b30"; g.lineWidth = 4; g.stroke();
+          }
+          dot(tx, tz, 13, "#22262c", "#ff3b30");
+          emojiAt(tx, tz, "🥷", 16);
+        }
+        /* giocatori online col nome */
+        if (typeof online !== "undefined" && online && online.players) {
+          Object.keys(online.players).forEach(function (id) {
+            var rp = online.players[id];
+            if (!rp || !rp.group) return;
+            var rx = rp.group.position.x, rz = rp.group.position.z;
+            dot(rx, rz, 9, "#c86bff", "#fff");
+            if (rx >= r.x1 && rx <= r.x2 && rz >= r.z1 && rz <= r.z2) {
+              label(rx, rz - (r.z2 - r.z1) * 0.028, rp.name, 14);
+            }
+          });
+        }
+        var dest = target || game.delivery || cityGuideTarget;
+        if (dest && typeof dest.x === "number") {
+          dot(dest.x, dest.z, 13, "#7a4fd0", "#fff");
+          emojiAt(dest.x, dest.z, dest.emoji || "📍", 16);
+        }
+        /* tu: freccia rossa nella direzione in cui guardi */
+        if (player.pos.x >= r.x1 && player.pos.x <= r.x2 &&
+            player.pos.z >= r.z1 && player.pos.z <= r.z2) {
+          var fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+          var ang = Math.atan2(fz / (r.z2 - r.z1) * H, fx / (r.x2 - r.x1) * W);
+          var cxp = X(player.pos.x), cyp = Y(player.pos.z);
+          g.save(); g.translate(cxp, cyp); g.rotate(ang);
+          g.beginPath();
+          g.moveTo(16, 0); g.lineTo(-11, 10); g.lineTo(-5, 0); g.lineTo(-11, -10);
+          g.closePath();
+          g.fillStyle = "#d94a35"; g.fill();
+          g.strokeStyle = "#fff"; g.lineWidth = 3.5; g.lineJoin = "round"; g.stroke();
+          g.restore();
+        }
+        /* nord */
+        g.beginPath(); g.arc(W - 30, 30, 19, 0, Math.PI * 2);
+        g.fillStyle = "rgba(5,18,22,0.78)"; g.fill();
+        g.strokeStyle = "rgba(255,255,255,0.85)"; g.lineWidth = 2; g.stroke();
+        g.fillStyle = "#fff"; g.font = "900 19px Nunito, sans-serif";
+        g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText("N", W - 30, 31);
+      }
       function applyUpgradeVisibility() {
         Object.keys(upgradeGroups).forEach(function (id) {
           if (upgradeGroups[id]) upgradeGroups[id].visible = !!game.upgrades[id];
@@ -9748,6 +10291,7 @@
         Object.keys(baseHomeGroups).forEach(function (id) {
           if (baseHomeGroups[id]) baseHomeGroups[id].visible = !game.upgrades[id];
         });
+        if (life.poolCollider) life.poolCollider.disabled = !game.upgrades.pool;
       }
       function earnMoney(amount, reason) {
         game.money += amount;
@@ -10224,28 +10768,9 @@
         if (typeof updateNavigation === "function") {
           updateNavigation(cook ? null : target, t);
         }
-        if (phoneWrap.classList.contains("open")) {
-          function mapPos(el, x, z) {
-            if (!el) return;
-            el.style.left = Math.max(2, Math.min(98, (x + 112) / 224 * 100)) + "%";
-            el.style.top = Math.max(3, Math.min(97, (z + 36) / 98 * 100)) + "%";
-          }
-          mapPos(document.getElementById("mapPlayer"), player.pos.x, player.pos.z);
-          var mapCar = document.getElementById("mapCar");
-          if (mapCar) {
-            var hasCar = typeof life !== "undefined" && life.ownCar && life.ownCarModel;
-            mapCar.hidden = !hasCar;
-            if (hasCar) mapPos(mapCar, life.ownCar.position.x, life.ownCar.position.z);
-          }
-          var mapDest = document.getElementById("mapDest");
-          if (mapDest) {
-            mapDest.hidden = !target;
-            if (target) mapPos(mapDest, target.x, target.z);
-          }
-          var mapRoute = document.getElementById("mapRoute");
-          if (mapRoute && typeof navMapPoints === "function") {
-            mapRoute.setAttribute("points", target ? navMapPoints() : "");
-          }
+        if (phoneWrap.classList.contains("open") && phoneView === "map" &&
+            typeof updatePhoneMap === "function") {
+          updatePhoneMap(target, t);
         }
       }
       document.getElementById("dockBag").addEventListener("click", function () { openCityPanel("inventory"); });
@@ -10306,6 +10831,8 @@
         if (view === "settings" && typeof updatePerfStats === "function") updatePerfStats();
         if (view === "noupd" && typeof renderNoUpd === "function") renderNoUpd(true);
         if (view === "games") drawSnake();
+        if (view === "map" && typeof openPhoneMap === "function") openPhoneMap();
+        if (typeof updateAdminUI === "function") updateAdminUI();
       }
       function openPhone(view) {
         /* niente blocco dei controlli: col telefono piccolo in basso
@@ -10488,12 +11015,6 @@
         if (place.id === "shop") openCityPanel("shop");
         else { guideToPlace("shop"); showGuide("🛒 Il negozio è un posto vero in città: segui il segnale, entra e tocca il bancone.", 5200); }
       });
-      document.querySelectorAll("[data-map-place]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          closePhone();
-          guideToPlace(b.getAttribute("data-map-place"));
-        });
-      });
 
       function appendChat(role, text, typing) {
         var log = document.getElementById("chatLog");
@@ -10538,8 +11059,8 @@
             : "; non ha ancora un'auto personale") +
           (online.connected ? "; città online attiva, altri giocatori visibili: " + Object.keys(online.players).length : "; non è in una stanza online") +
           "; ora reale " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) +
-          ". Luoghi della città grande: Casa di Muse, casa tua azzurra e gialla, negozio, lavoro, stazione di polizia (puoi diventare poliziotto; arrestare un innocente = licenziato 1 minuto), agenzia del detective, ladro con stelle ricercato dalla polizia (prigione 20 secondi), biblioteca (Muse ci lavora come bibliotecario), ospedale (rinasci lì se muori), banca, farmacia, palestra, Alimentari Gigante, Mobili & Casa (letti veri), Tech & Giochi, magazzino Musonia, terreni in vendita sul lungomare (casa costruita in 15 secondi), concessionaria Muse Motors sul lungomare est oltre l'Hotel Muse (prima utilitaria GRATIS una volta sola, poi 300 euro; Berlina 600, SUV 1000, Sportiva 1800; auto personale guidabile e salvata), spiaggia e mare a sud. La mappa sul telefono è aggiornata con tutta la città lunga e, scegliendo una destinazione o facendo un lavoro, frecce gialle sulla strada guidano fino al luogo. La città è lunghissima: a est e ovest ci sono i quartieri delle Torri con palazzi alti e l'Hotel Muse sul lungomare est (camera 30 € per dormire). Le auto del traffico hanno un Muse al volante: sorpassano chi è fermo in strada, fanno retromarcia se bloccate, si spostano quando le sorpassi, mantengono la distanza, se si incastrano tra loro si sbuggano da sole (una fa retromarcia e si accosta, l'altra passa piano) e se un'auto guidata dall'AI finisce per sbaglio fuori strada o dentro una casa viene rimessa automaticamente sulla corsia giusta più vicina; mentre guidi la tua auto o quella della polizia c'è il pulsante Torna sulla strada (o tasto R) che la raddrizza sulla corsia più vicina; anche il tassista è un Muse e sa sorpassare; in città girano più taxi gialli con tassisti Muse che vanno a prendere gli altri Muse cittadini, li caricano e li portano a destinazione. Nei negozi si prende il carrello, si prendono i prodotti dagli scaffali e si paga in cassa automatica o da un giocatore cassiere. Sul telefono c'è Musonia per ordinare pacchi a casa. " +
-          "Novità: avvicinandosi a ogni Muse, quello reagisce con una frase (Gemini) anche in base al lavoro del giocatore; con F (o pulsante Parla) il giocatore scrive qualcosa al Muse più vicino e lui risponde con Gemini; parolaccia a un poliziotto = 1 stella, pugno a un poliziotto = 3 stelle, a 4 stelle arriva la SWAT; premendo Rapina si diventa ladro automaticamente; la polizia ha le pistole e sparando a un poliziotto durante una rapina arriva l'ambulanza a soccorrerlo; dietro il covo c'è una botola con tunnel segreto, porta segreta e caveau dei ladri con armi e deposito di soldi; a est c'è l'Aeroporto Muse con check-in automatico o da un giocatore online, porta col codice giusto del biglietto e voli di 1 minuto per MuseIsland (isola con palme) e NewMuse City (grattacieli stile New York), con ritorno allo stesso modo; online ci sono le città pubbliche in lista: chi preme Unisciti manda una richiesta all'host e, se accettato, sceglie il nome e spawna nell'ultimo posto in cui si trovava. Online il mondo è veramente condiviso e uguale per tutti: l'host simula cittadini, Muse originale, ladro e rapine, polizia, SWAT, ambulanze, taxi, traffico, porte e ora del giorno, e gli ospiti vedono lo stesso mondo in tempo reale; se l'host esce, un ospite diventa host di riserva. I poliziotti hanno la vita: dopo alcuni pugni o colpi svengono a terra e dopo pochi secondi arriva l'ambulanza a soccorrerli. Ovviamente anche polizia e SWAT possono sparare al giocatore ricercato con proiettili veri: tolgono vita, possono mancare se scappi o guidi, e se la vita arriva a zero muori e l'ambulanza ti porta in ospedale, dove rinasci dopo 15 secondi. Sul telefono c'è l'app No-Upd che controlla gli aggiornamenti e li applica senza ricaricare la pagina a mano, salvando posizione e rientrando nella stanza online. " +
+          ". Luoghi della città grande: Casa di Muse, casa tua azzurra e gialla, negozio, lavoro, stazione di polizia (puoi diventare poliziotto; arrestare un innocente = licenziato 1 minuto), agenzia del detective, ladro con stelle ricercato dalla polizia (prigione 20 secondi), biblioteca (Muse ci lavora come bibliotecario), ospedale (rinasci lì se muori), banca, farmacia, palestra, Alimentari Gigante, Mobili & Casa (letti veri), Tech & Giochi, magazzino Musonia, terreni in vendita sul lungomare (casa costruita in 15 secondi), concessionaria Muse Motors sul lungomare est oltre l'Hotel Muse (prima utilitaria GRATIS una volta sola, poi 300 euro; Berlina 600, SUV 1000, Sportiva 1800; auto personale guidabile e salvata), spiaggia e mare a sud. La mappa sul telefono è aggiornata con tutta la città lunga e, scegliendo una destinazione o facendo un lavoro, frecce gialle sulla strada guidano fino al luogo. La città è lunghissima: a est e ovest ci sono i quartieri delle Torri con palazzi alti e l'Hotel Muse sul lungomare est (camera 30 € per dormire). Le auto del traffico hanno un Muse al volante: sorpassano chi è fermo in strada, fanno retromarcia se bloccate, si spostano quando le sorpassi, mantengono la distanza, se si incastrano tra loro si sbuggano da sole (una fa retromarcia e si accosta, l'altra passa piano) e se un'auto guidata dall'AI finisce per sbaglio fuori strada o dentro una casa viene rimessa automaticamente sulla corsia giusta più vicina; mentre guidi la tua auto o quella della polizia c'è il pulsante Torna sulla strada che la raddrizza sulla corsia più vicina e premendo R (o il pulsante Salta) l'auto salta in alto di un bel po' e atterra in sicurezza; anche il tassista è un Muse e sa sorpassare; in città girano più taxi gialli con tassisti Muse che vanno a prendere gli altri Muse cittadini, li caricano e li portano a destinazione. Nei negozi si prende il carrello, si prendono i prodotti dagli scaffali e si paga in cassa automatica o da un giocatore cassiere. Sul telefono c'è Musonia per ordinare pacchi a casa. " +
+          "Novità: avvicinandosi a ogni Muse, quello reagisce con una frase (Gemini) anche in base al lavoro del giocatore; con F (o pulsante Parla) il giocatore scrive qualcosa al Muse più vicino e lui risponde con Gemini; parolaccia a un poliziotto = 1 stella, pugno a un poliziotto = 3 stelle, a 4 stelle arriva la SWAT; premendo Rapina si diventa ladro automaticamente; la polizia ha le pistole e sparando a un poliziotto durante una rapina arriva l'ambulanza a soccorrerlo; dietro il covo c'è una botola con tunnel segreto, porta segreta e caveau dei ladri con armi e deposito di soldi; a est c'è l'Aeroporto Muse con check-in automatico o da un giocatore online, porta col codice giusto del biglietto e voli di 1 minuto per MuseIsland (isola con palme) e NewMuse City (grattacieli stile New York), con ritorno allo stesso modo; online ci sono le città pubbliche in lista: chi preme Unisciti manda una richiesta all'host e, se accettato, sceglie il nome e spawna nell'ultimo posto in cui si trovava. Online il mondo è veramente condiviso e uguale per tutti: l'host simula cittadini, Muse originale, ladro e rapine, polizia, SWAT, ambulanze, taxi, traffico, porte e ora del giorno, e gli ospiti vedono lo stesso mondo in tempo reale; se l'host esce, un ospite diventa host di riserva. I poliziotti hanno la vita: dopo alcuni pugni o colpi svengono a terra e dopo pochi secondi arriva l'ambulanza a soccorrerli. Ovviamente anche polizia e SWAT possono sparare al giocatore ricercato con proiettili veri: tolgono vita, possono mancare se scappi o guidi, e se la vita arriva a zero muori e l'ambulanza ti porta in ospedale, dove rinasci dopo 15 secondi. Sul telefono c'è l'app No-Upd che controlla gli aggiornamenti e li applica senza ricaricare la pagina a mano, salvando posizione e rientrando nella stanza online. La mappa è aggiornata ovunque: minimappa GTA con covo, tunnel, caveau, aeroporti, servizi, SWAT, traffico e indicatori al bordo, e mappa sul telefono a regioni (Città, Aeroporto, MuseIsland, NewMuse City, Tunnel/Caveau) con giocatori online, Muse, ladro e polizia in tempo reale. Comandi admin: solo l'admin (host della stanza, o da solo nel proprio mondo) li apre col tasto / o col pulsante Admin sul telefono/dock; gli ospiti non possono usarli. L'admin può dare soldi, vita e stamina, mettere o togliere stelle, teletrasportare sé, un giocatore o tutti (anche MuseIsland, NewMuse City e caveau), cambiare ora giorno/notte, far partire una rapina, chiamare polizia, ambulanza, SWAT e pompieri, riparare la città per tutti, mandare annunci ed espellere giocatori. " +
           "Se il giocatore è poliziotto, picchiare o sparare NON gli dà stelle: un pugno a un ladro lo ammanetta e lo arresta, e può sempre ammanettare i ladri. La pistola si ripone col pulsante Riponi pistola o tasto H (poi Tira fuori pistola per riprenderla) e si butta via col pulsante Butta via pistola o tasto X. Le chiamate MuseCalls si chiudono sempre col pulsante Chiudi chiamata, anche mentre il mezzo sta arrivando. " +
           "Se il giocatore ti chiede di incontrarvi in un luogo (es. 'incontriamoci al mare'), accetta con entusiasmo e nomina chiaramente il luogo: il gioco ti farà camminare davvero fin lì. " +
           "Rispondi in italiano come Muse del gioco, caldo e concreto; se serve indica il prossimo passo nel gioco.";
@@ -10697,8 +11218,11 @@
             : "Non hai ancora un'auto: alla concessionaria sul lungomare est la prima utilitaria è GRATIS 🎁";
           return "Sì, puoi comprare un'auto alla Concessionaria Muse Motors, sul lungomare est oltre l'Hotel Muse 🚗 Prezzi: Utilitaria 300 € (la prima volta gratis, poi 300 €), Berlina 600 €, SUV 1.000 €, Sportiva 1.800 €. " + carInfo + " Apri la mappa sul telefono e tocca 🚗 Auto: le frecce gialle ti portano lì!";
         }
+        if (/admin|comandi|espell|teletrasport/.test(text)) {
+          return "I comandi admin sono solo per l'admin 🛡️: l'host della stanza (o tu da solo nel tuo mondo) li apre col tasto / o col pulsante Admin sul telefono. Soldi, vita, stelle, teletrasporto ovunque, giorno/notte, rapina, polizia, ambulanza, SWAT, ripara città, annunci ed espulsioni. Gli ospiti non possono usarli!";
+        }
         if (/mappa|frecce|navigatore|percorso|strada per/.test(text)) {
-          return "La mappa sul telefono è aggiornata con tutta la città lunga 🗺️ Tocca un posto e compaiono frecce gialle sulla strada che ti portano lì, a piedi o guidando. Funzionano anche per gli obiettivi di lavoro!";
+          return "La mappa è aggiornata ovunque 🗺️ Minimappa GTA con covo, tunnel, aeroporti, servizi e SWAT; sul telefono mappa a regioni: Città, Aeroporto, MuseIsland, NewMuse City e Tunnel/Caveau, con giocatori online, ladro e polizia dal vivo. Tocca un posto e le frecce gialle ti portano lì!";
         }
         if (/negozio|comprare|compra|spesa|upgrade/.test(text)) {
           return "Il negozio è oltre la strada, a destra, con l'insegna verde 🛒 Lì compri cibo per l'inventario e upgrade per casa tua. Hai " + moneyText(game.money) + ".";
@@ -11517,6 +12041,16 @@
       }
       function upsertRemotePlayer(msg) {
         if (!msg.id) return;
+        if (online.isHost && typeof adminKicked !== "undefined" &&
+            adminKicked[msg.name]) {
+          var kickRec = adminKicked[msg.name];
+          if (Date.now() - (kickRec.sentAt || 0) > 4000) {
+            kickRec.sentAt = Date.now();
+            sendOnlineEvent({ ev: "admin", cmd: "kick", target: msg.name,
+              from: online.name || game.playerName });
+          }
+          return;
+        }
         var id = String(msg.id);
         var lookCopy = {};
         Object.keys(msg.look || {}).forEach(function (k) {
@@ -11876,6 +12410,7 @@
         if (player.pos) burst3d(new THREE.Vector3(player.pos.x, player.groundY + 1.9, player.pos.z), "heart", 7);
       }
       function updateOnlineUI() {
+        if (typeof updateAdminUI === "function") updateAdminUI();
         if (!cityPanel.classList.contains("open") || cityPanelKind !== "online") return;
         var status = document.getElementById("onlineStatus");
         if (status) status.textContent = online.status;
@@ -12537,7 +13072,30 @@
         });
         return best;
       }
+      function inLibraryBack(x, z) {
+        return x > -14.6 && x < -1.4 && z > -30.6 && z < -23.2;
+      }
       function cityPath(fromX, fromZ, toX, toZ) {
+        /* dietro il banco della biblioteca si arriva solo dal corridoio
+           laterale: senza questi punti Muse, ladro e polizia restavano
+           incastrati contro il banco prestiti */
+        var fromBack = inLibraryBack(fromX, fromZ);
+        var toBack = inLibraryBack(toX, toZ);
+        if (fromBack && toBack) {
+          return [[fromX, fromZ], [-10.9, -23.9], [toX, toZ]];
+        }
+        if (toBack) {
+          return cityPathCore(fromX, fromZ, -8, -19.9).concat(
+            [[-8, -20.7], [-10.9, -21.7], [-10.9, -23.9], [toX, toZ]]);
+        }
+        if (fromBack) {
+          return [[fromX, fromZ], [-10.9, -23.9], [-10.9, -21.7],
+            [-8, -20.7], [-8, -19.9]].concat(
+            cityPathCore(-8, -19.9, toX, toZ).slice(1));
+        }
+        return cityPathCore(fromX, fromZ, toX, toZ);
+      }
+      function cityPathCore(fromX, fromZ, toX, toZ) {
         var start = nearestNode(fromX, fromZ), goal = nearestNode(toX, toZ);
         var dist = {}, prev = {}, visited = {}, queue = [start];
         function key(n) { return n[0] + "," + n[1]; }
@@ -12709,6 +13267,24 @@
           box(body, 0.3, 0.08, 0.04, 0, 0.98, 0.45, mat(0x22303a, 0.6)).castShadow = false;
           cyl(body, 0.3, 0.32, 0.15, 0, 1.62, 0, mat(0x22303a, 0.85), 24);
           box(body, 0.4, 0.04, 0.22, 0, 1.57, 0.3, mat(0xf39c2c, 0.85));
+        } else if (kind === "pilota") {
+          var jacketP = cyl(body, 0.5, 0.52, 0.66, 0, 0.8, 0, mat(0x1c2f57, 0.8), 24);
+          jacketP.scale.set(1, 1, 0.9);
+          box(body, 0.09, 0.5, 0.04, 0, 0.86, 0.45, mat(0xffffff, 0.7)).castShadow = false;
+          [-0.22, 0.22].forEach(function (gx) {
+            box(body, 0.2, 0.05, 0.04, gx, 1.06, 0.43, mat(0xd8b25a, 0.35, 0.8)).castShadow = false;
+          });
+          cyl(body, 0.31, 0.33, 0.17, 0, 1.63, 0, mat(0x1c2f57, 0.8), 24);
+          box(body, 0.44, 0.04, 0.26, 0, 1.57, 0.31, mat(0x11151a, 0.5));
+          ball(body, 0.06, 0, 1.67, 0.31, mat(0xd8b25a, 0.3, 0.85));
+        } else if (kind === "hostess") {
+          var dressH = cyl(body, 0.5, 0.54, 0.68, 0, 0.79, 0, mat(0x14555a, 0.8), 24);
+          dressH.scale.set(1, 1, 0.9);
+          var scarf = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.055, 10, 24), mat(0xd94a35, 0.85));
+          scarf.position.set(0, 1.13, 0.08); scarf.rotation.x = 1.25; body.add(scarf);
+          ball(body, 0.06, 0.2, 1.0, 0.43, mat(0xffd94d, 0.35, 0.8));
+          cyl(body, 0.27, 0.3, 0.13, 0, 1.64, 0, mat(0xd94a35, 0.8), 24);
+          ball(body, 0.055, 0, 1.72, 0.24, mat(0xffd94d, 0.4, 0.7));
         } else if (kind === "cassiere") {
           var vestT = cyl(body, 0.5, 0.52, 0.62, 0, 0.82, 0, mat(0x1d7a72, 0.85), 24);
           vestT.scale.set(1, 1, 0.9);
@@ -15391,6 +15967,7 @@
             car.position.z += -Math.sin(car.rotation.y) * call.speed * dt;
           }
           syncCarCollider(car);
+          if ((life.carJumpY || 0) > 0.4) life._justLandedAt = 0;
           (car.userData.reverseLights || []).forEach(function (m) {
             m.material.opacity = call.speed < -0.15 ? 1 : 0;
           });
@@ -15482,7 +16059,9 @@
         });
         counterMesh(-8, -22.6, Math.PI, "📚 BANCO PRESTITI");
         roleDesks.push({ role: "bibliotecario", x: -8, z: -21.6, label: "📚 Diventa bibliotecario" });
-        [[-11, -23.8], [-5, -23.8]].forEach(function (tp) {
+        /* tavoli ben ai lati: ai fianchi del banco prestiti resta un
+           corridoio libero, Muse e il ladro non si incastrano più */
+        [[-12.6, -24], [-3.4, -24]].forEach(function (tp) {
           var tg = new THREE.Group(); tg.position.set(tp[0], 0, tp[1]); scene.add(tg);
           box(tg, 2.2, 0.1, 1.1, 0, 0.76, 0, woodMat(0x8a5a33, 2, 1));
           [[-0.95, -0.42], [0.95, -0.42], [-0.95, 0.42], [0.95, 0.42]].forEach(function (lp) {
@@ -15910,7 +16489,7 @@
         spawnNpc("Detective Vera 🕵️", "#8a6a48", "detective", 27, -23.4, { mode: "stay" });
         spawnNpc("Dottor Leo 🏥", "#3aa655", "medico", 13.5, -24.2, { mode: "stay" });
         spawnNpc("Bagnino Marco 🛟", "#f39c2c", "bagnino", 3.5, 45.6, { mode: "stay" });
-        spawnNpc("Bibliotecaria Ada 📚", "#d94a35", "bibliotecario", -5.2, -23.6, { mode: "stay" });
+        spawnNpc("Bibliotecaria Ada 📚", "#d94a35", "bibliotecario", -6.2, -24.1, { mode: "stay" });
         spawnNpc("Cuoca Nina 👨‍🍳", "#ff7fa5", "cuoco", 22.3, 12.5, { mode: "stay" });
         spawnNpc("Corriere Pino 📦", "#35b6e8", "consegnatore", 44, 37.6, { mode: "stay" });
         var citizens = [
@@ -16714,7 +17293,15 @@
              in biblioteca o mentre viene a un appuntamento.
              Il ladro gli resta addosso finché ruba, poi scappa. */
           var musePlace = placeAt(muse.position.x, muse.position.z, 0);
-          spot = { name: "Muse", x: muse.position.x + 1.05, z: muse.position.z + 0.75,
+          var thiefSpot = null;
+          [[1.05, 0.75], [-1.05, 0.75], [0, 1.3], [1.05, -0.8],
+           [-1.05, -0.8], [0, -1.3], [1.5, 0], [-1.5, 0]].forEach(function (off) {
+            if (thiefSpot) return;
+            var tx = muse.position.x + off[0], tz = muse.position.z + off[1];
+            if (!npcCollidesAt(tx, tz)) thiefSpot = [tx, tz];
+          });
+          if (!thiefSpot) thiefSpot = [muse.position.x + 1.05, muse.position.z + 0.75];
+          spot = { name: "Muse", x: thiefSpot[0], z: thiefSpot[1],
             kind: "muse", placeName: musePlace.name,
             loot: 45 + Math.round(Math.random() * 55) };
         } else if (roll < 0.52) {
@@ -16901,6 +17488,7 @@
       }
       function syncCarCollider(car) {
         if (!car || !car.userData.collider) return;
+        if (!car.visible) { car.userData.collider.disabled = true; return; }
         var c = car.userData.collider, ry = car.rotation.y;
         var hl = car.userData.halfLen || 1.95, hw0 = car.userData.halfWid || 0.84;
         var hw = Math.abs(Math.cos(ry)) * hl + Math.abs(Math.sin(ry)) * hw0;
@@ -17189,11 +17777,31 @@
          un punto libero (niente auto addosso, niente progressi
          persi: resti al volante, da fermo, pronto a ripartire). */
       function updateRoadBtn() {
-        if (roadBtn) {
-          roadBtn.classList.toggle("show",
-            !!(life.drivingOwn || life.drivingPolice));
-        }
+        var driving = !!(life.drivingOwn || life.drivingPolice);
+        if (roadBtn) roadBtn.classList.toggle("show", driving);
+        if (jumpBtn) jumpBtn.classList.toggle("show", driving);
       }
+      /* R mentre guidi: l'auto si alza in alto di un bel po' (circa
+         5 metri), vola sopra auto e Muse e ricade in sicurezza.
+         Il pulsante «Torna sulla strada» resta separato. */
+      function jumpCar() {
+        var car = life.drivingOwn ? life.ownCar
+          : (life.drivingPolice ? life.policeCar : null);
+        if (!car || life.flight || life.deadUntil || life.prisonUntil) return;
+        if ((life.carJumpY || 0) > 0.05) return; /* già in aria */
+        life.carJumpY = 0.01;
+        life.carJumpVy = 15.2;
+        life.carJumpBounces = 0;
+        beep3d(300, 980, 0.32);
+        burst3d(new THREE.Vector3(car.position.x, 0.5, car.position.z),
+          "spark", 14);
+        if (!life._jumpHinted) {
+          life._jumpHinted = true;
+          showGuide("🚀 Saltooo! L'auto vola in alto: atterra da sola in sicurezza. Premi R quando vuoi saltare di nuovo!", 5600);
+        }
+        if (typeof sendOnlineState === "function") sendOnlineState(true);
+      }
+      if (jumpBtn) jumpBtn.addEventListener("click", jumpCar);
       function resetCarToRoad() {
         var own = !!(life.drivingOwn && life.ownCar);
         var car = own ? life.ownCar
@@ -17250,6 +17858,7 @@
           }
         });
         if (!best) return;
+        life.carJumpY = 0; life.carJumpVy = 0;
         pos.set(best.x, 0, best.z);
         car.rotation.y = best.ry;
         car.rotation.x = 0; car.rotation.z = 0;
@@ -17282,11 +17891,17 @@
         showGuide("🚗 Al volante della tua " + model.name + "! W o joystick su per accelerare, " +
           "A/D o lati per sterzare, S o giù per frenare e fare retromarcia, E o pulsante per scendere. " +
           "Puoi sorpassare: le altre auto si spostano a destra! " +
-          "Se ti incastri, tocca «🛣️ Torna sulla strada» (o tasto R).", 8200);
+          "Premi R (o «🚀 Salta») per far saltare l'auto in alto! Se ti incastri, tocca «🛣️ Torna sulla strada».", 8200);
       }
       function exitOwnCar(silent) {
         var car = life.ownCar;
         if (!life.drivingOwn) return;
+        if (!silent && (life.carJumpY || 0) > 0.4) {
+          showGuide("🚀 Aspetta di atterrare prima di scendere dall'auto!", 3600);
+          return;
+        }
+        life.carJumpY = 0; life.carJumpVy = 0;
+        if (car) { car.position.y = 0; car.rotation.z = 0; }
         life.drivingOwn = false;
         life.ownCarSpeed = 0;
         updateRoadBtn();
@@ -17333,12 +17948,18 @@
           cityGuideTarget = { x: PRISON_FRONT.x, z: PRISON_FRONT.z, emoji: "⛓️", label: "Prigione" };
           showGuide("🚓 Al volante! W o joystick su per accelerare, A/D per sterzare, E o pulsante per scendere. Porta il ladro alla prigione!", 7600);
         } else {
-          showGuide("🚓 Macchina della polizia: W o joystick su per accelerare, A/D per sterzare, S per frenare e fare retromarcia, E per scendere. Puoi SORPASSARE le auto: si spostano a destra per farti passare! Se ti incastri, «🛣️ Torna sulla strada» (o R).", 7800);
+          showGuide("🚓 Macchina della polizia: W o joystick su per accelerare, A/D per sterzare, S per frenare e fare retromarcia, E per scendere. Puoi SORPASSARE le auto: si spostano a destra per farti passare! Premi R per saltare in alto con l'auto! Se ti incastri, «🛣️ Torna sulla strada».", 7800);
         }
       }
       function exitPoliceCar(silent) {
         var car = life.policeCar;
         if (!life.drivingPolice) return;
+        if (!silent && (life.carJumpY || 0) > 0.4) {
+          showGuide("🚀 Aspetta di atterrare prima di scendere dall'auto!", 3600);
+          return;
+        }
+        life.carJumpY = 0; life.carJumpVy = 0;
+        if (car) { car.position.y = 0; car.rotation.z = 0; }
         life.drivingPolice = false;
         life.policeCarSpeed = 0;
         updateRoadBtn();
@@ -18034,7 +18655,18 @@
             }
             return;
           }
-          if (npc.mode === "wander") {
+          if (npc.mode === "wander" && npc.localWalk) {
+            /* passeggia avanti e indietro sul suo marciapiede */
+            if ((!npc.path || !npc.path.length) && npc.pause <= 0) {
+              var lw = npc.localWalk;
+              var ltx = lw.x1 + Math.random() * (lw.x2 - lw.x1);
+              npc.path = [[ltx, lw.z]];
+              npc.finalTarget = [ltx, lw.z];
+              npc.speed = 1.15 + Math.random() * 0.55;
+              npc.pause = 0;
+            }
+            moveNpc(npc, dt, t);
+          } else if (npc.mode === "wander") {
             if ((!npc.path || !npc.path.length) && npc.pause <= 0) {
               var node = pathNodes[Math.floor(Math.random() * pathNodes.length)];
               npcGoTo(npc, node[0], node[1], 1.25 + Math.random() * 0.35);
@@ -20245,6 +20877,10 @@
         if (!ev || !ev.ev) return;
         if (ev.ev === "_c") { receiveEventChunk(ev, msg); return; }
         var myName = online.name || game.playerName;
+        if (ev.ev === "admin") {
+          if (typeof handleAdminEvent === "function") handleAdminEvent(ev, msg);
+          return;
+        }
         if (ev.to && ev.to !== myName) return;
         if (ev.ev === "world") { receiveWorldSnapshot(ev, msg); return; }
         if (ev.ev === "door") {
@@ -20483,6 +21119,409 @@
         }
       }
 
+
+      /* ============================================================
+         COMANDI ADMIN (tasto / o pulsante 🛡️ Admin)
+         Solo chi è admin: da solo nel proprio mondo, host della
+         stanza online, o host di riserva se l'host è uscito.
+         Gli ospiti NON possono usarli: il pannello non si apre e
+         i comandi finti mandati da un ospite vengono ignorati,
+         perché ogni client accetta ordini admin solo da chi
+         simula il mondo (l'host). I comandi valgono per tutti:
+         soldi/vita/stelle/teletrasporto sul bersaglio scelto,
+         tempo, spawn, riparazione e annunci per tutta la stanza.
+         ============================================================ */
+      var adminKicked = {};
+      var ADMIN_PLACES = [
+        ["muse", "🏠 Casa di Muse", 0, 8.5], ["home", "🏡 Casa tua", -13, 12],
+        ["shop", "🛒 Negozio", 8, 12], ["polizia", "🚓 Polizia", -26, -18.5],
+        ["ospedale", "🏥 Ospedale", 10, -18.5], ["biblioteca", "📚 Biblioteca", -8, -19.4],
+        ["banca", "🏦 Banca", -38, 0],
+        ["hotel", "🏨 Hotel Muse", 70, 34], ["auto", "🚗 Concessionaria", 94, 34],
+        ["torriEst", "🏙️ Torri Est", 82, 10.2], ["torriOvest", "🏙️ Torri Ovest", -82, 10.2],
+        ["spiaggia", "🏖️ Spiaggia", 0, 42], ["covo", "🥷 Covo", -58.5, -2.4],
+        ["aeroporto", "✈️ Aeroporto", 139, -5.5],
+        ["museIsland", "🏝️ MuseIsland", 235, 90],
+        ["newMuseCity", "🗽 NewMuse City", -235, -80],
+        ["caveau", "💰 Caveau ladri", -163, 89]
+      ];
+      function isAdmin() {
+        return !online.connected || !!online.isHost ||
+          (typeof carSync !== "undefined" && !!carSync.acting);
+      }
+      function adminName() { return online.name || game.playerName || "Admin"; }
+      function updateAdminUI() {
+        var show = false;
+        try { show = isAdmin(); } catch (e) { show = false; }
+        ["dockAdmin", "phoneAdminApp"].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.hidden = !show;
+        });
+        var ov = document.getElementById("house3d");
+        if (ov) ov.classList.toggle("admin-on", show);
+      }
+      function adminTargetName(target) {
+        if (target === "__all") return "tutti";
+        if (target === "__self" || !target) return adminName();
+        return target;
+      }
+      function adminAppliesToMe(target) {
+        return target === "__all" || target === "__self" || !target ||
+          target === (online.name || game.playerName);
+      }
+      function adminTeleport(x, z, label) {
+        if (life.flight) {
+          showGuide("✈️ Sei in volo: aspetta l'atterraggio per teletrasportarti!", 5200);
+          return;
+        }
+        if (life.drivingPolice) exitPoliceCar(true);
+        if (life.drivingOwn) exitOwnCar(true);
+        if (life.taxiRide && typeof cancelTaxi === "function") cancelTaxi();
+        player.seated = null;
+        player.pos.set(x, 1.6, z);
+        player.groundY = 0; player.pitch = -0.04;
+        life.floorY = 0;
+        cityGuideTarget = null;
+        burst3d(new THREE.Vector3(x, 1.8, z), "spark", 16);
+        beep3d(520, 1180, 0.2);
+        updateHUD(); sendOnlineState(true);
+        if (typeof queueAutosave === "function") queueAutosave();
+        showGuide("🛡️ Teletrasportato: " + label + "!", 5200);
+      }
+      function adminSpawnService(serviceId, target) {
+        var svc = typeof serviceById === "function" ? serviceById(serviceId) : null;
+        if (!svc || !svc.base) return;
+        var tx = player.pos.x, tz = player.pos.z, arrivalName = adminName();
+        if (target && target !== "__self" && target !== "__all") {
+          arrivalName = target;
+          Object.keys(online.players).forEach(function (id) {
+            var rp = online.players[id];
+            if (rp.name === target) {
+              tx = rp.group.position.x; tz = rp.group.position.z;
+            }
+          });
+        }
+        var destLabel = placeAt(tx, tz, 0).name;
+        var call = {
+          id: serviceId, stage: "coming", token: Math.random(),
+          remoteCaller: arrivalName, adminCall: true,
+          userText: "Chiamata admin",
+          dest: { x: tx, z: tz, label: destLabel, fromText: true },
+          rescueNpc: null
+        };
+        if (serviceId === "polizia" && life.thiefNpcEvent) {
+          life.thiefNpcEvent.policeCalled = true;
+        }
+        var busy = (life.serviceCall && life.serviceCall.id === serviceId &&
+            !life.serviceCall.remote) ||
+          (life.remoteServiceCalls || []).some(function (c) {
+            return c.id === serviceId;
+          });
+        if (busy) {
+          (life.queuedServiceCalls = life.queuedServiceCalls || []).push(call);
+          showGuide("🛡️ " + svc.emoji + " " + svc.name +
+            " è impegnata: parte appena si libera, verso " + destLabel + ".", 6200);
+          return;
+        }
+        departRemoteServiceCall(call);
+        showGuide("🛡️ " + svc.emoji + " " + svc.name + " in arrivo a " +
+          destLabel + " per " + arrivalName + "!", 6200);
+        beep3d(660, 990, 0.16);
+      }
+      function applyAdminCmd(cmd, data, fromName) {
+        data = data || {};
+        var target = data.target || "__self";
+        if (cmd === "money" || cmd === "health" || cmd === "stamina" ||
+            cmd === "stars" || cmd === "teleport") {
+          if (!adminAppliesToMe(target)) return;
+        }
+        if (cmd === "money") {
+          var amount = Math.max(-100000, Math.min(100000, Number(data.amount) || 0));
+          game.money = Math.max(0, game.money + amount);
+          updateHUD();
+          if (typeof queueAutosave === "function") queueAutosave();
+          showGuide("🛡️ " + fromName + " (admin): " +
+            (amount >= 0 ? "+" : "") + moneyText(amount) +
+            " · hai " + moneyText(game.money), 5600);
+          beep3d(880, 1320, 0.16);
+        } else if (cmd === "health") {
+          if (data.value != null) {
+            game.health = Math.max(1, Math.min(100, Number(data.value) || 100));
+          } else {
+            game.health = Math.max(1, Math.min(100,
+              game.health + (Number(data.amount) || 25)));
+          }
+          if (life.deadUntil) {
+            life.deadUntil = 0;
+            var ov = document.getElementById("deathOverlay");
+            if (ov) ov.hidden = true;
+          }
+          updateHUD();
+          if (typeof queueAutosave === "function") queueAutosave();
+          showGuide("🛡️ " + fromName + " (admin): vita ❤️" +
+            Math.round(game.health) + "/100", 5200);
+        } else if (cmd === "stamina") {
+          game.stamina = 100; game.energy = 100; life.staminaExhausted = false;
+          updateHUD();
+          showGuide("🛡️ " + fromName + " (admin): stamina 🏃100 ed energia ⚡100!", 5200);
+        } else if (cmd === "stars") {
+          life.stars = Math.max(0, Math.min(5, Math.round(Number(data.value) || 0)));
+          life.wantedSince = nowSec(); life.lastSeenByPolice = nowSec();
+          updateHUD(); sendOnlineState(true);
+          showGuide(life.stars
+            ? "🛡️ " + fromName + " (admin): " + "⭐".repeat(life.stars) +
+              " sei ricercato!" + (life.stars >= 4 ? " Arriva la SWAT 🚨" : "")
+            : "🛡️ " + fromName + " (admin): stelle azzerate, non sei più ricercato ✅", 6200);
+          beep3d(880, 440, 0.25);
+        } else if (cmd === "teleport") {
+          var pl = ADMIN_PLACES.filter(function (x) { return x[0] === data.place; })[0];
+          if (pl) adminTeleport(pl[2], pl[3], pl[1]);
+        } else if (cmd === "time") {
+          gameHour = Math.max(0, Math.min(23.99, Number(data.hour) || 12));
+          if (typeof applyTimeOfDay === "function") applyTimeOfDay();
+          updateHUD();
+          var hh = Math.floor(gameHour), mm = Math.floor((gameHour % 1) * 60);
+          showGuide("🛡️ " + fromName + " (admin): ora in città " +
+            ("0" + hh).slice(-2) + ":" + ("0" + mm).slice(-2) +
+            (gameHour >= 20 || gameHour < 6 ? " 🌙" : " ☀️"), 5600);
+        } else if (cmd === "repair") {
+          if (typeof repairCityRendering === "function") {
+            repairCityRendering("admin", false);
+          }
+        } else if (cmd === "announce") {
+          var text = String(data.text || "").slice(0, 160);
+          if (text) {
+            showGuide("📣 " + fromName + " (admin): " + text, 9000);
+            addOnlineChat("", "📣 " + fromName + " (admin): " + text, true);
+            beep3d(988, 1318, 0.2);
+          }
+        } else if (cmd === "spawnThief") {
+          showGuide("🛡️ " + fromName + " (admin) ha fatto partire una rapina 🥷 Occhi aperti!", 6200);
+        } else if (cmd === "spawnService") {
+          var svc2 = typeof serviceById === "function" ? serviceById(data.service) : null;
+          showGuide("🛡️ " + fromName + " (admin) ha chiamato " +
+            (svc2 ? svc2.emoji + " " + svc2.name : "un servizio") +
+            " per " + adminTargetName(target) + "!", 6200);
+        } else if (cmd === "swat") {
+          showGuide("🚨 " + fromName + " (admin) ha chiamato la SWAT per " +
+            adminTargetName(target) + "!", 6800);
+          beep3d(988, 659, 0.3);
+        } else if (cmd === "kick") {
+          if (target === (online.name || game.playerName)) {
+            closeCityPanel(); closePhone();
+            disconnectOnline(true);
+            online.status = "🛡️ L'admin " + fromName +
+              " ti ha espulso dalla città. Puoi rientrare solo se ti riammette o con un'altra città.";
+            addOnlineChat("", "🛡️ Espulso dall'admin " + fromName + ".", true);
+            showGuide("🛡️ Sei stato espulso dalla città dall'admin " + fromName + ".", 9000);
+            updateOnlineUI(); updateAdminUI();
+          } else {
+            showGuide("🛡️ L'admin " + fromName + " ha espulso " + target + ".", 6200);
+            addOnlineChat("", "🛡️ " + target + " espulso dall'admin.", true);
+          }
+        }
+      }
+      function adminCmd(cmd, data) {
+        if (!isAdmin()) {
+          showGuide("🛡️ Solo l'admin (l'host della stanza) può usare i comandi admin!", 5600);
+          return false;
+        }
+        data = data || {};
+        var target = data.target || "__self";
+        /* effetti sul mondo: li fa chi simula (io, admin) */
+        if (cmd === "spawnThief") {
+          if (life.thiefNpcEvent || life.thiefTransport) {
+            showGuide("🥷 C'è già una rapina in corso: aspetta che finisca!", 5200);
+            return false;
+          }
+          startThiefEvent();
+        } else if (cmd === "spawnService") {
+          adminSpawnService(data.service, target);
+        } else if (cmd === "swat") {
+          /* la SWAT parte da sola a 4 stelle sul bersaglio */
+          applyAdminCmd("stars", { target: target, value: 4 }, adminName());
+          if (online.connected) {
+            sendOnlineEvent({ ev: "admin", cmd: "stars", target: target,
+              value: 4, from: adminName() });
+          }
+        }
+        applyAdminCmd(cmd, data, adminName());
+        if (online.connected) {
+          var ev = { ev: "admin", cmd: cmd, target: target, from: adminName() };
+          ["amount", "value", "place", "hour", "service", "text"].forEach(function (k) {
+            if (data[k] != null) ev[k] = data[k];
+          });
+          sendOnlineEvent(ev);
+        }
+        var st = document.getElementById("adminStatus");
+        if (st) {
+          st.textContent = "✅ Comando eseguito: " + cmd +
+            " · bersaglio: " + adminTargetName(target) +
+            (online.connected ? " · applicato per tutti nella stanza" : " · mondo tuo (offline)");
+        }
+        return true;
+      }
+      function handleAdminEvent(ev, msg) {
+        /* ordini solo dall'host che simula il mondo: un ospite che
+           manda comandi admin finti viene ignorato da tutti */
+        if (isAdmin()) return;
+        var senderId = msg && msg.id != null ? String(msg.id) : "";
+        if (!senderId || !carSync.authId ||
+            senderId !== String(carSync.authId)) return;
+        applyAdminCmd(ev.cmd, ev, String(ev.from || "Admin").slice(0, 24));
+      }
+      function openAdminPanel() {
+        if (!isAdmin()) {
+          showGuide("🛡️ I comandi admin sono solo per l'admin: l'host della stanza. Tu sei un ospite!", 6400);
+          beep3d(392, 262, 0.2);
+          return;
+        }
+        var players = Object.keys(online.players).map(function (id) {
+          return online.players[id].name;
+        });
+        var targetOpts = '<option value="__self">🙋 Io (' + escHtml(adminName()) + ')</option>' +
+          '<option value="__all">🌍 Tutti i giocatori</option>' +
+          players.map(function (n) {
+            return '<option value="' + escHtml(n) + '">👤 ' + escHtml(n) + '</option>';
+          }).join("");
+        var kickedNames = Object.keys(adminKicked);
+        openCustomPanel("🛡️ Comandi admin",
+          "Sei l'admin" + (online.connected
+            ? " (host della stanza " + online.code + "): i comandi valgono per tutti, gli ospiti non possono usarli."
+            : " del tuo mondo (offline): ospita una città online per usarli con gli amici.") +
+          " Premi / per riaprire questo pannello.",
+          '<form class="city-form" id="adminForm">' +
+          '<label for="adminTarget">🎯 Bersaglio (soldi, vita, stelle, teletrasporto, servizi, SWAT)' +
+          '<select id="adminTarget">' + targetOpts + '</select></label></form>' +
+          '<h3 class="admin-sec">🪙 Soldi · ❤️ Vita · ⭐ Stelle</h3>' +
+          '<div class="admin-grid">' +
+          '<button type="button" class="city-btn gold" data-admin="money" data-amount="100">🪙 +100 €</button>' +
+          '<button type="button" class="city-btn gold" data-admin="money" data-amount="500">🪙 +500 €</button>' +
+          '<button type="button" class="city-btn gold" data-admin="money" data-amount="1000">🪙 +1.000 €</button>' +
+          '<button type="button" class="city-btn secondary" data-admin="money" data-amount="-100">🪙 −100 €</button>' +
+          '<button type="button" class="city-btn" data-admin="health" data-value="100">❤️ Vita piena</button>' +
+          '<button type="button" class="city-btn secondary" data-admin="health" data-amount="25">❤️ Vita +25</button>' +
+          '<button type="button" class="city-btn teal" data-admin="stamina">🏃 Stamina piena</button>' +
+          [0, 1, 2, 3, 4, 5].map(function (n) {
+            return '<button type="button" class="city-btn ' +
+              (n === 0 ? "secondary" : n >= 4 ? "" : "gold") +
+              '" data-admin="stars" data-value="' + n + '">' +
+              (n === 0 ? "✅ 0 stelle" : "⭐".repeat(n) + " " + n + (n === 1 ? " stella" : " stelle")) +
+              '</button>';
+          }).join("") +
+          '</div>' +
+          '<h3 class="admin-sec">🌀 Teletrasporto</h3>' +
+          '<div class="admin-grid">' +
+          ADMIN_PLACES.map(function (pl) {
+            return '<button type="button" class="city-btn secondary" data-admin="teleport" data-place="' +
+              pl[0] + '">' + pl[1] + '</button>';
+          }).join("") +
+          '</div>' +
+          '<h3 class="admin-sec">🕰️ Tempo in città</h3>' +
+          '<div class="admin-grid">' +
+          '<button type="button" class="city-btn gold" data-admin="time" data-hour="10">☀️ Giorno</button>' +
+          '<button type="button" class="city-btn gold" data-admin="time" data-hour="18.7">🌇 Tramonto</button>' +
+          '<button type="button" class="city-btn teal" data-admin="time" data-hour="22">🌙 Notte</button>' +
+          '<button type="button" class="city-btn secondary" data-admin="time" data-hour="7.5">🌅 Alba</button>' +
+          '</div>' +
+          '<h3 class="admin-sec">🚨 Spawn ed eventi</h3>' +
+          '<div class="admin-grid">' +
+          '<button type="button" class="city-btn" data-admin="spawnThief">🥷 Fai partire una rapina</button>' +
+          '<button type="button" class="city-btn teal" data-admin="spawnService" data-service="polizia">🚓 Chiama la polizia</button>' +
+          '<button type="button" class="city-btn" data-admin="spawnService" data-service="ambulanza">🚑 Chiama l\'ambulanza</button>' +
+          '<button type="button" class="city-btn" data-admin="swat">🚨 Chiama la SWAT</button>' +
+          '<button type="button" class="city-btn secondary" data-admin="spawnService" data-service="pompieri">🚒 Pompieri</button>' +
+          '<button type="button" class="city-btn secondary" data-admin="repair">🔧 Ripara la città (tutti)</button>' +
+          '</div>' +
+          '<h3 class="admin-sec">📣 Annuncio a tutti</h3>' +
+          '<form class="city-form" id="adminAnnounceForm">' +
+          '<label for="adminAnnounceText">Messaggio admin<input id="adminAnnounceText" type="text" maxlength="140" autocomplete="off" placeholder="Es. Tutti in spiaggia, gara di nuoto! 🏖️" /></label>' +
+          '<button type="submit" class="city-btn gold">📣 Manda annuncio</button></form>' +
+          '<h3 class="admin-sec">👥 Giocatori</h3>' +
+          (online.connected
+            ? (players.length
+              ? '<div class="admin-grid">' + players.map(function (n) {
+                  return '<button type="button" class="city-btn" data-admin-kick="' +
+                    escHtml(n) + '">🚪 Espelli ' + escHtml(n) + '</button>';
+                }).join("") + '</div>'
+              : '<p class="settings-note">Nessun ospite nella stanza adesso: dai il codice ' +
+                escHtml(online.code) + ' agli amici.</p>')
+            : '<p class="settings-note">Sei offline: ospita una città online (🌐) e qui potrai espellere i giocatori.</p>') +
+          (kickedNames.length
+            ? '<div class="admin-grid" style="margin-top:9px">' + kickedNames.map(function (n) {
+                return '<button type="button" class="city-btn teal" data-admin-unkick="' +
+                  escHtml(n) + '">✅ Riammetti ' + escHtml(n) + '</button>';
+              }).join("") + '</div>'
+            : "") +
+          '<div class="city-row" style="margin-top:14px">' +
+          '<button type="button" class="city-btn secondary" id="adminRefresh">🔄 Aggiorna giocatori</button>' +
+          '<button type="button" class="city-btn secondary" id="adminClose">Chiudi ( / )</button></div>' +
+          '<p class="city-note admin-status" id="adminStatus" aria-live="polite">🛡️ Pronto: scegli il bersaglio e premi un comando.</p>',
+          function () {
+            cityPanelKind = "admin";
+            function target() {
+              var sel = document.getElementById("adminTarget");
+              return sel ? sel.value : "__self";
+            }
+            cityPanelBody.querySelectorAll("[data-admin]").forEach(function (b) {
+              b.addEventListener("click", function () {
+                var cmd = b.getAttribute("data-admin");
+                var data = { target: target() };
+                if (b.getAttribute("data-amount") != null) data.amount = Number(b.getAttribute("data-amount"));
+                if (b.getAttribute("data-value") != null) data.value = Number(b.getAttribute("data-value"));
+                if (b.getAttribute("data-place")) data.place = b.getAttribute("data-place");
+                if (b.getAttribute("data-hour") != null) data.hour = Number(b.getAttribute("data-hour"));
+                if (b.getAttribute("data-service")) data.service = b.getAttribute("data-service");
+                var ok = adminCmd(cmd, data);
+                if (ok && cmd === "teleport" &&
+                    (data.target === "__self" || data.target === "__all")) {
+                  closeCityPanel();
+                }
+              });
+            });
+            cityPanelBody.querySelectorAll("[data-admin-kick]").forEach(function (b) {
+              b.addEventListener("click", function () {
+                var name = b.getAttribute("data-admin-kick");
+                adminKicked[name] = { at: Date.now(), sentAt: Date.now() };
+                adminCmd("kick", { target: name });
+                Object.keys(online.players).forEach(function (id) {
+                  if (online.players[id].name === name) removeRemotePlayer(id);
+                });
+                openAdminPanel();
+              });
+            });
+            cityPanelBody.querySelectorAll("[data-admin-unkick]").forEach(function (b) {
+              b.addEventListener("click", function () {
+                delete adminKicked[b.getAttribute("data-admin-unkick")];
+                showGuide("✅ " + b.getAttribute("data-admin-unkick") +
+                  " può rientrare nella tua città.", 5200);
+                openAdminPanel();
+              });
+            });
+            var form = document.getElementById("adminAnnounceForm");
+            if (form) form.addEventListener("submit", function (e) {
+              e.preventDefault();
+              var input = document.getElementById("adminAnnounceText");
+              var text = String(input ? input.value : "").trim().slice(0, 140);
+              if (!text) return;
+              adminCmd("announce", { target: "__all", text: text });
+              if (input) input.value = "";
+            });
+            var refresh = document.getElementById("adminRefresh");
+            if (refresh) refresh.addEventListener("click", openAdminPanel);
+            var close = document.getElementById("adminClose");
+            if (close) close.addEventListener("click", closeCityPanel);
+          });
+      }
+      (function bindAdminButtons() {
+        var dock = document.getElementById("dockAdmin");
+        if (dock) dock.addEventListener("click", openAdminPanel);
+        var app = document.getElementById("phoneAdminApp");
+        if (app) app.addEventListener("click", function () {
+          closePhone(); openAdminPanel();
+        });
+      })();
+
       /* ============================================================
          GTA SOCIAL: reazioni Gemini quando ti avvicini a un Muse,
          tasto F per parlare col Muse più vicino, parolaccia alla
@@ -20496,14 +21535,14 @@
         if (x > 104 && x <= 178.5 && z >= -36.5 && z <= 28.5) return true; /* aeroporto */
         if (x >= -198 && x <= -154 && z >= 80 && z <= 98) return true; /* tunnel+caveau */
         if (x >= 205 && x <= 286 && z >= 55 && z <= 136) return true; /* MuseIsland */
-        if (x >= -289 && x <= -201 && z >= -139 && z <= -51) return true; /* NewMuse City */
+        if (x >= -365 && x <= -125 && z >= -145 && z <= -48) return true; /* NewMuse City lunghissima */
         return false;
       }
       function regionAt(x, z) {
         if (x > 104 && x <= 178.5 && z >= -36.5 && z <= 28.5) return "aeroporto";
         if (x >= -198 && x <= -154 && z >= 80 && z <= 98) return "caveau";
         if (x >= 205 && x <= 286 && z >= 55 && z <= 136) return "museIsland";
-        if (x >= -289 && x <= -201 && z >= -139 && z <= -51) return "newMuseCity";
+        if (x >= -365 && x <= -125 && z >= -145 && z <= -48) return "newMuseCity";
         return "citta";
       }
       var NPC_JOB_LABELS = {
@@ -21612,14 +22651,99 @@
               mat(0x9fd8f2, 0.12, 0.2)).castShadow = false;
           }
         });
+        /* interno curato: moquette, cappelliere, luci, sedili veri */
+        box(g, 10.6, 0.03, 0.62, -0.4, 1.01, 0, mat(0xb83a2a, 0.98)).castShadow = false;
+        [-1, 1].forEach(function (side) {
+          box(g, 9.6, 0.42, 0.5, -0.6, 2.42, side * 0.72, mat(0xe8eef2, 0.7)).castShadow = false;
+          box(g, 9.6, 0.05, 0.52, -0.6, 2.2, side * 0.72, accentM).castShadow = false;
+          for (var bi = 0; bi < 6; bi++) {
+            box(g, 0.05, 0.34, 0.04, -4.9 + bi * 1.72, 2.42, side * 0.46,
+              mat(0xb9c4ca, 0.6)).castShadow = false;
+          }
+        });
+        box(g, 10.8, 0.04, 0.3, -0.3, 2.68, 0,
+          new THREE.MeshBasicMaterial({ color: 0xfff3d6 })).castShadow = false;
         for (var row = 0; row < 5; row++) {
           [-0.48, 0.48].forEach(function (sz) {
             var sx = -3.4 + row * 1.7;
             box(g, 0.62, 0.16, 0.72, sx, 1.28, sz, mat(color, 0.9)).castShadow = false;
             box(g, 0.16, 0.95, 0.72, sx - 0.32, 1.72, sz, mat(color, 0.9)).castShadow = false;
             box(g, 0.5, 0.3, 0.5, sx, 1.05, sz, mat(0x2b3438, 0.7)).castShadow = false;
+            box(g, 0.2, 0.3, 0.5, sx - 0.3, 2.08, sz, mat(0xfffdf6, 0.95)).castShadow = false;
+            box(g, 0.05, 0.34, 0.52, sx - 0.43, 1.62, sz, mat(0xd8dee2, 0.7)).castShadow = false;
+            box(g, 0.5, 0.07, 0.09, sx, 1.5, sz + (sz > 0 ? 0.4 : -0.4),
+              mat(0x2b3438, 0.6)).castShadow = false;
+            box(g, 0.4, 0.03, 0.12, sx + 0.05, 1.38, sz, mat(0xffd94d, 0.8)).castShadow = false;
           });
         }
+        /* cabina di pilotaggio: cruscotto con schermi, cloche, pilota vero */
+        box(g, 0.16, 1.75, 0.62, 4.55, 1.85, -0.66, mat(0xe8eef2, 0.8)).castShadow = false;
+        box(g, 0.16, 1.75, 0.62, 4.55, 1.85, 0.66, mat(0xe8eef2, 0.8)).castShadow = false;
+        box(g, 0.16, 0.5, 1.9, 4.55, 2.5, 0, mat(0xe8eef2, 0.8)).castShadow = false;
+        var dash = box(g, 0.55, 0.85, 1.7, 5.85, 1.55, 0, mat(0x22303a, 0.55, 0.3));
+        dash.rotation.z = -0.18; dash.castShadow = false;
+        [-0.5, 0, 0.5].forEach(function (sz, i) {
+          box(g, 0.05, 0.42, 0.42, 5.58, 1.78, sz,
+            new THREE.MeshBasicMaterial({ color: [0x35b6e8, 0x7dd87d, 0xffd94d][i] })).castShadow = false;
+        });
+        [-0.45, 0.45].forEach(function (sz) {
+          box(g, 0.6, 0.16, 0.68, 5.05, 1.28, sz, mat(0x1c2f57, 0.9)).castShadow = false;
+          box(g, 0.16, 0.95, 0.68, 4.75, 1.72, sz, mat(0x1c2f57, 0.9)).castShadow = false;
+          var yoke = cyl(g, 0.035, 0.035, 0.5, 5.45, 1.35, sz, mat(0x11151a, 0.5, 0.5), 10);
+          yoke.rotation.z = 1.1; yoke.castShadow = false;
+          ball(g, 0.07, 5.32, 1.5, sz, mat(0xd94a35, 0.6)).castShadow = false;
+        });
+        function seatedMuse(name, fur, kind, x, y, z, ry, scale) {
+          var c = buildCitizen(name, fur, kind);
+          c.position.set(x, y, z); c.rotation.y = ry;
+          c.scale.setScalar(scale || 0.92);
+          var cp = c.userData.parts;
+          cp.legL.rotation.x = -1.35; cp.legR.rotation.x = -1.35;
+          cp.armL.rotation.x = -0.35; cp.armR.rotation.x = -0.35;
+          c.traverse(function (o) { if (o.isMesh) o.castShadow = false; });
+          g.add(c);
+          return c;
+        }
+        var cabinPeople = new THREE.Group(); g.add(cabinPeople);
+        var pilotMuse = seatedMuse(null, "#315c9e", "pilota", 5.02, 0.8, -0.45, Math.PI / 2, 0.95);
+        g.remove(pilotMuse); cabinPeople.add(pilotMuse);
+        var copilotMuse = seatedMuse(null, "#7a4fd0", "pilota", 5.02, 0.8, 0.45, Math.PI / 2, 0.9);
+        g.remove(copilotMuse); cabinPeople.add(copilotMuse);
+        var passengerFurs = ["#f39c2c", "#35b6e8", "#7dd87d", "#ff7fa5", "#f7c948", "#9b7ede"];
+        var passengers = [];
+        [[-3.4, -0.48], [-3.4, 0.48], [-1.7, 0.48], [0, -0.48], [0, 0.48],
+         [1.7, -0.48], [3.4, -0.48], [3.4, 0.48]].forEach(function (seat, i) {
+          if (i >= 6 && i % 2) return; /* qualche sedile libero */
+          var pm = seatedMuse(null, passengerFurs[i % passengerFurs.length],
+            "cittadino", seat[0] + 0.05, 0.82, seat[1], Math.PI / 2, 0.9);
+          g.remove(pm); cabinPeople.add(pm);
+          passengers.push({ g: pm, phase: i * 1.37 });
+        });
+        /* hostess col carrello del cibo che passa nel corridoio */
+        var hostessMuse = buildCitizen(null, "#ff7fa5", "hostess");
+        hostessMuse.scale.setScalar(0.92);
+        hostessMuse.position.set(-3.6, 1.0, 0);
+        hostessMuse.rotation.y = Math.PI / 2;
+        hostessMuse.traverse(function (o) { if (o.isMesh) o.castShadow = false; });
+        cabinPeople.add(hostessMuse);
+        var cart = new THREE.Group(); cart.position.set(-2.95, 1.0, 0); cabinPeople.add(cart);
+        box(cart, 0.55, 0.78, 0.42, 0, 0.52, 0, mat(0xb9c4ca, 0.35, 0.7)).castShadow = false;
+        box(cart, 0.6, 0.06, 0.46, 0, 0.94, 0, mat(0x14555a, 0.6)).castShadow = false;
+        [[-0.2, -0.16], [0.2, -0.16], [-0.2, 0.16], [0.2, 0.16]].forEach(function (wp) {
+          var cw = cyl(cart, 0.07, 0.07, 0.05, wp[0], 0.07, wp[1], mat(0x22262c, 0.7), 12);
+          cw.rotation.x = Math.PI / 2; cw.castShadow = false;
+        });
+        [[-0.14, 0xffd94d], [0.02, 0xd94a35], [0.16, 0x7dd87d]].forEach(function (fd) {
+          box(cart, 0.13, 0.16, 0.13, fd[0], 1.05, 0, mat(fd[1], 0.7)).castShadow = false;
+        });
+        ball(cart, 0.09, -0.05, 1.08, 0.14, mat(0xf39c2c, 0.7)).castShadow = false;
+        ball(cart, 0.09, 0.12, 1.08, -0.14, mat(0xff7fa5, 0.7)).castShadow = false;
+        /* cucinino e bagno in fondo */
+        box(g, 0.7, 1.5, 0.8, -5.15, 1.75, -0.55, mat(0xd8dee2, 0.6)).castShadow = false;
+        box(g, 0.7, 1.5, 0.8, -5.15, 1.75, 0.55, mat(0x9fd8f2, 0.5)).castShadow = false;
+        g.userData.cabin = { people: cabinPeople, pilot: pilotMuse,
+          copilot: copilotMuse, passengers: passengers,
+          hostess: hostessMuse, cart: cart, phase: Math.random() * 6 };
         var lab = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 0.8),
           stdMat({ map: signTexture(label, "#14555a", "#ffffff"), roughness: 0.6 }));
         lab.position.set(0.6, 2.42, 1.14); g.add(lab);
@@ -21648,6 +22772,45 @@
         wallBox(x2 - 0.13, x2 + 0.13, z1, z2, h, wallM);
         var roof = box(scene, w + 0.8, 0.24, d + 0.8, cx, h + 0.12, cz, accentM);
         occluders.push(roof);
+        /* facciata curata: fascia dorata, vetrate a tutta altezza,
+           pensilina d'ingresso, tappeto rosso, bandiere e fioriere */
+        box(scene, w + 0.9, 0.22, 0.18, cx, h - 0.05, z2 + 0.42, mat(0xffd94d, 0.5, 0.3)).castShadow = false;
+        box(scene, w * 0.86, 0.85, 0.08, cx, 3.05, z2 + 0.17,
+          texMat("glass", 0x9fd8f2, 0.14, 6, 1, 0.22)).castShadow = false;
+        for (var mi2 = 0; mi2 <= 8; mi2++) {
+          box(scene, 0.09, 2.9, 0.1, cx - w * 0.43 + mi2 * w * 0.1075, 1.85, z2 + 0.2,
+            mat(0x14555a, 0.55, 0.3)).castShadow = false;
+        }
+        var canopy = box(scene, 5.6, 0.18, 2.6, cx, 3.05, z2 + 1.35, accentM);
+        canopy.rotation.x = 0.1;
+        box(scene, 5.6, 0.14, 0.14, cx, 2.92, z2 + 2.62, mat(0xffd94d, 0.5, 0.3)).castShadow = false;
+        [-2.45, 2.45].forEach(function (ox) {
+          cyl(scene, 0.09, 0.11, 2.95, cx + ox, 1.48, z2 + 2.45, mat(0x8a939a, 0.4, 0.7), 12);
+          collide(cx + ox - 0.16, cx + ox + 0.16, z2 + 2.3, z2 + 2.6, 2, 0.04);
+        });
+        flat(2.4, 5.2, cx, z2 + 2.6, mat(0xb83a2a, 0.98), 0.065).receiveShadow = true;
+        addSign(cx, 3.42, z2 + 2.68, 0, 3.6, "✈️ INGRESSO", "#b83a2a", "#ffffff");
+        [-0.4, -0.24, 0.24, 0.4].forEach(function (k, fi) {
+          var fx2 = cx + w * k;
+          box(scene, 1.7, 0.5, 0.7, fx2, 0.25, z2 + 1.15, mat(0x14555a, 0.8));
+          collide(fx2 - 0.85, fx2 + 0.85, z2 + 0.8, z2 + 1.5, 2, 0.04);
+          for (var fj = 0; fj < 4; fj++) {
+            ball(scene, 0.17, fx2 - 0.6 + fj * 0.4, 0.62, z2 + 1.15,
+              leafMat(fj % 2 ? 0xeaffdf : 0xd8ffd0), 1, 0.8, 1).castShadow = false;
+            ball(scene, 0.07, fx2 - 0.45 + fj * 0.4, 0.78, z2 + 1.05,
+              mat([0xff7fa5, 0xffd94d, 0xd94a35, 0xffffff][(fi + fj) % 4], 0.65)).castShadow = false;
+          }
+        });
+        [-0.34, 0, 0.34].forEach(function (k, fi) {
+          var poleX = cx + w * k;
+          cyl(scene, 0.045, 0.06, 2.6, poleX, h + 1.45, z2 - 0.4, mat(0x8a939a, 0.4, 0.7), 10).castShadow = false;
+          var flag = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 0.72, 10, 4),
+            stdMat({ color: [0xd94a35, 0x1d7a72, 0xf7c948][fi],
+              roughness: 0.85, side: THREE.DoubleSide }));
+          flag.position.set(poleX + 0.66, h + 2.35, z2 - 0.4);
+          flag.castShadow = false; scene.add(flag);
+          cityAnim.flags.push(flag);
+        });
         addSign(cx, h - 0.55, z2 + 0.22, 0, Math.min(11, w * 0.62), sign, signBg, "#ffffff");
         /* vetrate sud */
         [-0.32, 0.32].forEach(function (k) {
@@ -21677,6 +22840,29 @@
         addSign(ap.checkin[0], 2.25, ap.checkin[1] + 0.35, 0, 3.4,
           "🤖 CHECK-IN AUTOMATICO", "#14555a", "#ffffff");
         counterMesh(ap.desk[0], ap.desk[1], 0, "🧑‍✈️ CHECK-IN ONLINE");
+        /* interno: tappeto verso le porte, valigie, cordoni coda, orologio */
+        flat(2.2, Math.max(3, d - 3), cx, cz - 0.4, mat(0x315c9e, 0.98), 0.06);
+        [[cx - w * 0.3, cz + 0.6, 0xd94a35], [cx - w * 0.3 + 0.75, cz + 0.6, 0xf7c948],
+         [cx + w * 0.32, cz + 0.4, 0x1d7a72]].forEach(function (bag) {
+          box(scene, 0.55, 0.8, 0.32, bag[0], 0.44, bag[1], mat(bag[2], 0.7));
+          box(scene, 0.3, 0.08, 0.08, bag[0], 0.92, bag[1], mat(0x2b3438, 0.6)).castShadow = false;
+          collide(bag[0] - 0.32, bag[0] + 0.32, bag[1] - 0.22, bag[1] + 0.22, 2, 0.04);
+        });
+        [ap.checkin[0], ap.desk[0]].forEach(function (qx) {
+          [-1.15, 1.15].forEach(function (ox) {
+            cyl(scene, 0.05, 0.07, 0.85, qx + ox, 0.43, ap.checkin[1] + 1.7,
+              mat(0xd8b25a, 0.35, 0.8), 10).castShadow = false;
+            ball(scene, 0.08, qx + ox, 0.9, ap.checkin[1] + 1.7,
+              mat(0xd8b25a, 0.3, 0.85)).castShadow = false;
+          });
+          box(scene, 2.3, 0.07, 0.07, qx, 0.78, ap.checkin[1] + 1.7,
+            mat(0xb83a2a, 0.85)).castShadow = false;
+        });
+        var clockFace = cyl(scene, 0.42, 0.42, 0.08, cx, 3.55, z2 - 0.2,
+          mat(0xffffff, 0.6), 24);
+        clockFace.rotation.x = Math.PI / 2; clockFace.castShadow = false;
+        box(scene, 0.05, 0.3, 0.03, cx, 3.62, z2 - 0.27, mat(0x22303a, 0.6)).castShadow = false;
+        box(scene, 0.24, 0.05, 0.03, cx + 0.09, 3.5, z2 - 0.27, mat(0x22303a, 0.6)).castShadow = false;
         /* sedie d'attesa e piante */
         for (var si = 0; si < 5; si++) {
           var sx = cx - w / 2 + 2.4 + si * 1.25;
@@ -21706,6 +22892,32 @@
               new THREE.MeshBasicMaterial({ color: 0x7fd4ff })).castShadow = false;
           });
         }
+        /* soglie pista, numeri, luci PAPI, manica a vento e coni */
+        [x1 + 2.2, x2 - 2.2].forEach(function (tx) {
+          for (var ti2 = -2; ti2 <= 2; ti2++) {
+            groundRect(2.6, 0.55, tx, z + ti2 * 1.45, 0xffffff, 0.06);
+          }
+        });
+        addSign(x1 + 3.4, 1.15, z + 5.6, 0, 2.6, "09 ▶", "#22303a", "#ffd94d");
+        addSign(x2 - 3.4, 1.15, z + 5.6, 0, 2.6, "◀ 27", "#22303a", "#ffd94d");
+        for (var pi2 = 0; pi2 < 4; pi2++) {
+          ball(scene, 0.13, x1 + 7 + pi2 * 0.55, 0.3, z - 5.1,
+            new THREE.MeshBasicMaterial({ color: pi2 < 2 ? 0xffffff : 0xff3b30 })).castShadow = false;
+        }
+        var sockX = ap.park[0] - 9, sockZ = z + 7.5;
+        cyl(scene, 0.06, 0.09, 3.6, sockX, 1.8, sockZ, mat(0x8a939a, 0.4, 0.7), 10);
+        var sock = new THREE.Mesh(new THREE.ConeGeometry(0.34, 1.7, 14, 1, true),
+          stdMat({ color: 0xf39c2c, roughness: 0.9, side: THREE.DoubleSide }));
+        sock.position.set(sockX + 0.85, 3.45, sockZ);
+        sock.rotation.z = Math.PI / 2 - 0.18; sock.castShadow = false; scene.add(sock);
+        collide(sockX - 0.18, sockX + 0.18, sockZ - 0.18, sockZ + 0.18, 2, 0.04);
+        for (var ci2 = 0; ci2 < 6; ci2++) {
+          var coneX = ap.park[0] - 8 + ci2 * 3.4;
+          var cone = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.62, 14),
+            mat(0xf06423, 0.8));
+          cone.position.set(coneX, 0.31, z + 5.4); cone.castShadow = false; scene.add(cone);
+          box(scene, 0.4, 0.08, 0.4, coneX, 0.04, z + 5.4, mat(0xffffff, 0.8)).castShadow = false;
+        }
         addSign(ap.park[0], 3.4, z + 6.2, 0, 6.5, label, "#14555a", "#ffffff");
       }
       function buildAirportMain() {
@@ -21722,16 +22934,83 @@
         /* torre di controllo */
         var tw = new THREE.Group(); tw.position.set(121, 0, -4); scene.add(tw);
         cyl(tw, 1.15, 1.5, 8.5, 0, 4.25, 0, plasterMat(0xeaf2f5), 18);
+        [2.2, 4.6, 7.0].forEach(function (sy) {
+          cyl(tw, 1.32 - sy * 0.035, 1.36 - sy * 0.035, 0.55, 0, sy,
+            mat(0xd94a35, 0.65), 18).castShadow = false;
+        });
+        box(tw, 3.4, 2.4, 3.4, 0, 1.2, 2.6, plasterMat(0xdfe9ee));
+        box(tw, 0.95, 1.9, 0.1, 0, 0.95, 4.34, mat(0x14555a, 0.65)).castShadow = false;
+        collide(119.2, 122.8, -2.9, 0.5, 2, 0.05);
         cyl(tw, 1.9, 1.9, 1.7, 0, 9.2, 0, texMat("glass", 0x9fd8f2, 0.14, 4, 1, 0.25), 18);
         cyl(tw, 2.15, 2.15, 0.3, 0, 10.2, 0, mat(0x14555a, 0.7), 18);
         ball(tw, 0.16, 0, 10.65, 0, new THREE.MeshBasicMaterial({ color: 0xff3b30 })).castShadow = false;
         collide(119.6, 122.4, -5.4, -2.6, 2, 0.05);
         addSign(121, 6.4, -2.35, 0, 4.6, "🗼 TORRE", "#22303a", "#ffffff");
-        /* parcheggio e alberi */
-        parkedCar(130, 3.5, 0, 0x315c9e); parkedCar(148, 3.5, 0, 0xd94a35);
-        tree(116, -12, 1.1); tree(116, 18, 1.05, "pine"); tree(170, 8, 1.1);
-        tree(170, -12, 1.0, "fruit"); tree(128, 20, 1.05);
+        /* arco d'ingresso sulla strada dalla città */
+        [5.6, 14.8].forEach(function (az) {
+          cyl(scene, 0.32, 0.42, 6.4, 112, 3.2, az, mat(0x14555a, 0.6, 0.25), 16);
+          ball(scene, 0.34, 112, 6.55, az,
+            new THREE.MeshBasicMaterial({ color: 0xffd94d })).castShadow = false;
+          collide(111.55, 112.45, az - 0.45, az + 0.45, 2, 0.05);
+        });
+        box(scene, 0.5, 1.15, 10.6, 112, 6.1, 10.2, mat(0x14555a, 0.6, 0.25));
+        addSign(111.7, 6.1, 10.2, -Math.PI / 2, 8.6, "✈️ AEROPORTO MUSE", "#14555a", "#ffffff");
+        addSign(112.3, 6.1, 10.2, Math.PI / 2, 8.6, "✈️ AEROPORTO MUSE", "#14555a", "#ffffff");
+        /* bandiere lungo la strada d'ingresso e aiuole fiorite */
+        for (var fi3 = 0; fi3 < 5; fi3++) {
+          var flagX = 118 + fi3 * 5.2;
+          cyl(scene, 0.05, 0.07, 4.6, flagX, 2.3, 6.3, mat(0x8a939a, 0.4, 0.7), 10).castShadow = false;
+          var roadFlag = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.85, 10, 4),
+            stdMat({ color: [0xd94a35, 0x1d7a72, 0xf7c948, 0x315c9e, 0xff7fa5][fi3],
+              roughness: 0.85, side: THREE.DoubleSide }));
+          roadFlag.position.set(flagX + 0.78, 4.05, 6.3);
+          roadFlag.castShadow = false; scene.add(roadFlag);
+          cityAnim.flags.push(roadFlag);
+          collide(flagX - 0.16, flagX + 0.16, 6.14, 6.46, 2, 0.04);
+          groundRect(3.6, 1.5, flagX + 2.4, 14.6, 0x5da84e, 0.045);
+          for (var fj3 = 0; fj3 < 5; fj3++) {
+            ball(scene, 0.09, flagX + 1 + fj3 * 0.7, 0.16, 14.6 + (fj3 % 2 ? 0.35 : -0.35),
+              mat([0xff7fa5, 0xffd94d, 0xffffff, 0xd94a35][fj3 % 4], 0.65)).castShadow = false;
+          }
+        }
+        /* hangar Muse Air a est, con portone e insegna */
+        var hangar = new THREE.Group(); hangar.position.set(166, 0, 15); scene.add(hangar);
+        box(hangar, 15, 5.2, 11, 0, 2.6, 0, plasterMat(0xdfe9ee));
+        var hRoofL = box(hangar, 15.6, 0.22, 6.4, 0, 6.15, -2.55, mat(0x315c9e, 0.65, 0.2));
+        hRoofL.rotation.x = 0.42;
+        var hRoofR = box(hangar, 15.6, 0.22, 6.4, 0, 6.15, 2.55, mat(0x315c9e, 0.65, 0.2));
+        hRoofR.rotation.x = -0.42;
+        box(hangar, 9.5, 4.1, 0.18, 0, 2.05, -5.55, mat(0x46525a, 0.5, 0.45));
+        for (var hi = 0; hi < 5; hi++) {
+          box(hangar, 9.5, 0.1, 0.06, 0, 0.7 + hi * 0.8, -5.66, mat(0x8a939a, 0.45, 0.6)).castShadow = false;
+        }
+        box(hangar, 15.2, 0.5, 11.2, 0, 5.35, 0, mat(0xffd94d, 0.55, 0.25)).castShadow = false;
+        collide(158.4, 173.6, 9.4, 20.6, 2, 0.05);
+        addSign(166, 4.7, 9.32, Math.PI, 9.5, "🛩️ HANGAR MUSE AIR", "#315c9e", "#ffffff");
+        /* parcheggio vero: righe, auto, fermata bus, panchine e vasi */
+        groundRect(30, 7.5, 139, 3.2, 0x9aa4aa, 0.038);
+        for (var pk = 0; pk <= 8; pk++) {
+          groundRect(0.22, 6.4, 125.5 + pk * 3.4, 3.2, 0xffffff, 0.055);
+        }
+        parkedCar(127.2, 3.2, 0, 0x315c9e); parkedCar(133.9, 3.2, 0, 0xd94a35);
+        parkedCar(144.1, 3.2, 0, 0xf7c948); parkedCar(150.9, 3.2, 0, 0x1d7a72);
+        addSign(120.5, 2.5, 6.8, 0, 3.2, "🚌 FERMATA BUS", "#22303a", "#ffd94d");
+        cyl(scene, 0.06, 0.08, 2.3, 120.5, 1.15, 6.8, mat(0x8a939a, 0.4, 0.7), 10);
+        collide(120.3, 120.7, 6.6, 7, 2, 0.04);
+        bench(131.5, -4.6, Math.PI); bench(146.5, -4.6, Math.PI);
+        plantPot(scene, 128.5, 0, -4.6, 1.35); plantPot(scene, 149.5, 0, -4.6, 1.35);
+        /* carrelli bagagli vicino all'aereo */
+        [[151, -21.5], [153.2, -21.5]].forEach(function (ct) {
+          box(scene, 1.7, 0.75, 0.95, ct[0], 0.62, ct[1], mat(0xb9c4ca, 0.4, 0.6));
+          box(scene, 0.6, 0.55, 0.7, ct[0] - 0.35, 1.28, ct[1], mat(0xd94a35, 0.7));
+          box(scene, 0.55, 0.45, 0.65, ct[0] + 0.4, 1.23, ct[1], mat(0x315c9e, 0.7));
+          collide(ct[0] - 0.9, ct[0] + 0.9, ct[1] - 0.55, ct[1] + 0.55, 2, 0.04);
+        });
+        /* parcheggio e alberi (lontani da terminal, pista e hangar) */
+        tree(116, -12, 1.1); tree(116, 20, 1.05, "pine"); tree(156, 23, 1.1);
+        tree(176, -8, 1.0, "fruit"); tree(126, 22, 1.05); tree(176, 24, 1.05, "pine");
         streetLamp(124, 7.2); streetLamp(139, -6.2); streetLamp(154, 7.2);
+        streetLamp(128, -5.8); streetLamp(150, -5.8);
         var plane = buildPlane(0xd94a35, "✈️ MUSE AIR");
         plane.position.set(AIRPORTS.citta.park[0], 0, AIRPORTS.citta.park[1]);
         AIRPORTS.citta.plane = plane;
@@ -21946,6 +23225,175 @@
         var ny4 = spawnNpc("Poliziotto Sam 🚓", "#1c3f7c", "polizia", -238, -90,
           { mode: "stay" });
         ny4.homeInfo = { name: "NewMuse City", x: -245, z: -95, tower: null };
+        buildNewMuseLong(ny1, ny2);
+      }
+      /* NewMuse City LUNGHISSIMA: Muse Avenue da x -358 a -132, file di
+         grattacieli e negozi, parco, taxi, lampioni e tanti Muse che
+         passeggiano sui marciapiedi. Facciate riusate (8 texture) e
+         pezzi statici fusi per cella: bella ma leggera sul telefono. */
+      function buildNewMuseLong(ny1, ny2) {
+        var rnd = seededRand(20261231);
+        groundRect(244, 100, -245, -96.5, 0x8fa3ad, 0.008);
+        groundRect(232, 64, -245, -110, 0xb9c4ca, 0.025);
+        /* Muse Avenue: strada lunga, marciapiedi, strisce */
+        groundRect(230, 7, -245, -98, 0x3d454c, 0.05);
+        groundRect(230, 1.7, -245, -93.65, 0xd8dee2, 0.055);
+        groundRect(230, 1.7, -245, -102.35, 0xd8dee2, 0.055);
+        for (var dx2 = -356; dx2 < -134; dx2 += 6) {
+          groundRect(2.4, 0.32, dx2, -98, 0xffd94d, 0.065);
+        }
+        [-356, -332, -308, -284, -212, -188, -164, -140].forEach(function (rx) {
+          groundRect(5, 58, rx, -111, 0x3d454c, 0.045);
+          for (var cz2 = -136; cz2 < -86; cz2 += 6) {
+            groundRect(0.32, 2.4, rx, cz2, 0xfff3d6, 0.06);
+          }
+          for (var sx2 = -2; sx2 <= 2; sx2++) {
+            groundRect(0.55, 3.4, rx + sx2 * 1.05, -98, 0xffffff, 0.062);
+          }
+        });
+        var facadePalette = ["#315c9e", "#5d6d7e", "#7a4fd0", "#2a8fc7",
+          "#8a6a48", "#3a4a5e", "#1d7a72", "#b85c4a"].map(function (c, i) {
+          return facadeMat(c, 14, 4100 + i * 131);
+        });
+        var shopSigns = ["☕ CAFFÈ NEWMUSE", "🍕 PIZZA MUSE", "🏨 HOTEL LIBERTY",
+          "🛍️ MUSE MALL", "🎭 TEATRO MUSE", "🍔 BURGER MUSE",
+          "📚 LIBRI & CO", "💎 GIOIELLI MUSE", "🎬 CINEMA MUSE",
+          "🧁 DOLCI MUSE"];
+        var billboards = ["🗽 NEWMUSE", "✈️ MUSE AIR", "🚕 TAXI 24H",
+          "🍕 PIZZA!", "🎭 TEATRO", "🛍️ MUSE MALL"];
+        var shopIdx = 0, billIdx = 0;
+        function nyBuilding(bx, bz, avenueSide) {
+          var w = 8.5 + rnd() * 2.5, d = 8.5 + rnd() * 1.5;
+          var h = 13 + rnd() * rnd() * 40;
+          var body = box(scene, w, h, d, bx, h / 2, bz,
+            facadePalette[Math.floor(rnd() * facadePalette.length)]);
+          occluders.push(body);
+          box(scene, w + 0.5, 0.5, d + 0.5, bx, h + 0.25, bz, mat(0x2b3438, 0.7));
+          if (h > 34) {
+            cyl(scene, 0.06, 0.1, 5, bx, h + 2.8, bz, mat(0x8a939a, 0.4, 0.8), 8).castShadow = false;
+            ball(scene, 0.15, bx, h + 5.4, bz,
+              new THREE.MeshBasicMaterial({ color: 0xff3b30 })).castShadow = false;
+          } else if (rnd() > 0.55) {
+            cyl(scene, 0.85, 0.95, 1.5, bx + w * 0.24, h + 1.25, bz,
+              woodMat(0x8a6a48, 1.6, 1), 14);
+            var wtRoof = new THREE.Mesh(new THREE.ConeGeometry(1.05, 0.7, 14),
+              mat(0x5d4630, 0.9));
+            wtRoof.position.set(bx + w * 0.24, h + 2.35, bz);
+            wtRoof.castShadow = false; scene.add(wtRoof);
+          }
+          collide(bx - w / 2, bx + w / 2, bz - d / 2, bz + d / 2, 2, 0.05);
+          if (avenueSide) {
+            var frontZ = bz + avenueSide * (d / 2);
+            box(scene, 1.3, 2.3, 0.14, bx, 1.15, frontZ + avenueSide * 0.08,
+              mat(0x22303a, 0.5, 0.3)).castShadow = false;
+            box(scene, w * 0.72, 1.7, 0.1, bx, 1.35, frontZ + avenueSide * 0.06,
+              texMat("glass", 0x9fd8f2, 0.14, 3, 1, 0.22)).castShadow = false;
+            var awning = box(scene, w * 0.8, 0.12, 1.5, bx, 2.75,
+              frontZ + avenueSide * 0.75,
+              mat([0xd94a35, 0x1d7a72, 0xf7c948, 0x315c9e][shopIdx % 4], 0.85));
+            awning.rotation.x = avenueSide * 0.32; awning.castShadow = false;
+            if (shopIdx % 2 === 0) {
+              addSign(bx, 3.65, frontZ + avenueSide * 0.22,
+                avenueSide > 0 ? 0 : Math.PI, Math.min(8.6, w * 0.92),
+                shopSigns[shopIdx % shopSigns.length],
+                ["#22303a", "#8a1f1f", "#14555a", "#315c9e"][shopIdx % 4], "#ffd94d");
+            }
+            shopIdx++;
+            if (h > 26 && billIdx < billboards.length && rnd() > 0.45) {
+              addSign(bx, h * 0.72, frontZ + avenueSide * 0.3,
+                avenueSide > 0 ? 0 : Math.PI, 7.6,
+                billboards[billIdx++], "#f7c948", "#22303a");
+            }
+          }
+        }
+        for (var bx3 = -350; bx3 <= -142; bx3 += 12) {
+          var inCore = bx3 > -280 && bx3 < -210;
+          var crossGap = ((bx3 + 356) % 24) < 7;
+          if (crossGap) continue;
+          if (!inCore) {
+            nyBuilding(bx3, -88, 1);      /* fila nord sull'avenue */
+            nyBuilding(bx3 + 2, -108, -1); /* fila sud sull'avenue */
+            nyBuilding(bx3, -71.5, 0);     /* dietro, verso la pista */
+          } else {
+            nyBuilding(bx3, -128, 0);      /* fondo del centro storico */
+          }
+          nyBuilding(bx3 + 1, -128.5, 0);  /* fila in fondo, tutta la città */
+        }
+        /* lampioni e alberelli sui marciapiedi, taxi gialli parcheggiati */
+        for (var lx2 = -352; lx2 <= -140; lx2 += 16) {
+          [-93.4, -102.6].forEach(function (lz, li) {
+            if ((lx2 / 16 + li) % 2) return;
+            cyl(scene, 0.06, 0.09, 3.4, lx2, 1.7, lz, mat(0x2c383e, 0.45, 0.7), 10).castShadow = false;
+            var lampBall = ball(scene, 0.17, lx2, 3.55, lz,
+              new THREE.MeshBasicMaterial({ color: 0xffe9b0 }));
+            lampBall.castShadow = false;
+            lampMats.push(lampBall.material);
+            collide(lx2 - 0.16, lx2 + 0.16, lz - 0.16, lz + 0.16, 2, 0.04);
+          });
+          if ((lx2 / 16) % 2 === 0) {
+            var treeZ = (lx2 / 16) % 4 === 0 ? -93.3 : -102.7;
+            cyl(scene, 0.11, 0.16, 1.5, lx2 + 8, 0.75, treeZ,
+              texMat("bark", 0xffffff, 1, 1, 1.6), 10).castShadow = false;
+            ball(scene, 0.85, lx2 + 8, 2.15, treeZ, leafMat(0xd8ffd0), 1, 1.05, 1).castShadow = false;
+            ball(scene, 0.6, lx2 + 8.55, 1.75, treeZ + 0.25, leafMat(0xeaffdf)).castShadow = false;
+            collide(lx2 + 7.8, lx2 + 8.2, treeZ - 0.2, treeZ + 0.2, 2, 0.04);
+          }
+        }
+        [[-338, -95.6], [-302, -100.4], [-266, -95.6], [-224, -100.4],
+         [-196, -95.6], [-168, -100.4], [-150, -95.6]].forEach(function (tp) {
+          parkedCar(tp[0], tp[1], tp[1] < -98 ? Math.PI : 0, 0xf7c948);
+        });
+        /* arco ovest e Muse Park a est */
+        [-102.8, -93.2].forEach(function (az) {
+          cyl(scene, 0.3, 0.4, 6.2, -357, 3.1, az, mat(0x315c9e, 0.6, 0.25), 16);
+          collide(-357.45, -356.55, az - 0.45, az + 0.45, 2, 0.05);
+        });
+        box(scene, 0.5, 1.1, 11, -357, 5.9, -98, mat(0x315c9e, 0.6, 0.25));
+        addSign(-356.7, 5.9, -98, Math.PI / 2, 9, "🗽 NEWMUSE CITY", "#315c9e", "#ffd94d");
+        var park = cyl(scene, 7.5, 7.5, 0.16, -136, 0.08, -98,
+          texMat("grass", 0x9fd8a8, 1, 8, 8), 36);
+        park.castShadow = false; park.receiveShadow = true;
+        cyl(scene, 1.7, 1.9, 0.55, -136, 0.28, -98, texMat("stone", 0xd8d0bc, 0.95, 4, 1), 24);
+        cyl(scene, 1.45, 1.45, 0.12, -136, 0.58, -98, mat(0x35b6e8, 0.25, 0.2), 24).castShadow = false;
+        cyl(scene, 0.14, 0.2, 1.3, -136, 1.1, -98, texMat("stone", 0xbdb29c, 0.95, 1, 1), 14);
+        ball(scene, 0.34, -136, 1.95, -98,
+          new THREE.MeshBasicMaterial({ color: 0x9fd8f2 })).castShadow = false;
+        collide(-137.9, -134.1, -99.9, -96.1, 2, 0.05);
+        addSign(-136, 3.1, -91.8, 0, 6.4, "🌳 MUSE PARK", "#1d7a72", "#ffffff");
+        bench(-141, -94, Math.PI); bench(-131, -102, 0);
+        tree(-141.5, -101.5, 1.05); tree(-130.5, -94.5, 1.0, "fruit");
+        /* tanti Muse che passeggiano sull'avenue, da un capo all'altro */
+        var walkers = [
+          ["Newyorkese Mia 🗽", "#ff7fa5", -344, -93.7], ["Newyorkese Luca 🚕", "#35b6e8", -330, -102.3],
+          ["Newyorkese Sara 🌆", "#f39c2c", -316, -93.7], ["Newyorkese Marco 🎭", "#7a4fd0", -302, -102.3],
+          ["Newyorkese Elena ☕", "#d94a35", -290, -93.7], ["Newyorkese Paolo 🏙️", "#1d7a72", -274, -102.3],
+          ["Newyorkese Anna 🛍️", "#f7c948", -260, -93.7], ["Newyorkese Leo 🗽", "#315c9e", -248, -102.3],
+          ["Newyorkese Zoe 🚕", "#ff9d5c", -236, -93.7], ["Newyorkese Ivan 🎬", "#5d6d7e", -222, -102.3],
+          ["Newyorkese Rosa 🧁", "#e86aa8", -208, -93.7], ["Newyorkese Ugo 🍕", "#8a6a48", -196, -102.3],
+          ["Newyorkese Lia 💎", "#9b7ede", -184, -93.7], ["Newyorkese Teo 📚", "#2a8fc7", -172, -102.3],
+          ["Newyorkese Nina 🌳", "#7dd87d", -160, -93.7], ["Newyorkese Omar 🏨", "#b85c4a", -150, -102.3],
+          ["Turista Gina 📸", "#ffd94d", -240, -93.7], ["Turista Max 📸", "#64c7ff", -320, -102.3]
+        ];
+        walkers.forEach(function (wk) {
+          var npc = spawnNpc(wk[0], wk[1], "newyorkese", wk[2], wk[3],
+            { mode: "wander" });
+          npc.localWalk = {
+            x1: Math.max(-355, wk[2] - 30), x2: Math.min(-134, wk[2] + 30),
+            z: wk[3]
+          };
+          npc.homeInfo = { name: "NewMuse City · Muse Avenue",
+            x: wk[2], z: wk[3], tower: null };
+        });
+        if (ny1) {
+          ny1.mode = "wander";
+          ny1.localWalk = { x1: -268, x2: -224, z: -93.7 };
+          ny1.group.position.set(-241, 0, -93.7);
+        }
+        if (ny2) {
+          ny2.mode = "wander";
+          ny2.localWalk = { x1: -282, x2: -230, z: -102.3 };
+          ny2.group.position.set(-252, 0, -102.3);
+        }
       }
       function buildSwatAndGun() {
         var van = makeCar(-19.5, -18.9, Math.PI / 2, 0x151a1f);
@@ -22129,6 +23577,47 @@
         beep3d(523, 784, 0.25);
         sendOnlineState(true);
       }
+      function openPlaneSnacks() {
+        var items = [
+          ["🥪", "Panino Muse", 3, 34, 8], ["🧃", "Succo di frutta", 2, 14, 12],
+          ["🍪", "Biscotti", 2, 18, 6], ["🍫", "Cioccolata calda", 4, 20, 16]
+        ];
+        var html = '<p class="city-note">🧑‍✈️ L’hostess Muse passa col carrello: ' +
+          '«Vuoi qualcosa da mangiare mentre aspettiamo di arrivare?» Hai 🪙 ' +
+          moneyText(game.money) + '.</p><div class="city-grid" style="margin-top:12px">';
+        items.forEach(function (it, i) {
+          html += '<button type="button" class="city-item" data-snack="' + i + '">' +
+            '<span class="ci-ico">' + it[0] + '</span><b>' + it[1] + '</b>' +
+            '<small>' + it[2] + ' € · fame +' + it[3] + '</small></button>';
+        });
+        html += '</div><button type="button" class="city-btn teal" id="snackNo" ' +
+          'style="margin-top:12px">No grazie, guardo dai finestrini ☁️</button>';
+        openCustomPanel("🛒 Carrello dell’hostess", "Spuntini in volo ✈️", html, function () {
+          cityPanelBody.querySelectorAll("[data-snack]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              var it = items[Number(b.getAttribute("data-snack"))];
+              if (game.money < it[2]) {
+                showGuide("🪙 Non hai abbastanza soldi per " + it[1] + " (" + it[2] + " €).", 5200);
+                beep3d(330, 220, 0.16);
+                return;
+              }
+              game.money -= it[2];
+              game.hunger = Math.min(100, game.hunger + it[3]);
+              game.energy = Math.min(100, game.energy + it[4]);
+              game.stamina = Math.min(100, (game.stamina == null ? 100 : game.stamina) + it[4]);
+              closeCityPanel();
+              showGuide(it[0] + " " + it[1] + " comprato dall’hostess per " + it[2] +
+                " €: buon appetito! Fame " + Math.round(game.hunger) + "/100 🍽️", 6200);
+              beep3d(880, 1320, 0.18);
+              updateHUD(); queueAutosave();
+            });
+          });
+          document.getElementById("snackNo").addEventListener("click", function () {
+            closeCityPanel();
+            showGuide("🧑‍✈️ «Va bene, buon volo!» L’hostess continua col carrello 🛒", 4600);
+          });
+        });
+      }
       function updateFlight(dt, t) {
         /* porte-codice che scorrono */
         Object.keys(AIRPORTS).forEach(function (id) {
@@ -22142,6 +23631,37 @@
           var wantZ = life.secretDoorOpen ? 85.9 : 89;
           life.secretDoor.position.z += (wantZ - life.secretDoor.position.z) * Math.min(dt * 3.5, 1);
         }
+        /* equipaggio e passeggeri: visibili solo vicino all'aereo o in
+           volo (prestazioni), l'hostess passa col carrello nel corridoio */
+        Object.keys(AIRPORTS).forEach(function (id) {
+          var pl = AIRPORTS[id].plane;
+          if (!pl || !pl.userData.cabin) return;
+          var cab = pl.userData.cabin;
+          var nearPlane = player.pos &&
+            Math.hypot(player.pos.x - pl.position.x,
+              player.pos.z - pl.position.z) < 42 &&
+            Math.abs((player.groundY || 0) - pl.position.y) < 30;
+          cab.people.visible = !!nearPlane;
+          if (!nearPlane || REDUCED3D) return;
+          var hx = Math.sin(t * 0.16 + cab.phase) * 3.3;
+          var hDir = Math.cos(t * 0.16 + cab.phase) >= 0 ? 1 : -1;
+          cab.hostess.position.x = hx;
+          cab.hostess.position.y = 1.0 + Math.abs(Math.sin(t * 5.2 + cab.phase)) * 0.035;
+          cab.hostess.rotation.y = hDir > 0 ? Math.PI / 2 : -Math.PI / 2;
+          var hp = cab.hostess.userData.parts;
+          hp.armL.rotation.x = -0.85; hp.armR.rotation.x = -0.85;
+          hp.legL.rotation.x = Math.sin(t * 5.2 + cab.phase) * 0.55;
+          hp.legR.rotation.x = -Math.sin(t * 5.2 + cab.phase) * 0.55;
+          cab.cart.position.x = hx + hDir * 0.68;
+          cab.passengers.forEach(function (pm, i) {
+            pm.g.userData.parts.body.rotation.y =
+              Math.sin(t * 0.5 + pm.phase) * 0.22;
+            pm.g.userData.parts.armR.rotation.x =
+              i === 2 ? -2.4 + Math.sin(t * 4) * 0.4 : -0.35;
+          });
+          cab.pilot.userData.parts.armR.rotation.x = -0.9 + Math.sin(t * 0.8) * 0.08;
+          cab.pilot.userData.parts.body.rotation.y = Math.sin(t * 0.4) * 0.12;
+        });
         var fl = life.flight;
         if (!fl) return;
         fl.t += dt;
@@ -22190,6 +23710,13 @@
           fl.announced[label] = true;
           if (seg > 1) showGuide("✈️ " + label + " · arrivo tra " + left + " secondi", 4200);
           beep3d(740, 990, 0.12);
+        }
+        /* l'hostess passa col carrello e vende da mangiare */
+        var snackRound = fl.t > 38 ? 2 : fl.t > 18 ? 1 : 0;
+        if (snackRound && fl.snackRound !== snackRound &&
+            !cityPanel.classList.contains("open")) {
+          fl.snackRound = snackRound;
+          openPlaneSnacks();
         }
         if (fl.t >= fl.dur) {
           var dest = AIRPORTS[fl.dest];
@@ -23343,7 +24870,23 @@
       }
       function applyRemoteServiceArrival(ev) {
         var call = life.serviceCall;
-        if (!call || call.id !== ev.id) return;
+        if (!call || call.id !== ev.id) {
+          /* mezzo chiamato dall'admin per me: cura e avviso lo stesso */
+          if (ev.id === "ambulanza" && !ev.rescue) {
+            game.health = 100;
+            game.energy = Math.min(100, game.energy + 25);
+            game.stamina = 100; life.staminaExhausted = false;
+            burst3d(new THREE.Vector3(player.pos.x,
+              player.groundY + 1.8, player.pos.z), "heart", 12);
+            showGuide(ev.text || "🚑 L'ambulanza chiamata dall'admin ti ha curato: vita ❤️100!", 7200);
+            updateHUD();
+            if (typeof queueAutosave === "function") queueAutosave();
+          } else if (ev.text) {
+            showGuide(ev.text, 7200);
+          }
+          beep3d(784, 1175, 0.2);
+          return;
+        }
         var svc = serviceById(call.id);
         var meet = call.meet || { x: player.pos.x, z: player.pos.z };
         var destLabel = call.dest ? call.dest.label : "dove sei tu";
@@ -23544,7 +25087,8 @@
         if (typeof life === "undefined") return out;
         if (life.ownCar && life.ownCarModel && life.ownCar.visible) {
           out.car = { m: life.ownCarModel, c: life.ownCarColor,
-            x: r2(life.ownCar.position.x), z: r2(life.ownCar.position.z),
+            x: r2(life.ownCar.position.x), y: r2(life.ownCar.position.y),
+            z: r2(life.ownCar.position.z),
             ry: r3(life.ownCar.rotation.y), d: life.drivingOwn ? 1 : 0 };
         }
         if (life.taxi && life.taxi.g.visible) {
@@ -23552,7 +25096,8 @@
             ry: r3(life.taxi.g.rotation.y), r: life.taxiRiding ? 1 : 0 };
         }
         if (life.policeCar) {
-          out.pol = { x: r2(life.policeCar.position.x), z: r2(life.policeCar.position.z),
+          out.pol = { x: r2(life.policeCar.position.x), y: r2(life.policeCar.position.y),
+            z: r2(life.policeCar.position.z),
             ry: r3(life.policeCar.rotation.y), d: life.drivingPolice ? 1 : 0 };
         }
         if (life.serviceCall && life.serviceVehicles &&
@@ -23644,7 +25189,7 @@
           var sp = dt > 0 ? Math.hypot(pos.x - bx, pos.z - bz) / dt : 0;
           g.userData.remoteSpeed = (g.userData.remoteSpeed || 0) * 0.7 + sp * 0.3;
         }
-        pos.y = 0;
+        pos.y = Number(target.y) || 0;
         syncCarCollider(g);
       }
       function updateRemoteVehicles(dt) {
@@ -23787,6 +25332,25 @@
             life[speedKey] = 0;
           }
           var speedNow = life[speedKey];
+          /* salto con R: gravità, muso su/giù, atterraggio morbido */
+          if ((life.carJumpY || 0) > 0 || (life.carJumpVy || 0) !== 0) {
+            life.carJumpVy = (life.carJumpVy || 0) - 24 * dt;
+            life.carJumpY = (life.carJumpY || 0) + life.carJumpVy * dt;
+            if (life.carJumpY <= 0) {
+              life.carJumpY = 0;
+              life.carJumpVy = 0;
+              car.rotation.z = 0;
+              life._justLandedAt = performance.now();
+              beep3d(220, 140, 0.14);
+              burst3d(new THREE.Vector3(car.position.x, 0.35,
+                car.position.z), "spark", 10);
+              if (typeof sendOnlineState === "function") sendOnlineState(true);
+            } else {
+              car.rotation.z = Math.max(-0.24, Math.min(0.3,
+                life.carJumpVy * 0.016));
+            }
+            car.position.y = life.carJumpY || 0;
+          }
           /* sterzo anche a bassa velocità: se sei appoggiato a un'auto
              puoi comunque girare le ruote e sgusciare via (sorpasso!) */
           var steerAuthority = Math.max(-1, Math.min(1, speedNow / 3.2));
@@ -23800,6 +25364,7 @@
             var ry = car.rotation.y;
             function carBlocked(nx, nz) {
               if (nx < -110.5 || nx > 176.5 || nz < -34.5 || nz > 46.6) return true;
+              if ((life.carJumpY || 0) > 1.35) return false; /* in volo sopra tutto */
               var own = car.userData.collider;
               if (own) own.disabled = true;
               var pts = [[0, 0], [1.72, 0], [-1.72, 0], [0.9, 0.78], [0.9, -0.78],
@@ -23846,6 +25411,15 @@
                 if (!slid) { bumped = true; break; }
               }
             }
+            if (bumped && (life.carJumpY || 0) <= 0.05 &&
+                performance.now() - (life._justLandedAt || 0) < 700 && (life.carJumpBounces || 0) < 3) {
+              life._justLandedAt = 0;
+              life.carJumpBounces = (life.carJumpBounces || 0) + 1;
+              life.carJumpY = 0.01; life.carJumpVy = 8.5;
+              life[speedKey] *= -0.4;
+              showGuide("🛬 Atterraggio rimbalzato: lì sotto c'era qualcosa! Riprovo più in là 🚗", 4200);
+              beep3d(500, 900, 0.2);
+            }
             if (bumped) {
               /* urto morbido: rallenta ma non si inchioda a zero */
               life[speedKey] *= 0.55;
@@ -23860,8 +25434,8 @@
           });
           syncCarCollider(car);
           var seatW = carLocalToWorld(car, 0.25, -0.38);
-          player.pos.set(seatW.x, 1.42, seatW.z);
-          player.groundY = 0;
+          player.pos.set(seatW.x, 1.42 + (life.carJumpY || 0), seatW.z);
+          player.groundY = life.carJumpY || 0;
           player.yaw = angleLerp(player.yaw, car.rotation.y - Math.PI / 2,
             Math.min(dt * 1.6, 1));
           player.pitch += (-0.05 - player.pitch) * Math.min(dt * 2, 1);
@@ -24773,6 +26347,16 @@
         (life.ambientTaxis || []).forEach(function (c) { movingRoots.add(c.g); });
         if (life.policeCar) movingRoots.add(life.policeCar);
         if (life.ownCar) movingRoots.add(life.ownCar);
+        /* aerei e furgone SWAT si muovono davvero: fondono solo dentro
+           se stessi, mai col terreno (prima in volo restavano a terra) */
+        if (typeof AIRPORTS !== "undefined") Object.keys(AIRPORTS).forEach(function (id) {
+          if (AIRPORTS[id].plane) movingRoots.add(AIRPORTS[id].plane);
+          AIRPORTS[id].gates.forEach(function (gate) {
+            if (gate.door) noMerge.add(gate.door);
+          });
+        });
+        if (life.swatVan) movingRoots.add(life.swatVan);
+        if (life.secretDoor) noMerge.add(life.secretDoor);
         var gameVisRoots = new Set();
         Object.keys(upgradeGroups).forEach(function (id) { gameVisRoots.add(upgradeGroups[id]); });
         Object.keys(baseHomeGroups).forEach(function (id) { gameVisRoots.add(baseHomeGroups[id]); });
@@ -24890,6 +26474,19 @@
           dynamic.add(n.group);
           if (n.parts) Object.keys(n.parts).forEach(function (k) { dynamic.add(n.parts[k]); });
         });
+        function markDynamicTree(root) {
+          if (!root) return;
+          root.traverse(function (o) { dynamic.add(o); });
+        }
+        if (typeof AIRPORTS !== "undefined") Object.keys(AIRPORTS).forEach(function (id) {
+          markDynamicTree(AIRPORTS[id].plane);
+          AIRPORTS[id].gates.forEach(function (gate) {
+            if (gate.door) dynamic.add(gate.door);
+          });
+        });
+        markDynamicTree(life.swatVan);
+        if (life.secretDoor) dynamic.add(life.secretDoor);
+        cityAnim.flags.forEach(function (f) { dynamic.add(f); });
         (function freeze(node) {
           node.children.slice().forEach(function (child) {
             if (skipSubtree.has(child)) return;
@@ -25064,8 +26661,15 @@
         var hidden = 0, chars = 0;
         if (perfOpts.entityCulling) {
           cullEntities.forEach(function (e) {
-            var seen = perfOcclusionOk(e.zone, e.x, e.z, e.r, viewers) &&
-              cullSeen(viewers, e.x, e.y, e.z, e.r, null);
+            /* vicino a me tutto resta visibile: un oggetto nascosto dal
+               culling ma col collisore attivo è una barriera invisibile
+               in mezzo alla strada. I pezzi fusi grandi non vengono mai
+               nascosti dall'occlusione di un singolo edificio. */
+            var nearMe = Math.hypot(e.x - camera.position.x,
+              e.z - camera.position.z) - e.r < 30;
+            var seen = nearMe ||
+              ((e.r > 7 || perfOcclusionOk(e.zone, e.x, e.z, e.r, viewers)) &&
+              cullSeen(viewers, e.x, e.y, e.z, e.r, null));
             if (seen) {
               if (e.obj.userData.culledByPerf) {
                 e.obj.visible = true;
@@ -25549,7 +27153,7 @@
         var region = (typeof regionAt === "function") ? regionAt(rawX, rawZ) : "citta";
         var bounds = region === "aeroporto" ? [112, 176, -34, 26]
           : region === "museIsland" ? [212, 278, 62, 128]
-          : region === "newMuseCity" ? [-284, -206, -134, -56]
+          : region === "newMuseCity" ? [-360, -130, -140, -53]
           : region === "caveau" ? [-196, -156, 82, 96]
           : [-110, 110, -34, 58];
         var x = Math.max(bounds[0], Math.min(bounds[1], rawX));
@@ -26704,6 +28308,7 @@
       }
 
       function open3d() {
+        if (typeof updateAdminUI === "function") updateAdminUI();
         overlay.classList.add("open");
         document.body.style.overflow = "hidden";
         isOpen = true;
@@ -27347,6 +28952,19 @@
             return;
           }
           if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+          if (e.key === "/" || e.code === "Slash") {
+            e.preventDefault();
+            if (cityPanel.classList.contains("open") && cityPanelKind === "admin") {
+              closeCityPanel();
+            } else if (typeof openAdminPanel === "function" &&
+                !pcPanel.classList.contains("open") &&
+                !tvPanel.classList.contains("open") &&
+                !lookModal.classList.contains("open")) {
+              if (phoneWrap.classList.contains("open")) closePhone();
+              openAdminPanel();
+            }
+            return;
+          }
           if (phoneWrap.classList.contains("open") && phoneView === "games") {
             var snakeKeys = { w: "up", arrowup: "up", s: "down", arrowdown: "down",
               a: "left", arrowleft: "left", d: "right", arrowright: "right" };
@@ -27381,7 +28999,10 @@
         if (k === "h") { toggleHolsterWeapon(); return; }
         if (k === "x") { dropWeapon(); return; }
         if (k === "r" && typeof life !== "undefined" &&
-            (life.drivingOwn || life.drivingPolice)) { resetCarToRoad(); return; }
+            (life.drivingOwn || life.drivingPolice)) {
+          if (typeof jumpCar === "function") jumpCar();
+          return;
+        }
         if (k === "i") { openCityPanel("inventory"); return; }
         if (k === "t" || k === "p") {
           if (phoneWrap.classList.contains("open")) closePhone(); else openPhone("home");
@@ -27389,6 +29010,12 @@
         }
         if (k === "o") { openCityPanel("online"); return; }
         if (k === "m") { openPhone("map"); return; }
+        if (e.key === "/" || e.code === "Slash") {
+          e.preventDefault();
+          if (phoneWrap.classList.contains("open")) closePhone();
+          if (typeof openAdminPanel === "function") openAdminPanel();
+          return;
+        }
         keys[k] = true;
       });
       window.addEventListener("keyup", function (e) {
