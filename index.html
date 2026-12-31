@@ -812,6 +812,34 @@
       }
       .house3d.open { display: block; }
       .house3d canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+      .h3d-loading {
+        position: absolute; inset: 0; z-index: 60; display: none;
+        align-items: center; justify-content: center; padding: 20px;
+        background: linear-gradient(165deg, #0c2126, #14555a);
+        color: #fff; text-align: center;
+      }
+      .h3d-loading.show { display: flex; }
+      .h3d-loading-card { width: min(420px, 100%); display: grid; gap: 12px; justify-items: center; }
+      .h3d-loading-ico { font-size: 3.2rem; line-height: 1; }
+      .h3d-loading-card strong { font-family: "Baloo 2", sans-serif; font-size: 1.45rem; line-height: 1.2; }
+      .h3d-loading-bar {
+        width: 100%; height: 16px; border-radius: 999px; overflow: hidden;
+        background: rgba(255,255,255,0.18); border: 2px solid rgba(255,255,255,0.35);
+      }
+      .h3d-loading-bar i {
+        display: block; height: 100%; width: 0%;
+        background: linear-gradient(90deg, #f0ad3c, #d94a35);
+        border-radius: 999px; transition: width 0.25s ease;
+      }
+      .h3d-loading-card span { font-weight: 800; color: rgba(255,255,255,0.92); }
+      .h3d-loading-card small { font-weight: 700; color: rgba(255,255,255,0.72); line-height: 1.45; }
+      .h3d-buildpill {
+        position: absolute; left: 50%; transform: translateX(-50%);
+        bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        z-index: 24; padding: 8px 14px; border-radius: 999px;
+        background: rgba(8,24,28,0.72); color: #fff; font-weight: 800; font-size: 0.85rem;
+        pointer-events: none; white-space: nowrap;
+      }
       .h3d-top {
         position: absolute; top: 0; left: 0; right: 0; z-index: 5;
         display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
@@ -1250,6 +1278,15 @@
       }
       .city-panel.open, .phone-wrap.open { display: flex; }
       .phone-wrap { z-index: 30; }
+      /* sul telefono il blur CSS sopra il canvas 3D obbliga la GPU a
+         rileggere e sfocare la scena a ogni fotogramma: via, resta il
+         fondo scuro semitrasparente e si guadagnano FPS veri */
+      @media (pointer: coarse) {
+        .house3d *, .house3d *::before, .house3d *::after {
+          backdrop-filter: none !important;
+          -webkit-backdrop-filter: none !important;
+        }
+      }
       .city-card {
         width: min(880px, 100%); max-height: 100%; overflow-y: auto;
         background: #fffdf6; color: #173f3a; border: 3px solid #fff; border-radius: 28px;
@@ -1743,6 +1780,16 @@
     </main>
 
     <div class="house3d" id="house3d" role="dialog" aria-modal="true" aria-label="Casa di Muse in 3D: cammina dentro casa e incontra Muse">
+      <div class="h3d-loading" id="h3dLoading" role="status" aria-live="polite">
+        <div class="h3d-loading-card">
+          <div class="h3d-loading-ico" aria-hidden="true">🏠</div>
+          <strong>Preparo casa mia e la città…</strong>
+          <div class="h3d-loading-bar" aria-hidden="true"><i id="h3dLoadingFill"></i></div>
+          <span id="h3dLoadingLabel">Un attimo…</span>
+          <small>Entri appena casa mia e i dintorni sono pronti: il resto della città finisce di costruirsi mentre giochi.</small>
+        </div>
+      </div>
+      <div class="h3d-buildpill" id="h3dBuildPill" hidden>🏗️ Città in costruzione… <span id="h3dBuildPct">0%</span></div>
       <div class="h3d-top">
         <div class="h3d-title">
           <strong id="h3dTitleMain">🏠 Sei dentro casa mia, in 3D!</strong>
@@ -2063,13 +2110,19 @@
               <div class="phone-body">
                 <p class="settings-note" style="margin:0 0 8px"><strong>🚀 Ottimizzazione anti-lag</strong></p>
                 <label class="settings-note" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px">
+                  <input type="checkbox" id="perfMode30" checked style="width:26px;height:26px;flex:none;margin-top:2px" />
+                  <span><strong>🏎️ Modalità prestazioni automatica · obiettivo 30 FPS</strong><br />
+                  Misura gli FPS veri mentre giochi e si regola da sola per arrivare a <strong>30 FPS</strong>: abbassa piano risoluzione, ombre, distanza di vista e frequenza degli aggiornamenti lontani, e risale quando il telefono ce la fa. Nessun contenuto viene tolto: città, ruoli, lavori e online restano tutti.</span>
+                </label>
+                <p class="settings-note" id="perfStats" aria-live="polite" style="font-weight:800"></p>
+                <label class="settings-note" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px">
                   <input type="checkbox" id="entityCulling" checked style="width:26px;height:26px;flex:none;margin-top:2px" />
                   <span><strong>👁️ Entity + occlusion culling</strong><br />
                   Nasconde ciò che non vedi: alle spalle, lontanissimo e <strong>dietro ai muri</strong> (gli interni degli altri edifici non vengono disegnati finché non ti avvicini alla porta; da dentro un edificio sparisce la città lontana). Vale anche per gli altri giocatori online: se qualcuno guarda una cosa, resta disegnata.</span>
                 </label>
                 <label class="settings-note" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px">
                   <input type="checkbox" id="adaptiveQuality" checked style="width:26px;height:26px;flex:none;margin-top:2px" />
-                  <span><strong>🎚️ Risoluzione adattiva</strong><br />
+                  <span><strong>🎚️ Risoluzione adattiva</strong> <small>(già inclusa nella modalità prestazioni)</small><br />
                   Se il gioco lagga, abbassa piano la risoluzione di disegno (e la aggiorna meno spesso per le ombre) finché torna fluido; se va bene, la rialza da sola. I dettagli restano tutti.</span>
                 </label>
                 <label class="settings-note" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px">
@@ -2077,7 +2130,6 @@
                   <span><strong>🙈 Nascondi gli altri Muse</strong><br />
                   Cittadini e giocatori online spariscono dalla vista: resta solo il Muse originale. Continuano a esistere nel gioco (polizia, ladro, chat e lavori funzionano uguale).</span>
                 </label>
-                <p class="settings-note" id="perfStats" aria-live="polite"></p>
                 <p class="settings-note" id="deviceInfo">📱 Dispositivo rilevato: …</p>
                 <label class="settings-note" style="display:block;margin:14px 0 6px"><strong>Dimensione dei pulsanti</strong>
                   <span id="btnScaleLabel">100%</span></label>
@@ -3523,7 +3575,30 @@
       var REDUCED3D = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (window.matchMedia("(pointer: coarse)").matches) overlay.classList.add("touch");
 
+      /* ---------- prestazioni: obiettivo 30 FPS sul telefono ----------
+         Sul telefono il materiale "standard" (PBR: riflessi fisici per
+         ogni pixel) è la voce più cara del disegno. stdMat crea lo
+         stesso materiale ma in versione economica (Lambert: stessa
+         geometria, stessi colori, stesse texture, stessa luce ed
+         emissività, niente riflessi metallici) quando il dispositivo
+         è un telefono o una finestra stretta. Su PC resta tutto com'era.
+         Muse e casa di Muse tengono forme e colori identici. */
+      var PERF_PHONE = window.matchMedia("(pointer: coarse)").matches ||
+        window.innerWidth < 820;
+      function stdMat(opts) {
+        opts = opts || {};
+        if (!PERF_PHONE) return new THREE.MeshStandardMaterial(opts);
+        var o = {}, k;
+        for (k in opts) {
+          if (k === "roughness" || k === "metalness") continue;
+          o[k] = opts[k];
+        }
+        return new THREE.MeshLambertMaterial(o);
+      }
+
       var inited = false, isOpen = false, rafId = 0, lastT = 0;
+      /* avvio progressivo: casa e dintorni subito, città in background */
+      var buildState = { started: false, enterable: false, done: false, pct: 0 };
       var renderer, scene, camera, clockHands = null;
       var player = { pos: null, yaw: 0.12, pitch: -0.04, vel: null, seated: null, groundY: 0 };
       var keys = {}, joy = { x: 0, y: 0 };
@@ -3657,9 +3732,17 @@
       /* ---------- materiali e pezzi ---------- */
       var matCache = {};
       function mat(color, rough, metal) {
+        /* sul telefono i colori quasi uguali diventano lo stesso
+           materiale (passi di 6/255, a occhio identici): meno materiali
+           diversi = più pezzi fusi insieme = meno draw call */
+        if (PERF_PHONE && typeof color === "number") {
+          var q = function (v) { return Math.min(255, Math.round(v / 6) * 6); };
+          color = (q((color >> 16) & 255) << 16) | (q((color >> 8) & 255) << 8) | q(color & 255);
+          rough = 0.85; metal = 0;
+        }
         var key = color + "|" + (rough == null ? 0.85 : rough) + "|" + (metal || 0);
         if (!matCache[key]) {
-          matCache[key] = new THREE.MeshStandardMaterial({
+          matCache[key] = stdMat({
             color: color, roughness: rough == null ? 0.85 : rough, metalness: metal || 0
           });
         }
@@ -3688,7 +3771,9 @@
         /* in città le sfere piccole hanno meno triangoli: a occhio è
            identico, ma sono centinaia di dettagli in meno da disegnare.
            Casa di Muse e Muse (fullShadows) restano com'erano. */
-        var seg = fullShadows ? [28, 22] : (r > 0.55 ? [22, 16] : r > 0.22 ? [16, 12] : [12, 9]);
+        var seg = fullShadows ? [28, 22]
+          : PERF_PHONE ? (r > 0.55 ? [18, 13] : r > 0.22 ? [13, 10] : [10, 8])
+          : (r > 0.55 ? [22, 16] : r > 0.22 ? [16, 12] : [12, 9]);
         var m = new THREE.Mesh(cachedGeo("s" + r + "," + seg[0], function () {
           return new THREE.SphereGeometry(r, seg[0], seg[1]);
         }), material);
@@ -3699,8 +3784,8 @@
         return m;
       }
       function cyl(parent, r1, r2, h, x, y, z, material, seg) {
-        if (!seg) seg = fullShadows ? 24 : 16;
-        else if (!fullShadows && seg > 16 && Math.max(r1, r2) < 0.4) seg = 16;
+        if (!seg) seg = fullShadows ? 24 : (PERF_PHONE ? 12 : 16);
+        else if (!fullShadows && seg > 16 && Math.max(r1, r2) < 0.4) seg = PERF_PHONE ? 12 : 16;
         var m = new THREE.Mesh(cachedGeo("c" + r1 + "," + r2 + "," + h + "," + seg, function () {
           return new THREE.CylinderGeometry(r1, r2, h, seg);
         }), material);
@@ -3729,14 +3814,22 @@
         });
       }
       function canvasTexture(w, h, draw) {
-        var c = document.createElement("canvas"); c.width = w; c.height = h;
-        draw(c.getContext("2d"), w, h);
+        /* sul telefono le texture grandi si dipingono a metà
+           risoluzione (il disegno resta identico, scalato): avvio più
+           rapido, meno memoria, caricamento in GPU più leggero.
+           Insegne e scritte piccole restano nitide com'erano */
+        var scale = PERF_PHONE && w >= 384 && h >= 288 ? 0.5 : 1;
+        var c = document.createElement("canvas");
+        c.width = Math.round(w * scale); c.height = Math.round(h * scale);
+        var g = c.getContext("2d");
+        if (scale !== 1) g.scale(scale, scale);
+        draw(g, w, h);
         var t = new THREE.CanvasTexture(c);
         t.colorSpace = THREE.SRGBColorSpace;
         return t;
       }
 
-      function buildRoom() {
+      function* buildRoomGen() {
         var woodTex = canvasTexture(512, 512, function (g, w, h) {
           g.fillStyle = "#a9743f"; g.fillRect(0, 0, w, h);
           for (var i = 0; i < 8; i++) {
@@ -3756,7 +3849,7 @@
         woodTex.repeat.set(3.5, 2.5);
         var floor = new THREE.Mesh(
           new THREE.PlaneGeometry(14, 10),
-          new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.75 })
+          stdMat({ map: woodTex, roughness: 0.75 })
         );
         floor.rotation.x = -Math.PI / 2;
         floor.receiveShadow = true;
@@ -3770,7 +3863,7 @@
           }
         });
         var rug = new THREE.Mesh(new THREE.CircleGeometry(2.0, 40),
-          new THREE.MeshStandardMaterial({ map: rugTex, roughness: 1 }));
+          stdMat({ map: rugTex, roughness: 1 }));
         rug.rotation.x = -Math.PI / 2;
         rug.position.set(-2.2, 0.012, -1.85);
         rug.receiveShadow = true;
@@ -3851,7 +3944,7 @@
             ctx.lineTo(w, h * 0.55); ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
           });
           var p = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 1.0),
-            new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }));
+            stdMat({ map: tex, roughness: 0.9 }));
           p.position.z = 0.04; g.add(p);
         }
         picture(-6.96, 2.0, -0.4, Math.PI / 2, "#9fd8f2", "#1d7a72");
@@ -3871,6 +3964,7 @@
         }
         clockHands = { h: hand(0.18, 0.045, 0x173f3a), m: hand(0.27, 0.032, 0x173f3a), s: hand(0.29, 0.014, 0xd94a35) };
 
+        yield;
         /* camino */
         var fireG = new THREE.Group(); fireG.position.set(-6.72, 0, -2.2); scene.add(fireG);
         var stone = mat(0x9b8d7d, 1), stoneD = mat(0x7d7060, 1);
@@ -3905,6 +3999,7 @@
         surfStripe.rotation.z = 0.1;
         markInteract(surf, "surf"); markInteract(surfStripe, "surf");
 
+        yield;
         /* TV + mobile */
         var tvG = new THREE.Group(); tvG.position.set(-2.2, 0, -4.72); scene.add(tvG);
         box(tvG, 2.6, 0.62, 0.48, 0, 0.36, 0, mat(0x8a5a33, 0.8));
@@ -3972,6 +4067,7 @@
         collide(0.85, 4.35, -5, -4.35);
         markInteract(credG, "pianta");
 
+        yield;
         /* cucina lungo il muro destro */
         var kitchenG = new THREE.Group(); scene.add(kitchenG);
         var cabMat = mat(0x1d7a72, 0.8), topMat = mat(0xfff3d6, 0.5);
@@ -4029,7 +4125,7 @@
         /* forno sotto i fornelli: qui cuoce quello che prepari tu */
         var ovenG = new THREE.Group(); ovenG.position.set(6.2, 0, -0.85); scene.add(ovenG);
         box(ovenG, 0.07, 0.68, 0.84, 0, 0.46, 0, mat(0x3a4a52, 0.35, 0.55));
-        ovenWindowMat = new THREE.MeshStandardMaterial({
+        ovenWindowMat = stdMat({
           color: 0x1c2b33, roughness: 0.25, metalness: 0.3,
           emissive: 0xff7a2a, emissiveIntensity: 0
         });
@@ -4061,6 +4157,7 @@
         ball(spoon, 0.05, 0, -0.04, 0, mat(0xc98a4b, 0.7), 1, 0.45, 1.35);
         markInteract(bowlG, "ciotola");
 
+        yield;
         /* tavolo da pranzo + sedie */
         var tableG = new THREE.Group(); tableG.position.set(3.9, 0, 1.9); scene.add(tableG);
         cyl(tableG, 0.98, 0.98, 0.08, 0, 0.76, 0, mat(0xa9743f, 0.7), 36);
@@ -4096,6 +4193,7 @@
         collide(-6.85, -4.95, 3.15, 4.8);
         markInteract(cornerG, "mansarda");
 
+        yield;
         /* piante */
         function plant(x, z, s, id, y) {
           var g = new THREE.Group(); g.position.set(x, y || 0, z); g.scale.setScalar(s || 1); scene.add(g);
@@ -4177,9 +4275,10 @@
         collide(STAIR_X_TOP, -1.72, 3.93, 3.99, 1, 0.12);
         markInteract(stairG, "scale");
 
+        yield;
         /* il pavimento del primo piano: tutta la casa, tranne la bocca della scala */
         var loftG = new THREE.Group(); scene.add(loftG);
-        var loftFloorMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.8 });
+        var loftFloorMat = stdMat({ map: woodTex, roughness: 0.8 });
         var slabMain = box(loftG, 14, 0.16, 8.92, 0, LOFT_Y - 0.08, -0.54, loftFloorMat);
         var slabLanding = box(loftG, 2.45, 0.16, 1.08, -5.775, LOFT_Y - 0.08, 4.46, loftFloorMat);
         var slabSouth = box(loftG, 7.85, 0.16, 1.08, 3.075, LOFT_Y - 0.08, 4.46, loftFloorMat);
@@ -4224,6 +4323,7 @@
         collide(-4.55, -0.8, 3.87, 3.97, 1, 0.1);
         collide(-0.9, -0.8, 3.92, 5, 1, 0.1);
 
+        yield;
         /* pareti tra le stanze, con le porte, come in 2D */
         var partMat = mat(0x1d6a6e, 0.95), partTrim = mat(0xfffdf6, 0.8);
         function partition(x, z1, z2) {
@@ -4241,7 +4341,7 @@
 
         function upRug(x, z, r, color) {
           var rugM = new THREE.Mesh(new THREE.CircleGeometry(r, 36),
-            new THREE.MeshStandardMaterial({ color: color, roughness: 1 }));
+            stdMat({ color: color, roughness: 1 }));
           rugM.rotation.x = -Math.PI / 2;
           rugM.position.set(x, LOFT_Y + 0.012, z);
           rugM.receiveShadow = true;
@@ -4279,7 +4379,7 @@
         });
         poisTex.wrapS = poisTex.wrapT = THREE.RepeatWrapping;
         var coperta = box(bedG, 1.5, 0.14, 1.56, 0.32, 0.66, 0,
-          new THREE.MeshStandardMaterial({ map: poisTex, roughness: 1 }));
+          stdMat({ map: poisTex, roughness: 1 }));
         box(bedG, 0.55, 0.16, 0.85, -0.72, 0.74, -0.3, mat(0xfff3d6, 1));
         box(bedG, 0.5, 0.15, 0.7, -0.74, 0.76, 0.42, mat(0xffb59d, 1), 0.12);
         ball(bedG, 0.19, 0.55, 0.82, 0.3, mat(0xf0ad3c, 1), 1, 0.85, 1);
@@ -4379,6 +4479,7 @@
         box(deskG, 0.66, 0.03, 0.24, 0, 0.81, 0.14, mat(0xfffdf6, 0.6));
         pcMouseMesh = ball(deskG, 0.045, 0.48, 0.82, 0.16, mat(0xd94a35, 0.5), 1, 0.6, 1.35);
         box(deskG, 0.24, 0.012, 0.3, 0.48, 0.8, 0.16, mat(0x14555a, 0.9));
+        yield;
         /* foglietti ovunque (tutti importantissimi) */
         [[-0.72, 0.15, 0xfff3b8], [-0.6, 0.3, 0xffd9e2], [0.68, -0.05, 0xcdeeda], [0.78, 0.22, 0xcfe8fb]].forEach(function (n) {
           box(deskG, 0.16, 0.012, 0.16, n[0], 0.805, n[1], mat(n[2], 0.95), Math.random() * 0.7 - 0.35);
@@ -4679,6 +4780,7 @@
         return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
       }
       function grain(g, w, h, rnd, n, colors, aMin, aMax, sMax) {
+        if (PERF_PHONE) n = Math.round(n * 0.45);
         for (var i = 0; i < n; i++) {
           g.fillStyle = colors[Math.floor(rnd() * colors.length)];
           g.globalAlpha = aMin + rnd() * (aMax - aMin);
@@ -4937,8 +5039,19 @@
         /* ripetizioni quantizzate a mezzi passi: materiali quasi uguali
            diventano lo stesso materiale e si possono fondere in una
            draw call sola (a occhio la texture non cambia) */
-        rx = Math.max(0.5, Math.round((rx || 1) * 2) / 2);
-        ry = Math.max(0.5, Math.round((ry || 1) * 2) / 2);
+        if (PERF_PHONE) {
+          /* ripetizioni intere: molti meno materiali diversi da fondere */
+          rx = Math.max(1, Math.round(rx || 1));
+          ry = Math.max(1, Math.round(ry || 1));
+          rough = 0.9; metal = 0;
+          if (typeof color === "number") {
+            var qt = function (v) { return Math.min(255, Math.round(v / 6) * 6); };
+            color = (qt((color >> 16) & 255) << 16) | (qt((color >> 8) & 255) << 8) | qt(color & 255);
+          }
+        } else {
+          rx = Math.max(0.5, Math.round((rx || 1) * 2) / 2);
+          ry = Math.max(0.5, Math.round((ry || 1) * 2) / 2);
+        }
         var cacheKey = [kind, color, rough, rx, ry, metal].join("|");
         if (texMatCache[cacheKey]) return texMatCache[cacheKey];
         var t = baseTexture(kind).clone();
@@ -4946,7 +5059,7 @@
         t.wrapS = t.wrapT = THREE.RepeatWrapping;
         t.repeat.set(rx || 1, ry || 1);
         t.anisotropy = maxAniso;
-        var created = new THREE.MeshStandardMaterial({
+        var created = stdMat({
           map: t,
           color: color == null ? 0xffffff : color,
           roughness: rough == null ? 0.9 : rough, metalness: metal || 0
@@ -5021,7 +5134,7 @@
           back.position.z -= Math.cos(ry) * 0.045;
         }
         var m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 4),
-          new THREE.MeshStandardMaterial({ map: signTexture(text, bg, fg, legacy), roughness: 0.62 }));
+          stdMat({ map: signTexture(text, bg, fg, legacy), roughness: 0.62 }));
         m.position.set(x, y, z); m.rotation.y = ry; scene.add(m);
         return m;
       }
@@ -5493,7 +5606,7 @@
           leafMat(0xeaffdf), count);
         var blooms = new THREE.InstancedMesh(
           cachedGeo("s0.062", function () { return new THREE.SphereGeometry(0.062, 12, 9); }),
-          new THREE.MeshStandardMaterial({ roughness: 0.65 }), count);
+          stdMat({ roughness: 0.65 }), count);
         var cols = [0xd94a35, 0xf0ad3c, 0xff7fa5, 0xffffff, 0x9a6fe0, 0xff8c5a];
         for (var fi = 0; fi < count; fi++) {
           var fx = (rnd() - 0.5) * Math.max(0.1, w - 0.3);
@@ -5529,8 +5642,8 @@
       }
       function makeCar(x, z, ry, color) {
         var g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
-        var paint = new THREE.MeshStandardMaterial({ color: color, roughness: 0.28, metalness: 0.55 });
-        var darkPaint = new THREE.MeshStandardMaterial({
+        var paint = stdMat({ color: color, roughness: 0.28, metalness: 0.55 });
+        var darkPaint = stdMat({
           color: new THREE.Color(color).multiplyScalar(0.72).getHex(), roughness: 0.35, metalness: 0.5 });
         var glass = texMat("glass", 0xbfd9e8, 0.08, 1.6, 0.8, 0.25);
         glassMats.push(glass);
@@ -5570,7 +5683,7 @@
         });
         [1.94, -1.94].forEach(function (px, pi) {
           var plate = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.16),
-            new THREE.MeshStandardMaterial({ map: plateTex, roughness: 0.5 }));
+            stdMat({ map: plateTex, roughness: 0.5 }));
           plate.position.set(px, 0.38, 0); plate.rotation.y = pi ? -Math.PI / 2 : Math.PI / 2; g.add(plate);
         });
         [[-1.22, -0.8], [1.22, -0.8], [-1.22, 0.8], [1.22, 0.8]].forEach(function (p) {
@@ -5646,7 +5759,7 @@
         });
         [-0.035, 0.035].forEach(function (oz, oi) {
           var face = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.78),
-            new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45 }));
+            stdMat({ map: tex, roughness: 0.45 }));
           face.position.set(0, 2.45, oz); face.rotation.y = oi ? 0 : Math.PI; g.add(face);
         });
         box(g, 0.82, 0.82, 0.045, 0, 2.45, 0, mat(0xd7dde0, 0.4, 0.7));
@@ -5663,7 +5776,7 @@
           }
         });
         tex.wrapS = THREE.RepeatWrapping; tex.repeat.set(Math.max(1, w / 2.2), 1);
-        var cloth = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, side: THREE.DoubleSide });
+        var cloth = stdMat({ map: tex, roughness: 0.95, side: THREE.DoubleSide });
         var top = box(g, w, 0.055, 1.18, 0, 0, 0.55, cloth);
         top.rotation.x = 0.42;
         var valance = box(g, w, 0.3, 0.04, 0, -0.32, 1.08, cloth);
@@ -5709,11 +5822,12 @@
         frame.position.x -= Math.sin(ry) * 0.035;
         frame.position.z -= Math.cos(ry) * 0.035;
         var art = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
-          new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5 }));
+          stdMat({ map: tex, roughness: 0.5 }));
         art.position.set(x, y, z); art.rotation.y = ry; parent.add(art);
         return art;
       }
       function buildSky() {
+        if (skyDome) return;
         /* cupola del cielo con gradiente vero, sole, luna e stelle */
         var skyUniforms = {
           top: { value: new THREE.Color(0x3f8fd2) },
@@ -5769,9 +5883,9 @@
         for (var ci = 0; ci < 11; ci++) {
           var cloud = new THREE.Group();
           cloud.position.set(-58 + cloudRnd() * 116, 21 + cloudRnd() * 11, -46 + cloudRnd() * 92);
-          var cm = new THREE.MeshStandardMaterial({
+          var cm = stdMat({
             color: 0xffffff, roughness: 1, transparent: true, opacity: 0.88, fog: false });
-          var cmShade = new THREE.MeshStandardMaterial({
+          var cmShade = stdMat({
             color: 0xd9e6f0, roughness: 1, transparent: true, opacity: 0.85, fog: false });
           var puffs = 5 + Math.floor(cloudRnd() * 4);
           for (var pi = 0; pi < puffs; pi++) {
@@ -5899,18 +6013,18 @@
           });
         }
         scatter(850, new THREE.ConeGeometry(0.09, 0.34, 6),
-          new THREE.MeshStandardMaterial({ roughness: 1 }), function () {
+          stdMat({ roughness: 1 }), function () {
             var s = 0.75 + rnd() * 1.15;
             return { y: 0.15 * s, ry: rnd() * 3.14, rz: (rnd() - 0.5) * 0.35,
               sx: s, sy: s, sz: s, color: [0x4c9440, 0x5da84e, 0x3d7d35, 0x6fbc5c][Math.floor(rnd() * 4)] };
           });
         scatter(300, new THREE.SphereGeometry(0.055, 8, 6),
-          new THREE.MeshStandardMaterial({ roughness: 0.7 }), function () {
+          stdMat({ roughness: 0.7 }), function () {
             return { y: 0.17 + rnd() * 0.1, sx: 1, sy: 0.8, sz: 1,
               color: [0xffffff, 0xffd94d, 0xff7fa5, 0xf0ad3c][Math.floor(rnd() * 4)] };
           });
         scatter(170, new THREE.CircleGeometry(0.11, 7),
-          new THREE.MeshStandardMaterial({ roughness: 1, side: THREE.DoubleSide }), function () {
+          stdMat({ roughness: 1, side: THREE.DoubleSide }), function () {
             var s = 0.7 + rnd() * 1.1;
             return { y: 0.018, rx: -Math.PI / 2, ry: rnd() * 3.14, sx: s, sy: s * 0.7, sz: 1,
               color: [0xb5763a, 0x9a8a3a, 0xc98a4b, 0x7d9a4a][Math.floor(rnd() * 4)] };
@@ -6010,7 +6124,7 @@
           ringM.rotation.x = Math.PI / 2; ringM.position.set(b[0], 0.055, b[1]); stove.add(ringM);
         });
         cyl(stove, 0.17, 0.2, 0.24, -0.22, 0.17, -0.16,
-          new THREE.MeshStandardMaterial({ color: 0xc7ced2, roughness: 0.28, metalness: 0.9 }), 20);
+          stdMat({ color: 0xc7ced2, roughness: 0.28, metalness: 0.9 }), 20);
         cyl(stove, 0.19, 0.19, 0.035, -0.22, 0.31, -0.16, mat(0x8a939a, 0.3, 0.9), 20);
         ball(stove, 0.045, -0.22, 0.36, -0.16, mat(0x26343a, 0.6));
         [[-7.82, 1.62, 0xd94a35], [-7.42, 1.78, 0xf0ad3c], [-7.25, 1.5, 0x3aa655], [-7.68, 1.28, 0x315c9e]].forEach(function (mg) {
@@ -6118,7 +6232,7 @@
         cyl(candy, 0.05, 0.07, 0.34, 0, 0.17, 0, mat(0x8a939a, 0.35, 0.85), 10);
         [0xd94a35, 0xf0ad3c, 0x7fd4ff].forEach(function (cc, cci) {
           ball(candy, 0.13, 0, 0.44 + cci * 0.24, 0,
-            new THREE.MeshStandardMaterial({ color: cc, roughness: 0.25, transparent: true, opacity: 0.88 }));
+            stdMat({ color: cc, roughness: 0.25, transparent: true, opacity: 0.88 }));
         });
 
         /* ----- lavoro: stampante, archivio, acqua, orologio ----- */
@@ -6149,7 +6263,7 @@
         var cooler = new THREE.Group(); cooler.position.set(11.15, 0, 3.9); work.add(cooler);
         box(cooler, 0.52, 1.02, 0.52, 0, 0.51, 0, mat(0xf2f0ea, 0.5));
         cyl(cooler, 0.21, 0.24, 0.52, 0, 1.3, 0,
-          new THREE.MeshStandardMaterial({ color: 0x7fd4ff, roughness: 0.15, transparent: true, opacity: 0.78 }), 18);
+          stdMat({ color: 0x7fd4ff, roughness: 0.15, transparent: true, opacity: 0.78 }), 18);
         ball(cooler, 0.045, -0.11, 0.82, 0.28, mat(0x315c9e, 0.5));
         ball(cooler, 0.045, 0.11, 0.82, 0.28, mat(0xd94a35, 0.5));
         collide(10.82, 11.48, 3.57, 4.23, 0, 0.04);
@@ -6172,7 +6286,7 @@
         var runner = flat(7.5, 1.5, 16, 0.35, texMat("carpet", 0x7a4a3a, 1, 6, 1.2), 0.065);
         runner.castShadow = false;
       }
-      function detailExteriors() {
+      function* detailExteriorsGen() {
         buildSky();
         scatterNature();
         /* casa tua: portico, giardino, vialetto e auto */
@@ -6219,6 +6333,7 @@
           addGlow(scene, lx, 0.58, 13.05, 0.75);
         });
 
+        yield;
         /* negozio: tende, cassette fuori, bici, dissuasori */
         awning(4.2, 3.0, 14.42, Math.PI, 3.5, "#1d7a72", "#fff6e8");
         awning(11.8, 3.0, 14.42, Math.PI, 3.5, "#1d7a72", "#fff6e8");
@@ -6243,6 +6358,7 @@
         flowerBed(4.2, 13.62, 3.2, 0.55);
         flowerBed(11.8, 13.62, 3.2, 0.55);
 
+        yield;
         /* lavoro: bandiera, parcheggio, siepi, bici */
         var flagPole = new THREE.Group(); flagPole.position.set(12.15, 0, 6.45); scene.add(flagPole);
         cyl(flagPole, 0.05, 0.07, 5.4, 0, 2.7, 0, mat(0xc7ced2, 0.3, 0.9), 12);
@@ -6256,7 +6372,7 @@
           g.fillText("CITTÀ", w / 2, h - 24);
         });
         var flag = new THREE.Mesh(new THREE.PlaneGeometry(1.65, 1.02, 14, 6),
-          new THREE.MeshStandardMaterial({ map: flagTex, roughness: 0.95, side: THREE.DoubleSide }));
+          stdMat({ map: flagTex, roughness: 0.95, side: THREE.DoubleSide }));
         flag.position.set(0.86, 4.82, 0); flag.castShadow = true; flagPole.add(flag);
         cityAnim.flags.push(flag);
         collide(11.95, 12.35, 6.25, 6.65, 2, 0.03);
@@ -6274,6 +6390,7 @@
         trashBin(9.75, 5.85, 0x2e7d4f);
         trashBin(9.75, 6.6, 0xf0ad3c);
 
+        yield;
         /* casa viola, caffè e serra */
         hedge(-18.6, 5.72, 3.0, 0.6, true);
         hedge(-13.4, 5.72, 3.0, 0.6, true);
@@ -6322,7 +6439,7 @@
           g.fillText("aperto!", w / 2, 298);
         });
         var menuFace = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.96),
-          new THREE.MeshStandardMaterial({ map: menuTex, roughness: 0.8 }));
+          stdMat({ map: menuTex, roughness: 0.8 }));
         menuFace.position.set(0, 0.62, 0.16); menuFace.rotation.x = -0.18; menuBoard.add(menuFace);
         box(menuBoard, 0.78, 1.05, 0.05, 0, 0.58, -0.12, woodMat(0x8a5a33, 0.8, 1)).rotation.x = 0.18;
         collide(16.45, 17.25, 12.85, 13.45, 2, 0.03);
@@ -6349,6 +6466,7 @@
         plantPot(green, 1.55, 0, 0.1, 1.5);
         collide(-25.9, -21.1, 12.75, 14.35, 2, 0.04);
 
+        yield;
         /* strade: cartelli, idrante, cassette postali, auto parcheggiate */
         roadSign(1.95, 7.45, 0, "🚸", "#315c9e");
         roadSign(-11.05, 12.95, Math.PI, "🚸", "#315c9e");
@@ -6366,7 +6484,7 @@
         });
         [0, Math.PI].forEach(function (ry) {
           var face = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.38),
-            new THREE.MeshStandardMaterial({ map: nameTex, roughness: 0.5 }));
+            stdMat({ map: nameTex, roughness: 0.5 }));
           face.position.set(0, 2.55, ry ? -0.035 : 0.035); face.rotation.y = ry; streetName.add(face);
         });
         box(streetName, 1.94, 0.42, 0.045, 0, 2.55, 0, mat(0xd7dde0, 0.4, 0.7));
@@ -6392,6 +6510,7 @@
         trashBin(21.65, 12.72, 0x2c5a52);
         makeCar(19.7, 11.18, Math.PI, 0x1d7a72);
         makeCar(-20.8, 9.22, 0, 0xf0ad3c);
+        yield;
         /* alberi e verde in più, anche dietro le case */
         tree(-24.6, 6.3, 1.15, "pine"); tree(25.6, 6.4, 1.05);
         tree(-24.8, 25.8, 1.1); tree(17.2, 26.2, 1.15, "fruit");
@@ -6403,7 +6522,7 @@
         hedge(20.5, 24.25, 7.5, 0.7, true);
         detailInteriors();
       }
-      function buildCity() {
+      function* buildCityGen() {
         /* terreno, strada e marciapiedi: erba vera, asfalto consumato,
            cordoli, strisce sbiadite e sentieri in pietra */
         var grass = new THREE.Mesh(new THREE.PlaneGeometry(190, 150),
@@ -6469,7 +6588,7 @@
         /* pozzanghere che riflettono il cielo */
         [[-17.5, 11.45, 1.5, 0.62], [11.5, 8.95, 1.25, 0.55], [22, 11.3, 1.7, 0.7], [-3.8, 8.9, 1.05, 0.48]].forEach(function (p) {
           var pud = new THREE.Mesh(new THREE.CircleGeometry(1, 30),
-            new THREE.MeshStandardMaterial({ color: 0x9fd0e8, roughness: 0.05, metalness: 0.35, transparent: true, opacity: 0.82 }));
+            stdMat({ color: 0x9fd0e8, roughness: 0.05, metalness: 0.35, transparent: true, opacity: 0.82 }));
           pud.rotation.x = -Math.PI / 2; pud.position.set(p[0], 0.058, p[1]);
           pud.scale.set(p[2], p[3], 1); pud.receiveShadow = true; scene.add(pud);
         });
@@ -6494,6 +6613,7 @@
         paverPath(20.5, 12.95, 14.25);
         paverPath(-16, 5.55, 7.35);
 
+        yield "dintorni";
         /* casa di Muse vista da fuori: identica a prima, non si tocca */
         roofFor(0, 0, 14.2, 10.4, 5.85, mat(0xb83a2a, 0.9), mat(0xf2e3c8, 0.95), true);
         addSign(0, 2.92, 5.28, 0, 3.4, "🏠 CASA DI MUSE", "#14555a", "#ffffff", true);
@@ -6516,6 +6636,7 @@
         plantPot(scene, -2.2, 0, 5.75, 1.15); plantPot(scene, 2.2, 0, 5.75, 1.15);
         tree(-9.2, 6.6, 1.05, "fruit"); tree(9.4, 6.7, 0.95);
 
+        yield "enterable";
         /* ---------- CASA TUA: azzurra e gialla, diversa da quella di Muse ---------- */
         buildingShell(-13, 19, 12, 9, 3.65, 0xbfe3ff, 0x315c9e, "north", -13, "wood");
         makeCityDoor("home", -13, 14.5, 0, 0xf0ad3c, "Casa tua");
@@ -6538,7 +6659,7 @@
           g.fillStyle = "#f0ad3c"; g.beginPath(); g.arc(128, 128, 34, 0, Math.PI * 2); g.fill();
         });
         var galaxyRug = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 3.25),
-          new THREE.MeshStandardMaterial({ map: galaxyTex, roughness: 1 }));
+          stdMat({ map: galaxyTex, roughness: 1 }));
         galaxyRug.rotation.x = -Math.PI / 2; galaxyRug.position.set(-14.8, 0.095, 18.4);
         galaxyRug.receiveShadow = true; scene.add(galaxyRug);
         upgradeGroups.rug = galaxyRug;
@@ -6650,7 +6771,7 @@
         });
         box(yourKitchen, 3.4, 0.62, 0.04, -9.05, 1.32, 23.4, texMat("tile", 0xbfe3d9, 0.35, 4.5, 0.85));
         box(yourKitchen, 1.0, 1.95, 0.85, -7.55, 0.98, 21.65,
-          new THREE.MeshStandardMaterial({ color: 0x9fd4e8, roughness: 0.32, metalness: 0.45 }));
+          stdMat({ color: 0x9fd4e8, roughness: 0.32, metalness: 0.45 }));
         box(yourKitchen, 0.92, 0.035, 0.03, -7.55, 1.42, 21.21, mat(0x5d7a86, 0.4, 0.7));
         box(yourKitchen, 0.06, 0.65, 0.05, -8.02, 1.15, 21.2, mat(0x26343a, 0.5));
         ball(yourKitchen, 0.16, -9.75, 1.14, 22.85, mat(0xd94a35, 0.65));
@@ -6694,7 +6815,7 @@
           frame.position.x -= Math.sin(p[3]) * 0.035;
           frame.position.z -= Math.cos(p[3]) * 0.035;
           var poster = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 1.32),
-            new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55 }));
+            stdMat({ map: tex, roughness: 0.55 }));
           poster.position.set(p[0], p[1], p[2]); poster.rotation.y = p[3]; posterG.add(poster);
         });
         upgradeGroups.poster = posterG;
@@ -6759,13 +6880,14 @@
         });
         umbTex.wrapS = THREE.RepeatWrapping;
         var umbrella = new THREE.Mesh(new THREE.ConeGeometry(1.45, 0.5, 24, 1, true),
-          new THREE.MeshStandardMaterial({ map: umbTex, roughness: 0.9, side: THREE.DoubleSide }));
+          stdMat({ map: umbTex, roughness: 0.9, side: THREE.DoubleSide }));
         umbrella.position.set(3.55, 2.42, -0.9); umbrella.castShadow = true; pool.add(umbrella);
         ball(pool, 0.07, 3.55, 2.72, -0.9, woodMat(0x8a5a33, 0.4, 0.4));
         upgradeGroups.pool = pool;
         collide(-16.1, -9.9, 24.95, 27.35, 2, 0.05);
         tree(-20.2, 15.2, 1.0); tree(-5.8, 15.0, 0.9);
 
+        yield;
         /* ---------- NEGOZIO ---------- */
         buildingShell(8, 19, 12, 9, 3.85, 0xd9f4e6, 0x1d7a72, "north", 8, "tile");
         makeCityDoor("shop", 8, 14.5, 0, 0x1d7a72, "Negozio");
@@ -6810,14 +6932,14 @@
                 box(g, 0.18, 0.035, 0.018, px, sy + 0.16 + ph / 2, -0.2, mat(pc, 0.7)).castShadow = false;
               } else if (kindP === 1) {
                 cyl(g, 0.105, 0.105, 0.34, px, sy + 0.21, -0.06,
-                  new THREE.MeshStandardMaterial({ color: pc, roughness: 0.35, metalness: 0.55 }), 16);
+                  stdMat({ color: pc, roughness: 0.35, metalness: 0.55 }), 16);
                 cyl(g, 0.108, 0.108, 0.15, px, sy + 0.2, -0.06, mat(0xffffff, 0.65), 16).castShadow = false;
                 cyl(g, 0.09, 0.09, 0.025, px, sy + 0.39, -0.06, mat(0xc7ced2, 0.3, 0.85), 16);
               } else {
                 cyl(g, 0.1, 0.115, 0.3, px, sy + 0.19, -0.06,
-                  new THREE.MeshStandardMaterial({ color: pc, roughness: 0.22, metalness: 0.1 }), 16);
+                  stdMat({ color: pc, roughness: 0.22, metalness: 0.1 }), 16);
                 cyl(g, 0.04, 0.07, 0.14, px, sy + 0.4, -0.06,
-                  new THREE.MeshStandardMaterial({ color: pc, roughness: 0.22 }), 12);
+                  stdMat({ color: pc, roughness: 0.22 }), 12);
                 cyl(g, 0.045, 0.045, 0.05, px, sy + 0.49, -0.06, mat(0xd94a35, 0.5), 12);
                 box(g, 0.15, 0.14, 0.015, px, sy + 0.19, -0.175, mat(0xffffff, 0.7)).castShadow = false;
               }
@@ -6828,7 +6950,7 @@
             }
           });
           var label = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.42),
-            new THREE.MeshStandardMaterial({ map: signTexture(title, "#14555a", "#ffffff"), roughness: 0.8 }));
+            stdMat({ map: signTexture(title, "#14555a", "#ffffff"), roughness: 0.8 }));
           label.position.set(0, 2.38, -0.31); label.rotation.y = Math.PI; g.add(label);
           markInteract(g, "negozio");
           return g;
@@ -6841,7 +6963,7 @@
         collide(6.1, 9.9, 22.3, 23.2, 0, 0.06);
         var freezer = new THREE.Group(); freezer.position.set(3.15, 0, 16.6); scene.add(freezer);
         box(freezer, 1.25, 2.0, 0.85, 0, 1.0, 0,
-          new THREE.MeshStandardMaterial({ color: 0xe8f2f5, roughness: 0.35, metalness: 0.35 }));
+          stdMat({ color: 0xe8f2f5, roughness: 0.35, metalness: 0.35 }));
         box(freezer, 1.05, 1.6, 0.06, 0, 1.1, -0.42, mat(0x22303a, 0.8));
         [0.55, 1.05, 1.55].forEach(function (fy, frow) {
           box(freezer, 0.98, 0.04, 0.3, 0, fy, -0.34, mat(0xd7e6ec, 0.4, 0.5));
@@ -6860,6 +6982,7 @@
         collide(2.45, 3.85, 16.05, 17.15, 0, 0.05); markInteract(freezer, "negozio");
         plantPot(scene, 13.15, 0, 15.35, 1.2); plantPot(scene, 2.85, 0, 15.35, 1.2);
 
+        yield;
         /* ---------- LAVORO ---------- */
         buildingShell(16, 0, 11, 10, 4.05, 0xffe3ae, 0x8a5a33, "south", 16, "carpet");
         makeCityDoor("work", 16, 5.0, 0, 0x315c9e, "Lavoro");
@@ -6879,7 +7002,7 @@
           g.fillText("lavora → guadagna → compra upgrade!", w / 2, 212);
         });
         var boardFace = new THREE.Mesh(new THREE.PlaneGeometry(4.35, 1.78),
-          new THREE.MeshStandardMaterial({ map: boardTex, roughness: 0.7 }));
+          stdMat({ map: boardTex, roughness: 0.7 }));
         boardFace.position.set(0, 2.05, 0.075); board.add(boardFace);
         markInteract(board, "lavoro");
         [[12.8, -1.8], [16, -1.8], [19.2, -1.8], [12.8, 1.55], [19.2, 1.55]].forEach(function (p, idx) {
@@ -6917,6 +7040,7 @@
         collide(14.9, 17.1, 2.05, 3.25, 0, 0.06); markInteract(parcelPile, "lavoro");
         plantPot(scene, 11.25, 0, 4.15, 1.25); plantPot(scene, 20.75, 0, 4.15, 1.25);
 
+        yield;
         /* case decorative e caffè per far sembrare una vera città */
         function decorHouse(cx, cz, w, d, h, wall, roof, label, signBg) {
           buildingShell(cx, cz, w, d, h, wall, roof, "none", cx, "wood");
@@ -6944,15 +7068,16 @@
         tree(23.5, 6.4, 1.0); tree(-21.5, 12.9, 0.9); tree(14.5, 12.9, 0.9);
         makeCar(-3.5, 11.28, Math.PI, 0xd94a35);
         /* cielo, giardini, interni ricchi e tutto il resto della città */
-        detailExteriors();
-        buildExpansion();
+        yield;
+        yield* detailExteriorsGen();
+        yield* buildExpansionGen();
         Object.keys(upgradeGroups).forEach(function (id) { upgradeGroups[id].visible = !!game.upgrades[id]; });
         Object.keys(baseHomeGroups).forEach(function (id) { baseHomeGroups[id].visible = !game.upgrades[id]; });
       }
 
       function buildMuse() {
         var startLook = appliedLook || DEFAULT_LOOK;
-        var fur = new THREE.MeshStandardMaterial({ map: furTexture(startLook.fur), roughness: 1 });
+        var fur = stdMat({ map: furTexture(startLook.fur), roughness: 1 });
         var cream = mat(new THREE.Color(startLook.face).getHex(), 0.95);
         var cheekMat = mat(new THREE.Color(startLook.cheek).getHex(), 1);
         var accessoryMat = mat(new THREE.Color(startLook.accessoryColor).getHex(), 0.92);
@@ -8783,7 +8908,10 @@
             bird.wl.rotation.x = flap;
             bird.wr.rotation.x = -flap;
           });
-          cityAnim.sway.forEach(function (sw) {
+          /* chiome che ondeggiano: metà a fotogramma alterno ai livelli
+             prestazioni (l'onda è lenta, non si nota) */
+          cityAnim.sway.forEach(function (sw, swIdx) {
+            if (perfQuality.npcStep > 1 && (frameCount3d + swIdx) % 2 !== 0) return;
             sw.g.rotation.z = Math.sin(t * 0.9 + sw.phase) * sw.amp;
             sw.g.rotation.x = Math.cos(t * 0.7 + sw.phase) * sw.amp * 0.7;
           });
@@ -8791,7 +8919,7 @@
             wm.offset.x = (t * 0.018) % 1;
             wm.offset.y = Math.sin(t * 0.35) * 0.02;
           });
-          if (frameCount3d % 2 === 0) {
+          if (frameCount3d % (perfQuality.npcStep > 1 ? 6 : 2) === 0) {
             cityAnim.flags.forEach(function (flag) {
               if (flag.parent && !flag.parent.visible) return; /* bandiera nascosta dal culling */
               var pos = flag.geometry.attributes.position;
@@ -8870,7 +8998,8 @@
             targetSprite.material.needsUpdate = true;
           }
         }
-        var mapPlayer = document.getElementById("mapPlayer");
+        if (!updateCity.mapPlayerEl) updateCity.mapPlayerEl = document.getElementById("mapPlayer");
+        var mapPlayer = updateCity.mapPlayerEl;
         if (mapPlayer && phoneWrap.classList.contains("open")) {
           mapPlayer.style.left = Math.max(3, Math.min(97, (player.pos.x + 64) / 128 * 100)) + "%";
           mapPlayer.style.top = Math.max(4, Math.min(96, (player.pos.z + 36) / 98 * 100)) + "%";
@@ -9647,7 +9776,7 @@
         var accColor = /^#[0-9a-f]{6}$/i.test(look.accessoryColor || "") ? look.accessoryColor : "#c1271b";
         var g = new THREE.Group();
         var body = new THREE.Group(); g.add(body);
-        var furMat = new THREE.MeshStandardMaterial({ map: furTexture(furColor), roughness: 1 });
+        var furMat = stdMat({ map: furTexture(furColor), roughness: 1 });
         var profile = [
           [0.001, 0.24], [0.28, 0.26], [0.41, 0.38], [0.47, 0.62], [0.48, 0.88],
           [0.44, 1.12], [0.39, 1.34], [0.31, 1.5], [0.19, 1.6], [0.001, 1.64]
@@ -9752,10 +9881,10 @@
         sendOnlineState(false);
         Object.keys(online.players).forEach(function (id) {
           var r = online.players[id];
-          var before = r.group.position.clone();
+          var bx = r.group.position.x, by = r.group.position.y, bz = r.group.position.z;
           r.group.position.lerp(r.target, Math.min(dt * 9, 1));
           r.group.rotation.y = angleLerp(r.group.rotation.y, r.targetYaw + Math.PI, dt * 9);
-          var speed = dt > 0 ? before.distanceTo(r.group.position) / dt : 0;
+          var speed = dt > 0 ? Math.hypot(r.group.position.x - bx, r.group.position.y - by, r.group.position.z - bz) / dt : 0;
           if (!r.group.visible) return; /* nascosto dall'ottimizzazione: si muove, ma senza animazione */
           r.moving += ((speed > 0.18 ? 1 : 0) - r.moving) * Math.min(dt * 8, 1);
           r.phase += dt * (4 + speed * 3.2);
@@ -10606,7 +10735,7 @@
       function buildCitizen(name, furColor, kind) {
         var g = new THREE.Group();
         var body = new THREE.Group(); g.add(body);
-        var furMat = new THREE.MeshStandardMaterial({ map: furTexture(furColor), roughness: 1 });
+        var furMat = stdMat({ map: furTexture(furColor), roughness: 1 });
         var profile = [
           [0.001, 0.24], [0.28, 0.26], [0.41, 0.38], [0.47, 0.62], [0.48, 0.88],
           [0.44, 1.12], [0.39, 1.34], [0.31, 1.5], [0.19, 1.6], [0.001, 1.64]
@@ -10783,7 +10912,7 @@
               box(g, 0.4, ph, 0.28, px, sy + 0.04 + ph / 2, -0.05, fabricMat(pc));
             } else if (kindP === 1) {
               cyl(g, 0.11, 0.11, 0.36, px, sy + 0.22, -0.05,
-                new THREE.MeshStandardMaterial({ color: pc, roughness: 0.35, metalness: 0.5 }), 14);
+                stdMat({ color: pc, roughness: 0.35, metalness: 0.5 }), 14);
               cyl(g, 0.095, 0.095, 0.03, px, sy + 0.41, -0.05, mat(0xc7ced2, 0.3, 0.85), 14);
             } else {
               ball(g, 0.16, px, sy + 0.2, -0.05, mat(pc, 0.65), 1, 0.92, 1);
@@ -10792,7 +10921,7 @@
           }
         });
         var lab = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.44),
-          new THREE.MeshStandardMaterial({ map: signTexture(label, "#14555a", "#ffffff"), roughness: 0.8 }));
+          stdMat({ map: signTexture(label, "#14555a", "#ffffff"), roughness: 0.8 }));
         lab.position.set(0, 2.52, -0.3); lab.rotation.y = Math.PI; g.add(lab);
         var cos = Math.cos(ry), sin = Math.sin(ry);
         var hw = Math.abs(cos) * 1.85 + Math.abs(sin) * 0.4;
@@ -10812,7 +10941,7 @@
         till.position.set(-1.4, 1.38, -0.24); till.rotation.y = Math.PI; g.add(till);
         if (label) {
           var lab = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.46),
-            new THREE.MeshStandardMaterial({ map: signTexture(label, "#8a5a12", "#ffffff"), roughness: 0.8 }));
+            stdMat({ map: signTexture(label, "#8a5a12", "#ffffff"), roughness: 0.8 }));
           lab.position.set(0, 2.1, -0.2); lab.rotation.y = Math.PI; g.add(lab);
         }
         collide(x - 2.4, x + 2.4, z - 0.55, z + 0.55, 0, 0.05);
@@ -10828,7 +10957,7 @@
         box(g, 0.7, 0.06, 0.5, 0, 1.18, 0.05, mat(0x2c3438, 0.6));
         ball(g, 0.07, 0.3, 1.28, -0.3, new THREE.MeshBasicMaterial({ color: 0x28c840 })).castShadow = false;
         var lab = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.4),
-          new THREE.MeshStandardMaterial({ map: signTexture("🤖 CASSA AUTOMATICA", "#14555a", "#ffffff"), roughness: 0.8 }));
+          stdMat({ map: signTexture("🤖 CASSA AUTOMATICA", "#14555a", "#ffffff"), roughness: 0.8 }));
         lab.position.set(0, 2.25, -0.1); lab.rotation.y = Math.PI; g.add(lab);
         collide(x - 0.55, x + 0.55, z - 0.45, z + 0.45, 0, 0.05);
         return g;
@@ -10860,7 +10989,7 @@
         box(g, 2.2, 0.08, 0.9, 0, 0.04, 0, texMat("concrete", 0xcfc9ba, 0.95, 2, 1)).castShadow = false;
         [-0.45, 0.45].forEach(function (ox, i) { cartMesh(g, ox, 0, i * 0.06, 0); });
         var lab = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.44),
-          new THREE.MeshStandardMaterial({ map: signTexture("🛒 CARRELLI · 1 €", "#d94a35", "#ffffff"), roughness: 0.8 }));
+          stdMat({ map: signTexture("🛒 CARRELLI · 1 €", "#d94a35", "#ffffff"), roughness: 0.8 }));
         lab.position.set(0, 1.75, -0.2); lab.rotation.y = Math.PI; g.add(lab);
         cyl(g, 0.04, 0.04, 1.6, -0.95, 0.8, -0.2, mat(0x9aa4aa, 0.4, 0.8), 10);
         cyl(g, 0.04, 0.04, 1.6, 0.95, 0.8, -0.2, mat(0x9aa4aa, 0.4, 0.8), 10);
@@ -10883,7 +11012,7 @@
           else flat(3.5, 0.44, x, z + i * 0.64, texMat("paint", 0xffffff, 0.9, 1, 1), 0.052).castShadow = false;
         }
       }
-      function buildExpansion() {
+      function* buildExpansionGen() {
         var preExisting = new Set();
         scene.traverse(function (o) { preExisting.add(o); });
         /* ----- strade nuove: la città diventa grande davvero ----- */
@@ -10931,6 +11060,7 @@
         roadSign(-31.2, -12.6, 0, "🚓", "#1c3f7c"); roadSign(31.2, 31.2, Math.PI, "🌊", "#2a8fc7");
         roadSign(-31.2, 31.2, 0, "🏗️", "#8a5a12");
 
+        yield;
         /* ----- negozi grandi specializzati ----- */
         var shopDefs = [
           { shop: SHOPS[1], cx: 47, cz: 0, w: 18, d: 14, h: 4.4, wall: 0xd9f4e6, roof: 0x2e8b57,
@@ -10956,20 +11086,28 @@
           plantPot(scene, def.cx - def.w / 2 + 1.2, 0, def.cz + (def.doorSide === "south" ? def.d / 2 - 1 : -def.d / 2 + 1), 1.2);
           plantPot(scene, def.cx + def.w / 2 - 1.2, 0, def.cz + (def.doorSide === "south" ? def.d / 2 - 1 : -def.d / 2 + 1), 1.2);
         });
+        yield;
         /* negozio originale: carrelli e cassa automatica veri */
         cartRackMesh(SHOPS[0].carts[0], SHOPS[0].carts[1], Math.PI);
         selfCheckoutMesh(SHOPS[0].selfCheckout[0], SHOPS[0].selfCheckout[1], Math.PI);
         var shopLab = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.46),
-          new THREE.MeshStandardMaterial({ map: signTexture("🧾 CASSA COL CASSIERE", "#8a5a12", "#ffffff"), roughness: 0.8 }));
+          stdMat({ map: signTexture("🧾 CASSA COL CASSIERE", "#8a5a12", "#ffffff"), roughness: 0.8 }));
         shopLab.position.set(8, 2.35, 15.6); shopLab.rotation.y = Math.PI; scene.add(shopLab);
 
+        yield;
         buildNorthRow();
+        yield;
         buildWestSide();
+        yield;
         buildDepotAndNursery();
+        yield;
         buildBeachSea();
+        yield;
         buildLots();
+        yield;
         buildHomeFurniture();
         buildCafeFront();
+        yield;
         spawnCityPeople();
         /* mano per mangiare + carrello del giocatore */
         life.eatHand = new THREE.Group();
@@ -11044,14 +11182,14 @@
           box(scene, 1.9, 0.32, 0.85, cellX, 0.3, -29.9, fabricMat(0x5d7a9e));
           box(scene, 0.55, 0.16, 0.6, cellX - 0.6, 0.52, -29.9, mat(0xffffff, 0.9));
           var lab = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.42),
-            new THREE.MeshStandardMaterial({ map: signTexture(ci ? "⛓️ CELLA 2" : "⛓️ PRIGIONE", "#22262c", "#ffd94d"), roughness: 0.8 }));
+            stdMat({ map: signTexture(ci ? "⛓️ CELLA 2" : "⛓️ PRIGIONE", "#22262c", "#ffd94d"), roughness: 0.8 }));
           lab.position.set(cellX, 2.95, -26.9); scene.add(lab);
         });
         collide(-33.1, -27.1, -27.05, -26.85, 0, 0.03);
         life.prisonCell = { x: -31.6, z: -28.7, x1: -33, x2: -30.2, z1: -30.6, z2: -27.1 };
         /* poster ricercato + auto della polizia coi lampeggianti */
         var poster = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.7),
-          new THREE.MeshStandardMaterial({ map: canvasTexture(256, 340, function (g, w, h) {
+          stdMat({ map: canvasTexture(256, 340, function (g, w, h) {
             g.fillStyle = "#fff3d6"; g.fillRect(0, 0, w, h);
             g.fillStyle = "#c40f0f"; g.textAlign = "center";
             g.font = "800 44px 'Baloo 2', sans-serif"; g.fillText("RICERCATO", w / 2, 52);
@@ -11169,7 +11307,7 @@
         box(hide, 0.18, 2.2, 2.8, -1.6, 1.1, 0, woodMat(0x5d4630, 1.4, 1.4));
         box(hide, 3.4, 0.14, 3.1, 0, 2.3, 0, woodMat(0x3a2c1c, 2, 2)).rotation.z = 0.06;
         var hideLab = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.46),
-          new THREE.MeshStandardMaterial({ map: signTexture("🥷 COVO (shhh!)", "#22262c", "#ffd94d"), roughness: 0.85 }));
+          stdMat({ map: signTexture("🥷 COVO (shhh!)", "#22262c", "#ffd94d"), roughness: 0.85 }));
         hideLab.position.set(0, 1.9, 1.45); hide.add(hideLab);
         ball(hide, 0.42, -0.8, 0.4, 0.4, fabricMat(0x8a6a48), 1, 1.1, 1);
         ball(hide, 0.34, 0.2, 0.34, 0.7, fabricMat(0x6e5638), 1, 1.1, 1);
@@ -11221,7 +11359,7 @@
         var van = makeCar(40.5, 33.2, 0, 0xf39c2c);
         box(van, 2.2, 1.15, 1.75, -0.8, 1.15, 0, mat(0xfff3d6, 0.55));
         var vanLab = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.48),
-          new THREE.MeshStandardMaterial({ map: signTexture("📦 MUSONIA", "#b96a00", "#ffffff"), roughness: 0.7 }));
+          stdMat({ map: signTexture("📦 MUSONIA", "#b96a00", "#ffffff"), roughness: 0.7 }));
         vanLab.position.set(-0.8, 1.2, 0.9); van.add(vanLab);
         /* ----- VIVAIO ----- */
         shell2(-47, 40, 16, 10, 4.0, 0xcdeeda, 0x1d7a72, "north", -47, "wood",
@@ -11250,7 +11388,7 @@
         sandTex.wrapS = sandTex.wrapT = THREE.RepeatWrapping;
         sandTex.repeat.set(18, 4); sandTex.anisotropy = maxAniso;
         var sand = new THREE.Mesh(new THREE.PlaneGeometry(84, 12.5),
-          new THREE.MeshStandardMaterial({ map: sandTex, roughness: 1 }));
+          stdMat({ map: sandTex, roughness: 1 }));
         sand.rotation.x = -Math.PI / 2; sand.position.set(0, 0.02, 42.6);
         sand.receiveShadow = true; scene.add(sand);
         /* mare vero con onde animate */
@@ -11269,7 +11407,7 @@
         seaTex.wrapS = seaTex.wrapT = THREE.RepeatWrapping;
         seaTex.repeat.set(10, 3); seaTex.anisotropy = maxAniso;
         var sea = new THREE.Mesh(new THREE.PlaneGeometry(150, 30),
-          new THREE.MeshStandardMaterial({ map: seaTex, roughness: 0.18, metalness: 0.25,
+          stdMat({ map: seaTex, roughness: 0.18, metalness: 0.25,
             transparent: true, opacity: 0.94 }));
         sea.rotation.x = -Math.PI / 2; sea.position.set(0, -0.14, 62);
         sea.receiveShadow = true; scene.add(sea);
@@ -11304,7 +11442,7 @@
           var ug = new THREE.Group(); ug.position.set(u[0], 0, u[1]); ug.rotation.z = 0.12; scene.add(ug);
           cyl(ug, 0.035, 0.035, 2.3, 0, 1.15, 0, mat(0xe8e2d2, 0.6), 10);
           var canopy = new THREE.Mesh(new THREE.ConeGeometry(1.65, 0.55, 18, 1, true),
-            new THREE.MeshStandardMaterial({ color: u[2], roughness: 0.9, side: THREE.DoubleSide }));
+            stdMat({ color: u[2], roughness: 0.9, side: THREE.DoubleSide }));
           canopy.position.y = 2.25; canopy.castShadow = true; ug.add(canopy);
           flat(1.1, 2.0, u[0] + 1.3, u[1] + 0.4, fabricMat(u[2]), 0.045).castShadow = false;
           collide(u[0] - 0.16, u[0] + 0.16, u[1] - 0.16, u[1] + 0.16, 0, 0.04);
@@ -11324,7 +11462,7 @@
           box(tower, 0.9, 0.07, 0.3, 0, 0.35 + step * 0.42, 1.55 - step * 0.24, woodMat(0xa9743f, 1, 0.4));
         }
         var towerLab = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.46),
-          new THREE.MeshStandardMaterial({ map: signTexture("🛟 BAGNINO", "#d94a35", "#ffffff"), roughness: 0.8 }));
+          stdMat({ map: signTexture("🛟 BAGNINO", "#d94a35", "#ffffff"), roughness: 0.8 }));
         towerLab.position.set(0, 2.95, 0.9); tower.add(towerLab);
         collide(5.1, 6.9, 42.3, 44.1, 0, 0.05);
         roleDesks.push({ role: "bagnino", x: 6, z: 45.2, label: "🛟 Diventa bagnino" });
@@ -11336,7 +11474,7 @@
           box(bg, 3.7, 0.18, 1.7, 0, 0.74, 0, woodMat(0xf3ecdc, 2.4, 0.4));
           box(bg, 1.1, 0.8, 1.1, -0.7, 1.2, 0, mat(0xffffff, 0.7));
           cyl(bg, 0.05, 0.05, 2.6, 0.7, 2.0, 0, woodMat(0x8a5a33, 0.4, 2), 10);
-          var sail = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({
+          var sail = new THREE.Mesh(new THREE.BufferGeometry(), stdMat({
             color: 0xffffff, roughness: 0.9, side: THREE.DoubleSide }));
           sail.geometry.setAttribute("position", new THREE.Float32BufferAttribute(
             [0.72, 3.2, 0, 0.72, 1.0, 0, 2.15, 1.05, 0], 3));
@@ -11363,7 +11501,7 @@
           cyl(signG, 0.05, 0.05, 1.7, -0.7, 0.85, 0, woodMat(0x8a5a33, 0.4, 1.4), 10);
           cyl(signG, 0.05, 0.05, 1.7, 0.7, 0.85, 0, woodMat(0x8a5a33, 0.4, 1.4), 10);
           var signMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 1.15),
-            new THREE.MeshStandardMaterial({ map: canvasTexture(512, 240, function (g, w, h) {
+            stdMat({ map: canvasTexture(512, 240, function (g, w, h) {
               g.fillStyle = "#d94a35"; g.fillRect(0, 0, w, h);
               g.strokeStyle = "#fff"; g.lineWidth = 9; g.strokeRect(10, 10, w - 20, h - 20);
               g.fillStyle = "#fff"; g.textAlign = "center";
@@ -12203,10 +12341,23 @@
       }
       function updatePeople(dt, t, now) {
         var police = npcByKind("polizia");
-        npcs.forEach(function (npc) {
+        var baseDt = dt;
+        npcs.forEach(function (npc, npcIdx) {
+          dt = baseDt;
           if (npc.hidden) return;
           var g = npc.group;
           var distPlayer = Math.hypot(player.pos.x - g.position.x, player.pos.z - g.position.z);
+          /* cittadini lontani: aggiornati a turno, con il tempo
+             accumulato, così camminano uguale ma costano 1/npcStep.
+             Vicini, polizia che insegue e ladro in fuga: sempre pieni */
+          if (perfQuality.npcStep > 1 && distPlayer > 30 &&
+              !(npc.kind === "polizia" && life.stars > 0) &&
+              !(npc === life.thiefNpc && life.thiefNpcEvent)) {
+            npc.perfDt = (npc.perfDt || 0) + dt;
+            if ((frameCount3d + npcIdx) % perfQuality.npcStep !== 0) return;
+            dt = npc.perfDt;
+            npc.perfDt = 0;
+          }
           if (npc.kind === "polizia") {
             var chaseTarget = null;
             if (life.stars > 0 && !life.prisonUntil) chaseTarget = { x: player.pos.x, z: player.pos.z, player: true };
@@ -13514,7 +13665,8 @@
           return;
         }
         var bubbleY = 2.12 * ((appliedLook && appliedLook.height) || 1);
-        var v = new THREE.Vector3(muse.position.x, bubbleY, muse.position.z).project(camera);
+        if (!updateBubble.tmpV) updateBubble.tmpV = new THREE.Vector3();
+        var v = updateBubble.tmpV.set(muse.position.x, bubbleY, muse.position.z).project(camera);
         if (v.z > 1 || v.x < -1.15 || v.x > 1.15 || v.y < -1.15 || v.y > 1.15) {
           bubble.style.opacity = "0";
           return;
@@ -13555,8 +13707,10 @@
           skyDome.userData.uniforms.bottom.value.copy(horizon).multiplyScalar(0.82);
         }
         scene.background = horizon.clone();
-        if (!scene.fog) scene.fog = new THREE.Fog(horizon.clone(), 44, 128);
-        else { scene.fog.color.copy(horizon); scene.fog.near = 44; scene.fog.far = 128; }
+        /* distanze nebbia dal livello prestazioni: il culling taglia
+           dove la nebbia copre già tutto, niente pop-in */
+        if (!scene.fog) scene.fog = new THREE.Fog(horizon.clone(), perfQuality.fogNear, perfQuality.fogFar);
+        else { scene.fog.color.copy(horizon); scene.fog.near = perfQuality.fogNear; scene.fog.far = perfQuality.fogFar; }
         /* sole che si muove davvero durante il giorno, luna di notte */
         var dayK = Math.max(0, Math.min(1, (h - 6) / 13.5));
         var sunAng = dayK * Math.PI;
@@ -13601,11 +13755,16 @@
           antialias: true, powerPreference: "high-performance", stencil: false
         });
         if (renderer.debug) renderer.debug.checkShaderErrors = false;
-        perfQuality.ratioCap = window.innerWidth < 760 ? 1.25 : 1.6;
+        /* si parte dal livello iniziale della modalità prestazioni
+           (Bilanciato sul telefono): se va forte risale da sola, se
+           lagga scende in pochi secondi verso i 30 FPS */
+        var startTier = PERF_TIERS[PERF_START_TIER];
+        perfQuality.ratioCap = startTier.ratioCap;
+        perfQuality.ratioFloor = startTier.ratioFloor;
         perfQuality.ratio = Math.min(window.devicePixelRatio || 1,
-          window.innerWidth < 760 ? 1.05 : 1.5);
+          PERF_PHONE ? 0.9 : 1.5);
         renderer.setPixelRatio(perfQuality.ratio);
-        maxAniso = Math.min(window.innerWidth < 760 ? 4 : 8,
+        maxAniso = Math.min(PERF_PHONE ? 2 : 8,
           renderer.capabilities.getMaxAnisotropy() || 4);
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -13627,9 +13786,10 @@
         sunLight = new THREE.DirectionalLight(0xfff2d8, 2.6);
         sunLight.position.set(-14, 24, -10);
         sunLight.castShadow = true;
-        sunLight.shadow.mapSize.set(window.innerWidth < 760 ? 1024 : 2048, window.innerWidth < 760 ? 1024 : 2048);
-        sunLight.shadow.camera.left = -24; sunLight.shadow.camera.right = 24;
-        sunLight.shadow.camera.top = 24; sunLight.shadow.camera.bottom = -24;
+        sunLight.shadow.mapSize.set(startTier.shadowSize, startTier.shadowSize);
+        perfQuality.shadowSize = startTier.shadowSize;
+        sunLight.shadow.camera.left = -startTier.shadowHalf; sunLight.shadow.camera.right = startTier.shadowHalf;
+        sunLight.shadow.camera.top = startTier.shadowHalf; sunLight.shadow.camera.bottom = -startTier.shadowHalf;
         sunLight.shadow.camera.near = 2;
         sunLight.shadow.camera.far = 130;
         sunLight.shadow.bias = -0.00035;
@@ -13637,13 +13797,8 @@
         scene.add(sunLight);
         scene.add(sunLight.target);
 
-        buildRoom();
-        fullShadows = false; /* in città solo i pezzi grandi proiettano */
-        buildCity();
-        fullShadows = true;
-        buildMuse();
-        optimizeStaticScene();
-        updateHUD();
+        /* la costruzione vera (casa, Muse, città, ottimizzazione) la
+           fa startBuild3d a blocchi: qui solo scena, luci e mani */
         /* le tue mani in prima persona, per portare ingredienti, ciotola e piatto */
         scene.add(camera);
         carriedG = new THREE.Group();
@@ -13668,9 +13823,121 @@
         targetSprite.position.y = 2.05;
         targetSprite.renderOrder = 15;
         targetMarker.add(targetSprite);
-        applyTimeOfDay();
-        resize3d();
+      }
+
+      /* ---------- avvio progressivo ----------
+         Prima la casa di Muse e i dintorni (strada ed esterno): appena
+         sono pronti si entra e si gioca. Il resto della città e la
+         fusione anti-lag continuano in background a blocchi brevi,
+         senza mai bloccare la pagina, con progresso reale a schermo. */
+      function setBuildProgress(pct, label) {
+        buildState.pct = pct;
+        var pctTxt = Math.round(Math.min(1, pct) * 100) + "%";
+        var fill = document.getElementById("h3dLoadingFill");
+        var lab = document.getElementById("h3dLoadingLabel");
+        var pillPct = document.getElementById("h3dBuildPct");
+        if (fill) fill.style.width = pctTxt;
+        if (lab && label) lab.textContent = label + " · " + pctTxt;
+        if (pillPct) pillPct.textContent = pctTxt;
+      }
+      function genBuildTask(label, weight, estimatedSteps, makeGen, before) {
+        var gen = null, started = false;
+        return {
+          label: label, w: weight, stepW: weight / Math.max(1, estimatedSteps), doneW: 0,
+          run: function () {
+            if (!started) { started = true; if (before) before(); gen = makeGen(); }
+            var step = gen.next();
+            if (step.done) return { more: false, value: step.value };
+            return { more: true, value: step.value };
+          }
+        };
+      }
+      function startBuild3d() {
+        buildState.started = true;
+        var loading = document.getElementById("h3dLoading");
+        if (loading) loading.classList.add("show");
+        setBuildProgress(0, "Accendo le luci");
+        /* un fotogramma per far dipingere la schermata di caricamento */
+        requestAnimationFrame(function () {
+          try {
+            init3d();
+          } catch (err) {
+            var lab = document.getElementById("h3dLoadingLabel");
+            if (lab) lab.textContent = "Ops, il 3D non parte su questo dispositivo. La casa normale resta tutta tua!";
+            return;
+          }
+          var tasks = [
+            { label: "Preparo il cielo", w: 2, stepW: 2, doneW: 0,
+              run: function () { buildSky(); return { more: false }; } },
+            genBuildTask("Costruisco casa di Muse", 27, 9, function () { return buildRoomGen(); }),
+            { label: "Preparo Muse", w: 4, stepW: 4, doneW: 0,
+              run: function () { buildMuse(); return { more: false }; } },
+            genBuildTask("Costruisco la città", 63, 21, function () { return buildCityGen(); },
+              function () { fullShadows = false; /* in città solo i pezzi grandi proiettano */ }),
+            genBuildTask("Ottimizzo per i 30 FPS", 30, 45, function () { return optimizeStaticSceneGen(); },
+              function () { fullShadows = true; })
+          ];
+          var totalW = tasks.reduce(function (a, t) { return a + t.w; }, 0);
+          var doneW = 0, idx = 0;
+          var budget = PERF_PHONE ? 12 : 22;
+          function slice() {
+            var start = performance.now();
+            while (idx < tasks.length) {
+              var task = tasks[idx];
+              var res;
+              try {
+                res = task.run();
+              } catch (err) {
+                res = { more: false };
+                if (!buildState.enterable) {
+                  var lab2 = document.getElementById("h3dLoadingLabel");
+                  if (lab2) lab2.textContent = "Ops, qualcosa si è inceppato costruendo. Riprova a entrare!";
+                }
+              }
+              if (res.more) {
+                var add = Math.min(task.stepW, task.w - task.doneW - task.stepW * 0.5);
+                if (add > 0) { task.doneW += add; doneW += add; }
+              } else {
+                doneW += task.w - task.doneW;
+                task.doneW = task.w;
+                idx++;
+              }
+              setBuildProgress(doneW / totalW,
+                idx < tasks.length ? tasks[idx].label : "Quasi pronto");
+              if (res.value === "enterable" && !buildState.enterable) onBuildEnterable();
+              if (performance.now() - start > budget) break;
+            }
+            if (idx < tasks.length) requestAnimationFrame(slice);
+            else onBuildDone();
+          }
+          requestAnimationFrame(slice);
+        });
+      }
+      function onBuildEnterable() {
+        buildState.enterable = true;
         inited = true;
+        var loading = document.getElementById("h3dLoading");
+        if (loading) loading.classList.remove("show");
+        var pill = document.getElementById("h3dBuildPill");
+        if (pill) pill.hidden = false;
+        applyTimeOfDay();
+        applyPerfTier(perfOpts.perfMode ? PERF_START_TIER : 0, true);
+        updateHUD();
+        if (isOpen) startPlaying3d();
+      }
+      function onBuildDone() {
+        buildState.done = true;
+        setBuildProgress(1, "Pronto");
+        var pill = document.getElementById("h3dBuildPill");
+        if (pill) pill.hidden = true;
+        /* la misura FPS parte da città finita: durante la costruzione
+           i fotogrammi sono più lenti e non devono abbassare il livello */
+        perfQuality.emaMs = 33.3; perfQuality.timer = 0; perfQuality.cooldown = 0;
+        applyPerfCulling();
+        updatePerfStats();
+        if (isOpen && buildState.enterable) {
+          showGuide("🏙️ Città pronta: negozi, lavori, mare e cittadini ti aspettano!", 4200);
+        }
       }
 
       function resize3d() {
@@ -13705,16 +13972,84 @@
             giocatore (mappa piccola e nitida invece di tutta la città)
             e le luci puntiformi di casa Muse si spengono da lontano,
             così lo shader di tutta la città costa molto meno. */
-      var perfOpts = { hideOtherMuse: false, entityCulling: true, adaptive: true };
+      var perfOpts = { hideOtherMuse: false, entityCulling: true, adaptive: true, perfMode: true };
       var cullEntities = [];     /* {obj,x,y,z,r,zone}: entità registrate */
       var cullKnown = new Set(); /* oggetti già registrati o da ignorare */
       var cullTimer = 0;
       var cullStats = { hidden: 0, total: 0, chars: 0 };
       var CULL_RANGE = 115;      /* oltre è tutto nebbia (fog 44→128) */
+
+      /* ---------- modalità prestazioni automatica: obiettivo 30 FPS ----------
+         Quattro livelli. La modalità misura gli FPS veri di gioco (non
+         quelli col telefono aperto) e sale di livello finché non sta
+         sopra i ~27 FPS, poi rifinisce con la risoluzione; se il
+         telefono va forte per un po', scende di livello e torna più
+         bello. Ogni livello alleggerisce solo il disegno: risoluzione,
+         ombre (dimensione, frequenza, area; spente solo all'ultimo
+         livello sul telefono), distanza di vista/nebbia, LOD dei
+         dettagli piccoli e frequenza degli aggiornamenti lontani.
+         Contenuti, gameplay, ruoli e online non cambiano mai. */
+      var PERF_TIERS = PERF_PHONE ? [
+        { name: "Qualità",     ratioCap: 1.15, ratioFloor: 0.80, shadowEvery: 10, shadowSize: 1024, shadowHalf: 22, shadows: true,  cullRange: 115, fogNear: 44, fogFar: 128, lod: 1.00, cullEvery: 0.12, interactEvery: 0.12, npcStep: 1 },
+        { name: "Bilanciato",  ratioCap: 1.00, ratioFloor: 0.65, shadowEvery: 18, shadowSize: 1024, shadowHalf: 19, shadows: true,  cullRange: 95,  fogNear: 38, fogFar: 108, lod: 0.85, cullEvery: 0.15, interactEvery: 0.15, npcStep: 2 },
+        { name: "Prestazioni", ratioCap: 0.85, ratioFloor: 0.52, shadowEvery: 32, shadowSize: 512,  shadowHalf: 16, shadows: true,  cullRange: 80,  fogNear: 32, fogFar: 92,  lod: 0.70, cullEvery: 0.20, interactEvery: 0.20, npcStep: 3 },
+        { name: "Ultra",       ratioCap: 0.70, ratioFloor: 0.42, shadowEvery: 0,  shadowSize: 512,  shadowHalf: 14, shadows: false, cullRange: 66,  fogNear: 26, fogFar: 78,  lod: 0.55, cullEvery: 0.25, interactEvery: 0.25, npcStep: 4 }
+      ] : [
+        { name: "Qualità",     ratioCap: 1.60, ratioFloor: 1.00, shadowEvery: 8,  shadowSize: 2048, shadowHalf: 24, shadows: true, cullRange: 115, fogNear: 44, fogFar: 128, lod: 1.00, cullEvery: 0.12, interactEvery: 0.12, npcStep: 1 },
+        { name: "Bilanciato",  ratioCap: 1.40, ratioFloor: 0.85, shadowEvery: 14, shadowSize: 2048, shadowHalf: 22, shadows: true, cullRange: 110, fogNear: 42, fogFar: 122, lod: 0.92, cullEvery: 0.14, interactEvery: 0.14, npcStep: 1 },
+        { name: "Prestazioni", ratioCap: 1.15, ratioFloor: 0.70, shadowEvery: 24, shadowSize: 1024, shadowHalf: 19, shadows: true, cullRange: 95,  fogNear: 38, fogFar: 108, lod: 0.82, cullEvery: 0.18, interactEvery: 0.18, npcStep: 2 },
+        { name: "Ultra",       ratioCap: 0.90, ratioFloor: 0.55, shadowEvery: 40, shadowSize: 1024, shadowHalf: 16, shadows: true, cullRange: 80,  fogNear: 32, fogFar: 92,  lod: 0.70, cullEvery: 0.22, interactEvery: 0.22, npcStep: 3 }
+      ];
+      var PERF_START_TIER = PERF_PHONE ? 1 : 0;
       var perfQuality = {
-        ratio: 1, ratioCap: 1.25, fps: 60, emaMs: 16.7, timer: 0,
-        shadowEvery: 10, cullRange: CULL_RANGE, calls: 0, tris: 0
+        ratio: 1, ratioCap: 1, ratioFloor: 0.65, fps: 0, emaMs: 33.3, timer: 0,
+        tier: PERF_START_TIER, goodStreak: 0, cooldown: 0, measured: false,
+        shadowEvery: 18, shadowSize: 1024, shadowHalf: 19, shadows: true,
+        cullRange: 95, fogNear: 38, fogFar: 108, lod: 0.85,
+        cullEvery: 0.15, interactEvery: 0.15, npcStep: 2,
+        calls: 0, tris: 0
       };
+      function perfTier() { return PERF_TIERS[perfQuality.tier]; }
+      /* applica un livello: ombre, nebbia, distanze. La risoluzione la
+         muove il regolatore (applyPixelRatio) dentro cap/pavimento. */
+      function applyPerfTier(tier, keepRatio) {
+        tier = Math.max(0, Math.min(PERF_TIERS.length - 1, tier));
+        perfQuality.tier = tier;
+        var T = PERF_TIERS[tier];
+        perfQuality.ratioCap = T.ratioCap;
+        perfQuality.ratioFloor = T.ratioFloor;
+        perfQuality.shadowEvery = T.shadowEvery;
+        perfQuality.shadowHalf = T.shadowHalf;
+        perfQuality.shadows = T.shadows;
+        perfQuality.cullRange = T.cullRange;
+        perfQuality.fogNear = T.fogNear;
+        perfQuality.fogFar = T.fogFar;
+        perfQuality.lod = T.lod;
+        perfQuality.cullEvery = T.cullEvery;
+        perfQuality.interactEvery = T.interactEvery;
+        perfQuality.npcStep = T.npcStep;
+        if (scene && scene.fog) { scene.fog.near = T.fogNear; scene.fog.far = T.fogFar; }
+        if (sunLight) {
+          if (sunLight.castShadow !== T.shadows) sunLight.castShadow = T.shadows;
+          if (perfQuality.shadowSize !== T.shadowSize) {
+            perfQuality.shadowSize = T.shadowSize;
+            sunLight.shadow.mapSize.set(T.shadowSize, T.shadowSize);
+            if (sunLight.shadow.map) { sunLight.shadow.map.dispose(); sunLight.shadow.map = null; }
+          }
+          var sc = sunLight.shadow.camera;
+          if (sc.right !== T.shadowHalf) {
+            sc.left = -T.shadowHalf; sc.right = T.shadowHalf;
+            sc.top = T.shadowHalf; sc.bottom = -T.shadowHalf;
+            sc.updateProjectionMatrix();
+          }
+          if (renderer && T.shadows) renderer.shadowMap.needsUpdate = true;
+        }
+        if (!keepRatio && renderer) {
+          applyPixelRatio(Math.max(T.ratioFloor, Math.min(T.ratioCap, perfQuality.ratio)));
+        }
+        shadowCenter.x = 1e9; shadowCenter.z = 1e9; /* ricentra le ombre */
+        updatePerfStats();
+      }
       var mergeStats = { before: 0, after: 0 };
       var houseLightsOn = true;
 
@@ -13850,7 +14185,7 @@
         var first = meshes[0];
         var merged = new THREE.Mesh(geo, first.material);
         merged.castShadow = first.castShadow;
-        merged.receiveShadow = first.receiveShadow;
+        merged.receiveShadow = meshes.some(function (m) { return m.receiveShadow; });
         merged.renderOrder = first.renderOrder;
         merged.matrixAutoUpdate = false;
         merged.userData.mergedStatic = true;
@@ -13875,7 +14210,7 @@
           var key = keyFn ? keyFn(m) : "";
           if (key == null) return;
           key += "|" + perfMatKey(m) + "|" + (m.castShadow ? 1 : 0) +
-            (m.receiveShadow ? 1 : 0) + "|" + m.renderOrder + "|" + (m.userData.actId || "");
+            (PERF_PHONE ? 0 : (m.receiveShadow ? 1 : 0)) + "|" + m.renderOrder + "|" + (m.userData.actId || "");
           if (!groups[key]) { groups[key] = []; order.push(key); }
           groups[key].push(m);
         });
@@ -13908,7 +14243,7 @@
         var groups = {}, order = [];
         found.forEach(function (m) {
           var key = perfMatKey(m) + "|" + (m.castShadow ? 1 : 0) +
-            (m.receiveShadow ? 1 : 0) + "|" + m.renderOrder + "|" + (m.userData.actId || "");
+            (PERF_PHONE ? 0 : (m.receiveShadow ? 1 : 0)) + "|" + m.renderOrder + "|" + (m.userData.actId || "");
           if (!groups[key]) { groups[key] = []; order.push(key); }
           groups[key].push(m);
         });
@@ -13927,7 +14262,7 @@
       }
       /* una volta sola, dopo la costruzione: merge + registro entità +
          congelamento delle matrici statiche */
-      function optimizeStaticScene() {
+      function* optimizeStaticSceneGen() {
         if (!scene) return;
         mergeStats.before = perfCountMeshes();
         var excluded = cullExcludedSet();
@@ -13974,10 +14309,12 @@
           if (e.site) gameVisRoots.add(e.site);
           if (e.house) gameVisRoots.add(e.house);
         });
+        yield;
         /* le parti animate restano gruppi, ma dentro si fondono lo stesso */
         dynamicSubtree.forEach(function (node) {
           if (node.isGroup && !skipSubtree.has(node)) perfMergeRecursive(node, noMerge, skipSubtree);
         });
+        yield;
         scene.updateMatrixWorld(true);
         var candidates = [];
         var tmpV = new THREE.Vector3();
@@ -14006,19 +14343,22 @@
         candidates.forEach(function (m) {
           m.getWorldPosition(tmpV);
           var zone = perfEntityZone(tmpV.x, tmpV.y, tmpV.z);
-          var key = Math.floor(tmpV.x / 18) + "," + Math.floor(tmpV.z / 18) + "," +
+          var cell = PERF_PHONE ? 24 : 18;
+          var key = Math.floor(tmpV.x / cell) + "," + Math.floor(tmpV.z / cell) + "," +
             (zone ? zone.id : "out") + "|" + perfMatKey(m) + "|" +
-            (m.castShadow ? 1 : 0) + (m.receiveShadow ? 1 : 0) + "|" +
+            (m.castShadow ? 1 : 0) + (PERF_PHONE ? 0 : (m.receiveShadow ? 1 : 0)) + "|" +
             m.renderOrder + "|" + (m.userData.actId || "");
           if (!groups[key]) { groups[key] = { meshes: [], zone: zone }; order.push(key); }
           groups[key].meshes.push(m);
         });
-        order.forEach(function (key) {
-          var g = groups[key];
-          if (g.meshes.length < 2) return;
+        for (var oi = 0; oi < order.length; oi++) {
+          if (oi % 10 === 9) yield; /* fusione a blocchi: niente blocco lungo */
+          var g = groups[order[oi]];
+          if (g.meshes.length < 2) continue;
           var merged = perfMergedMesh(g.meshes, scene, function (m) { return m.matrixWorld; });
           merged.userData.perfZone = g.zone ? g.zone.id : "";
-        });
+        }
+        yield;
         /* 3) registro delle entità per culling/occlusione */
         cullEntities = [];
         cullKnown = new Set();
@@ -14044,6 +14384,7 @@
             r: sphere.radius, zone: zone
           });
         });
+        yield;
         /* 4) congela le matrici di tutto ciò che non si muove: ogni
               fotogramma il browser salta migliaia di ricalcoli */
         var dynamic = new Set();
@@ -14130,28 +14471,37 @@
       /* chi sta guardando: io (cono vero della camera) e ogni altro
          giocatore online (posizione + direzione, cono largo perché
          degli altri non conosciamo l'inclinazione della testa) */
+      /* pool riusato: il culling gira più volte al secondo e non deve
+         allocare oggetti nuovi ogni volta (garbage = scatti) */
+      var cullViewerPool = [], cullViewersArr = [], cullFwd = null;
+      function cullViewerAt(i) {
+        if (!cullViewerPool[i]) {
+          cullViewerPool[i] = { id: "", x: 0, y: 0, z: 0, fx: 0, fy: 0, fz: 0, half: 1, range: 1, zone: null };
+        }
+        return cullViewerPool[i];
+      }
       function cullViewers() {
-        var viewers = [];
-        var fwd = new THREE.Vector3();
-        camera.getWorldDirection(fwd);
+        if (!cullFwd) cullFwd = new THREE.Vector3();
+        camera.getWorldDirection(cullFwd);
         var halfV = camera.fov * Math.PI / 360;
         var halfDiag = Math.atan(Math.tan(halfV) * Math.sqrt(1 + camera.aspect * camera.aspect));
-        viewers.push({
-          id: "me", x: camera.position.x, y: camera.position.y, z: camera.position.z,
-          fx: fwd.x, fy: fwd.y, fz: fwd.z,
-          half: Math.min(halfDiag + 0.22, 1.5), range: perfQuality.cullRange,
-          zone: perfZoneAt(camera.position.x, camera.position.z)
-        });
+        var me = cullViewerAt(0);
+        me.id = "me"; me.x = camera.position.x; me.y = camera.position.y; me.z = camera.position.z;
+        me.fx = cullFwd.x; me.fy = cullFwd.y; me.fz = cullFwd.z;
+        me.half = Math.min(halfDiag + 0.22, 1.5); me.range = perfQuality.cullRange;
+        me.zone = perfZoneAt(camera.position.x, camera.position.z);
+        var n = 1;
         Object.keys(online.players).forEach(function (id) {
           var r = online.players[id];
-          viewers.push({
-            id: id, x: r.group.position.x, y: r.group.position.y + 1.6, z: r.group.position.z,
-            fx: -Math.sin(r.targetYaw), fy: 0, fz: -Math.cos(r.targetYaw),
-            half: 1.25, range: CULL_RANGE,
-            zone: perfZoneAt(r.group.position.x, r.group.position.z)
-          });
+          var v = cullViewerAt(n++);
+          v.id = id; v.x = r.group.position.x; v.y = r.group.position.y + 1.6; v.z = r.group.position.z;
+          v.fx = -Math.sin(r.targetYaw); v.fy = 0; v.fz = -Math.cos(r.targetYaw);
+          v.half = 1.25; v.range = CULL_RANGE;
+          v.zone = perfZoneAt(r.group.position.x, r.group.position.z);
         });
-        return viewers;
+        cullViewersArr.length = 0;
+        for (var i = 0; i < n; i++) cullViewersArr.push(cullViewerPool[i]);
+        return cullViewersArr;
       }
       function cullSeen(viewers, x, y, z, r, skipId) {
         var rr = r + 0.6; /* margine: meglio disegnare un pelo in più */
@@ -14163,10 +14513,12 @@
           if (dist < rr + 2.4) return true;         /* vicinissimo: sempre */
           if (dist - rr > v.range) continue;        /* oltre la nebbia */
           if (v.id === "me") {
-            /* LOD: nella nebbia i dettagli piccoli non si distinguono */
-            if (r < 0.7 && dist > 48) continue;
-            if (r < 1.4 && dist > 78) continue;
-            if (r < 2.2 && dist > 98) continue;
+            /* LOD: nella nebbia i dettagli piccoli non si distinguono;
+               ai livelli prestazioni le distanze si accorciano */
+            var lod = perfQuality.lod;
+            if (r < 0.7 && dist > 48 * lod) continue;
+            if (r < 1.4 && dist > 78 * lod) continue;
+            if (r < 2.2 && dist > 98 * lod) continue;
           }
           var cos = (dx * v.fx + dy * v.fy + dz * v.fz) / dist;
           if (cos > Math.cos(v.half + Math.asin(Math.min(1, rr / dist)))) return true;
@@ -14216,10 +14568,11 @@
           /* luci puntiformi di casa Muse: da lontano spente, così lo
              shader di tutta la città non le calcola più (isteresi) */
           var dHouse = Math.hypot(camera.position.x, camera.position.z);
-          if (houseLightsOn && dHouse > 23) {
+          var lightsOffAt = PERF_PHONE ? 17 : 23, lightsOnAt = PERF_PHONE ? 12.5 : 17;
+          if (houseLightsOn && dHouse > lightsOffAt) {
             houseLightsOn = false;
             houseLights.forEach(function (l) { l.visible = false; });
-          } else if (!houseLightsOn && dHouse < 17) {
+          } else if (!houseLightsOn && dHouse < lightsOnAt) {
             houseLightsOn = true;
             houseLights.forEach(function (l) { l.visible = true; });
           }
@@ -14253,7 +14606,7 @@
         if (!perfOpts.entityCulling && !perfOpts.hideOtherMuse) return;
         cullTimer -= dt;
         if (cullTimer > 0) return;
-        cullTimer = 0.12;
+        cullTimer = perfQuality.cullEvery;
         applyPerfCulling();
       }
 
@@ -14272,48 +14625,109 @@
         if (renderer) renderer.shadowMap.needsUpdate = true;
       }
       function applyPixelRatio(r) {
-        r = Math.max(0.75, Math.min(perfQuality.ratioCap, r));
+        var floor = perfOpts.perfMode ? perfQuality.ratioFloor : 0.7;
+        r = Math.max(floor, Math.min(perfQuality.ratioCap, r));
         if (!renderer || Math.abs(r - perfQuality.ratio) < 0.01) return;
         perfQuality.ratio = r;
         renderer.setPixelRatio(r);
         resize3d();
       }
+      /* regolatore: misura solo in gioco vero (telefono chiuso, così
+         gli FPS sono quelli che senti camminando) e ogni ~0,9 s decide:
+         sotto i 25 FPS sale di livello, 25-29 rifinisce la risoluzione,
+         sopra i 48 la rialza e solo sopra i 52 a lungo torna più bello */
       function updateAdaptiveQuality(rawDt) {
-        if (!perfOpts.adaptive || !renderer || panelOpen()) return;
-        if (!(rawDt > 0) || rawDt > 0.25) return;
-        perfQuality.emaMs += (rawDt * 1000 - perfQuality.emaMs) * 0.06;
+        if (!renderer || panelOpen() || !buildState.done) return;
+        if (!(rawDt > 0)) return;
+        var ms = Math.min(rawDt, 0.2) * 1000;
+        perfQuality.emaMs += (ms - perfQuality.emaMs) * 0.08;
         perfQuality.timer += rawDt;
-        if (perfQuality.timer < 2) return;
+        if (perfQuality.cooldown > 0) perfQuality.cooldown -= rawDt;
+        if (perfQuality.timer < 0.9) return;
         perfQuality.timer = 0;
         perfQuality.fps = Math.round(1000 / Math.max(perfQuality.emaMs, 1));
-        if (perfQuality.fps < 45) applyPixelRatio(perfQuality.ratio - 0.15);
-        else if (perfQuality.fps > 57) applyPixelRatio(perfQuality.ratio + 0.1);
-        perfQuality.shadowEvery = perfQuality.fps < 35 ? 24 : perfQuality.fps < 50 ? 14 : 8;
-        perfQuality.cullRange = perfQuality.fps < 35 ? 88 : CULL_RANGE;
+        perfQuality.measured = true;
+        var fps = perfQuality.fps;
+        if (perfOpts.perfMode) {
+          if (fps < 25) {
+            perfQuality.goodStreak = 0;
+            if (perfQuality.cooldown <= 0 && perfQuality.tier < PERF_TIERS.length - 1) {
+              applyPerfTier(perfQuality.tier + 1);
+              perfQuality.cooldown = 1.8;
+              if (fps < 17) applyPixelRatio(perfQuality.ratio - 0.1);
+            } else {
+              applyPixelRatio(perfQuality.ratio - 0.1);
+            }
+          } else if (fps < 29) {
+            perfQuality.goodStreak = 0;
+            if (perfQuality.ratio > perfQuality.ratioFloor + 0.01) {
+              applyPixelRatio(perfQuality.ratio - 0.07);
+            } else if (perfQuality.cooldown <= 0 && perfQuality.tier < PERF_TIERS.length - 1) {
+              applyPerfTier(perfQuality.tier + 1);
+              perfQuality.cooldown = 1.8;
+            }
+          } else if (fps > 48) {
+            if (perfQuality.ratio < perfQuality.ratioCap - 0.01) {
+              applyPixelRatio(perfQuality.ratio + 0.05);
+              perfQuality.goodStreak = 0;
+            } else if (fps > 52 && perfQuality.tier > 0) {
+              perfQuality.goodStreak++;
+              if (perfQuality.goodStreak >= 4 && perfQuality.cooldown <= 0) {
+                applyPerfTier(perfQuality.tier - 1);
+                perfQuality.cooldown = 2.5;
+                perfQuality.goodStreak = 0;
+              }
+            } else perfQuality.goodStreak = 0;
+          } else perfQuality.goodStreak = 0;
+        } else if (perfOpts.adaptive) {
+          if (fps < 45) applyPixelRatio(perfQuality.ratio - 0.15);
+          else if (fps > 57) applyPixelRatio(perfQuality.ratio + 0.1);
+        }
         updatePerfStats();
       }
       function updatePerfStats() {
         var el = document.getElementById("perfStats");
         if (!el || !phoneWrap.classList.contains("open")) return;
         var text;
-        if (!perfOpts.entityCulling && !perfOpts.hideOtherMuse && !perfOpts.adaptive) {
+        if (!perfOpts.perfMode && !perfOpts.entityCulling && !perfOpts.hideOtherMuse && !perfOpts.adaptive) {
           text = "🐢 Ottimizzazioni spente: la città disegna tutto, anche ciò che non guardi.";
         } else if (!scene) {
-          text = "🚀 Ottimizzazione pronta: parte appena entri nella casa 3D.";
+          text = "🏎️ Modalità prestazioni pronta: obiettivo 30 FPS, parte appena entri nella casa 3D.";
         } else {
-          text = "🚀 Ora: " + cullStats.hidden + " entità nascoste su " + cullStats.total +
-            (cullStats.chars ? " · " + cullStats.chars + " altri Muse nascosti" : "") +
+          text = (perfOpts.perfMode
+              ? "🏎️ Livello " + perfTier().name + " · obiettivo 30 FPS"
+              : "🚀 Ottimizzazioni manuali") +
+            " · ~" + (perfQuality.measured ? perfQuality.fps : "—") + " FPS in gioco" +
             (perfQuality.calls ? " · " + perfQuality.calls + " draw call" : "") +
+            (perfQuality.tris ? " · " + Math.round(perfQuality.tris / 1000) + "k triangoli" : "") +
+            " · risoluzione ×" + perfQuality.ratio.toFixed(2) +
+            " · ombre " + (perfQuality.shadows ? perfQuality.shadowSize + "px" : "spente") +
+            " · " + cullStats.hidden + "/" + cullStats.total + " entità nascoste" +
+            (cullStats.chars ? " · " + cullStats.chars + " altri Muse nascosti" : "") +
             (mergeStats.before ? " · pezzi fusi " + mergeStats.before + "→" + mergeStats.after : "") +
-            " · ~" + perfQuality.fps + " FPS · risoluzione ×" + perfQuality.ratio.toFixed(2) +
             ". Il Muse originale resta sempre visibile.";
         }
         if (el.textContent !== text) el.textContent = text;
       }
       (function setupPerfOpts() {
+        var perfBox = document.getElementById("perfMode30");
         var hideBox = document.getElementById("hideOtherMuse");
         var cullBox = document.getElementById("entityCulling");
         var adaptBox = document.getElementById("adaptiveQuality");
+        function syncAdaptBox() { if (adaptBox) adaptBox.disabled = perfOpts.perfMode; }
+        if (perfBox) perfBox.addEventListener("change", function () {
+          perfOpts.perfMode = perfBox.checked;
+          beep3d(660, 990, 0.1);
+          perfQuality.emaMs = 33.3; perfQuality.timer = 0;
+          perfQuality.goodStreak = 0; perfQuality.cooldown = 0;
+          if (scene) applyPerfTier(perfBox.checked ? PERF_START_TIER : 0);
+          syncAdaptBox();
+          updatePerfStats();
+          showGuide(perfBox.checked
+            ? "🏎️ Modalità prestazioni attiva: punto a 30 FPS e mi regolo da sola"
+            : "🏎️ Modalità prestazioni spenta: qualità massima fissa", 3600);
+        });
+        syncAdaptBox();
         if (hideBox) hideBox.addEventListener("change", function () {
           perfOpts.hideOtherMuse = hideBox.checked;
           beep3d(660, 990, 0.1);
@@ -14334,11 +14748,9 @@
           perfOpts.adaptive = adaptBox.checked;
           beep3d(660, 990, 0.1);
           if (!adaptBox.checked) {
-            perfQuality.shadowEvery = 8;
-            perfQuality.cullRange = CULL_RANGE;
             applyPixelRatio(perfQuality.ratioCap);
           } else {
-            perfQuality.emaMs = 16.7; perfQuality.timer = 0;
+            perfQuality.emaMs = 33.3; perfQuality.timer = 0;
           }
           updatePerfStats();
           showGuide(adaptBox.checked
@@ -14352,7 +14764,8 @@
         if (!isOpen) return;
         rafId = requestAnimationFrame(frame3d);
         frameCount3d++;
-        if (renderer && frameCount3d % perfQuality.shadowEvery === 0) renderer.shadowMap.needsUpdate = true;
+        if (renderer && buildState.done && perfQuality.shadows && perfQuality.shadowEvery > 0 &&
+            frameCount3d % perfQuality.shadowEvery === 0) renderer.shadowMap.needsUpdate = true;
         var rawDt = (now - lastT) / 1000 || 0.016;
         var dt = Math.min(rawDt, 0.05);
         lastT = now;
@@ -14413,7 +14826,7 @@
             clockHands.h.rotation.z = -((d.getHours() % 12) + d.getMinutes() / 60) / 12 * Math.PI * 2;
           }
           interactTimer3d -= dt;
-          if (interactTimer3d <= 0) { interactTimer3d = 0.12; updateInteract(); }
+          if (interactTimer3d <= 0) { interactTimer3d = perfQuality.interactEvery; updateInteract(); }
           /* con telefono/pannelli aperti la città resta viva ma si disegna meno spesso */
           if (!panelOpen() || frameCount3d % 4 === 0) {
             renderer.render(scene, camera);
@@ -14424,6 +14837,9 @@
           updateSunShadow(false);
           updateAdaptiveQuality(rawDt);
           updatePerfCulling(dt);
+          /* col telefono aperto le statistiche restano vive anche se
+             culling e regolatore sono fermi */
+          if (phoneWrap.classList.contains("open") && frameCount3d % 30 === 0) updatePerfStats();
           updateBubble();
         } catch (err) {
           /* un fotogramma storto non deve bloccare la casa */
@@ -14431,20 +14847,19 @@
       }
 
       function open3d() {
-        try {
-          if (!inited) init3d();
-        } catch (err) {
-          overlay.querySelector(".h3d-title span").textContent =
-            "Ops, il 3D non parte su questo dispositivo. La casa normale resta tutta tua!";
-          overlay.classList.add("open");
-          isOpen = true;
-          document.body.style.overflow = "hidden";
-          return;
-        }
-        applyTimeOfDay();
         overlay.classList.add("open");
         document.body.style.overflow = "hidden";
         isOpen = true;
+        if (!buildState.started) { startBuild3d(); return; }
+        if (!buildState.enterable) {
+          var loading = document.getElementById("h3dLoading");
+          if (loading) loading.classList.add("show");
+          return;
+        }
+        startPlaying3d();
+      }
+      function startPlaying3d() {
+        applyTimeOfDay();
         resize3d();
         lastT = performance.now();
         cancelAnimationFrame(rafId);
