@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="game-version" content="2026.12.31.16" />
+    <meta name="game-version" content="2026.12.31.17" />
     <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <link rel="icon" href="data:," />
@@ -1698,6 +1698,10 @@
       .admin-log-line.stars { color: #ffd94d; font-weight: 700; }
       .admin-chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; align-items: center; }
       .admin-chip-row:empty { display: none; }
+      /* tanti comandi admin completo: le chip scorrono in
+         verticale, così l'input resta sempre raggiungibile */
+      .admin-cmd-row { max-height: 118px; overflow-y: auto;
+        padding-right: 2px; }
       .admin-chip { border: 2px solid #3d5a4c; background: #1c2b24; color: #b7f0c2;
         border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 0.85rem;
         font-weight: 700; min-height: 2.4rem; cursor: pointer; max-width: 100%;
@@ -11174,7 +11178,7 @@
           (online.connected ? "; città online attiva, altri giocatori visibili: " + Object.keys(online.players).length : "; non è in una stanza online") +
           "; ora reale " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) +
           ". Luoghi della città grande: Casa di Muse, casa tua azzurra e gialla, negozio, lavoro, stazione di polizia (puoi diventare poliziotto; arrestare un innocente = licenziato 1 minuto), agenzia del detective, ladro con stelle ricercato dalla polizia (prigione 20 secondi), biblioteca (Muse ci lavora come bibliotecario), ospedale (rinasci lì se muori), banca, farmacia, palestra, Alimentari Gigante, Mobili & Casa (letti veri), Tech & Giochi, magazzino Musonia, terreni in vendita sul lungomare (casa costruita in 15 secondi), concessionaria Muse Motors sul lungomare est oltre l'Hotel Muse (prima utilitaria GRATIS una volta sola, poi 300 euro; Berlina 600, SUV 1000, Sportiva 1800; auto personale guidabile e salvata), spiaggia e mare a sud. La mappa sul telefono è aggiornata con tutta la città lunga e, scegliendo una destinazione o facendo un lavoro, frecce gialle sulla strada guidano fino al luogo. La città è lunghissima: a est e ovest ci sono i quartieri delle Torri con palazzi alti e l'Hotel Muse sul lungomare est (camera 30 € per dormire). Le auto del traffico hanno un Muse al volante: sorpassano chi è fermo in strada, fanno retromarcia se bloccate, si spostano quando le sorpassi, mantengono la distanza, se si incastrano tra loro si sbuggano da sole (una fa retromarcia e si accosta, l'altra passa piano) e se un'auto guidata dall'AI finisce per sbaglio fuori strada o dentro una casa viene rimessa automaticamente sulla corsia giusta più vicina; mentre guidi la tua auto o quella della polizia c'è il pulsante Torna sulla strada che la raddrizza sulla corsia più vicina e premendo R (o il pulsante Salta) l'auto salta in alto di un bel po' e atterra in sicurezza; anche il tassista è un Muse e sa sorpassare; in città girano più taxi gialli con tassisti Muse che vanno a prendere gli altri Muse cittadini, li caricano e li portano a destinazione. Nei negozi si prende il carrello, si prendono i prodotti dagli scaffali e si paga in cassa automatica o da un giocatore cassiere. Sul telefono c'è Musonia per ordinare pacchi a casa. " +
-          "Novità: avvicinandosi a ogni Muse, quello reagisce con una frase (Gemini) anche in base al lavoro del giocatore; con F (o pulsante Parla) il giocatore scrive qualcosa al Muse più vicino e lui risponde con Gemini; parolaccia a un poliziotto = 1 stella, pugno a un poliziotto = 3 stelle, a 4 stelle arriva la SWAT; premendo Rapina si diventa ladro automaticamente; la polizia ha le pistole e sparando a un poliziotto durante una rapina arriva l'ambulanza a soccorrerlo; dietro il covo c'è una botola con tunnel segreto, porta segreta e caveau dei ladri con armi e deposito di soldi; a est c'è l'Aeroporto Muse con check-in automatico o da un giocatore online, porta col codice giusto del biglietto e voli di 1 minuto per MuseIsland (isola con palme) e NewMuse City (grattacieli stile New York), con ritorno allo stesso modo; online ci sono le città pubbliche in lista: chi preme Unisciti manda una richiesta all'host e, se accettato, sceglie il nome e spawna nell'ultimo posto in cui si trovava. Online il mondo è veramente condiviso e uguale per tutti: l'host simula cittadini, Muse originale, ladro e rapine, polizia, SWAT, ambulanze, taxi, traffico, porte e ora del giorno, e gli ospiti vedono lo stesso mondo in tempo reale; se l'host esce, un ospite diventa host di riserva. I poliziotti hanno la vita: dopo alcuni pugni o colpi svengono a terra e dopo pochi secondi arriva l'ambulanza a soccorrerli. Ovviamente anche polizia e SWAT possono sparare al giocatore ricercato con proiettili veri: tolgono vita, possono mancare se scappi o guidi, e se la vita arriva a zero muori e l'ambulanza ti porta in ospedale, dove rinasci dopo 15 secondi. Sul telefono c'è l'app No-Upd che controlla gli aggiornamenti e li applica senza ricaricare la pagina a mano, salvando posizione e rientrando nella stanza online. La mappa è aggiornata ovunque: minimappa GTA con covo, tunnel, caveau, aeroporti, servizi, SWAT, traffico e indicatori al bordo, e mappa sul telefono a regioni (Città, Aeroporto, MuseIsland, NewMuse City, Tunnel/Caveau) con giocatori online, Muse, ladro e polizia in tempo reale. Console admin stile Minecraft: l'admin normale ce l'ha SOLO chi ha creato la città online (chi entra col codice o diventa host di riserva no) e la apre col tasto / o col pulsante Console sul telefono/dock e SCRIVE i comandi: /tp nome (va da quel player), /tphere nome (quel player arriva da lui), /fps nome (vede i suoi FPS veri), /wantedstars nome (vede le sue stelle da ricercato), /help. Senza permessi admin la console è bloccata. Niente teletrasporti a edifici o luoghi e niente altri comandi per l'admin normale: niente dare stelle, spawn, tempo o espulsioni. Solo l'admin completo (sbloccato con un comando nascosto) ha in più /money nome importo per dare soldi a un player o a sé e /moneyremove nome importo per toglierli (mai sotto 0), sincronizzati e salvati sul suo dispositivo, /place tp nome posto per teletrasportarsi a un luogo (banca, negozio, aeroporto, MuseIsland, NewMuse City, covo, caveau...; /place tp lista mostra i posti) e /canceljob [nome] per annullare il lavoro suo (senza nome o /canceljob io) o di un altro player online: niente paga, turno e consegne in corso cancellati, torna cittadino, /kick nome [motivo] per espellere un player dalla città online (può rientrare), /ban nome [tempo] [motivo] per bannarlo SOLO da quella città (senza tempo = permanente; tempo tipo 10m, 2h, 7g oppure 10 minuti), /unban nome per sbannarlo e /banlist per vedere i bannati di quella città. Kick e ban sono solo dell'admin completo, mai dell'admin normale. " +
+          "Novità: avvicinandosi a ogni Muse, quello reagisce con una frase (Gemini) anche in base al lavoro del giocatore; con F (o pulsante Parla) il giocatore scrive qualcosa al Muse più vicino e lui risponde con Gemini; parolaccia a un poliziotto = 1 stella, pugno a un poliziotto = 3 stelle, a 4 stelle arriva la SWAT; premendo Rapina si diventa ladro automaticamente; la polizia ha le pistole e sparando a un poliziotto durante una rapina arriva l'ambulanza a soccorrerlo; dietro il covo c'è una botola con tunnel segreto, porta segreta e caveau dei ladri con armi e deposito di soldi; a est c'è l'Aeroporto Muse con check-in automatico o da un giocatore online, porta col codice giusto del biglietto e voli di 1 minuto per MuseIsland (isola con palme) e NewMuse City (grattacieli stile New York), con ritorno allo stesso modo; online ci sono le città pubbliche in lista: chi preme Unisciti manda una richiesta all'host e, se accettato, sceglie il nome e spawna nell'ultimo posto in cui si trovava. Online il mondo è veramente condiviso e uguale per tutti: l'host simula cittadini, Muse originale, ladro e rapine, polizia, SWAT, ambulanze, taxi, traffico, porte e ora del giorno, e gli ospiti vedono lo stesso mondo in tempo reale; se l'host esce, un ospite diventa host di riserva. I poliziotti hanno la vita: dopo alcuni pugni o colpi svengono a terra e dopo pochi secondi arriva l'ambulanza a soccorrerli. Ovviamente anche polizia e SWAT possono sparare al giocatore ricercato con proiettili veri: tolgono vita, possono mancare se scappi o guidi, e se la vita arriva a zero muori e l'ambulanza ti porta in ospedale, dove rinasci dopo 15 secondi. Sul telefono c'è l'app No-Upd che controlla gli aggiornamenti e li applica senza ricaricare la pagina a mano, salvando posizione e rientrando nella stanza online. La mappa è aggiornata ovunque: minimappa GTA con covo, tunnel, caveau, aeroporti, servizi, SWAT, traffico e indicatori al bordo, e mappa sul telefono a regioni (Città, Aeroporto, MuseIsland, NewMuse City, Tunnel/Caveau) con giocatori online, Muse, ladro e polizia in tempo reale. Console admin stile Minecraft: l'admin normale ce l'ha SOLO chi ha creato la città online (chi entra col codice o diventa host di riserva no) e la apre col tasto / o col pulsante Console sul telefono/dock e SCRIVE i comandi: /tp nome (va da quel player), /tphere nome (quel player arriva da lui), /fps nome (vede i suoi FPS veri), /wantedstars nome (vede le sue stelle da ricercato), /help. Senza permessi admin la console è bloccata. Niente teletrasporti a edifici o luoghi e niente altri comandi per l'admin normale: niente dare stelle, spawn, tempo o espulsioni. Solo l'admin completo (sbloccato con un comando nascosto) ha in più /money nome importo per dare soldi a un player o a sé e /moneyremove nome importo per toglierli (mai sotto 0), sincronizzati e salvati sul suo dispositivo, /place tp nome posto per teletrasportarsi a un luogo (banca, negozio, aeroporto, MuseIsland, NewMuse City, covo, caveau...; /place tp lista mostra i posti) e /canceljob [nome] per annullare il lavoro suo (senza nome o /canceljob io) o di un altro player online: niente paga, turno e consegne in corso cancellati, torna cittadino, /kick nome [motivo] per espellere un player dalla città online (può rientrare), /ban nome [tempo] [motivo] per bannarlo SOLO da quella città (senza tempo = permanente; tempo tipo 10m, 2h, 7g oppure 10 minuti), /unban nome per sbannarlo e /banlist per vedere i bannati di quella città. /removestars [nome] [numero] toglie le stelle da ricercato (senza numero le toglie tutte, senza nome le toglie a sé), /addstars [nome] [numero] le aggiunge, /setstars [nome] numero le imposta, /heal [nome] rimette vita/fame/energia/stamina al massimo, /revive [nome] rianima, /release [nome] libera dalla prigione, /setmoney nome importo imposta i soldi esatti, /spawn [nome] riporta allo spawn davanti a casa di Muse, /sendplace nome posto teletrasporta quel player a un posto, /tpall porta tutti i player online dall'admin, /players elenca i player online con lavoro/stelle/FPS, /info [nome] mostra lavoro/stelle/FPS/posizione, /say messaggio è un annuncio a tutti, /version e /clear pulisce la console. Tutti questi comandi extra, kick e ban compresi, sono solo dell'admin completo, mai dell'admin normale. " +
           "Se il giocatore è poliziotto, picchiare o sparare NON gli dà stelle: un pugno a un ladro lo ammanetta e lo arresta, e può sempre ammanettare i ladri. La pistola si ripone col pulsante Riponi pistola o tasto H (poi Tira fuori pistola per riprenderla) e si butta via col pulsante Butta via pistola o tasto X. Le chiamate MuseCalls si chiudono sempre col pulsante Chiudi chiamata, anche mentre il mezzo sta arrivando. " +
           "Se il giocatore ti chiede di incontrarvi in un luogo (es. 'incontriamoci al mare'), accetta con entusiasmo e nomina chiaramente il luogo: il gioco ti farà camminare davvero fin lì. " +
           "Rispondi in italiano come Muse del gioco, caldo e concreto; se serve indica il prossimo passo nel gioco.";
@@ -11333,7 +11337,7 @@
           return "Sì, puoi comprare un'auto alla Concessionaria Muse Motors, sul lungomare est oltre l'Hotel Muse 🚗 Prezzi: Utilitaria 300 € (la prima volta gratis, poi 300 €), Berlina 600 €, SUV 1.000 €, Sportiva 1.800 €. " + carInfo + " Apri la mappa sul telefono e tocca 🚗 Auto: le frecce gialle ti portano lì!";
         }
         if (/admin|comandi|espell|teletrasport/.test(text)) {
-          return "Console admin 🛡️ stile Minecraft: l'admin normale ce l'ha solo chi ha creato la città online. Preme / (o il pulsante Console sul telefono) e scrive i comandi: /tp nome per andare da un player, /tphere nome per farlo arrivare da lui, /fps nome per vedere i suoi FPS, /wantedstars nome per vedere le sue stelle. Senza permessi è bloccata, e niente TP a edifici!";
+          return "Console admin 🛡️ stile Minecraft: l'admin normale ce l'ha solo chi ha creato la città online. Preme / (o il pulsante Console sul telefono) e scrive i comandi: /tp nome per andare da un player, /tphere nome per farlo arrivare da lui, /fps nome per vedere i suoi FPS, /wantedstars nome per vedere le sue stelle. Senza permessi è bloccata, e niente TP a edifici! L'admin completo ha anche /removestars (senza numero toglie tutte le stelle), /addstars, /setstars, /heal, /revive, /release, /setmoney, /spawn, /sendplace, /tpall, /players, /info, /say, /money, /kick e /ban.";
         }
         if (/mappa|frecce|navigatore|percorso|strada per/.test(text)) {
           return "La mappa è aggiornata ovunque 🗺️ Minimappa GTA con covo, tunnel, aeroporti, servizi e SWAT; sul telefono mappa a regioni: Città, Aeroporto, MuseIsland, NewMuse City e Tunnel/Caveau, con giocatori online, ladro e polizia dal vivo. Tocca un posto e le frecce gialle ti portano lì!";
@@ -21477,6 +21481,29 @@
             handleAdminBanCheck(ev,
               String((msg && msg.id) || ""));
           }
+        } else if (ev.ev === "adminAction") {
+          /* azioni dell'admin completo (/removestars,
+             /addstars, /setstars, /heal, /revive, /release,
+             /setmoney, /spawn, /sendplace, /say): SOLO con
+             firma valida e fresca, come /money. L'admin
+             normale/creatore non può firmare, quindi questi
+             comandi restano esclusivi dell'admin completo. */
+          if (ev.toId && online.myId &&
+              String(ev.toId) !== String(online.myId)) return;
+          if (ev.sig && typeof verifyAdminTp === "function" &&
+              typeof applyAdminAction === "function") {
+            verifyAdminTp(ev, String((msg && msg.id) || ""))
+              .then(function (ok) {
+                if (ok) applyAdminAction(ev,
+                  String((msg && msg.id) || ""));
+              }).catch(function () {});
+          }
+        } else if (ev.ev === "adminActionAck") {
+          if (ev.toId && online.myId &&
+              String(ev.toId) === String(online.myId) &&
+              typeof noteAdminActionAck === "function") {
+            noteAdminActionAck(ev);
+          }
         } else if (ev.ev === "house") {
           applyRemoteHouses(ev.lot);
           showGuide("🏡 Un giocatore ha costruito una casa sul lungomare!", 4800);
@@ -21569,6 +21596,18 @@
           String(ev.from || ""), String(ev.ts || ""),
           String(fromId || "")].join("|");
       }
+      function adminActionPayload(ev, fromId) {
+        /* firma unica per le azioni admin completo nuove:
+           copre azione, destinatario e TUTTI i parametri,
+           così nessuno può cambiarli per strada */
+        return ["adminAction", String(ev.action || ""),
+          String(ev.toId || ""), String(ev.amount == null ? "" : ev.amount),
+          String(ev.x == null ? "" : ev.x),
+          String(ev.z == null ? "" : ev.z),
+          String(ev.label || ""), String(ev.text || ""),
+          String(ev.from || ""), String(ev.ts || ""),
+          String(fromId || "")].join("|");
+      }
       function adminEventPayload(ev, fromId) {
         if (ev.ev === "adminMoney") {
           return adminMoneyPayload(ev, fromId);
@@ -21587,6 +21626,9 @@
         }
         if (ev.ev === "adminUnban") {
           return adminUnbanPayload(ev, fromId);
+        }
+        if (ev.ev === "adminAction") {
+          return adminActionPayload(ev, fromId);
         }
         return adminTpPayload(ev, fromId);
       }
@@ -21773,7 +21815,7 @@
         showGuide("🛡️ TP da " + remote.name + "!", 5200);
         return true;
       }
-      function adminBringPlayer(id) {
+      function adminBringPlayer(id, quiet) {
         if (!isAdmin()) {
           showGuide("🛡️ Console admin bloccata: non hai i permessi admin!", 5600);
           beep3d(392, 262, 0.2);
@@ -21800,8 +21842,10 @@
             showGuide("🛡️ TP non mandato: connessione online non pronta, riprova.", 5600);
             return;
           }
-          beep3d(880, 1320, 0.18);
-          showGuide("🛡️ " + remote.name + " arriva da te! (Se non arriva, deve aggiornare con No-Upd.)", 6200);
+          if (!quiet) {
+            beep3d(880, 1320, 0.18);
+            showGuide("🛡️ " + remote.name + " arriva da te! (Se non arriva, deve aggiornare con No-Upd.)", 6200);
+          }
         }
         if (passcodeAdmin) {
           tpEv.ts = Date.now();
@@ -21844,18 +21888,44 @@
         { cmd: "wantedstars", usage: "/wantedstars <nome>", desc: "vedi le sue stelle da ricercato" },
         { cmd: "help", usage: "/help", desc: "lista dei comandi" }
       ];
-      /* /money, /moneyremove, /place, /canceljob, /kick,
-         /ban, /unban e /banlist esistono
-         SOLO per l'admin completo (comando nascosto): l'admin
-         normale/creatore non li vede in /help, chip o
-         suggerimenti e non può usarli. */
+      /* Tutti questi comandi esistono SOLO per l'admin
+         completo (comando nascosto): l'admin normale/creatore
+         non li vede in /help, chip o suggerimenti e non può
+         usarli. Quelli che agiscono su un altro player online
+         viaggiano come eventi firmati, come /money. */
       var ADMIN_FULL_COMMANDS = [
         { cmd: "money", usage: "/money <nome> <importo>",
           desc: "dai soldi a quel player (o a te: /money io 500)" },
         { cmd: "moneyremove", usage: "/moneyremove <nome> <importo>",
           desc: "togli soldi a quel player (o a te: /moneyremove io 500)" },
+        { cmd: "setmoney", usage: "/setmoney <nome> <importo>",
+          desc: "imposta i soldi di quel player a quell'importo esatto (anche 0)" },
+        { cmd: "removestars", usage: "/removestars [nome] [numero]",
+          desc: "togli stelle da ricercato: senza numero le togli TUTTE (senza nome = a te)" },
+        { cmd: "addstars", usage: "/addstars [nome] [numero]",
+          desc: "aggiungi stelle da ricercato (senza numero = 1, massimo 5)" },
+        { cmd: "setstars", usage: "/setstars [nome] <numero>",
+          desc: "imposta le stelle da ricercato a quel numero esatto (0-5)" },
+        { cmd: "heal", usage: "/heal [nome]",
+          desc: "vita, fame, energia e stamina al massimo (senza nome = a te)" },
+        { cmd: "revive", usage: "/revive [nome]",
+          desc: "rianima chi è morto/in ospedale e lo rimette al massimo" },
+        { cmd: "release", usage: "/release [nome]",
+          desc: "libera subito dalla prigione (senza nome = te)" },
         { cmd: "place", usage: "/place tp <nome posto>",
           desc: "ti teletrasporti a un posto (es. /place tp banca · /place tp lista)" },
+        { cmd: "sendplace", usage: "/sendplace <nome> <posto>",
+          desc: "teletrasporta quel player a un posto (es. /sendplace Christian banca)" },
+        { cmd: "spawn", usage: "/spawn [nome]",
+          desc: "riporta te (o quel player) allo spawn davanti a casa di Muse: sblocca chi è incastrato" },
+        { cmd: "tpall", usage: "/tpall",
+          desc: "tutti i player online arrivano da te" },
+        { cmd: "players", usage: "/players",
+          desc: "lista dei player online con lavoro, stelle e FPS" },
+        { cmd: "info", usage: "/info [nome]",
+          desc: "info su un player: lavoro, stelle, FPS e dove si trova" },
+        { cmd: "say", usage: "/say <messaggio>",
+          desc: "annuncio a tutti i player online della città" },
         { cmd: "canceljob", usage: "/canceljob [nome]",
           desc: "annulla un lavoro: il tuo (senza nome) o quello di quel player" },
         { cmd: "kick", usage: "/kick <nome> [motivo]",
@@ -21865,8 +21935,16 @@
         { cmd: "unban", usage: "/unban <nome>",
           desc: "sbanna quel player da questa città" },
         { cmd: "banlist", usage: "/banlist",
-          desc: "vedi chi è bannato da questa città" }
+          desc: "vedi chi è bannato da questa città" },
+        { cmd: "version", usage: "/version",
+          desc: "versione del gioco, città online e tuoi permessi" },
+        { cmd: "clear", usage: "/clear",
+          desc: "pulisci il log di questa console" }
       ];
+      /* comandi che si scrivono senza argomenti (niente spazio
+         automatico né suggerimenti di nomi) */
+      var ADMIN_NO_ARG_COMMANDS = ["help", "banlist", "players",
+        "tpall", "version", "clear"];
       function adminCommands() {
         return passcodeAdmin
           ? ADMIN_COMMANDS.concat(ADMIN_FULL_COMMANDS)
@@ -21899,11 +21977,14 @@
         adminLog("Esempio: /tp Christian · /fps Christian · " +
           "/wantedstars Christian" +
           (passcodeAdmin
-            ? " · /money Christian 500 · /moneyremove Christian 500" +
-              " · /place tp banca · /canceljob Christian" +
-              " · /kick Christian · /ban Christian 10m · /unban Christian"
+            ? " · /money Christian 500 · /removestars Christian" +
+              " · /removestars Christian 2 · /heal Christian" +
+              " · /place tp banca · /kick Christian · /ban Christian 10m"
             : ""), "dim");
         if (passcodeAdmin) {
+          adminLog("Stelle: /removestars nome = le togli tutte, " +
+            "/removestars nome 2 = ne togli 2, /removestars da solo " +
+            "= tutte le tue. /addstars e /setstars fanno il contrario.", "dim");
           adminLog("Ban: /ban nome = permanente, /ban nome 10m " +
             "(o 2h, 7g, 10 minuti) = a tempo, poi puoi " +
             "scrivere il motivo. Vale SOLO per questa città.", "dim");
@@ -21983,14 +22064,14 @@
             adminLog(wasAdmin
               ? "🛡️ Admin completo già attivo!"
               : "🛡️ Admin completo sbloccato! Ora puoi usare " +
-                "tutti i comandi, anche /money <nome> <importo> " +
-                "per dare soldi, /moneyremove <nome> <importo> " +
-                "per toglierli, /place tp <nome posto> per " +
-                "teletrasportarti a un posto, /canceljob [nome] " +
-                "per annullare un lavoro, /kick <nome> per " +
-                "espellere un player, /ban <nome> [tempo] per " +
-                "bannarlo solo da questa città, /unban <nome> " +
-                "e /banlist, anche da ospite e offline.", "ok");
+                "tutti i comandi, anche /money, /moneyremove e " +
+                "/setmoney per i soldi, /removestars, /addstars " +
+                "e /setstars per le stelle, /heal, /revive e " +
+                "/release, /place tp, /sendplace, /spawn e " +
+                "/tpall per i teletrasporti, /players, /info e " +
+                "/say, /canceljob, /kick, /ban, /unban e " +
+                "/banlist, anche da ospite e offline. " +
+                "Scrivi /help per la lista completa.", "ok");
             if (cityPanelKind === "admin" && cityPanelSub) {
               cityPanelSub.textContent =
                 "Admin completo attivo: scrivi un comando e premi Invio.";
@@ -22026,6 +22107,25 @@
         if (cmd === "banna") cmd = "ban";
         if (cmd === "sbanna") cmd = "unban";
         if (cmd === "bans" || cmd === "listaban") cmd = "banlist";
+        if (cmd === "removestar" || cmd === "toglistelle" ||
+            cmd === "clearstars" || cmd === "resetstars") {
+          cmd = "removestars";
+        }
+        if (cmd === "addstar" || cmd === "daistelle" ||
+            cmd === "givestars") cmd = "addstars";
+        if (cmd === "setstar") cmd = "setstars";
+        if (cmd === "moneyset") cmd = "setmoney";
+        if (cmd === "cura") cmd = "heal";
+        if (cmd === "rianima") cmd = "revive";
+        if (cmd === "libera") cmd = "release";
+        if (cmd === "send") cmd = "sendplace";
+        if (cmd === "alltp" || cmd === "tpalla") cmd = "tpall";
+        if (cmd === "list" || cmd === "lista" ||
+            cmd === "playerlist") cmd = "players";
+        if (cmd === "announce" || cmd === "annuncio" ||
+            cmd === "broadcast") cmd = "say";
+        if (cmd === "ver") cmd = "version";
+        if (cmd === "cls") cmd = "clear";
         if (cmd === "help" || cmd === "?" || cmd === "aiuto") {
           adminHelpLines();
           return false;
@@ -22043,7 +22143,26 @@
         if (cmd === "moneyremove") {
           return runMoneyRemoveCommand(arg);
         }
+        if (cmd === "setmoney") return runSetMoneyCommand(arg);
+        if (cmd === "removestars") {
+          return runStarsCommand("remove", arg);
+        }
+        if (cmd === "addstars") return runStarsCommand("add", arg);
+        if (cmd === "setstars") return runStarsCommand("set", arg);
+        if (cmd === "heal") return runHealCommand("heal", arg);
+        if (cmd === "revive") return runHealCommand("revive", arg);
+        if (cmd === "release") {
+          return runHealCommand("release", arg);
+        }
         if (cmd === "place") return runPlaceCommand(arg);
+        if (cmd === "sendplace") return runSendPlaceCommand(arg);
+        if (cmd === "spawn") return runSpawnCommand(arg);
+        if (cmd === "tpall") return runTpAllCommand();
+        if (cmd === "players") return runPlayersCommand();
+        if (cmd === "info") return runInfoCommand(arg);
+        if (cmd === "say") return runSayCommand(arg);
+        if (cmd === "version") return runVersionCommand();
+        if (cmd === "clear") return runClearCommand();
         if (cmd === "canceljob") return runCancelJobCommand(arg);
         if (cmd === "kick") return runKickCommand(arg);
         if (cmd === "ban") return runBanCommand(arg);
@@ -23569,6 +23688,692 @@
           relayCityBanRecord(rec, senderId, name);
         }
       }
+      /* ---------- altri comandi utili: SOLO admin completo ----------
+         /removestars [nome] [numero] (senza numero = TUTTE le
+         stelle; senza nome = le tue; /removestars 2 = togli 2
+         stelle a te), /addstars, /setstars, /heal, /revive,
+         /release, /setmoney, /spawn, /sendplace, /tpall,
+         /players, /info, /say, /version, /clear.
+         Su un altro player online viaggiano come evento
+         "adminAction" firmato (come /money): l'admin normale
+         non può firmare e non vede questi comandi. Chi riceve
+         applica, salva sul suo dispositivo e rimanda una
+         conferma con il risultato vero. */
+      var adminActionSeen = {};
+      var adminActionPending = {};
+      function requireFullAdmin(cmd) {
+        if (passcodeAdmin) return true;
+        adminLog("🔒 /" + cmd + " è solo per l'admin completo.",
+          "err");
+        beep3d(392, 262, 0.18);
+        return false;
+      }
+      function saveAdminState() {
+        updateHUD();
+        sendOnlineState(true);
+        try {
+          if (typeof saveGameAuto === "function") saveGameAuto(true);
+          else if (typeof queueAutosave === "function") {
+            queueAutosave();
+          }
+        } catch (e) {}
+      }
+      function adminRoleLabel(role) {
+        return role && ROLES[role]
+          ? ROLES[role].emoji + " " + ROLES[role].name
+          : "🏙️ Cittadino";
+      }
+      function adminRegionLabel(x, z) {
+        var region = typeof regionAt === "function"
+          ? regionAt(x, z) : "citta";
+        return {
+          citta: "🏙️ Città", aeroporto: "✈️ Aeroporto Muse",
+          caveau: "🕳️ Tunnel/Caveau", museIsland: "🏝️ MuseIsland",
+          newMuseCity: "🗽 NewMuse City"
+        }[region] || "🏙️ Città";
+      }
+      function adminStarsText(n) {
+        n = Math.max(0, Math.min(5, Math.round(Number(n) || 0)));
+        return n ? "⭐".repeat(n) + " " + n + "/5" : "0 stelle";
+      }
+      function applyOwnStars(mode, amount) {
+        var before = Math.max(0, Math.min(5, life.stars || 0));
+        var after = before;
+        if (mode === "remove") {
+          after = amount > 0 ? Math.max(0, before - amount) : 0;
+        } else if (mode === "add") {
+          after = Math.min(5, before + amount);
+        } else if (mode === "set") {
+          after = Math.max(0, Math.min(5, amount));
+        }
+        var police = life.role === "polizia" && after > 0;
+        if (police) after = 0; /* in servizio non è ricercato */
+        life.stars = after;
+        if (after > 0) {
+          life.wantedSince = nowSec();
+          life.lastSeenByPolice = nowSec();
+        } else {
+          life.wantedSince = 0;
+        }
+        saveAdminState();
+        return { before: before, after: after, police: police };
+      }
+      function applyOwnHeal(action) {
+        if (action === "release") {
+          if (life.prisonUntil && life.prisonUntil > nowSec()) {
+            releaseFromPrison();
+            life.thiefBanUntil = 0;
+            saveAdminState();
+            return "released";
+          }
+          return "notprison";
+        }
+        var wasDead = !!(life.deadUntil &&
+          life.deadUntil > nowSec());
+        if (wasDead) respawnHospital();
+        game.health = 100;
+        game.hunger = 100;
+        game.energy = 100;
+        game.stamina = 100;
+        life.staminaExhausted = false;
+        life.air = 20;
+        saveAdminState();
+        return wasDead ? "revived" : "healed";
+      }
+      function teleportOwnTo(x, z, label) {
+        if (life.flight) return "flight";
+        if (!isFinite(x) || !isFinite(z) ||
+            (typeof inWorldBounds === "function" &&
+             !inWorldBounds(x, z))) return "bounds";
+        var dest = null;
+        if (typeof npcCollidesAt !== "function" ||
+            !npcCollidesAt(x, z)) {
+          dest = { x: x, z: z };
+        } else {
+          dest = findTpSpot(x, z, 0, player.yaw, false);
+        }
+        if (!dest) return "blocked";
+        /* TP di soccorso: sblocca anche prigione e morte */
+        life.prisonUntil = 0;
+        life.deadUntil = 0;
+        var prisonBanner = document.getElementById("prisonBanner");
+        if (prisonBanner) prisonBanner.hidden = true;
+        var deathOverlay = document.getElementById("deathOverlay");
+        if (deathOverlay) deathOverlay.hidden = true;
+        arriveByTp(x, z, 0, dest);
+        saveAdminState();
+        return "ok";
+      }
+      function applyAdminAction(ev, fromId) {
+        var action = String(ev.action || "");
+        var key = String(fromId || "") + ":" +
+          String(ev.ts || "") + ":" + action;
+        if (adminActionSeen[key]) return;
+        adminActionSeen[key] = Date.now();
+        var who = String(ev.from || "L'admin completo").slice(0, 24);
+        var ack = { ev: "adminActionAck", toId: fromId,
+          ref: ev.ts, action: action, ok: 1, note: "",
+          from: online.name || game.playerName };
+        if (action === "say") {
+          if (String(fromId || "") ===
+              String(online.myId || "")) return;
+          var text = String(ev.text || "").slice(0, 180);
+          if (!text) return;
+          addOnlineChat("", "📣 Annuncio di " + who + ": " + text,
+            true);
+          showGuide("📣 Annuncio di " + who + ": " + text, 7600);
+          beep3d(880, 1174, 0.18);
+          return; /* annuncio a tutti: niente conferma */
+        } else if (action === "stars-remove" ||
+            action === "stars-add" || action === "stars-set") {
+          var mode = action.slice(6);
+          var amount = Math.round(Number(ev.amount) || 0);
+          var valid = mode === "remove"
+            ? amount >= 0 && amount <= 5
+            : mode === "add" ? amount >= 1 && amount <= 5
+            : amount >= 0 && amount <= 5;
+          if (!valid) return;
+          var res = applyOwnStars(mode, amount);
+          ack.before = res.before;
+          ack.after = res.after;
+          ack.note = res.police ? "police" : "";
+          if (res.police) {
+            showGuide("🚓 " + who + " voleva darti le stelle, " +
+              "ma sei un poliziotto in servizio: niente stelle!",
+              6200);
+          } else if (mode === "remove") {
+            showGuide(res.before > 0
+              ? "⭐ " + who + " ti ha tolto " +
+                (res.before - res.after) + " stelle: ora hai " +
+                adminStarsText(res.after) + "."
+              : "✅ " + who + " ha provato a toglierti le " +
+                "stelle, ma ne avevi già 0.", 6600);
+            beep3d(660, 990, 0.2);
+          } else {
+            showGuide("⭐ " + who + " ti ha impostato le stelle " +
+              "a " + adminStarsText(res.after) +
+              (res.after ? ": la polizia ti cerca!" : "."), 6600);
+            beep3d(880, 440, 0.22);
+          }
+        } else if (action === "heal" || action === "revive" ||
+            action === "release") {
+          ack.note = applyOwnHeal(action);
+          if (ack.note === "released") {
+            showGuide("🔓 " + who +
+              " ti ha liberato dalla prigione!", 6600);
+            beep3d(660, 1180, 0.2);
+          } else if (ack.note === "revived") {
+            showGuide("❤️ " + who + " ti ha rianimato: vita, " +
+              "fame, energia e stamina al massimo!", 7000);
+            beep3d(660, 1180, 0.22);
+          } else if (ack.note === "healed") {
+            showGuide("❤️ " + who + " ti ha curato: vita, " +
+              "fame, energia e stamina al massimo!", 6600);
+            beep3d(660, 1180, 0.2);
+          }
+        } else if (action === "setmoney") {
+          var money = Math.round(Number(ev.amount) || 0);
+          if (!(money >= 0 && money <= ADMIN_MONEY_MAX)) return;
+          game.money = money;
+          saveAdminState();
+          ack.balance = Math.round(game.money);
+          showGuide("🪙 " + who + " ha impostato i tuoi soldi a " +
+            moneyText(game.money) +
+            " (salvato su questo dispositivo).", 7000);
+          beep3d(880, 1320, 0.2);
+        } else if (action === "teleport") {
+          var label = String(ev.label || "un posto").slice(0, 60);
+          ack.note = teleportOwnTo(Number(ev.x), Number(ev.z),
+            label);
+          ack.ok = ack.note === "ok" ? 1 : 0;
+          if (ack.ok) {
+            showGuide("🌀 " + who + " ti ha teletrasportato a " +
+              label + "!", 6600);
+          } else if (ack.note === "flight") {
+            showGuide("✈️ " + who + " voleva teletrasportarti " +
+              "a " + label + ", ma sei in volo: atterra prima!",
+              6600);
+          }
+        } else {
+          return;
+        }
+        sendOnlineEvent(ack);
+      }
+      function noteAdminActionAck(ev) {
+        var pending = adminActionPending[String(ev.ref || "")];
+        if (!pending || Date.now() - pending.at > 120000) return;
+        delete adminActionPending[String(ev.ref || "")];
+        var who = String(ev.from || pending.name).slice(0, 24);
+        var msg = "";
+        var ok = Number(ev.ok) !== 0;
+        if (pending.action.indexOf("stars-") === 0) {
+          msg = ev.note === "police"
+            ? "🚓 " + who + " è un poliziotto in servizio: " +
+              "niente stelle, resta a 0."
+            : "⭐ " + who + ": stelle da " +
+              (Number(ev.before) || 0) + " a " +
+              adminStarsText(ev.after) + " (salvato da lui).";
+        } else if (pending.action === "heal" ||
+            pending.action === "revive") {
+          msg = ev.note === "revived"
+            ? "❤️ " + who + " rianimato e rimesso al massimo!"
+            : "❤️ " + who + " curato: vita, fame, energia e " +
+              "stamina al massimo!";
+        } else if (pending.action === "release") {
+          msg = ev.note === "released"
+            ? "🔓 " + who + " liberato dalla prigione!"
+            : "ℹ️ " + who + " non era in prigione.";
+        } else if (pending.action === "setmoney") {
+          msg = "🪙 Soldi di " + who + " impostati a " +
+            moneyText(Math.max(0, Number(ev.balance) || 0)) +
+            " (salvato sul suo dispositivo)!";
+        } else if (pending.action === "teleport") {
+          msg = ok
+            ? "🌀 " + who + " arrivato a " + pending.label + "!"
+            : ev.note === "flight"
+              ? "✈️ " + who + " è in volo: non è stato spostato."
+              : "❌ " + who + " non è stato spostato a " +
+                pending.label + ": riprova tra un attimo.";
+        }
+        if (!msg) return;
+        adminLog(msg, ok ? "ok" : "err");
+        showGuide(msg, 6200);
+      }
+      function sendAdminAction(found, action, params, logText) {
+        var ev = { ev: "adminAction", action: action,
+          to: found.name, toId: found.remote.id,
+          from: online.name || game.playerName, ts: Date.now() };
+        Object.keys(params || {}).forEach(function (k) {
+          ev[k] = params[k];
+        });
+        signAdminTp(ev).then(function (sig) {
+          if (!sig) {
+            adminLog("❌ Firma admin non riuscita: riprova tra " +
+              "un attimo.", "err");
+            return;
+          }
+          ev.sig = sig;
+          if (!sendOnlineEvent(ev)) {
+            adminLog("❌ Comando non mandato: connessione " +
+              "online non pronta, riprova.", "err");
+            return;
+          }
+          adminActionPending[String(ev.ts)] = {
+            name: found.name, action: action,
+            label: String(params && params.label || ""),
+            at: Date.now()
+          };
+          adminLog(logText + " (Se non succede, deve aggiornare " +
+            "con No-Upd.)", "ok");
+          beep3d(880, 1320, 0.18);
+        });
+        return false;
+      }
+      function adminTargetError(found, query) {
+        if (found.ambiguous) {
+          adminLog("⚠️ Più player con quel nome: " +
+            found.ambiguous.map(function (r) {
+              return r.name;
+            }).join(", ") + ". Scrivi il nome intero.", "err");
+          return true;
+        }
+        if (found.notFound) {
+          adminLog("❌ Nessun player online chiamato «" + query +
+            "»." + (found.players.length
+              ? " Online adesso: " + found.players.map(function (r) {
+                  return r.name;
+                }).join(", ") + "."
+              : " Nessun altro player è online adesso."), "err");
+          beep3d(392, 262, 0.18);
+          return true;
+        }
+        return false;
+      }
+      /* [nome] facoltativo: senza nome = te stesso */
+      function parseOptionalTarget(arg, usage) {
+        var text = String(arg || "").trim();
+        if (!text) {
+          return { self: true, name: online.name || "Tu" };
+        }
+        var found = findOnlinePlayerPrefix(text);
+        if (adminTargetError(found, found.query || text)) {
+          return null;
+        }
+        if (String(found.rest || "").trim()) {
+          adminLog("⚠️ Uso: " + usage, "err");
+          return null;
+        }
+        return found;
+      }
+      function runStarsCommand(mode, arg) {
+        var cmd = mode === "remove" ? "removestars"
+          : mode === "add" ? "addstars" : "setstars";
+        if (!requireFullAdmin(cmd)) return false;
+        var text = String(arg || "").trim();
+        var found = null, amount = null;
+        if (!text) {
+          found = { self: true, name: online.name || "Tu" };
+        } else if (/^\d+$/.test(text)) {
+          found = { self: true, name: online.name || "Tu" };
+          amount = Number(text);
+        } else {
+          found = findOnlinePlayerPrefix(text);
+          if (adminTargetError(found, found.query || text)) {
+            return false;
+          }
+          var rest = String(found.rest || "").trim();
+          if (rest) {
+            if (!/^\d+$/.test(rest)) {
+              adminLog("⚠️ Uso: /" + cmd + " [nome] [numero] — " +
+                "esempio /" + cmd + " Christian" +
+                (mode === "remove" ? " (tutte) oppure /" + cmd +
+                  " Christian 2" : " 2"), "err");
+              return false;
+            }
+            amount = Number(rest);
+          }
+        }
+        if (amount === null) {
+          if (mode === "set") {
+            adminLog("⚠️ Uso: /setstars [nome] <numero> — " +
+              "esempio /setstars Christian 3 oppure /setstars 0.",
+              "err");
+            return false;
+          }
+          amount = mode === "remove" ? 0 : 1;
+        }
+        var validAmount = mode === "remove"
+          ? amount >= 0 && amount <= 5
+          : mode === "add" ? amount >= 1 && amount <= 5
+          : amount >= 0 && amount <= 5;
+        if (!validAmount ||
+            (mode === "remove" && text && amount === 0 &&
+             /\b0$/.test(text))) {
+          adminLog("⚠️ Numero stelle non valido: " +
+            (mode === "remove"
+              ? "da 1 a 5, oppure niente numero per toglierle " +
+                "tutte (/removestars Christian)."
+              : mode === "add" ? "da 1 a 5."
+              : "da 0 a 5."), "err");
+          return false;
+        }
+        if (found.self) {
+          var res = applyOwnStars(mode, amount);
+          adminLog(res.police
+            ? "🚓 Sei un poliziotto in servizio: niente stelle, " +
+              "resti a 0."
+            : "⭐ Le tue stelle: da " + res.before + " a " +
+              adminStarsText(res.after) + ".", "ok");
+          beep3d(mode === "remove" ? 660 : 880,
+            mode === "remove" ? 990 : 440, 0.2);
+          return false;
+        }
+        var known = Math.max(0, Math.min(5,
+          Math.round(Number(found.remote.stars) || 0)));
+        return sendAdminAction(found, "stars-" + mode,
+          { amount: amount },
+          mode === "remove"
+            ? "⭐ Tolgo " + (amount ? amount + " stelle" :
+                "TUTTE le stelle") + " a " + found.name +
+              " (ora ne ha " + known + ")…"
+            : mode === "add"
+              ? "⭐ Aggiungo " + amount + " stelle a " +
+                found.name + " (ora ne ha " + known + ")…"
+              : "⭐ Imposto le stelle di " + found.name + " a " +
+                amount + " (ora ne ha " + known + ")…");
+      }
+      function runHealCommand(action, arg) {
+        if (!requireFullAdmin(action)) return false;
+        var found = parseOptionalTarget(arg, "/" + action +
+          " [nome] — esempio /" + action + " Christian oppure /" +
+          action + " da solo per te");
+        if (!found) return false;
+        if (found.self) {
+          var note = applyOwnHeal(action);
+          adminLog(note === "released"
+            ? "🔓 Sei libero dalla prigione!"
+            : note === "notprison"
+              ? "ℹ️ Non sei in prigione."
+              : note === "revived"
+                ? "❤️ Rianimato: vita, fame, energia e stamina " +
+                  "al massimo!"
+                : "❤️ Curato: vita, fame, energia e stamina al " +
+                  "massimo!", "ok");
+          beep3d(660, 1180, 0.2);
+          return false;
+        }
+        return sendAdminAction(found, action, {},
+          action === "release"
+            ? "🔓 Libero " + found.name + " dalla prigione…"
+            : action === "revive"
+              ? "❤️ Rianimo " + found.name + "…"
+              : "❤️ Curo " + found.name +
+                " (vita, fame, energia e stamina al massimo)…");
+      }
+      function runSetMoneyCommand(arg) {
+        if (!requireFullAdmin("setmoney")) return false;
+        var parts = String(arg || "").trim().split(/\s+/)
+          .filter(Boolean);
+        var last = parts[parts.length - 1] || "";
+        var amount = last === "0" ? 0 : parseMoneyAmount(last);
+        if (parts.length < 2 || (last !== "0" && !amount)) {
+          adminLog("⚠️ Uso: /setmoney <nome> <importo> — " +
+            "esempio /setmoney Christian 1000 oppure " +
+            "/setmoney io 0 (importo da 0 a " +
+            moneyText(ADMIN_MONEY_MAX) + ").", "err");
+          return false;
+        }
+        var nameQuery = parts.slice(0, -1).join(" ");
+        var found = findPlayerForCommand(nameQuery);
+        if (adminTargetError(found, nameQuery)) return false;
+        if (found.self) {
+          game.money = amount;
+          saveAdminState();
+          adminLog("🪙 I tuoi soldi sono ora " +
+            moneyText(game.money) +
+            " (salvato su questo dispositivo).", "ok");
+          beep3d(880, 1320, 0.2);
+          return false;
+        }
+        return sendAdminAction(found, "setmoney",
+          { amount: amount },
+          "🪙 Imposto i soldi di " + found.name + " a " +
+            moneyText(amount) + "…");
+      }
+      function runPlayersCommand() {
+        if (!requireFullAdmin("players")) return false;
+        var players = onlinePlayerList();
+        adminLog("👥 Player in città: " + (players.length + 1) +
+          (online.connected
+            ? " (città " + online.code + ")"
+            : " (offline, solo tu)"), "help");
+        adminLog("• " + (online.name || game.playerName || "Tu") +
+          " (tu) — " + adminRoleLabel(life.role) + " · " +
+          adminStarsText(life.stars) + " · " +
+          (myFps() ? myFps() + " FPS" : "FPS non misurati"), "dim");
+        players.forEach(function (r) {
+          adminLog("• " + r.name + " — " +
+            adminRoleLabel(r.role) + " · " +
+            adminStarsText(r.stars) + " · " +
+            (r.fps ? r.fps + " FPS" : "FPS n/d") +
+            (r.isCreator ? " · 👑 creatore" : ""), "dim");
+        });
+        return false;
+      }
+      function runInfoCommand(arg) {
+        if (!requireFullAdmin("info")) return false;
+        var found = parseOptionalTarget(arg,
+          "/info [nome] — esempio /info Christian");
+        if (!found) return false;
+        if (found.self) {
+          adminLog("ℹ️ " + found.name + " (tu) — " +
+            adminRoleLabel(life.role) + " · " +
+            adminStarsText(life.stars) + " · " +
+            (myFps() ? myFps() + " FPS" : "FPS non misurati"),
+            "help");
+          adminLog("🪙 " + moneyText(game.money) + " · ❤️ " +
+            Math.round(game.health) + " · 🍽️ " +
+            Math.round(game.hunger) + " · ⚡ " +
+            Math.round(game.energy) + " · 🏃 " +
+            Math.round(game.stamina == null ? 100 : game.stamina) +
+            " · " + adminRegionLabel(player.pos.x, player.pos.z) +
+            " (" + Math.round(player.pos.x) + ", " +
+            Math.round(player.pos.z) + ")", "dim");
+          return false;
+        }
+        var r = found.remote;
+        var tx = r.target ? Number(r.target.x) : NaN;
+        var tz = r.target ? Number(r.target.z) : NaN;
+        adminLog("ℹ️ " + r.name + " — " + adminRoleLabel(r.role) +
+          " · " + adminStarsText(r.stars) + " · " +
+          (r.fps ? r.fps + " FPS" : "FPS n/d") +
+          (r.isCreator ? " · 👑 creatore della città" : ""), "help");
+        adminLog("📍 " + (isFinite(tx) && isFinite(tz)
+          ? adminRegionLabel(tx, tz) + " (" + Math.round(tx) +
+            ", " + Math.round(tz) + ")"
+          : "posizione non disponibile") +
+          (r.inCar ? " · 🚗 in auto" : " · 🚶 a piedi") +
+          (r.cart ? " · 🛒 carrello con " + r.cart + " cose" : ""),
+          "dim");
+        return false;
+      }
+      function runSayCommand(arg) {
+        if (!requireFullAdmin("say")) return false;
+        var text = String(arg || "").trim().replace(/\|/g, "/")
+          .slice(0, 180);
+        if (!text) {
+          adminLog("⚠️ Uso: /say <messaggio> — esempio /say " +
+            "Tutti in piazza tra 5 minuti!", "err");
+          return false;
+        }
+        var me = online.name || game.playerName || "Admin";
+        addOnlineChat("", "📣 Annuncio di " + me + ": " + text,
+          true);
+        if (!online.connected) {
+          adminLog("📣 Annuncio scritto, ma sei offline: lo " +
+            "vedi solo tu. Entra in una città online per " +
+            "annunciarlo a tutti.", "dim");
+          return false;
+        }
+        var ev = { ev: "adminAction", action: "say", toId: "",
+          from: me, text: text, ts: Date.now() };
+        signAdminTp(ev).then(function (sig) {
+          if (!sig) {
+            adminLog("❌ Firma admin non riuscita: riprova tra " +
+              "un attimo.", "err");
+            return;
+          }
+          ev.sig = sig;
+          if (!sendOnlineEvent(ev)) {
+            adminLog("❌ Annuncio non mandato: connessione " +
+              "online non pronta, riprova.", "err");
+            return;
+          }
+          adminLog("📣 Annuncio mandato a tutti i player " +
+            "online: «" + text + "»", "ok");
+          beep3d(880, 1174, 0.18);
+        });
+        return false;
+      }
+      function runTpAllCommand() {
+        if (!requireFullAdmin("tpall")) return false;
+        if (!online.connected) {
+          adminLog("🌐 /tpall vale online: prima ospita una " +
+            "città o entra in una città, poi riprova.", "err");
+          return false;
+        }
+        if (life.flight) {
+          adminLog("✈️ Sei in volo: aspetta l'atterraggio per " +
+            "tippare tutti da te!", "err");
+          return false;
+        }
+        var players = onlinePlayerList();
+        if (!players.length) {
+          adminLog("ℹ️ Nessun altro player online da tippare " +
+            "da te.", "dim");
+          return false;
+        }
+        players.forEach(function (r) {
+          adminBringPlayer(r.id, true);
+        });
+        adminLog("🌀 " + players.length +
+          (players.length === 1 ? " player arriva" :
+            " player arrivano") + " da te: " +
+          players.map(function (r) { return r.name; }).join(", ") +
+          "!", "ok");
+        showGuide("🌀 /tpall: tutti i player online arrivano " +
+          "da te!", 6200);
+        beep3d(880, 1320, 0.2);
+        return true;
+      }
+      function runSpawnCommand(arg) {
+        if (!requireFullAdmin("spawn")) return false;
+        var found = parseOptionalTarget(arg,
+          "/spawn [nome] — esempio /spawn Christian oppure " +
+          "/spawn da solo per te");
+        if (!found) return false;
+        var label = "🏠 Spawn (casa di Muse)";
+        if (found.self) {
+          var res = teleportOwnTo(0, 4.25, label);
+          if (res !== "ok") {
+            adminLog(res === "flight"
+              ? "✈️ Sei in volo: aspetta l'atterraggio per " +
+                "tornare allo spawn!"
+              : "❌ Spawn non riuscito: riprova tra un attimo.",
+              "err");
+            return false;
+          }
+          adminLog("🌀 Sei tornato allo spawn davanti a casa " +
+            "di Muse!", "ok");
+          showGuide("🌀 Spawn: sei davanti a casa di Muse!", 5200);
+          return true;
+        }
+        return sendAdminAction(found, "teleport",
+          { x: 0, z: 4.25, label: label },
+          "🌀 Riporto " + found.name + " allo spawn…");
+      }
+      function runSendPlaceCommand(arg) {
+        if (!requireFullAdmin("sendplace")) return false;
+        var text = String(arg || "").trim();
+        if (!text) {
+          adminLog("⚠️ Uso: /sendplace <nome> <posto> — " +
+            "esempio /sendplace Christian banca. Ecco i posti:",
+            "err");
+          adminPlaceListLines();
+          return false;
+        }
+        var found = findOnlinePlayerPrefix(text);
+        if (adminTargetError(found, found.query || text)) {
+          return false;
+        }
+        var query = String(found.rest || "").trim();
+        if (!query || adminPlaceNorm(query) === "lista" ||
+            adminPlaceNorm(query) === "list") {
+          adminLog("⚠️ Uso: /sendplace <nome> <posto> — " +
+            "esempio /sendplace " + found.name + " banca. " +
+            "Ecco i posti:", "err");
+          adminPlaceListLines();
+          return false;
+        }
+        var placeFound = findPlaceForCommand(query);
+        if (placeFound.ambiguous) {
+          adminLog("⚠️ Più posti con quel nome: " +
+            placeFound.ambiguous.map(function (p) {
+              return p.emoji + " " + p.name;
+            }).join(", ") + ". Scrivi il nome intero.", "err");
+          return false;
+        }
+        if (placeFound.notFound) {
+          adminLog("❌ Nessun posto chiamato «" + query +
+            "». Scrivi /sendplace " + found.name +
+            " lista per vederli tutti.", "err");
+          return false;
+        }
+        var place = placeFound.place;
+        var label = place.emoji + " " + place.name;
+        if (found.self) {
+          var res = teleportOwnTo(place.x, place.z, label);
+          if (res !== "ok") {
+            adminLog(res === "flight"
+              ? "✈️ Sei in volo: aspetta l'atterraggio!"
+              : "❌ TP a " + place.name +
+                " non riuscito: riprova tra un attimo.", "err");
+            return false;
+          }
+          adminLog("🌀 TP a " + label + " fatto!", "ok");
+          showGuide("🌀 TP a " + label + "!", 5200);
+          return true;
+        }
+        return sendAdminAction(found, "teleport",
+          { x: place.x, z: place.z, label: label },
+          "🌀 Teletrasporto " + found.name + " a " + label + "…");
+      }
+      function runVersionCommand() {
+        if (!requireFullAdmin("version")) return false;
+        adminLog("🎮 Versione del gioco: " +
+          (typeof GAME_VERSION !== "undefined"
+            ? GAME_VERSION : "?"), "help");
+        adminLog(online.connected
+          ? "🌐 Città online " + online.code + " · " +
+            (online.isCreator ? "sei il creatore (admin normale) · "
+              : online.isHost ? "host di riserva · " : "ospite · ") +
+            "admin completo attivo · " +
+            (onlinePlayerList().length + 1) + " player in città"
+          : "🌐 Offline · admin completo attivo", "dim");
+        adminLog("🎮 I tuoi FPS: " +
+          (myFps() ? myFps() + " — " + fpsWord(myFps())
+            : "non ancora misurati"), "dim");
+        return false;
+      }
+      function runClearCommand() {
+        if (!requireFullAdmin("clear")) return false;
+        adminConsoleLog = [];
+        var box = document.getElementById("adminConsoleLog");
+        if (box) box.innerHTML = "";
+        adminLog("🧹 Console pulita. Scrivi /help per i comandi.",
+          "dim");
+        return false;
+      }
       function openAdminPanel() {
         var players = onlinePlayerList();
         if (!adminConsoleLog.length) {
@@ -23590,7 +24395,7 @@
             '<div class="admin-console-log" id="adminConsoleLog" ' +
               'aria-live="polite">' + adminConsoleLogHtml() + '</div>' +
             (isAdmin()
-              ? '<div class="admin-chip-row">' + adminCommands().map(function (c) {
+              ? '<div class="admin-chip-row admin-cmd-row">' + adminCommands().map(function (c) {
                 return '<button type="button" class="admin-chip" ' +
                   'data-admin-cmd="' + c.cmd + '">/' + c.cmd + '</button>';
               }).join("") + '</div>'
@@ -23606,7 +24411,8 @@
               : isAdmin()
                 ? '<p class="admin-console-note">Nessun altro player ' +
                   'online adesso: /fps io e /wantedstars io ' +
-                  (passcodeAdmin ? 'e /canceljob ' : '') +
+                  (passcodeAdmin
+                    ? 'e /removestars, /heal, /spawn, /players ' : '') +
                   'funzionano lo stesso.</p>'
                 : "") +
             '<form class="admin-console-form" id="adminConsoleForm">' +
@@ -23658,13 +24464,14 @@
                   return c.cmd.indexOf(p.cmd) === 0;
                 }).map(function (c) {
                   return { value: "/" + c.cmd +
-                      ((c.cmd === "help" || c.cmd === "banlist")
+                      (ADMIN_NO_ARG_COMMANDS.indexOf(c.cmd) >= 0
                         ? "" : " "),
                     label: "/" + c.cmd };
                 });
               } else if (adminCommands().some(function (c) {
-                  return c.cmd === p.cmd && c.cmd !== "help" &&
-                    c.cmd !== "banlist";
+                  return c.cmd === p.cmd &&
+                    ADMIN_NO_ARG_COMMANDS.indexOf(c.cmd) < 0 &&
+                    c.cmd !== "say";
                 })) {
                 var frag = p.arg.trim().toLowerCase();
                 var names = onlinePlayerList().map(function (r) {
@@ -23706,17 +24513,51 @@
                     { value: "/ban " + banBase,
                       label: "permanente" }
                   ];
+                } else if (p.cmd === "sendplace" &&
+                    p.arg.trim().indexOf(" ") >= 0) {
+                  var sendFound = findOnlinePlayerPrefix(p.arg);
+                  if (sendFound.remote || sendFound.self) {
+                    var sendFrag = adminPlaceNorm(sendFound.rest);
+                    chips = adminPlaceList().filter(function (pl) {
+                      return !sendFrag ||
+                        adminPlaceNorm(pl.name)
+                          .indexOf(sendFrag) === 0 ||
+                        (pl.aliases || []).some(function (a) {
+                          return adminPlaceNorm(a)
+                            .indexOf(sendFrag) === 0;
+                        });
+                    }).slice(0, 12).map(function (pl) {
+                      return { value: "/sendplace " +
+                          sendFound.query + " " + pl.name,
+                        label: pl.emoji + " " + pl.name };
+                    });
+                  }
                 } else if ((p.cmd === "money" ||
-                    p.cmd === "moneyremove") &&
+                    p.cmd === "moneyremove" ||
+                    p.cmd === "setmoney" ||
+                    p.cmd === "removestars" ||
+                    p.cmd === "addstars" ||
+                    p.cmd === "setstars") &&
                     /\s\S*$/.test(p.arg) &&
                     p.arg.trim().indexOf(" ") >= 0) {
                   var moneyName = p.arg.trim()
                     .replace(/\s+\S*$/, "");
-                  chips = [100, 500, 1000, 5000].map(function (n) {
+                  var isStars = p.cmd.indexOf("stars") >= 0;
+                  var amounts = isStars
+                    ? (p.cmd === "setstars" ? [0, 1, 2, 3, 5]
+                        : [1, 2, 3, 5])
+                    : (p.cmd === "setmoney"
+                        ? [0, 100, 500, 1000, 5000]
+                        : [100, 500, 1000, 5000]);
+                  chips = amounts.map(function (n) {
                     return { value: "/" + p.cmd + " " + moneyName +
                         " " + n,
-                      label: n + " €" };
+                      label: isStars ? n + " ⭐" : n + " €" };
                   });
+                  if (p.cmd === "removestars") {
+                    chips.unshift({ value: "/removestars " +
+                        moneyName, label: "tutte ⭐" });
+                  }
                 } else {
                   var suggestNames = names;
                   if (p.cmd === "kick" || p.cmd === "ban") {
@@ -23737,7 +24578,10 @@
                     return n.value.toLowerCase().indexOf(frag) === 0;
                   }).map(function (n) {
                     return { value: "/" + p.cmd + " " + n.value +
-                        (p.cmd === "ban" ? " " : ""),
+                        (["ban", "sendplace", "money",
+                          "moneyremove", "setmoney",
+                          "removestars", "addstars", "setstars"]
+                          .indexOf(p.cmd) >= 0 ? " " : ""),
                       label: n.label };
                   });
                 }
@@ -23757,15 +24601,17 @@
               b.addEventListener("click", function () {
                 var c = b.getAttribute("data-admin-cmd");
                 setInput("/" + c +
-                ((c === "help" || c === "banlist") ? "" : " "));
+                (ADMIN_NO_ARG_COMMANDS.indexOf(c) >= 0
+                  ? "" : " "));
               });
             });
             cityPanelBody.querySelectorAll("[data-admin-player]").forEach(function (b) {
               b.addEventListener("click", function () {
                 var p = parts();
                 var cmd = adminCommands().some(function (c) {
-                  return c.cmd === p.cmd && c.cmd !== "help" &&
-                    c.cmd !== "place" && c.cmd !== "banlist";
+                  return c.cmd === p.cmd && c.cmd !== "place" &&
+                    c.cmd !== "say" &&
+                    ADMIN_NO_ARG_COMMANDS.indexOf(c.cmd) < 0;
                 }) ? p.cmd : "tp";
                 setInput("/" + cmd + " " + b.getAttribute("data-admin-player"));
               });
