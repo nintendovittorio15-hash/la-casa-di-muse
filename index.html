@@ -1526,6 +1526,10 @@
         background: #d94a35; border: 4px solid #fff; box-shadow: 0 6px 14px rgba(0,0,0,0.35); z-index: 3;
       }
       .settings-note { font-weight: 700; line-height: 1.55; color: #3d6058; }
+      .save-code-input { width: 100%; box-sizing: border-box; min-height: 48px; padding: 10px 14px;
+        border: 2px solid #b9d8cf; border-radius: 14px; font: inherit; font-weight: 800;
+        color: #173f36; background: #f4fbf8; margin: 6px 0 10px; }
+      .save-code-input:focus { outline: 3px solid #ffd94d; border-color: #1d7a72; }
       @media (max-width: 700px) {
         .city-hud { top: calc(86px + env(safe-area-inset-top, 0px)); max-width: calc(100vw - 28px); }
         .h3d-action {
@@ -2034,7 +2038,7 @@
                   <button type="button" class="phone-app" id="phoneOnlineApp"><span class="app-ico">🌐</span>Online<small>host e codice</small></button>
                   <button type="button" class="phone-app" data-phone-view="musonia"><span class="app-ico">📦</span>Musonia<small>ordina e fatti consegnare</small></button>
                   <button type="button" class="phone-app" data-phone-view="taxi"><span class="app-ico">🚕</span>Taxi<small>chiama e vai dove vuoi</small></button>
-                  <button type="button" class="phone-app" data-phone-view="settings"><span class="app-ico">⚙️</span>Impostazioni<small>pulsanti, ottimizzazione, Gemini</small></button>
+                  <button type="button" class="phone-app" data-phone-view="settings"><span class="app-ico">⚙️</span>Impostazioni<small>salvataggio, pulsanti, ottimizzazione</small></button>
                   <button type="button" class="phone-app" id="phoneShopApp"><span class="app-ico">🛒</span>Negozio<small>cibo e upgrade</small></button>
                   <button type="button" class="phone-app" id="phoneCloseApp"><span class="app-ico">🏠</span>Torna in città<small>chiudi telefono</small></button>
                 </div>
@@ -2163,34 +2167,52 @@
             <section class="phone-view" id="phoneSettingsView" aria-label="Collegamento Gemini">
               <div class="phone-head">
                 <button type="button" class="phone-back" data-phone-home>← App</button>
-                <strong>⚙️ Impostazioni<small>dispositivo, pulsanti, ottimizzazione e Gemini</small></strong>
+                <strong>⚙️ Impostazioni<small>salvataggio, dispositivo, pulsanti, ottimizzazione e Gemini</small></strong>
                 <button type="button" class="phone-close" data-phone-close>✕</button>
               </div>
               <div class="phone-body">
-                <p class="settings-note" style="margin:0 0 8px"><strong>🚀 Ottimizzazione anti-lag</strong></p>
-                <label class="settings-note" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px">
+                <p class="settings-note" style="margin:0 0 8px"><strong>💾 Salvataggio sul server</strong></p>
+                <p class="settings-note">Scegli un <strong>codice personale</strong> (almeno 6 caratteri, per esempio il tuo nome + un numero segreto) e <strong>ricordalo bene: il codice è la chiave del salvataggio</strong>. Con lo stesso codice ritrovi posizione, soldi, inventario, vita, lavoro, casa, upgrade e impostazioni, anche da un altro dispositivo. Chi conosce il codice può caricare il tuo salvataggio: non condividerlo!</p>
+                <label class="settings-note" for="saveCodeInput"><strong>Il tuo codice personale</strong></label>
+                <input class="save-code-input" id="saveCodeInput" type="text" minlength="6" maxlength="64"
+                  autocomplete="off" autocapitalize="none" spellcheck="false"
+                  placeholder="es. nintendo-7392" aria-label="Codice personale di salvataggio" />
+                <div class="city-row" style="margin:0 0 8px">
+                  <button type="button" class="city-btn teal" id="saveNowBtn">💾 Salva ora</button>
+                  <button type="button" class="city-btn gold" id="saveLoadBtn">📂 Carica</button>
+                </div>
+                <div class="city-row" style="margin:0 0 8px">
+                  <button type="button" class="city-btn secondary" id="saveDeleteBtn">🗑️ Cancella salvataggio</button>
+                </div>
+                <p class="settings-note" id="saveStatus" aria-live="polite">La prima volta premi <strong>Salva ora</strong>: da lì in poi il gioco si salva da solo ogni 20 secondi e quando chiudi o nascondi la pagina. Quando riapri, scrivi il codice e premi <strong>Carica</strong>.</p>
+                <p class="settings-note" style="margin:18px 0 8px"><strong>🚀 Ottimizzazione anti-lag</strong></p>
+                <label class="settings-note" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px" for="perfMode30">
                   <input type="checkbox" id="perfMode30" checked style="width:26px;height:26px;flex:none;margin-top:2px" />
                   <span><strong>🏎️ Modalità prestazioni automatica · obiettivo 30 FPS</strong><br />
                   Misura gli FPS veri mentre giochi e si regola da sola per arrivare a <strong>30 FPS</strong>: abbassa piano risoluzione, ombre, distanza di vista e frequenza degli aggiornamenti lontani, e risale quando il telefono ce la fa. Nessun contenuto viene tolto: città, ruoli, lavori e online restano tutti.</span>
                 </label>
                 <p class="settings-note" id="perfStats" aria-live="polite" style="font-weight:800"></p>
-                <label class="settings-note" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px">
+                <div class="city-row" style="margin:0 0 12px">
+                  <button type="button" class="city-btn secondary" id="repairCityBtn">🔧 Ripara la città (se si blocca o spariscono pezzi)</button>
+                </div>
+                <p class="settings-note" id="healthLog" aria-live="polite" style="font-size:.82rem;white-space:pre-line">🩺 Registro città: nessun intoppo finora.</p>
+                <label class="settings-note" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px" for="entityCulling">
                   <input type="checkbox" id="entityCulling" checked style="width:26px;height:26px;flex:none;margin-top:2px" />
                   <span><strong>👁️ Entity + occlusion culling</strong><br />
                   Nasconde ciò che non vedi: alle spalle, lontanissimo e <strong>dietro ai muri</strong> (gli interni degli altri edifici non vengono disegnati finché non ti avvicini alla porta; da dentro un edificio sparisce la città lontana). Vale anche per gli altri giocatori online: se qualcuno guarda una cosa, resta disegnata.</span>
                 </label>
-                <label class="settings-note" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px">
+                <label class="settings-note" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px" for="adaptiveQuality">
                   <input type="checkbox" id="adaptiveQuality" checked style="width:26px;height:26px;flex:none;margin-top:2px" />
                   <span><strong>🎚️ Risoluzione adattiva</strong> <small>(già inclusa nella modalità prestazioni)</small><br />
                   Se il gioco lagga, abbassa piano la risoluzione di disegno (e la aggiorna meno spesso per le ombre) finché torna fluido; se va bene, la rialza da sola. I dettagli restano tutti.</span>
                 </label>
-                <label class="settings-note" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px">
+                <label class="settings-note" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px" for="hideOtherMuse">
                   <input type="checkbox" id="hideOtherMuse" style="width:26px;height:26px;flex:none;margin-top:2px" />
                   <span><strong>🙈 Nascondi gli altri Muse</strong><br />
                   Cittadini e giocatori online spariscono dalla vista: resta solo il Muse originale. Continuano a esistere nel gioco (polizia, ladro, chat e lavori funzionano uguale).</span>
                 </label>
                 <p class="settings-note" id="deviceInfo">📱 Dispositivo rilevato: …</p>
-                <label class="settings-note" style="display:block;margin:14px 0 6px"><strong>Dimensione dei pulsanti</strong>
+                <label class="settings-note" for="btnScaleRange" style="display:block;margin:14px 0 6px"><strong>Dimensione dei pulsanti</strong>
                   <span id="btnScaleLabel">100%</span></label>
                 <input type="range" id="btnScaleRange" min="70" max="160" step="5" value="100"
                   aria-label="Dimensione dei pulsanti" style="width:100%;min-height:44px" />
@@ -2199,7 +2221,7 @@
                   <button type="button" class="city-btn secondary" id="btnScaleNormal">Normali</button>
                   <button type="button" class="city-btn secondary" id="btnScaleBig">Grandi</button>
                 </div>
-                <label class="settings-note" style="display:flex;gap:10px;align-items:center;margin-bottom:14px">
+                <label class="settings-note" style="display:flex;gap:10px;align-items:center;margin-bottom:14px" for="joyAlways">
                   <input type="checkbox" id="joyAlways" style="width:26px;height:26px" />
                   Mostra sempre il joystick (anche da PC)
                 </label>
@@ -2228,6 +2250,18 @@
         <p id="deathText">L'ambulanza ti porta in ospedale… rinasci tra 15 secondi.</p></div>
       </div>
       <div class="prison-banner" id="prisonBanner" hidden></div>
+      <div class="life-overlay" id="recoveryOverlay" hidden style="background:rgba(10,32,38,0.72);z-index:60">
+        <div class="life-overlay-card"><div class="life-overlay-ico">🔧</div>
+        <strong>La città si è impallata</strong>
+        <p id="recoveryText">Il telefono funziona ancora, ma la città 3D si è fermata. Posso ripararla senza chiudere il gioco: i tuoi progressi restano.</p>
+        <div class="city-row" style="justify-content:center">
+          <button type="button" class="city-btn teal" id="recoveryRepairBtn">🔧 Ripara la città</button>
+          <button type="button" class="city-btn gold" id="recoveryReloadBtn">💾 Salva e ricarica</button>
+        </div>
+        <div class="city-row" style="justify-content:center;margin-top:9px">
+          <button type="button" class="city-btn secondary" id="recoveryContinueBtn">Continua così</button>
+        </div></div>
+      </div>
       <div class="h3d-joy" id="h3dJoy" aria-hidden="true"><div class="h3d-joy-knob" id="h3dJoyKnob">🚶</div></div>
       <div class="h3d-hint">🚶 W A S D / frecce per camminare · E per toccare<br />📱 T telefono · 🎒 I inventario · 🌐 O online · 🗺️ M mappa</div>
     </div>
@@ -2253,7 +2287,7 @@
               <strong>Hai uno screenshot del tuo Muse?</strong>
               <p>Sceglilo dalla galleria, trascinalo qui oppure incollalo con Ctrl+V. Va bene anche la schermata intera della chat: poi lo ritagliamo insieme.</p>
               <button type="button" class="btn btn-coral" id="lookChoose">📸 Scegli lo screenshot</button>
-              <input id="lookFile" type="file" accept="image/*" hidden />
+              <input id="lookFile" type="file" accept="image/*" hidden aria-label="Screenshot del tuo Muse" />
             </div>
             <p class="look-privacy">🔒 Lo screenshot viene letto solo in questa pagina, sul tuo dispositivo: non viene caricato online. Il nuovo look resta finché la pagina è aperta.</p>
 
@@ -2287,20 +2321,20 @@
 
             <div class="look-controls">
               <div class="look-colors">
-                <label class="look-field">Pelliccia
+                <label class="look-field" for="lookFur">Pelliccia
                   <span class="look-color-row"><input type="color" id="lookFur" aria-label="Colore della pelliccia" value="#c92418" /><span id="lookFurName">Rosso peloso</span></span>
                 </label>
-                <label class="look-field">Viso
+                <label class="look-field" for="lookFace">Viso
                   <span class="look-color-row"><input type="color" id="lookFace" aria-label="Colore del viso" value="#fff0d4" /><span>Colore del viso</span></span>
                 </label>
-                <label class="look-field">Guance
+                <label class="look-field" for="lookCheek">Guance
                   <span class="look-color-row"><input type="color" id="lookCheek" aria-label="Colore delle guance" value="#ff9d8f" /><span>Colore delle guance</span></span>
                 </label>
-                <label class="look-field">Accessorio
+                <label class="look-field" for="lookAccessoryColor">Accessorio
                   <span class="look-color-row"><input type="color" id="lookAccessoryColor" aria-label="Colore dell’accessorio" value="#c1271b" /><span>Colore accessorio</span></span>
                 </label>
               </div>
-              <label class="look-field">Nel 3D indosso…
+              <label class="look-field" for="lookAccessory">Nel 3D indosso…
                 <select id="lookAccessory" aria-label="Accessorio nel 3D">
                   <option value="hat">🎅 Cappellino</option>
                   <option value="bow">🎀 Fiocco</option>
@@ -2309,11 +2343,11 @@
                   <option value="none">Nessun accessorio</option>
                 </select>
               </label>
-              <label class="look-field look-range-row">Rotondità
+              <label class="look-field look-range-row" for="lookWidth">Rotondità
                 <output id="lookWidthOut" for="lookWidth">100%</output>
                 <input type="range" id="lookWidth" aria-label="Rotondità di Muse" min="72" max="132" value="100" />
               </label>
-              <label class="look-field look-range-row">Altezza
+              <label class="look-field look-range-row" for="lookHeight">Altezza
                 <output id="lookHeightOut" for="lookHeight">100%</output>
                 <input type="range" id="lookHeight" aria-label="Altezza di Muse" min="82" max="120" value="100" />
               </label>
@@ -3804,14 +3838,40 @@
           matCache[key] = stdMat({
             color: color, roughness: rough == null ? 0.85 : rough, metalness: metal || 0
           });
+          matCache[key].userData.shared = true;
         }
         return matCache[key];
       }
       var geoCache = {};
       var fullShadows = true; /* casa di Muse e Muse: ombre come prima */
       function cachedGeo(key, make) {
-        if (!geoCache[key]) geoCache[key] = make();
+        if (!geoCache[key]) {
+          geoCache[key] = make();
+          geoCache[key].userData.shared = true;
+        }
         return geoCache[key];
+      }
+      /* libera GPU di un oggetto tolto dalla scena (pacchi, indizi,
+         giocatori usciti...), senza toccare geometrie/materiali in
+         cache condivisa con il resto della città */
+      function disposeObject3D(root) {
+        if (!root || !root.traverse) return;
+        root.traverse(function (o) {
+          if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose();
+          var mats = Array.isArray(o.material) ? o.material
+            : (o.material ? [o.material] : []);
+          mats.forEach(function (m) {
+            if (m.userData && m.userData.shared) return;
+            if (m.map && !(m.map.userData && m.map.userData.shared)) m.map.dispose();
+            m.dispose();
+          });
+        });
+      }
+      function removeAndDispose(parent, obj) {
+        if (!obj) return;
+        if (parent) parent.remove(obj);
+        else if (obj.parent) obj.parent.remove(obj);
+        disposeObject3D(obj);
       }
       function box(parent, w, h, d, x, y, z, material, ry) {
         var m = new THREE.Mesh(cachedGeo("b" + w + "," + h + "," + d, function () {
@@ -5123,6 +5183,8 @@
           color: color == null ? 0xffffff : color,
           roughness: rough == null ? 0.9 : rough, metalness: metal || 0
         });
+        created.userData.shared = true;
+        if (created.map) created.map.userData.shared = true;
         texMatCache[cacheKey] = created;
         return created;
       }
@@ -7289,7 +7351,11 @@
             var gp = museGoal.path[0];
             var gdx = gp[0] - p.x, gdz = gp[1] - p.z;
             var gdist = Math.hypot(gdx, gdz);
-            if (gdist < 0.13) {
+            if (gdist < 0.16 || (museGoal.path.length > 1 && gdist < 0.55 &&
+                (p.x < -7 || p.x > 7 || p.z < -5 || p.z > 5) &&
+                typeof segmentBlocked === "function" &&
+                !segmentBlocked(p.x, p.z, museGoal.path[1][0],
+                  museGoal.path[1][1], 0.24))) {
               museGoal.path.shift();
               if (!museGoal.path.length) {
                 musePose = museGoal.pose;
@@ -7301,16 +7367,32 @@
               var gsp = museGoal.speed || 1.18;
               var outsideHouse = p.x < -7 || p.x > 7 || p.z < -5 || p.z > 5;
               if (outsideHouse) {
-                var mMoved = slideMove(muse, (gdx / gdist) * gsp * dt, (gdz / gdist) * gsp * dt);
-                if (mMoved < gsp * dt * 0.25) {
+                if (!museGoal.holder) museGoal.holder = { isMuse: true, lane: 0.4, avoidSide: 0 };
+                var mDir = steerAvoidDir(p.x, p.z, gdx, gdz, gsp, museGoal.holder);
+                var mMoved = slideMove(muse, mDir[0] * gsp * dt, mDir[1] * gsp * dt);
+                museGoal.faceX = mDir[0]; museGoal.faceZ = mDir[1];
+                if (mMoved < gsp * dt * 0.35) {
                   museGoal.stuckT = (museGoal.stuckT || 0) + dt;
-                  if (museGoal.stuckT > 1.6) { museGoal.stuckT = 0; museGoal.path.shift(); }
-                } else museGoal.stuckT = 0;
+                  if (museGoal.stuckT > 0.5) {
+                    museGoal.stuckT = 0;
+                    museGoal.holder.avoidSide = -(museGoal.holder.avoidSide || 1);
+                    var mSide = museGoal.holder.avoidSide;
+                    var mDetour = [p.x + (-mDir[1]) * mSide * 1.3 + mDir[0] * 0.35,
+                      p.z + (mDir[0]) * mSide * 1.3 + mDir[1] * 0.35];
+                    if (!npcCollidesAt(mDetour[0], mDetour[1])) {
+                      museGoal.path.unshift(mDetour);
+                    } else if (museGoal.path.length > 1) {
+                      museGoal.path.shift();
+                    }
+                  }
+                } else museGoal.stuckT = Math.max(0, (museGoal.stuckT || 0) - dt * 2);
               } else {
                 p.x += (gdx / gdist) * gsp * dt;
                 p.z += (gdz / gdist) * gsp * dt;
               }
-              st.yaw = angleLerp(st.yaw, Math.atan2(gdx, gdz), dt * 6);
+              st.yaw = angleLerp(st.yaw, Math.atan2(
+                museGoal.faceX != null ? museGoal.faceX : gdx,
+                museGoal.faceZ != null ? museGoal.faceZ : gdz), dt * 7);
               st.phase += dt * 8.6;
             }
           }
@@ -7439,15 +7521,22 @@
 
       /* ---------- particelle (cuori e scintille) ---------- */
       var heartTex = null, sparkTex = null;
+      var spriteTexCache = {};
       function makeSpriteTex(emoji) {
-        return canvasTexture(96, 96, function (g) {
-          g.font = "72px serif"; g.textAlign = "center"; g.textBaseline = "middle";
-          g.fillText(emoji, 48, 52);
-        });
+        if (!spriteTexCache[emoji]) {
+          spriteTexCache[emoji] = canvasTexture(96, 96, function (g) {
+            g.font = "72px serif"; g.textAlign = "center"; g.textBaseline = "middle";
+            g.fillText(emoji, 48, 52);
+          });
+          spriteTexCache[emoji].userData.shared = true;
+        }
+        return spriteTexCache[emoji];
       }
       function burst3d(pos, kind, count) {
+        if (!scene || particles.length > 170) return;
         if (!heartTex) { heartTex = makeSpriteTex("❤️"); sparkTex = makeSpriteTex("✨"); }
-        for (var i = 0; i < (count || 10); i++) {
+        count = Math.min(count || 10, PERF_PHONE ? 14 : 22);
+        for (var i = 0; i < count; i++) {
           var sp = new THREE.Sprite(new THREE.SpriteMaterial({
             map: kind === "spark" ? sparkTex : heartTex, transparent: true, depthWrite: false
           }));
@@ -7520,7 +7609,7 @@
       }
       function clearBowl() {
         if (!bowlContents) return;
-        while (bowlContents.children.length) bowlContents.remove(bowlContents.children[0]);
+        while (bowlContents.children.length) removeAndDispose(bowlContents, bowlContents.children[0]);
         bowlContents.rotation.y = 0;
       }
       function addToBowl(step, idx) {
@@ -7536,7 +7625,7 @@
       /* quello che hai in mano, davanti a te, mentre cammini */
       function buildCarriedVisual() {
         if (!carriedG) return;
-        while (carriedG.children.length) carriedG.remove(carriedG.children[0]);
+        while (carriedG.children.length) removeAndDispose(carriedG, carriedG.children[0]);
         carriedG.visible = !!carrying;
         if (!carrying) return;
         var skin = mat(0xf2c49b, 0.8);
@@ -7888,7 +7977,7 @@
         var s = 1 - t * 0.45;
         flyingFood.g.scale.set(s, s, s);
         if (t >= 1) {
-          scene.remove(flyingFood.g);
+          removeAndDispose(scene, flyingFood.g);
           museState.eat = 2.1;
           museState.wave = 0;
           say3d(flyingFood.food.line, 4200);
@@ -8473,7 +8562,7 @@
         });
       }
       function hideTableFood() {
-        if (tableFoodG) { scene.remove(tableFoodG); tableFoodG = null; }
+        if (tableFoodG) { removeAndDispose(scene, tableFoodG); tableFoodG = null; }
       }
       function startTogether(kind) {
         together = { kind: kind, joined: false, commentTimer: 9, openedPong: false };
@@ -8649,6 +8738,7 @@
       }
       function earnMoney(amount, reason) {
         game.money += amount;
+        if (typeof queueAutosave === "function") queueAutosave();
         updateHUD();
         beep3d(880, 1320, 0.16);
         setTimeout(function () { beep3d(1174, 1568, 0.16); }, 130);
@@ -9657,9 +9747,12 @@
         drawSnake();
       }
       function placeSnakeFood() {
-        do {
+        for (var tries = 0; tries < 300; tries++) {
           snake.food = { x: Math.floor(Math.random() * 17), y: Math.floor(Math.random() * 17) };
-        } while (snake.body.some(function (p) { return p.x === snake.food.x && p.y === snake.food.y; }));
+          if (!snake.body.some(function (p) {
+            return p.x === snake.food.x && p.y === snake.food.y;
+          })) return;
+        }
       }
       function drawSnake() {
         var canvas = document.getElementById("snakeCanvas");
@@ -9938,7 +10031,7 @@
         var remote = online.players[id];
         if (!remote || remote.lookKey !== lookKey || remote.name !== msg.name) {
           var oldPos = remote ? remote.group.position.clone() : null;
-          if (remote) scene.remove(remote.group);
+          if (remote) removeAndDispose(scene, remote.group);
           var group = buildRemoteMuse(msg.name || "Amico", msg.look || {});
           if (oldPos) group.position.copy(oldPos);
           else group.position.set(Number(msg.x) || 0, Number(msg.y) || 0, Number(msg.z) || 0);
@@ -9962,13 +10055,13 @@
       function removeRemotePlayer(id) {
         var remote = online.players[String(id)];
         if (!remote) return;
-        scene.remove(remote.group);
+        removeAndDispose(scene, remote.group);
         delete online.players[String(id)];
         addOnlineChat("", "👋 " + remote.name + " è uscito dalla città.", true);
         updateOnlineUI();
       }
       function clearRemotePlayers() {
-        Object.keys(online.players).forEach(function (id) { scene.remove(online.players[id].group); });
+        Object.keys(online.players).forEach(function (id) { removeAndDispose(scene, online.players[id].group); });
         online.players = {};
       }
       function updateOnline(dt, t) {
@@ -10124,9 +10217,9 @@
         cityPanelSub.textContent = "Un host ospita la città e ottiene un codice: gli amici lo scrivono qui e compaiono come Muse colorati col nome sopra la testa. Se il Worker non risponde, giochi offline.";
         cityPanelBody.innerHTML =
           '<form class="city-form" id="onlineForm">' +
-          '<label>Il tuo nome in città<input id="onlineName" type="text" maxlength="24" autocomplete="off" value="' + escHtml(game.playerName) + '" placeholder="Es. Nintendo" /></label>' +
+          '<label for="onlineName">Il tuo nome in città<input id="onlineName" type="text" maxlength="24" autocomplete="off" value="' + escHtml(game.playerName) + '" placeholder="Es. Nintendo" /></label>' +
           '<div class="city-row"><button type="button" class="city-btn teal" id="onlineHost">🏙️ Ospita la città</button></div>' +
-          '<label>Oppure entra col codice di un amico<input id="onlineCodeInput" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ES. A7K2PX" /></label>' +
+          '<label for="onlineCodeInput">Oppure entra col codice di un amico<input id="onlineCodeInput" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ES. A7K2PX" /></label>' +
           '<div class="city-row"><button type="submit" class="city-btn">🚪 Entra nella città</button>' +
           '<button type="button" class="city-btn secondary" id="onlineLeave">Esci dall\'online</button></div></form>' +
           '<div id="onlineRoomBox" style="margin-top:16px"></div>' +
@@ -10582,7 +10675,8 @@
         musoniaCart: {}, musoniaOrders: [], deliveryJob: null, npcRequests: [],
         contacts: {}, activeContact: "muse", dmThreads: {}, dmUnread: {},
         museTrip: null, museOut: false, museWorkTimer: 42, museState2: "home",
-        thiefNpcEvent: null, thiefEventTimer: 75, swimmer: null, swimmerTimer: 40,
+        thiefNpcEvent: null, thiefEventTimer: 75, thiefTransport: null, policeCar: null,
+        drivingPolice: false, policeCarSpeed: 0, swimmer: null, swimmerTimer: 40,
         customerTimer: 18, patientTimer: 10, orderTimer: 12, bookTimer: 8,
         flowerTimer: 8, npcOrderTimer: 55, hudTimer: 0, skyTimer: 0,
         parcels: [], ownedHouses: {}, construction: {}, remoteHouses: {},
@@ -10591,7 +10685,7 @@
       };
       var ROLES = {
         polizia: { emoji: "🚓", name: "Poliziotto", place: "polizia", shiftPay: 58,
-          desc: "Turno di pattuglia in 4 punti della città. Arresta il ladro ricercato per un bonus (stelle ⭐); se arresti un innocente, licenziato per 1 minuto!" },
+          desc: "Turno di pattuglia in 4 punti della città. Puoi guidare la macchina della polizia: arresta il ladro, ammanettalo, caricalo in macchina e portalo fino alla prigione per il bonus. Se arresti un innocente, licenziato per 1 minuto!" },
         detective: { emoji: "🕵️", name: "Detective", place: "detective", shiftPay: 55,
           desc: "Risolvi il caso: segui gli indizi dopo le rapine o ritrova la borsa perduta seguendo il segnale." },
         ladro: { emoji: "🥷", name: "Ladro", place: "banca", shiftPay: 0,
@@ -10824,7 +10918,8 @@
         var dist = {}, prev = {}, visited = {}, queue = [start];
         function key(n) { return n[0] + "," + n[1]; }
         dist[key(start)] = 0;
-        while (queue.length) {
+        var pathGuard = 0;
+        while (queue.length && pathGuard++ < 600) {
           queue.sort(function (a, b) { return (dist[key(a)] || 1e9) - (dist[key(b)] || 1e9); });
           var cur = queue.shift();
           if (visited[key(cur)]) continue;
@@ -10959,7 +11054,10 @@
           name: name, kind: kind, group: g, parts: g.userData.parts,
           target: null, path: [], pause: Math.random() * 3, speed: opts.speed || 1.35,
           phase: Math.random() * 6, yaw: 0, home: [x, z], mode: opts.mode || "wander",
-          area: opts.area || null, stars: 0, hidden: !!opts.hidden, workPoint: opts.workPoint || null
+          area: opts.area || null, stars: 0, hidden: !!opts.hidden, workPoint: opts.workPoint || null,
+          lane: ((name.split("").reduce(function (a, ch) {
+            return a + ch.charCodeAt(0); }, 0) % 5) - 2) * 0.27,
+          avoidSide: 0, stuckCount: 0
         };
         g.visible = !npc.hidden;
         npcs.push(npc);
@@ -10977,7 +11075,11 @@
          e attraversare dal varco, i piani alti non contano */
       var doorColliderCache = null, doorColliderCount = -1;
       var colliderGrid = null, colliderGridCount = -1, dynamicColliders = [];
-      function npcCollidesAt(x, z) {
+      function npcCollidesAt(x, z, bodyR) {
+        /* raggio del corpo: pali, lampioni, alberi e cartelli fermano
+           il personaggio prima che ci sbatta contro con la testa.
+           bodyR piccolo = controllo puntuale (visual, auto). */
+        var wantR = bodyR == null ? 0.32 : bodyR;
         if (x < -63.6 || x > 63.6 || z < -35.6 || z > 61.6) return true;
         var nDoors = Object.keys(cityDoors).length;
         if (!doorColliderCache || doorColliderCount !== nDoors) {
@@ -11007,23 +11109,24 @@
         for (var i = 0; i < cell.length; i++) {
           var c = cell[i];
           if (c.disabled || doorColliderCache.has(c)) continue;
-          var cr = c.r == null ? 0.3 : c.r;
+          var cr = Math.max(c.r == null ? 0.05 : c.r, wantR);
           if (x > c.x1 - cr && x < c.x2 + cr && z > c.z1 - cr && z < c.z2 + cr) return true;
         }
         for (var j = 0; j < dynamicColliders.length; j++) {
           var d = dynamicColliders[j];
           if (d.disabled) continue;
-          var dr = d.r == null ? 0.3 : d.r;
+          var dr = Math.max(d.r == null ? 0.05 : d.r, wantR);
           if (x > d.x1 - dr && x < d.x2 + dr && z > d.z1 - dr && z < d.z2 + dr) return true;
         }
         return false;
       }
       /* true se tra due punti c'è un muro: niente arresti attraverso le pareti */
-      function segmentBlocked(x1, z1, x2, z2) {
+      function segmentBlocked(x1, z1, x2, z2, bodyR) {
         var steps = Math.max(2, Math.ceil(Math.hypot(x2 - x1, z2 - z1) / 0.18));
         for (var i = 1; i < steps; i++) {
           var k = i / steps;
-          if (npcCollidesAt(x1 + (x2 - x1) * k, z1 + (z2 - z1) * k)) return true;
+          if (npcCollidesAt(x1 + (x2 - x1) * k, z1 + (z2 - z1) * k,
+              bodyR == null ? 0.02 : bodyR)) return true;
         }
         return false;
       }
@@ -11038,6 +11141,94 @@
         }
         return moved;
       }
+      /* Sterzata anticipata: "baffi" davanti e ai lati sentono pali,
+         lampioni, alberi, cartelli e mobili prima di arrivarci e il
+         personaggio gira intorno con calma, ricordando da che lato
+         stava aggirando (niente zig-zag). In più si scansa dagli altri
+         personaggi e da Muse, così non si attraversano a vicenda.
+         Costo: poche sonde sulla griglia spaziale, leggero sul telefono. */
+      function steerAvoidDir(x, z, dx, dz, speed, holder) {
+        var len = Math.hypot(dx, dz);
+        if (!len) return [dx, dz];
+        dx /= len; dz /= len;
+        holder = holder || {};
+        var look = Math.max(0.8, Math.min(1.75, (speed || 1.4) * 0.62));
+        function probe(ang, d) {
+          var c = Math.cos(ang), sn = Math.sin(ang);
+          return npcCollidesAt(x + (dx * c - dz * sn) * d,
+            z + (dx * sn + dz * c) * d);
+        }
+        var centerD = 0;
+        var probes = [0.45, 0.8, 1.15, look];
+        for (var i = 0; i < probes.length; i++) {
+          if (probes[i] > look + 0.01) break;
+          if (probe(0, probes[i])) { centerD = probes[i]; break; }
+        }
+        var posBlock = probe(0.62, look * 0.78) || probe(1.08, look * 0.52);
+        var negBlock = probe(-0.62, look * 0.78) || probe(-1.08, look * 0.52);
+        var turn = 0;
+        if (centerD) {
+          var side;
+          if (posBlock && !negBlock) side = -1;
+          else if (negBlock && !posBlock) side = 1;
+          else if (!posBlock && !negBlock) {
+            var posFar = probe(0.9, look), negFar = probe(-0.9, look);
+            if (posFar && !negFar) side = -1;
+            else if (negFar && !posFar) side = 1;
+            else side = holder.avoidSide || (holder.lane < 0 ? -1 : 1);
+          } else side = holder.avoidSide || (holder.lane < 0 ? -1 : 1);
+          holder.avoidSide = side;
+          turn = side * Math.max(0.42, 1.0 - (centerD / look) * 0.5);
+        } else if (posBlock && !negBlock) {
+          turn = -0.34; holder.avoidSide = -1;
+        } else if (negBlock && !posBlock) {
+          turn = 0.34; holder.avoidSide = 1;
+        }
+        var rx = dx, rz = dz;
+        if (turn) {
+          var c2 = Math.cos(turn), s2 = Math.sin(turn);
+          rx = dx * c2 - dz * s2;
+          rz = dx * s2 + dz * c2;
+          /* se anche girando è chiuso, prova dall'altro lato */
+          if (npcCollidesAt(x + rx * 0.55, z + rz * 0.55) &&
+              !npcCollidesAt(x + (dx * c2 + dz * s2) * 0.55,
+                z + (-dx * s2 + dz * c2) * 0.55)) {
+            rx = dx * c2 + dz * s2;
+            rz = -dx * s2 + dz * c2;
+            holder.avoidSide = -(holder.avoidSide || 1);
+          }
+        }
+        /* scansa gli altri personaggi (e Muse) che ha davanti */
+        var pushX = 0, pushZ = 0;
+        function separate(ox, oz) {
+          var ex = ox - x, ez = oz - z;
+          var ed = Math.hypot(ex, ez);
+          if (ed < 0.01 || ed > 1.15) return;
+          var ahead = (ex * rx + ez * rz) / ed;
+          if (ahead < 0.25) return;
+          var lat = ex * rz - ez * rx;
+          var strength = (1.15 - ed) * 0.85;
+          pushX += rz * (lat >= 0 ? -strength : strength);
+          pushZ += -rx * (lat >= 0 ? -strength : strength);
+        }
+        if (typeof npcs !== "undefined") {
+          for (var ni = 0; ni < npcs.length; ni++) {
+            var other = npcs[ni];
+            if (other.hidden || other === holder) continue;
+            /* la polizia che insegue il ladro deve poterlo raggiungere */
+            if (holder.kind === "polizia" && other === life.thiefNpc &&
+                life.thiefNpcEvent) continue;
+            separate(other.group.position.x, other.group.position.z);
+          }
+        }
+        if (muse && !holder.isMuse) separate(muse.position.x, muse.position.z);
+        if (pushX || pushZ) {
+          rx += pushX; rz += pushZ;
+          var rl = Math.hypot(rx, rz) || 1;
+          rx /= rl; rz /= rl;
+        }
+        return [rx, rz];
+      }
       function updateNpcAnim(npc, dt, t, moving, speedNow) {
         if (!npc.group.visible) return; /* nascosto dall'ottimizzazione: niente animazione */
         var parts = npc.parts;
@@ -11045,8 +11236,22 @@
         var swing = moving ? Math.sin(npc.phase) * 0.58 : 0;
         parts.legL.rotation.x += (swing - parts.legL.rotation.x) * Math.min(dt * 12, 1);
         parts.legR.rotation.x += (-swing - parts.legR.rotation.x) * Math.min(dt * 12, 1);
-        parts.armL.rotation.x += ((moving ? -swing * 0.8 : Math.sin(t * 1.6 + npc.phase) * 0.06) - parts.armL.rotation.x) * Math.min(dt * 10, 1);
-        parts.armR.rotation.x += ((moving ? swing * 0.8 : -Math.sin(t * 1.6 + npc.phase) * 0.06) - parts.armR.rotation.x) * Math.min(dt * 10, 1);
+        if (npc.cuffed) {
+          /* braccia dietro la schiena, ammanettate */
+          parts.armL.rotation.x += (0.88 - parts.armL.rotation.x) * Math.min(dt * 10, 1);
+          parts.armR.rotation.x += (0.88 - parts.armR.rotation.x) * Math.min(dt * 10, 1);
+          parts.armL.rotation.z += (0.52 - parts.armL.rotation.z) * Math.min(dt * 10, 1);
+          parts.armR.rotation.z += (-0.52 - parts.armR.rotation.z) * Math.min(dt * 10, 1);
+        } else {
+          parts.armL.rotation.x += ((moving ? -swing * 0.8 : Math.sin(t * 1.6 + npc.phase) * 0.06) - parts.armL.rotation.x) * Math.min(dt * 10, 1);
+          parts.armR.rotation.x += ((moving ? swing * 0.8 : -Math.sin(t * 1.6 + npc.phase) * 0.06) - parts.armR.rotation.x) * Math.min(dt * 10, 1);
+          parts.armL.rotation.z += (0.26 - parts.armL.rotation.z) * Math.min(dt * 10, 1);
+          parts.armR.rotation.z += (-0.26 - parts.armR.rotation.z) * Math.min(dt * 10, 1);
+        }
+        if (npc.seatedCar) {
+          parts.legL.rotation.x += (-1.25 - parts.legL.rotation.x) * Math.min(dt * 10, 1);
+          parts.legR.rotation.x += (-1.25 - parts.legR.rotation.x) * Math.min(dt * 10, 1);
+        }
         parts.body.position.y = moving && !REDUCED3D ? Math.abs(Math.sin(npc.phase)) * 0.05 : Math.sin(t * 2.1 + npc.phase) * 0.012;
         parts.body.rotation.z = moving && !REDUCED3D ? Math.sin(npc.phase) * 0.05 : 0;
         npc.group.rotation.y = npc.yaw;
@@ -11252,7 +11457,8 @@
           var want = car.speed;
           var pdx = player.pos.x - pos.x, pdz = player.pos.z - pos.z;
           var pDist = Math.hypot(pdx, pdz);
-          var playerAhead = pDist < 6.5 && (pdx * fx + pdz * fz) > pDist * 0.55 &&
+          var playerAhead = !life.taxiRiding && !life.drivingPolice &&
+            pDist < 6.5 && (pdx * fx + pdz * fz) > pDist * 0.55 &&
             Math.abs(pdx * fz - pdz * fx) < 1.6 && player.groundY < 0.6;
           if (playerAhead) want = pDist < 3.4 ? 0 : car.speed * 0.35;
           life.traffic.forEach(function (other) {
@@ -11272,6 +11478,12 @@
               want = Math.min(want, nDist < 3.2 ? 0 : car.speed * 0.35);
             }
           });
+          /* anti-stallo: se è fermo da troppo (incrocio, taxi, pedone
+             immobile) avanza pianissimo finché si libera la strada */
+          if (want === 0 && car.cur < 0.4) {
+            car.blockedFor += dt;
+            if (car.blockedFor > 5) want = 1.35;
+          } else if (want > 0) car.blockedFor = 0;
           car.cur += (want - car.cur) * Math.min(dt * (want < car.cur ? 3.2 : 1.4), 1);
           if (playerAhead && car.cur < 0.4) {
             car.blockedFor += dt;
@@ -11280,7 +11492,7 @@
               beep3d(392, 392, 0.16);
               showGuide("🚗 Bip bip! L'auto aspetta che attraversi la strada.", 3200);
             }
-          } else car.blockedFor = 0;
+          }
           pos.x += fx * car.cur * dt;
           pos.z += fz * car.cur * dt;
           var targetYaw = Math.atan2(-fz, fx);
@@ -11473,7 +11685,7 @@
             stdMat({ map: signTexture(ci ? "⛓️ CELLA 2" : "⛓️ PRIGIONE", "#22262c", "#ffd94d"), roughness: 0.8 }));
           lab.position.set(cellX, 2.95, -26.9); scene.add(lab);
         });
-        collide(-33.1, -27.1, -27.05, -26.85, 0, 0.03);
+        life.prisonBarsCollider = collide(-33.1, -27.1, -27.05, -26.85, 0, 0.03);
         life.prisonCell = { x: -31.6, z: -28.7, x1: -33, x2: -30.2, z1: -30.6, z2: -27.1 };
         /* poster ricercato + auto della polizia coi lampeggianti */
         var poster = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.7),
@@ -11488,6 +11700,7 @@
           }), roughness: 0.85 }));
         poster.position.set(-21.5, 2.0, -30.82); scene.add(poster);
         var policeCar = makeCar(-19.5, -18.9, 0, 0xffffff);
+        life.policeCar = policeCar; /* guidabile dal poliziotto: ci si carica il ladro */
         box(policeCar, 3.9, 0.34, 1.72, 0, 0.62, 0, mat(0x1c3f7c, 0.5));
         life.policeLights = [
           ball(policeCar, 0.14, -0.3, 1.42, 0, new THREE.MeshBasicMaterial({ color: 0xff3b30 })),
@@ -12198,6 +12411,7 @@
         life.stars = 0;
         if (life.role === "ladro") life.role = "";
         life.thiefBanUntil = life.prisonUntil + 60;
+        if (life.drivingPolice) exitPoliceCar(true);
         player.seated = null;
         player.pos.set(c.x, 1.6, c.z);
         player.groundY = 0; player.yaw = Math.PI; player.pitch = -0.05;
@@ -12254,7 +12468,7 @@
         }
       }
       function clearClues() {
-        life.clues.forEach(function (c) { scene.remove(c.group); });
+        life.clues.forEach(function (c) { removeAndDispose(scene, c.group); });
         life.clues = [];
       }
       function startDetectiveCase() {
@@ -12300,6 +12514,7 @@
       function die(reason) {
         life.deadUntil = nowSec() + 15;
         life.stars = 0;
+        if (life.drivingPolice) exitPoliceCar(true);
         if (life.taxiRide) cancelTaxi();
         life.air = 20; life.underwater = false; life.airWarned = false;
         cancelSleep();
@@ -12387,7 +12602,7 @@
         return Object.keys(life.cart.items).reduce(function (n, id) { return n + life.cart.items[id]; }, 0);
       }
       function refreshCartVisual() {
-        while (life.cartItemsGroup.children.length) life.cartItemsGroup.remove(life.cartItemsGroup.children[0]);
+        while (life.cartItemsGroup.children.length) removeAndDispose(life.cartItemsGroup, life.cartItemsGroup.children[0]);
         if (!life.cart) { life.cartGroup.visible = false; return; }
         life.cartGroup.visible = true;
         Object.keys(life.cart.items).slice(0, 8).forEach(function (id, i) {
@@ -12555,28 +12770,73 @@
         var target = npc.path[0];
         var dx = target[0] - g.position.x, dz = target[1] - g.position.z;
         var dist = Math.hypot(dx, dz);
-        if (dist < 0.22) {
+        /* punto raggiunto, oppure angolo tagliato se la strada per il
+           prossimo punto è libera (niente tagli attraverso i muri) */
+        if (dist < 0.28 || (npc.path.length > 1 && dist < 0.58 &&
+            !segmentBlocked(g.position.x, g.position.z,
+              npc.path[1][0], npc.path[1][1], 0.24))) {
           npc.path.shift();
+          npc.stuckCount = 0;
           if (!npc.path.length) npc.pause = 1.5 + Math.random() * 3.5;
           updateNpcAnim(npc, dt, t, false, 0);
           return false;
         }
         var sp = npc.speed;
-        var moved = slideMove(g, (dx / dist) * sp * dt, (dz / dist) * sp * dt);
-        if (moved < sp * dt * 0.25) {
-          /* incastrato contro un muro: riprova aggirando, poi salta il punto */
+        /* corsia personale sui tratti lunghi (marciapiedi/strade):
+           ognuno cammina un po' spostato, così i pali sul bordo e gli
+           altri cittadini non sono mai proprio davanti alla faccia */
+        var tx = target[0], tz = target[1];
+        if (npc.path.length > 1 && dist > 3 && !target.detour && npc.lane) {
+          var px = -dz / dist, pz = dx / dist;
+          var ox = tx + px * npc.lane, oz = tz + pz * npc.lane;
+          if (!npcCollidesAt(ox, oz)) { tx = ox; tz = oz; }
+        }
+        var dir = steerAvoidDir(g.position.x, g.position.z,
+          tx - g.position.x, tz - g.position.z, sp, npc);
+        var moved = slideMove(g, dir[0] * sp * dt, dir[1] * sp * dt);
+        if (moved < sp * dt * 0.35) {
+          /* quasi fermo contro qualcosa: sblocco rapido con una piccola
+             deviazione laterale, poi nuovo percorso sulle strade */
           npc.stuckT = (npc.stuckT || 0) + dt;
-          if (npc.stuckT > 1.4) {
+          if (npc.stuckT > 0.45) {
             npc.stuckT = 0;
-            if (npc.finalTarget && npc.path.length > 1) {
-              npc.path = cityPath(g.position.x, g.position.z, npc.finalTarget[0], npc.finalTarget[1]);
-            } else {
-              npc.path.shift();
-              if (!npc.path.length) npc.pause = 1.5 + Math.random() * 3.5;
+            npc.stuckCount = (npc.stuckCount || 0) + 1;
+            npc.avoidSide = -(npc.avoidSide || 1);
+            var placed = false;
+            if (npc.stuckCount < 3) {
+              for (var si = 0; si < 2 && !placed; si++) {
+                var sgn = si === 0 ? npc.avoidSide : -npc.avoidSide;
+                var detour = [
+                  g.position.x + (-dir[1]) * sgn * 1.3 + dir[0] * 0.35,
+                  g.position.z + (dir[0]) * sgn * 1.3 + dir[1] * 0.35
+                ];
+                if (!npcCollidesAt(detour[0], detour[1]) &&
+                    !segmentBlocked(g.position.x, g.position.z,
+                      detour[0], detour[1], 0.2)) {
+                  detour.detour = true;
+                  npc.path.unshift(detour);
+                  placed = true;
+                }
+              }
+            }
+            if (!placed) {
+              npc.stuckCount = 0;
+              if (npc.finalTarget && npc.path.length > 1) {
+                npc.path = cityPath(g.position.x, g.position.z,
+                  npc.finalTarget[0], npc.finalTarget[1]);
+              } else if (npc.path.length > 1) {
+                npc.path.shift();
+              } else {
+                /* meta irraggiungibile: si ferma vicino, senza spingere */
+                npc.path = [];
+                npc.pause = 1.5 + Math.random() * 3;
+              }
             }
           }
-        } else npc.stuckT = 0;
-        npc.yaw = angleLerp(npc.yaw, Math.atan2(dx, dz), dt * 6);
+        } else {
+          npc.stuckT = Math.max(0, (npc.stuckT || 0) - dt * 2);
+        }
+        npc.yaw = angleLerp(npc.yaw, Math.atan2(dir[0], dir[1]), dt * 7);
         updateNpcAnim(npc, dt, t, true, sp);
         return true;
       }
@@ -12585,7 +12845,7 @@
       }
       function startThiefEvent() {
         var thief = life.thiefNpc;
-        if (!thief || life.thiefNpcEvent) return;
+        if (!thief || life.thiefNpcEvent || life.thiefTransport) return;
         var spots = [
           { name: "la banca", x: -50, z: 5.5 }, { name: "l'Alimentari Gigante", x: 47, z: 8.6 },
           { name: "il negozio", x: 8, z: 13.4 }, { name: "il caffè", x: 20.5, z: 12.2 }
@@ -12600,28 +12860,340 @@
         spawnClues(spot.x, spot.z);
         life.alarmUntil = nowSec() + 25;
         showGuide("🚨 ALLARME! Un ladro ha rapinato " + spot.name + " e scappa verso il covo dietro la banca! " +
-          (life.role === "polizia" ? "Arrestalo, agente! 🚓" :
+          (life.role === "polizia" ? "Arrestalo, ammanettalo e portalo in macchina alla prigione, agente! 🚓" :
            life.role === "detective" ? "Segui gli indizi gialli! 🕵️" : "La polizia lo sta inseguendo 🚓"), 7600);
         beep3d(988, 659, 0.28);
         setTimeout(function () { beep3d(988, 659, 0.28); }, 340);
         cityGuideTarget = { x: spot.x, z: spot.z, emoji: "🥷", label: "Rapina" };
       }
-      function endThiefEvent(caught, byPlayer) {
+      function endThiefEvent(caught, byPlayer, officer) {
+        if (caught) { startThiefTransport(byPlayer, officer); return; }
+        /* scappato nel covo: entra nel suo nascondiglio dietro la banca */
         var thief = life.thiefNpc;
         life.thiefNpcEvent = null;
         life.thiefEventTimer = 95 + Math.random() * 60;
         if (thief) { thief.group.visible = false; thief.hidden = true; thief.path = []; }
-        if (caught) {
-          showGuide(byPlayer
-            ? "🚓 Arrestato! Il ladro va in prigione per 20 secondi."
-            : "🚓 La polizia ha arrestato il ladro! La città è di nuovo tranquilla.", 6200);
-          if (byPlayer && !shiftBonus(35, "arresto del ladro")) earnMoney(35, "arresto del ladro");
-          if (byPlayer && life.shift) updateShiftObjective();
-          beep3d(760, 1320, 0.22);
+        showGuide("🥷 Il ladro è scappato nel covo… stavolta. Il detective può seguire gli indizi gialli!", 5600);
+        cityGuideTarget = null;
+      }
+      /* ---------- ladro ammanettato: scorta, macchina, prigione ----------
+         Il ladro NON scompare quando viene acchiappato: resta ammanettato,
+         segue il poliziotto, viene caricato sul sedile posteriore della
+         macchina della polizia e solo davanti alla stazione scende e
+         cammina fino in cella, dove resta visibile 20 secondi. Poi esce
+         e torna a piedi al covo. La macchina si guida davvero (WASD o
+         joystick: su accelera, giù frena/retromarcia, lati sterzano). */
+      var PRISON_FRONT = { x: -26, z: -19.6 };
+      function setThiefCuffed(on) {
+        var thief = life.thiefNpc;
+        if (!thief) return;
+        thief.cuffed = !!on;
+        if (on && !thief.cuffGroup) {
+          var g = new THREE.Group();
+          var silver = mat(0xc7ced2, 0.3, 0.9);
+          [-0.13, 0.13].forEach(function (cx) {
+            var ring = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.024, 8, 20), silver);
+            ring.position.set(cx, 0, 0); ring.castShadow = false; g.add(ring);
+          });
+          box(g, 0.18, 0.035, 0.035, 0, 0.02, 0, silver).castShadow = false;
+          g.position.set(0, 0.66, -0.5);
+          thief.parts.body.add(g);
+          thief.cuffGroup = g;
+        }
+        if (thief.cuffGroup) thief.cuffGroup.visible = !!on;
+      }
+      function policeCarNearPrison() {
+        var car = life.policeCar;
+        return !!car && Math.hypot(car.position.x - PRISON_FRONT.x,
+          car.position.z - PRISON_FRONT.z) < 8;
+      }
+      function syncPoliceCarCollider() {
+        var car = life.policeCar;
+        if (!car || !car.userData.collider) return;
+        var c = car.userData.collider, ry = car.rotation.y;
+        var hw = Math.abs(Math.cos(ry)) * 1.95 + Math.abs(Math.sin(ry)) * 0.88;
+        var hd = Math.abs(Math.sin(ry)) * 1.95 + Math.abs(Math.cos(ry)) * 0.88;
+        c.x1 = car.position.x - hw; c.x2 = car.position.x + hw;
+        c.z1 = car.position.z - hd; c.z2 = car.position.z + hd;
+        c.disabled = false;
+      }
+      function carLocalToWorld(car, lx, lz) {
+        var ry = car.rotation.y;
+        return {
+          x: car.position.x + Math.cos(ry) * lx + Math.sin(ry) * lz,
+          z: car.position.z - Math.sin(ry) * lx + Math.cos(ry) * lz
+        };
+      }
+      function seatThiefInCar() {
+        var thief = life.thiefNpc, car = life.policeCar;
+        if (!thief || !car) return;
+        var seat = carLocalToWorld(car, -0.62, 0.38);
+        thief.group.position.set(seat.x, 0.34, seat.z);
+        thief.yaw = car.rotation.y + Math.PI / 2;
+        thief.group.rotation.y = thief.yaw;
+        thief.seatedCar = true;
+        thief.path = [];
+      }
+      function startThiefTransport(byPlayer, officer) {
+        var thief = life.thiefNpc;
+        if (!thief || life.thiefTransport) return;
+        life.thiefNpcEvent = null;
+        life.alarmUntil = 0;
+        thief.hidden = false;
+        thief.group.visible = true;
+        thief.path = [];
+        setThiefCuffed(true);
+        beep3d(760, 1320, 0.22);
+        setTimeout(function () { beep3d(980, 1560, 0.16); }, 180);
+        if (byPlayer) {
+          life.thiefTransport = { stage: "escort", byPlayer: true, officer: null, until: 0, rewarded: false };
+          var car = life.policeCar;
+          setObjective("⛓️ Ladro ammanettato: portalo alla macchina della polizia 🚓 e caricalo sul sedile posteriore");
+          cityGuideTarget = car ? { x: car.position.x, z: car.position.z, emoji: "🚓", label: "Macchina della polizia" } : null;
+          showGuide("⛓️ Acchiappato e ammanettato! Ti segue: portalo alla macchina della polizia, caricalo dietro e guidalo fino alla prigione. Il bonus arriva quando entra in cella!", 8200);
         } else {
-          showGuide("🥷 Il ladro è scappato nel covo… stavolta. Il detective può seguire gli indizi gialli!", 5600);
+          life.thiefTransport = { stage: "npcEscort", byPlayer: false, officer: officer || null, until: 0, rewarded: true };
+          thief.speed = 2.1;
+          thief.path = cityPath(thief.group.position.x, thief.group.position.z,
+            PRISON_FRONT.x, PRISON_FRONT.z).concat(cellWaypoints());
+          thief.finalTarget = [life.prisonCell.x, life.prisonCell.z];
+          if (cityDoors.polizia) toggleDoor("polizia", true, true);
+          if (life.prisonBarsCollider) life.prisonBarsCollider.disabled = true;
+          showGuide("🚓 La polizia ha acchiappato il ladro: ammanettato, lo scortano a piedi fino alla prigione. Guardalo: non sparisce!", 7200);
+          cityGuideTarget = { x: thief.group.position.x, z: thief.group.position.z, emoji: "🥷", label: "Ladro ammanettato" };
+        }
+        updateHUD(); sendOnlineState(true);
+        if (typeof queueAutosave === "function") queueAutosave();
+      }
+      function cellWaypoints() {
+        var c = life.prisonCell || { x: -31.6, z: -28.7 };
+        return [[-26, -22.6], [-29.6, -25.4], [-31.6, -25.7], [c.x, c.z]];
+      }
+      function loadThiefInCar() {
+        var tr = life.thiefTransport, thief = life.thiefNpc, car = life.policeCar;
+        if (!tr || tr.stage !== "escort" || !thief || !car) return;
+        var d = Math.hypot(thief.group.position.x - car.position.x,
+          thief.group.position.z - car.position.z);
+        if (d > 6.5) {
+          showGuide("⛓️ Il ladro è ancora lontano dalla macchina: aspetta che ti raggiunga, ti sta seguendo ammanettato.", 5200);
+          return;
+        }
+        tr.stage = "loaded";
+        seatThiefInCar();
+        beep3d(520, 880, 0.18);
+        setObjective("🚓 Ladro caricato dietro: sali in macchina e guida fino alla stazione di polizia (prigione)");
+        cityGuideTarget = { x: PRISON_FRONT.x, z: PRISON_FRONT.z, emoji: "⛓️", label: "Prigione" };
+        showGuide("⛓️ Ladro caricato sul sedile posteriore, ammanettato. Ora sali tu al volante e portalo alla prigione davanti alla stazione!", 7200);
+        if (typeof queueAutosave === "function") queueAutosave();
+      }
+      function enterPoliceCar() {
+        var car = life.policeCar;
+        if (!car || life.drivingPolice || life.taxiRiding) return;
+        if (life.role !== "polizia" && !life.thiefTransport) {
+          showGuide("🚓 La macchina è della polizia: diventa poliziotto in stazione per guidarla.", 5200);
+          return;
+        }
+        life.drivingPolice = true;
+        life.policeCarSpeed = 0;
+        player.seated = "policeCar";
+        player.groundY = 0;
+        syncPoliceCarCollider();
+        beep3d(392, 660, 0.16);
+        var tr = life.thiefTransport;
+        if (tr && tr.stage === "loaded") {
+          setObjective("🚓 Guida fino alla prigione davanti alla stazione di polizia: il ladro è dietro, ammanettato");
+          cityGuideTarget = { x: PRISON_FRONT.x, z: PRISON_FRONT.z, emoji: "⛓️", label: "Prigione" };
+          showGuide("🚓 Al volante! W o joystick su per accelerare, A/D per sterzare, E o pulsante per scendere. Porta il ladro alla prigione!", 7600);
+        } else {
+          showGuide("🚓 Macchina della polizia: W o joystick su per accelerare, A/D per sterzare, S per frenare e fare retromarcia, E per scendere.", 6800);
+        }
+      }
+      function exitPoliceCar(silent) {
+        var car = life.policeCar;
+        if (!life.drivingPolice) return;
+        life.drivingPolice = false;
+        life.policeCarSpeed = 0;
+        player.seated = null;
+        if (car) {
+          if (car.userData.collider) car.userData.collider.disabled = true;
+          var spots = [[0.2, -1.7], [0.2, 1.7], [-2.6, 0], [2.6, 0]];
+          var placed = false;
+          for (var i = 0; i < spots.length && !placed; i++) {
+            var w = carLocalToWorld(car, spots[i][0], spots[i][1]);
+            if (!npcCollidesAt(w.x, w.z)) {
+              player.pos.set(w.x, 1.6, w.z);
+              placed = true;
+            }
+          }
+          if (!placed) player.pos.set(car.position.x + 2.6, 1.6, car.position.z);
+          player.groundY = 0;
+          player.yaw = car.rotation.y - Math.PI / 2;
+        }
+        syncPoliceCarCollider();
+        var tr = life.thiefTransport;
+        if (tr && tr.stage === "loaded") {
+          if (policeCarNearPrison()) {
+            /* scende ammanettato e cammina fino in cella */
+            tr.stage = "toCell";
+            var thief = life.thiefNpc;
+            thief.seatedCar = false;
+            var side = carLocalToWorld(car, -0.62, 1.7);
+            if (npcCollidesAt(side.x, side.z)) side = carLocalToWorld(car, -0.62, -1.7);
+            thief.group.position.set(side.x, 0, side.z);
+            thief.speed = 1.8;
+            thief.path = [[PRISON_FRONT.x, PRISON_FRONT.z]].concat(cellWaypoints());
+            thief.finalTarget = [life.prisonCell.x, life.prisonCell.z];
+            if (cityDoors.polizia) toggleDoor("polizia", true, true);
+            if (life.prisonBarsCollider) life.prisonBarsCollider.disabled = true;
+            setObjective("⛓️ Il ladro sta andando in cella: seguilo dentro la stazione");
+            cityGuideTarget = { x: life.prisonCell.x, z: life.prisonCell.z, emoji: "⛓️", label: "Cella" };
+            if (!silent) showGuide("⛓️ Arrivati alla prigione! Il ladro scende ammanettato e cammina fino in cella: guardalo entrare.", 7200);
+            beep3d(660, 990, 0.18);
+          } else {
+            setObjective("🚓 Il ladro è ancora in macchina, ammanettato: torna al volante e portalo alla prigione");
+            cityGuideTarget = car ? { x: car.position.x, z: car.position.z, emoji: "🚓", label: "Ladro in macchina" } : null;
+            if (!silent) showGuide("🚓 Sei sceso: il ladro resta in macchina, ammanettato sul sedile posteriore. Risali e portalo alla prigione!", 6400);
+          }
+        } else if (!silent) {
+          showGuide("🚓 Sei sceso dalla macchina della polizia.", 3200);
+        }
+        if (typeof queueAutosave === "function") queueAutosave();
+      }
+      function thiefEnteredCell() {
+        var tr = life.thiefTransport, thief = life.thiefNpc;
+        if (!tr || !thief) return;
+        tr.stage = "inCell";
+        tr.until = nowSec() + 20;
+        thief.path = [];
+        thief.group.position.set(life.prisonCell.x, 0, life.prisonCell.z);
+        thief.yaw = Math.PI;
+        thief.group.rotation.y = Math.PI;
+        setThiefCuffed(false);
+        if (life.prisonBarsCollider) life.prisonBarsCollider.disabled = false;
+        beep3d(392, 262, 0.3);
+        if (tr.byPlayer && !tr.rewarded) {
+          tr.rewarded = true;
+          showGuide("⛓️ Il ladro è in cella per 20 secondi: trasporto completato, agente! 🚓", 6800);
+          if (!shiftBonus(35, "ladro portato in prigione")) earnMoney(35, "ladro portato in prigione");
+          if (life.shift) updateShiftObjective();
+          else setObjective("⛓️ Ladro in cella: esce tra 20 secondi");
+        } else {
+          showGuide("⛓️ Il ladro è in cella per 20 secondi. La città è tranquilla!", 6000);
+          setObjective("");
         }
         cityGuideTarget = null;
+        updateHUD(); sendOnlineState(true);
+        if (typeof queueAutosave === "function") queueAutosave();
+      }
+      function updateThiefTransport(dt, t, now) {
+        var tr = life.thiefTransport, thief = life.thiefNpc;
+        if (!tr || !thief) return;
+        var g = thief.group;
+        g.visible = true;
+        thief.hidden = false;
+        if (tr.stage === "escort") {
+          if (life.prisonUntil || life.deadUntil) {
+            updateNpcAnim(thief, dt, t, false, 0);
+            return;
+          }
+          var fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+          var tx = player.pos.x - fx * 1.45 + fz * 0.55;
+          var tz = player.pos.z - fz * 1.45 - fx * 0.55;
+          var dx = tx - g.position.x, dz = tz - g.position.z;
+          var dist = Math.hypot(dx, dz);
+          var distPlayer = Math.hypot(player.pos.x - g.position.x, player.pos.z - g.position.z);
+          if (distPlayer > 30) {
+            /* ti ha perso (teletrasporto, ospedale…): ti raggiunge di corsa
+               da dietro l'angolo più vicino, senza sparire nel nulla */
+            g.position.set(player.pos.x - fx * 6, 0, player.pos.z - fz * 6);
+            dist = Math.hypot(tx - g.position.x, tz - g.position.z);
+            dx = tx - g.position.x; dz = tz - g.position.z;
+          }
+          if (dist > 0.5) {
+            var sp = Math.min(4.8, 2.3 + dist * 0.55);
+            var eDir = steerAvoidDir(g.position.x, g.position.z, dx, dz, sp, thief);
+            var moved = slideMove(g, eDir[0] * sp * dt, eDir[1] * sp * dt);
+            if (moved < sp * dt * 0.2 && distPlayer > 4) {
+              thief.path = cityPath(g.position.x, g.position.z, player.pos.x, player.pos.z);
+              thief.finalTarget = [player.pos.x, player.pos.z];
+              thief.speed = 3.4;
+              moveNpc(thief, dt, t);
+            } else {
+              thief.yaw = angleLerp(thief.yaw, Math.atan2(eDir[0], eDir[1]), dt * 7);
+              updateNpcAnim(thief, dt, t, true, sp);
+            }
+          } else {
+            thief.yaw = angleLerp(thief.yaw,
+              Math.atan2(player.pos.x - g.position.x, player.pos.z - g.position.z), dt * 5);
+            updateNpcAnim(thief, dt, t, false, 0);
+          }
+          g.position.y = 0;
+        } else if (tr.stage === "loaded") {
+          seatThiefInCar();
+          updateNpcAnim(thief, dt, t, false, 0);
+          if (life.drivingPolice && life.policeCar) {
+            var dPrison = Math.round(Math.hypot(life.policeCar.position.x - PRISON_FRONT.x,
+              life.policeCar.position.z - PRISON_FRONT.z));
+            var obj = policeCarNearPrison()
+              ? "⛓️ Sei alla prigione: fermati e premi E / il pulsante per scendere, il ladro va in cella"
+              : "🚓 Porta il ladro alla prigione: " + dPrison + " metri · W accelera, A/D sterza";
+            if (life._transportObj !== obj) { life._transportObj = obj; setObjective(obj); }
+          }
+        } else if (tr.stage === "toCell" || tr.stage === "npcEscort") {
+          moveNpc(thief, dt, t);
+          g.position.y = 0;
+          if ((!thief.path || !thief.path.length) &&
+              Math.hypot(g.position.x - life.prisonCell.x, g.position.z - life.prisonCell.z) < 1.6) {
+            thiefEnteredCell();
+          } else if (!thief.path || !thief.path.length) {
+            /* bloccato da qualche parte: riprova la strada per la cella */
+            thief.path = cityPath(g.position.x, g.position.z, PRISON_FRONT.x, PRISON_FRONT.z)
+              .concat(cellWaypoints());
+            thief.finalTarget = [life.prisonCell.x, life.prisonCell.z];
+            if (life.prisonBarsCollider) life.prisonBarsCollider.disabled = true;
+            if (cityDoors.polizia) toggleDoor("polizia", true, true);
+          }
+        } else if (tr.stage === "inCell") {
+          thief.yaw = angleLerp(thief.yaw, Math.PI, dt * 3);
+          updateNpcAnim(thief, dt, t, false, 0);
+          var left = Math.ceil(tr.until - now);
+          if (tr.byPlayer && !life.shift) {
+            var obj2 = "⛓️ Ladro in cella: esce tra " + Math.max(left, 0) + " secondi";
+            if (life._transportObj !== obj2) { life._transportObj = obj2; setObjective(obj2); }
+          }
+          if (now >= tr.until) {
+            tr.stage = "leaving";
+            setThiefCuffed(false);
+            if (life.prisonBarsCollider) life.prisonBarsCollider.disabled = true;
+            if (cityDoors.polizia) toggleDoor("polizia", true, true);
+            thief.speed = 2.2;
+            thief.path = [[-31.6, -25.7], [-29.6, -25.4], [-26, -22.6], [PRISON_FRONT.x, PRISON_FRONT.z]]
+              .concat(cityPath(PRISON_FRONT.x, PRISON_FRONT.z, -58.5, -2.4));
+            thief.finalTarget = [-58.5, -2.4];
+            showGuide("🔓 Il ladro ha scontato i 20 secondi: esce dalla cella e torna a piedi al suo covo. Occhi aperti!", 6800);
+            if (!life.shift) setObjective("");
+            life._transportObj = "";
+          }
+        } else if (tr.stage === "leaving") {
+          moveNpc(thief, dt, t);
+          g.position.y = 0;
+          if (g.position.z > -24 && life.prisonBarsCollider) {
+            life.prisonBarsCollider.disabled = false;
+          }
+          if ((!thief.path || !thief.path.length) &&
+              Math.hypot(g.position.x + 58.5, g.position.z + 2.4) < 2.4) {
+            life.thiefTransport = null;
+            life.thiefEventTimer = 95 + Math.random() * 60;
+            thief.hidden = true;
+            g.visible = false;
+            thief.cuffed = false;
+            thief.seatedCar = false;
+            if (life.prisonBarsCollider) life.prisonBarsCollider.disabled = false;
+          } else if (!thief.path || !thief.path.length) {
+            thief.path = cityPath(g.position.x, g.position.z, -58.5, -2.4);
+            thief.finalTarget = [-58.5, -2.4];
+          }
+        }
       }
       function updateExpansion(dt, t) {
         if (!player.pos) return;
@@ -12876,8 +13448,10 @@
             showGuide("🛟 Il bagnino Marco ha salvato il nuotatore. Tutto bene!", 4600);
           }
         }
+        /* trasporto del ladro ammanettato (mai sparito nel nulla) */
+        updateThiefTransport(dt, t, now);
         /* evento ladro NPC */
-        if (!life.thiefNpcEvent) {
+        if (!life.thiefNpcEvent && !life.thiefTransport) {
           life.thiefEventTimer -= dt;
           if (life.thiefEventTimer <= 0) startThiefEvent();
         }
@@ -12902,6 +13476,22 @@
             npc.perfDt = 0;
           }
           if (npc.kind === "polizia") {
+            if (life.thiefTransport && life.thiefTransport.stage === "npcEscort" &&
+                life.thiefTransport.officer === npc && life.thiefNpc) {
+              var tg = life.thiefNpc.group.position;
+              var odx = tg.x - g.position.x, odz = tg.z - g.position.z;
+              var od = Math.hypot(odx, odz);
+              if (od > 1.5) {
+                var oDir = steerAvoidDir(g.position.x, g.position.z, odx, odz, 2.5, npc);
+                slideMove(g, oDir[0] * 2.5 * dt, oDir[1] * 2.5 * dt);
+                npc.yaw = angleLerp(npc.yaw, Math.atan2(oDir[0], oDir[1]), dt * 7);
+                updateNpcAnim(npc, dt, t, true, 2.5);
+              } else {
+                npc.yaw = angleLerp(npc.yaw, Math.atan2(odx, odz), dt * 6);
+                updateNpcAnim(npc, dt, t, false, 0);
+              }
+              return;
+            }
             var chaseTarget = null;
             if (life.stars > 0 && !life.prisonUntil) chaseTarget = { x: player.pos.x, z: player.pos.z, player: true };
             else if (life.thiefNpcEvent && life.thiefNpc && !life.thiefNpc.hidden) {
@@ -12923,7 +13513,7 @@
                 return;
               }
               if (chaseTarget.thief && dTarget < 1.15 &&
-                  !segmentBlocked(g.position.x, g.position.z, chaseTarget.x, chaseTarget.z)) { endThiefEvent(true, false); return; }
+                  !segmentBlocked(g.position.x, g.position.z, chaseTarget.x, chaseTarget.z)) { endThiefEvent(true, false, npc); return; }
               moveNpc(npc, dt, t);
               return;
             }
@@ -12936,11 +13526,16 @@
             moveNpc(npc, dt, t);
             return;
           }
+          if (npc === life.thiefNpc && life.thiefTransport) {
+            return; /* lo muove updateThiefTransport: scorta, auto, cella */
+          }
           if (npc === life.thiefNpc && life.thiefNpcEvent) {
             var arrived = (!npc.path || !npc.path.length);
             moveNpc(npc, dt, t);
             if (arrived && Math.hypot(g.position.x + 58.5, g.position.z + 2.4) < 2.2) {
               endThiefEvent(false, false);
+            } else if (arrived) {
+              npcGoTo(npc, -58.5, -2.4, 2.95);
             }
             return;
           }
@@ -13022,7 +13617,7 @@
         }
         /* arresti */
         if (life.role === "polizia") {
-          if (life.thiefNpcEvent && life.thiefNpc && !life.thiefNpc.hidden) {
+          if (life.thiefNpcEvent && !life.thiefTransport && life.thiefNpc && !life.thiefNpc.hidden) {
             add("arresta", life.thiefNpc.group.position.x, life.thiefNpc.group.position.z, 2.3,
               { kind: "thiefNpc", name: "il ladro" }, 1.2);
           }
@@ -13051,6 +13646,9 @@
         if (life.role === "cassiere" && life.customerNpc && !life.customerNpc.hidden &&
             currentStep() && currentStep().kind === "cliente") {
           add("serviCliente", life.customerNpc.group.position.x, life.customerNpc.group.position.z, 2.6, {}, 1.0);
+        }
+        if (life.policeCar && (life.role === "polizia" || life.thiefTransport)) {
+          add("policeCar", life.policeCar.position.x, life.policeCar.position.z, 3.4, {}, 1.35);
         }
         if (life.taxiRide && life.taxiRide.stage === "waiting" && life.taxi) {
           add("saliTaxi", life.taxi.g.position.x, life.taxi.g.position.z, 3.0, {}, 1.3);
@@ -13331,6 +13929,39 @@
             else setRole(desk.role);
           }
         },
+        policeCar: {
+          label: function () {
+            var tr = life.thiefTransport;
+            if (tr && tr.stage === "escort") return "⛓️ Carica il ladro ammanettato in macchina";
+            if (tr && tr.stage === "loaded") return "🚓 Sali e guida fino alla prigione";
+            return "🚓 Guida la macchina della polizia";
+          },
+          run: function () {
+            var tr = life.thiefTransport;
+            if (tr && tr.stage === "escort") { loadThiefInCar(); return; }
+            enterPoliceCar();
+          }
+        },
+        exitPoliceCar: {
+          label: function () {
+            var tr = life.thiefTransport;
+            if (tr && tr.stage === "loaded" && policeCarNearPrison()) {
+              return "⛓️ Scendi: il ladro va in cella";
+            }
+            if (tr && tr.stage === "loaded") return "🚓 Scendi (il ladro resta in macchina)";
+            return "🚓 Scendi dalla macchina";
+          },
+          run: function () { exitPoliceCar(); }
+        },
+        exitTaxi: {
+          label: function () {
+            var ride = life.taxiRide;
+            return ride && ride.stage === "riding"
+              ? "🚕 Scendi dal taxi (paghi metà: " + moneyText(Math.ceil(ride.fare / 2)) + ")"
+              : "🚕 Scendi dal taxi";
+          },
+          run: function () { cancelTaxi(); }
+        },
         saliTaxi: {
           label: function () {
             var ride = life.taxiRide;
@@ -13368,7 +13999,7 @@
           },
           run: function () {
             var ctx = life.dynCtx;
-            if (ctx.kind === "thiefNpc") { endThiefEvent(true, true); return; }
+            if (ctx.kind === "thiefNpc") { startThiefTransport(true); return; }
             if (ctx.kind === "remote" && ctx.stars > 0) {
               sendOnlineEvent({ ev: "arrest", to: ctx.name, from: online.name || game.playerName });
               showGuide("🚓 Hai arrestato " + ctx.name + "! Va in prigione per 20 secondi.", 5600);
@@ -13395,7 +14026,7 @@
             var clue = life.clues[life.dynCtx.index];
             if (!clue || clue.found) return;
             clue.found = true;
-            scene.remove(clue.group);
+            removeAndDispose(scene, clue.group);
             var found = life.clues.filter(function (c) { return c.found; }).length;
             beep3d(880, 1320, 0.15);
             if (found >= life.clues.length) {
@@ -13453,7 +14084,7 @@
           run: function () {
             var parcel = life.parcels[life.dynCtx.index];
             if (!parcel) return;
-            scene.remove(parcel.group);
+            removeAndDispose(scene, parcel.group);
             life.parcels.splice(life.dynCtx.index, 1);
             givePurchased(parcel.items);
             showGuide("📦 Pacco Musonia ritirato: " + Object.keys(parcel.items).map(function (id) {
@@ -13763,7 +14394,7 @@
             '<strong style="text-align:center;align-self:center">' + qty + '</strong>' +
             '<button type="button" class="city-btn" data-mus-plus="' + p.id + '"' + (owned ? ' disabled' : '') + '>+</button></div></article>';
         }).join("") + '</div>';
-        html += '<label class="settings-note" style="display:block;margin:16px 0 6px"><strong>Consegna a:</strong></label>' +
+        html += '<label class="settings-note" for="musoniaDest" style="display:block;margin:16px 0 6px"><strong>Consegna a:</strong></label>' +
           '<select id="musoniaDest" style="width:100%;min-height:3rem;border:2px solid #b9d2c2;border-radius:16px;padding:10px 14px;font:inherit;font-weight:700">' +
           dests.map(function (d) { return '<option value="' + d.id + '">' + escHtml(d.name) + '</option>'; }).join("") + '</select>' +
           '<div class="cart-bar">🛒 Totale prodotti ' + moneyText(total) + ' + consegna ' + moneyText(fee) +
@@ -13803,6 +14434,10 @@
       function placeMusoniaOrder(dest) {
         var total = musoniaTotal() + 3;
         if (!musoniaCount() || game.money < total) return;
+        if (life.musoniaOrders.length >= 6) {
+          showGuide("📦 Hai già 6 ordini Musonia in viaggio: aspetta che arrivino prima di ordinarne altri!", 5600);
+          return;
+        }
         game.money -= total;
         var order = {
           id: "ord" + Math.floor(Math.random() * 1e9),
@@ -13839,12 +14474,18 @@
           map: makeSpriteTex("📦"), transparent: true, depthWrite: false }));
         sp.scale.set(0.55, 0.55, 1); sp.position.y = 1.15; g.add(sp);
         life.parcels.push({ x: order.x + 0.9, z: order.z + 0.4, items: order.items, group: g });
+        while (life.parcels.length > 14) {
+          var oldParcel = life.parcels.shift();
+          removeAndDispose(scene, oldParcel.group);
+          givePurchased(oldParcel.items);
+        }
         showGuide("📦 Pacco Musonia consegnato a " + order.destName + "! Toccalo per ritirarlo.", 6800);
         beep3d(988, 1568, 0.2);
         cityGuideTarget = { x: order.x + 0.9, z: order.z + 0.4, emoji: "📦", label: "Pacco Musonia" };
         if (phoneWrap.classList.contains("open") && phoneView === "musonia") renderMusonia();
       }
       function addNpcDeliveryRequest() {
+        if (life.npcRequests.filter(function (r) { return !r.taken; }).length >= 5) return;
         var residents = [
           { from: "Luna (Casa Viola)", destName: "Casa Viola", x: -16, z: 6.6 },
           { from: "Nina del Caffè", destName: "il Caffè", x: 20.5, z: 13.2 },
@@ -14022,7 +14663,8 @@
         if (taxi.g.userData.collider) taxi.g.userData.collider.disabled = false;
         taxi.cur = 0;
         life.taxiRide = { stage: "arriving", destId: destId, destName: dest.name,
-          dest: dest, fare: info.fare, pickup: pickup };
+          dest: dest, fare: info.fare, pickup: pickup, recoveries: 0 };
+        taxi.stuckT = 0;
         taxiDriveTo(taxiRoute(spawns[0], pickup));
         setObjective("🚕 Taxi in arrivo per " + dest.name + " · tariffa " + moneyText(info.fare) +
           ": aspettalo alla strada più vicina");
@@ -14042,6 +14684,8 @@
         game.money -= ride.fare;
         updateHUD();
         ride.stage = "riding";
+        ride.recoveries = 0;
+        if (life.taxi) life.taxi.stuckT = 0;
         life.taxiRiding = true;
         player.seated = "taxi";
         var drop = roadSnap(ride.dest.x, ride.dest.z);
@@ -14056,14 +14700,32 @@
       }
       function alightTaxi(arrived) {
         var ride = life.taxiRide, taxi = life.taxi;
+        if (!ride || !taxi) {
+          life.taxiRiding = false;
+          if (player.seated === "taxi") player.seated = null;
+          keys = {}; joy.x = 0; joy.y = 0;
+          return;
+        }
         var pos = taxi.g.position;
         var yaw = taxi.g.rotation.y;
-        /* scendi sul marciapiede, a destra dell'auto */
+        /* scendi sul marciapiede, dal lato libero (mai dentro un muro) */
         var rx = Math.sin(yaw), rz = Math.cos(yaw);
-        player.pos.set(pos.x + rx * 1.7, 1.6, pos.z + rz * 1.7);
+        var spots = [[rx * 1.8, rz * 1.8], [-rx * 1.8, -rz * 1.8],
+          [Math.cos(yaw) * 2.7, -Math.sin(yaw) * 2.7],
+          [-Math.cos(yaw) * 2.7, Math.sin(yaw) * 2.7]];
+        var placedTaxi = false;
+        for (var si = 0; si < spots.length && !placedTaxi; si++) {
+          var sx = pos.x + spots[si][0], sz = pos.z + spots[si][1];
+          if (!npcCollidesAt(sx, sz, 0.3)) {
+            player.pos.set(sx, 1.6, sz);
+            placedTaxi = true;
+          }
+        }
+        if (!placedTaxi) player.pos.set(pos.x + rx * 2.4, 1.6, pos.z + rz * 2.4);
         player.groundY = 0;
         player.seated = null;
         life.taxiRiding = false;
+        keys = {}; joy.x = 0; joy.y = 0;
         if (arrived) {
           showGuide("🚕 Arrivati a " + ride.destName + "! Il tassista ti saluta: «Buona giornata!»", 6800);
           beep3d(760, 1320, 0.2);
@@ -14078,7 +14740,16 @@
       }
       function cancelTaxi() {
         var ride = life.taxiRide;
-        if (!ride) return;
+        if (!ride) {
+          if (life.taxiRiding || player.seated === "taxi") {
+            life.taxiRiding = false;
+            player.seated = null;
+            keys = {}; joy.x = 0; joy.y = 0;
+            setObjective("");
+            showGuide("🚕 Sei sceso dal taxi: controlli di nuovo tuoi!", 4600);
+          }
+          return;
+        }
         if (ride.stage === "riding") {
           var half = Math.ceil(ride.fare / 2);
           game.money = Math.max(0, game.money + ride.fare - half);
@@ -14097,10 +14768,66 @@
         cityGuideTarget = null;
         renderTaxi();
       }
+      function taxiStuckRecovery() {
+        var taxi = life.taxi, ride = life.taxiRide;
+        if (!taxi || !ride) return;
+        ride.recoveries = (ride.recoveries || 0) + 1;
+        taxi.stuckT = 0;
+        if (ride.stage === "leaving") {
+          taxi.g.visible = false;
+          if (taxi.g.userData.collider) taxi.g.userData.collider.disabled = true;
+          life.taxiRide = null;
+          renderTaxi();
+          return;
+        }
+        if (ride.recoveries === 1) {
+          /* primo sblocco: ricalcola il percorso da dove si trova */
+          var goal = ride.stage === "riding" ? (ride.drop || roadSnap(ride.dest.x, ride.dest.z))
+            : ride.pickup;
+          taxiDriveTo(taxiRoute(roadSnap(taxi.g.position.x, taxi.g.position.z), goal));
+          beep3d(392, 392, 0.16);
+          showGuide(ride.stage === "riding"
+            ? "🚕 Traffico bloccato: il tassista suona e ricalcola il percorso, un attimo!"
+            : "🚕 Il taxi era bloccato nel traffico: ricalcola il percorso e arriva!", 5600);
+          return;
+        }
+        /* secondo blocco: fine corsa sicura, controlli restituiti e
+           tariffa rimborsata per intero (colpa del traffico, non tua) */
+        if (ride.stage === "riding") {
+          game.money += ride.fare;
+          updateHUD();
+          showGuide("🚕 Il taxi è rimasto bloccato nel traffico: scendi qui, tariffa di " +
+            moneyText(ride.fare) + " rimborsata per intero. Richiamalo quando vuoi!", 7600);
+          alightTaxi(false);
+          setObjective("");
+        } else {
+          showGuide("🚕 Il taxi non riesce ad arrivare per il traffico: corsa annullata gratis, richiamalo tra poco!", 6800);
+          ride.stage = "leaving";
+          taxiDriveTo(taxiRoute(roadSnap(taxi.g.position.x, taxi.g.position.z),
+            roadSnap(taxi.g.position.x + 40, taxi.g.position.z + 40)));
+          setObjective("");
+          cityGuideTarget = null;
+          renderTaxi();
+        }
+      }
       function updateTaxi(dt, t) {
         var taxi = life.taxi, ride = life.taxiRide;
         if (!taxi || !taxi.g.visible) return;
         var g = taxi.g, pos = g.position;
+        /* watchdog corsa: fermo troppo a lungo lontano dalla meta =
+           sblocco automatico, mai controlli prigionieri del taxi */
+        if (ride && ride.stage !== "waiting") {
+          var goalNow = taxi.route && taxi.route.length
+            ? taxi.route[taxi.route.length - 1] : null;
+          var goalDist = goalNow
+            ? Math.hypot(goalNow.x - pos.x, goalNow.z - pos.z) : 0;
+          if (taxi.cur < 0.3 && goalDist > 2.2) {
+            taxi.stuckT = (taxi.stuckT || 0) + dt;
+            if (taxi.stuckT > 7) { taxiStuckRecovery(); return; }
+          } else {
+            taxi.stuckT = Math.max(0, (taxi.stuckT || 0) - dt * 2);
+          }
+        }
         if (!ride || ride.stage === "waiting") {
           taxi.cur += (0 - taxi.cur) * Math.min(dt * 3, 1);
         } else if (taxi.route && taxi.seg < taxi.route.length) {
@@ -14108,7 +14835,7 @@
           var dx = target.x - pos.x, dz = target.z - pos.z;
           var dist = Math.hypot(dx, dz);
           var isLast = taxi.seg === taxi.route.length - 1;
-          if (dist < (isLast ? 0.55 : 1.5)) {
+          if (dist < (isLast ? 0.95 : 1.5)) {
             taxi.seg++;
             if (taxi.seg >= taxi.route.length) {
               taxi.cur = 0;
@@ -14135,8 +14862,11 @@
             dist = Math.hypot(dx, dz) || 1;
           }
           var fx = dx / dist, fz = dz / dist;
-          /* corsia giusta: obiettivo spostato a destra di 1,05 m */
-          var tx = target.x + fz * 1.05, tz = target.z - fx * 1.05;
+          /* corsia giusta: obiettivo spostato a destra di 1,05 m, ma
+             vicino alla meta si mira al centro: altrimenti il taxi
+             gira intorno alla destinazione senza mai arrivare */
+          var laneOff = (isLast && dist < 3.5) ? 0 : 1.05;
+          var tx = target.x + fz * laneOff, tz = target.z - fx * laneOff;
           var tdx = tx - pos.x, tdz = tz - pos.z;
           var tDist = Math.hypot(tdx, tdz) || 1;
           fx = tdx / tDist; fz = tdz / tDist;
@@ -14167,6 +14897,7 @@
               want = Math.min(want, pDist < 3.4 ? 0 : taxi.speed * 0.35);
             }
           }
+          if ((taxi.stuckT || 0) > 3 && want < 1.7) want = 1.7;
           taxi.cur += (want - taxi.cur) * Math.min(dt * (want < taxi.cur ? 3.2 : 1.3), 1);
           pos.x += fx * taxi.cur * dt;
           pos.z += fz * taxi.cur * dt;
@@ -14276,6 +15007,7 @@
         var to = life.activeContact;
         if (!life.dmThreads[to]) life.dmThreads[to] = [];
         life.dmThreads[to].push({ me: true, text: clean });
+        if (life.dmThreads[to].length > 60) life.dmThreads[to] = life.dmThreads[to].slice(-60);
         appendChat("user", clean);
         if (!sendOnlineEvent({ ev: "dm", to: to, from: online.name || game.playerName, text: clean.slice(0, 300) })) {
           appendChat("model", "⚠️ Non sei online: il messaggio non è partito. Entra nella città online 🌐");
@@ -14286,6 +15018,7 @@
       function receiveDm(from, text) {
         if (!life.dmThreads[from]) life.dmThreads[from] = [];
         life.dmThreads[from].push({ me: false, text: text });
+        if (life.dmThreads[from].length > 60) life.dmThreads[from] = life.dmThreads[from].slice(-60);
         if (phoneWrap.classList.contains("open") && phoneView === "messages" && life.activeContact === from) {
           appendChat("model", text);
         } else {
@@ -14347,6 +15080,7 @@
           showGuide("🧾 Il cassiere non può farti pagare ora: usa la cassa automatica 🤖", 5200);
         } else if (ev.ev === "musoniaReq") {
           if (ev.from === myName) return;
+          if (life.npcRequests.length > 8) life.npcRequests = life.npcRequests.slice(-8);
           life.npcRequests.push({
             id: ev.id, from: ev.from, destName: ev.destName,
             x: Number(ev.x) || -13, z: Number(ev.z) || 13.2,
@@ -14383,6 +15117,7 @@
       }
 
       function standUp() {
+        if (player.seated === "policeCar") { exitPoliceCar(); return; }
         var wasSeated = player.seated;
         if (player.seatInfo && player.seatInfo.id === player.seated && player.seatInfo.stand) {
           var st = player.seatInfo.stand;
@@ -14438,7 +15173,76 @@
       }
       var bobPhase = 0;
       function updatePlayer(dt) {
+        if (life.drivingPolice && life.policeCar) {
+          var car = life.policeCar;
+          var throttle = 0, steer = 0;
+          if (keys.w || keys.arrowup) throttle += 1;
+          if (keys.s || keys.arrowdown) throttle -= 1;
+          if (keys.d || keys.arrowright) steer += 1;
+          if (keys.a || keys.arrowleft) steer -= 1;
+          throttle += joy.y; steer += joy.x;
+          throttle = Math.max(-1, Math.min(1, throttle));
+          steer = Math.max(-1, Math.min(1, steer));
+          var targetSpeed = throttle > 0.05 ? throttle * 10.5
+            : throttle < -0.05 ? throttle * 4.2 : 0;
+          var rate = targetSpeed === 0 ? 2.4 : 1.15;
+          life.policeCarSpeed += (targetSpeed - life.policeCarSpeed) *
+            Math.min(dt * rate, 1);
+          if (Math.abs(life.policeCarSpeed) < 0.03 && targetSpeed === 0) {
+            life.policeCarSpeed = 0;
+          }
+          var speedNow = life.policeCarSpeed;
+          if (speedNow !== 0) {
+            var steerFactor = Math.max(-1, Math.min(1, speedNow / 4.5));
+            car.rotation.y += -steer * 1.25 * steerFactor * dt;
+            var ry = car.rotation.y;
+            var mvx = Math.cos(ry) * speedNow * dt;
+            var mvz = -Math.sin(ry) * speedNow * dt;
+            function carBlocked(nx, nz) {
+              if (nx < -62.5 || nx > 62.5 || nz < -34.5 || nz > 46.6) return true;
+              var own = car.userData.collider;
+              if (own) own.disabled = true;
+              var pts = [[0, 0], [1.75, 0], [-1.75, 0], [0.9, 0.85], [0.9, -0.85],
+                [-0.9, 0.85], [-0.9, -0.85]];
+              for (var i = 0; i < pts.length; i++) {
+                var px = nx + Math.cos(ry) * pts[i][0] + Math.sin(ry) * pts[i][1];
+                var pz = nz - Math.sin(ry) * pts[i][0] + Math.cos(ry) * pts[i][1];
+                if (npcCollidesAt(px, pz, 0.02)) { if (own) own.disabled = false; return true; }
+              }
+              if (own) own.disabled = false;
+              return false;
+            }
+            var cx = car.position.x, cz = car.position.z;
+            if (!carBlocked(cx + mvx, cz + mvz)) {
+              car.position.x += mvx; car.position.z += mvz;
+            } else if (!carBlocked(cx + mvx, cz)) {
+              car.position.x += mvx;
+            } else if (!carBlocked(cx, cz + mvz)) {
+              car.position.z += mvz;
+            } else {
+              life.policeCarSpeed = 0;
+            }
+          }
+          syncPoliceCarCollider();
+          var seatW = carLocalToWorld(car, 0.25, -0.38);
+          player.pos.set(seatW.x, 1.42, seatW.z);
+          player.groundY = 0;
+          player.yaw = angleLerp(player.yaw, car.rotation.y - Math.PI / 2,
+            Math.min(dt * 1.6, 1));
+          player.pitch += (-0.05 - player.pitch) * Math.min(dt * 2, 1);
+          camera.position.set(player.pos.x, player.pos.y, player.pos.z);
+          camera.rotation.order = "YXZ";
+          camera.rotation.y = player.yaw;
+          camera.rotation.x = player.pitch;
+          camera.rotation.z = 0;
+          return;
+        }
         if (life.taxiRiding) {
+          if ((keys.w || keys.a || keys.s || keys.d) &&
+              performance.now() - (life._taxiHintAt || 0) > 6000) {
+            life._taxiHintAt = performance.now();
+            showGuide("🚕 Sei in taxi: il tassista guida lui. Premi E o il pulsante «Scendi dal taxi» se vuoi scendere (paghi metà tariffa).", 5600);
+          }
           camera.position.set(player.pos.x, player.pos.y, player.pos.z);
           camera.rotation.order = "YXZ";
           camera.rotation.y = player.yaw;
@@ -14573,7 +15377,9 @@
           else if ((cook.phase === "portaCiotola" || cook.phase === "forno" || cook.phase === "prontoForno") && dOven < 1.95) found = "forno";
           else if (cook.phase === "ingredienti" && dFridge < 2.05 && !foodMenu.classList.contains("open")) found = "frigo";
         }
-        if (player.seated && (!found || found === player.seated)) {
+        if (player.seated === "policeCar") found = "exitPoliceCar";
+        else if (player.seated === "taxi") found = "exitTaxi";
+        else if (player.seated && (!found || found === player.seated)) {
           found = player.seated === "sedia" ? "computer" : player.seated;
         }
         currentAction = found;
@@ -14703,6 +15509,23 @@
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.12;
         overlay.insertBefore(renderer.domElement, overlay.firstChild);
+        renderer.domElement.addEventListener("webglcontextlost", function (e) {
+          e.preventDefault();
+          healthLog("Contesto grafico WebGL perso: salvataggio e recupero.");
+          if (typeof saveGameAuto === "function") saveGameAuto(true);
+          showRecovery("La scheda grafica ha perso il contesto 3D (succede su " +
+            "telefono e portatile dopo un po'): il telefono in gioco funziona " +
+            "ancora, la città no. Prova «Ripara la città» o salva e ricarica.");
+        });
+        renderer.domElement.addEventListener("webglcontextrestored", function () {
+          healthLog("Contesto grafico WebGL ripristinato.");
+          hideRecovery();
+          resize3d();
+          if (renderer) renderer.shadowMap.needsUpdate = true;
+          cullEntities = [];
+          cullKnown = new Set();
+          showGuide("🔧 Grafica ripristinata: la città è tornata senza chiudere il gioco!", 6000);
+        });
 
         scene = new THREE.Scene();
         camera = new THREE.PerspectiveCamera(68, 1, 0.08, 320);
@@ -14809,7 +15632,14 @@
           var totalW = tasks.reduce(function (a, t) { return a + t.w; }, 0);
           var doneW = 0, idx = 0;
           var budget = PERF_PHONE ? 12 : 22;
+          buildState.resume = function () {
+            if (!buildState.slicing && idx < tasks.length) {
+              requestAnimationFrame(slice);
+            }
+          };
           function slice() {
+            buildState.slicing = true;
+            buildState.sliceAt = performance.now();
             var start = performance.now();
             while (idx < tasks.length) {
               var task = tasks[idx];
@@ -14836,6 +15666,8 @@
               if (res.value === "enterable" && !buildState.enterable) onBuildEnterable();
               if (performance.now() - start > budget) break;
             }
+            buildState.slicing = false;
+            buildState.sliceAt = performance.now();
             if (idx < tasks.length) requestAnimationFrame(slice);
             else onBuildDone();
           }
@@ -14864,6 +15696,7 @@
         perfQuality.emaMs = 33.3; perfQuality.timer = 0; perfQuality.cooldown = 0;
         applyPerfCulling();
         updatePerfStats();
+        if (typeof applyPendingSave === "function") applyPendingSave();
         if (isOpen && buildState.enterable) {
           showGuide("🏙️ Città pronta: negozi, lavori, mare e cittadini ti aspettano!", 4200);
         }
@@ -15055,7 +15888,13 @@
       /* oggetti la cui visibilità la decide il gioco (upgrade non comprati,
          case dei lotti, carrello, ciotola...) o che si muovono da soli
          (nuvole, uccelli): il culling non deve mai toccarli */
+      var cullExcludedCache = null, cullExcludedSig = "";
       function cullExcludedSet() {
+        var sig = npcs.length + "|" + Object.keys(online.players).length + "|" +
+          (life.taxi ? 1 : 0) + (life.policeCar ? 1 : 0) +
+          (life.cartGroup ? 1 : 0) + Object.keys(lotGroups).length;
+        if (cullExcludedCache && sig === cullExcludedSig) return cullExcludedCache;
+        cullExcludedSig = sig;
         var ex = new Set();
         [muse, camera, targetMarker, bowlG, skyDome, sunSprite, moonSprite,
           life.cartGroup].forEach(function (o) { if (o) ex.add(o); });
@@ -15071,9 +15910,11 @@
         (life.boats || []).forEach(function (b) { ex.add(b.g); });
         (life.traffic || []).forEach(function (c) { ex.add(c.g); });
         if (life.taxi) ex.add(life.taxi.g);
+        if (life.policeCar) ex.add(life.policeCar);
         Object.keys(online.players).forEach(function (id) { ex.add(online.players[id].group); });
         cityAnim.clouds.forEach(function (c) { ex.add(c.g); });
         cityAnim.birds.forEach(function (b) { ex.add(b.g); });
+        cullExcludedCache = ex;
         return ex;
       }
 
@@ -15233,6 +16074,7 @@
         cityAnim.birds.forEach(function (b) { movingRoots.add(b.g); });
         (life.boats || []).forEach(function (b) { movingRoots.add(b.g); });
         (life.traffic || []).forEach(function (c) { movingRoots.add(c.g); });
+        if (life.policeCar) movingRoots.add(life.policeCar);
         var gameVisRoots = new Set();
         Object.keys(upgradeGroups).forEach(function (id) { gameVisRoots.add(upgradeGroups[id]); });
         Object.keys(baseHomeGroups).forEach(function (id) { gameVisRoots.add(baseHomeGroups[id]); });
@@ -15284,10 +16126,12 @@
           if (!groups[key]) { groups[key] = { meshes: [], zone: zone }; order.push(key); }
           groups[key].meshes.push(m);
         });
+        var mergedWork = 0;
         for (var oi = 0; oi < order.length; oi++) {
-          if (oi % 10 === 9) yield; /* fusione a blocchi: niente blocco lungo */
           var g = groups[order[oi]];
           if (g.meshes.length < 2) continue;
+          mergedWork += g.meshes.length;
+          if (mergedWork > 220) { mergedWork = 0; yield; } /* blocchi piccoli */
           var merged = perfMergedMesh(g.meshes, scene, function (m) { return m.matrixWorld; });
           merged.userData.perfZone = g.zone ? g.zone.id : "";
         }
@@ -15334,6 +16178,7 @@
         cityAnim.birds.forEach(function (b) { dynamic.add(b.g); dynamic.add(b.wl); dynamic.add(b.wr); });
         (life.boats || []).forEach(function (b) { dynamic.add(b.g); });
         (life.traffic || []).forEach(function (c) { dynamic.add(c.g); });
+        if (life.policeCar) dynamic.add(life.policeCar);
         Object.keys(life).forEach(function (k) {
           if (k.indexOf("crane_") === 0) dynamic.add(life[k]);
         });
@@ -15353,6 +16198,33 @@
         })(scene);
         scene.updateMatrixWorld(true);
         mergeStats.after = perfCountMeshes();
+        /* libera la GPU duplicata: geometrie/materiali in cache che
+           dopo la fusione non usa più nessuna mesh vengono rilasciati
+           (se serviranno ancora, la cache li ricrea al volo) */
+        try {
+          var usedGeo = new Set(), usedMat = new Set();
+          scene.traverse(function (o) {
+            if (o.geometry) usedGeo.add(o.geometry);
+            var ms = Array.isArray(o.material) ? o.material
+              : (o.material ? [o.material] : []);
+            ms.forEach(function (m) { usedMat.add(m); });
+          });
+          Object.keys(geoCache).forEach(function (k) {
+            if (!usedGeo.has(geoCache[k])) {
+              geoCache[k].dispose();
+              delete geoCache[k];
+            }
+          });
+          [matCache, texMatCache].forEach(function (cache) {
+            Object.keys(cache).forEach(function (k) {
+              if (!usedMat.has(cache[k])) {
+                if (cache[k].map) cache[k].map.dispose();
+                cache[k].dispose();
+                delete cache[k];
+              }
+            });
+          });
+        } catch (e) { /* pulizia facoltativa: mai bloccare la città */ }
         applyPerfCulling();
       }
 
@@ -15422,7 +16294,8 @@
         var me = cullViewerAt(0);
         me.id = "me"; me.x = camera.position.x; me.y = camera.position.y; me.z = camera.position.z;
         me.fx = cullFwd.x; me.fy = cullFwd.y; me.fz = cullFwd.z;
-        me.half = Math.min(halfDiag + 0.22, 1.5); me.range = perfQuality.cullRange;
+        me.half = Math.min(halfDiag + 0.22, 1.5); me.cosHalf = null;
+        me.range = perfQuality.cullRange;
         me.zone = perfZoneAt(camera.position.x, camera.position.z);
         var n = 1;
         Object.keys(online.players).forEach(function (id) {
@@ -15430,7 +16303,7 @@
           var v = cullViewerAt(n++);
           v.id = id; v.x = r.group.position.x; v.y = r.group.position.y + 1.6; v.z = r.group.position.z;
           v.fx = -Math.sin(r.targetYaw); v.fy = 0; v.fz = -Math.cos(r.targetYaw);
-          v.half = 1.25; v.range = CULL_RANGE;
+          v.half = 1.25; v.cosHalf = null; v.range = CULL_RANGE;
           v.zone = perfZoneAt(r.group.position.x, r.group.position.z);
         });
         cullViewersArr.length = 0;
@@ -15455,7 +16328,8 @@
             if (r < 2.2 && dist > 98 * lod) continue;
           }
           var cos = (dx * v.fx + dy * v.fy + dz * v.fz) / dist;
-          if (cos > Math.cos(v.half + Math.asin(Math.min(1, rr / dist)))) return true;
+          if (v.cosHalf == null) v.cosHalf = Math.cos(v.half);
+          if (cos > v.cosHalf - rr / dist) return true;
         }
         return false;
       }
@@ -15516,10 +16390,11 @@
            dietro ai muri di un altro edificio non viene disegnato. */
         npcs.forEach(function (n) {
           var px = n.group.position.x, pz = n.group.position.z;
-          var vis = !n.hidden && !perfOpts.hideOtherMuse &&
+          var vis = !n.hidden && ((n === life.thiefNpc && !!life.thiefTransport) ||
+            (!perfOpts.hideOtherMuse &&
             (!perfOpts.entityCulling ||
               (perfOcclusionOk(perfEntityZone(px, 1, pz), px, pz, 0.5, viewers) &&
-               cullSeen(viewers, px, n.group.position.y + 0.9, pz, 1.0, null)));
+               cullSeen(viewers, px, n.group.position.y + 0.9, pz, 1.0, null)))));
           n.group.visible = vis;
           if (!vis && !n.hidden) chars++;
         });
@@ -15558,10 +16433,17 @@
         sunLight.target.updateMatrixWorld();
         if (renderer) renderer.shadowMap.needsUpdate = true;
       }
-      function applyPixelRatio(r) {
+      var lastPixelRatioAt = 0;
+      function applyPixelRatio(r, force) {
         var floor = perfOpts.perfMode ? perfQuality.ratioFloor : 0.7;
         r = Math.max(floor, Math.min(perfQuality.ratioCap, r));
-        if (!renderer || Math.abs(r - perfQuality.ratio) < 0.01) return;
+        if (!renderer || Math.abs(r - perfQuality.ratio) < 0.035) return;
+        /* cambiare risoluzione rialloca il framebuffer GPU: farlo di
+           continuo sul telefono degrada la scena, quindi al massimo
+           una volta ogni 4 secondi (salvo emergenza) */
+        var nowMs = performance.now();
+        if (!force && nowMs - lastPixelRatioAt < 4000) return;
+        lastPixelRatioAt = nowMs;
         perfQuality.ratio = r;
         renderer.setPixelRatio(r);
         resize3d();
@@ -15587,7 +16469,7 @@
             perfQuality.goodStreak = 0;
             if (perfQuality.cooldown <= 0 && perfQuality.tier < PERF_TIERS.length - 1) {
               applyPerfTier(perfQuality.tier + 1);
-              perfQuality.cooldown = 1.8;
+              perfQuality.cooldown = 6;
               if (fps < 17) applyPixelRatio(perfQuality.ratio - 0.1);
             } else {
               applyPixelRatio(perfQuality.ratio - 0.1);
@@ -15598,7 +16480,7 @@
               applyPixelRatio(perfQuality.ratio - 0.07);
             } else if (perfQuality.cooldown <= 0 && perfQuality.tier < PERF_TIERS.length - 1) {
               applyPerfTier(perfQuality.tier + 1);
-              perfQuality.cooldown = 1.8;
+              perfQuality.cooldown = 6;
             }
           } else if (fps > 48) {
             if (perfQuality.ratio < perfQuality.ratioCap - 0.01) {
@@ -15608,7 +16490,7 @@
               perfQuality.goodStreak++;
               if (perfQuality.goodStreak >= 4 && perfQuality.cooldown <= 0) {
                 applyPerfTier(perfQuality.tier - 1);
-                perfQuality.cooldown = 2.5;
+                perfQuality.cooldown = 8;
                 perfQuality.goodStreak = 0;
               }
             } else perfQuality.goodStreak = 0;
@@ -15639,6 +16521,11 @@
             " · " + cullStats.hidden + "/" + cullStats.total + " entità nascoste" +
             (cullStats.chars ? " · " + cullStats.chars + " altri Muse nascosti" : "") +
             (mergeStats.before ? " · pezzi fusi " + mergeStats.before + "→" + mergeStats.after : "") +
+            (renderer && renderer.info && renderer.info.memory
+              ? " · GPU: " + renderer.info.memory.geometries + " geometrie, " +
+                renderer.info.memory.textures + " texture" : "") +
+            (typeof frameHealth !== "undefined" && frameHealth.recoveries
+              ? " · 🔧 sblocchi automatici: " + frameHealth.recoveries : "") +
             ". Il Muse originale resta sempre visibile.";
         }
         if (el.textContent !== text) el.textContent = text;
@@ -15693,22 +16580,875 @@
         });
       })();
 
+      /* ---------- salvataggio sul server (codice personale) ----------
+         Endpoint già attivo sul proxy Cloudflare del sito:
+         POST /save?code=CODICE {data:{...}} salva, GET restituisce
+         {ok,save:{data,updatedAt}}, DELETE cancella. Il codice (minimo
+         6 caratteri) è la chiave: sta solo nella memoria di questa
+         sessione, mai salvato sul dispositivo. Dopo il primo Salva o
+         Carica, il gioco si salva da solo ogni 20 secondi, quando la
+         pagina si nasconde/chiude e poco dopo i guadagni importanti. */
+      var SAVE_ENDPOINT = "https://muse-gemini-proxy.nintendo-vittorio15.workers.dev/save?code=";
+      var saveCodeSession = "";
+      var saveBusy = false;
+      var saveLastAutoAt = 0;
+      var saveQueueTimer = 0;
+      var pendingSaveData = null;
+      var saveDeleteArmedUntil = 0;
+      function setSaveStatus(msg) {
+        var el = document.getElementById("saveStatus");
+        if (el) el.innerHTML = msg;
+      }
+      function readSaveCode() {
+        var input = document.getElementById("saveCodeInput");
+        var code = input ? input.value.trim() : "";
+        if (code.length < 6) {
+          setSaveStatus("⚠️ Il codice deve avere almeno <strong>6 caratteri</strong>: per esempio il tuo nome + un numero segreto. Ricordalo: è la chiave del salvataggio!");
+          if (input) input.focus();
+          return "";
+        }
+        return code.slice(0, 64);
+      }
+      function saveClockText(ts) {
+        try {
+          return new Date(ts).toLocaleTimeString("it-IT",
+            { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        } catch (e) { return ""; }
+      }
+      function remainingSec(until) {
+        return Math.max(0, Math.round((until || 0) - nowSec()));
+      }
+      function collectSaveData() {
+        var cooldowns = {};
+        Object.keys(life.jobCooldowns || {}).forEach(function (id) {
+          var left = remainingSec(life.jobCooldowns[id]);
+          if (left > 0) cooldowns[id] = left;
+        });
+        var construction = {};
+        Object.keys(life.construction || {}).forEach(function (id) {
+          construction[id] = remainingSec(life.construction[id].until);
+        });
+        var threads = {};
+        Object.keys(life.dmThreads || {}).slice(0, 12).forEach(function (name) {
+          threads[name] = (life.dmThreads[name] || []).slice(-24).map(function (m) {
+            return { me: !!m.me, text: String(m.text || "").slice(0, 280) };
+          });
+        });
+        var tr = life.thiefTransport;
+        var transport = null;
+        if (tr) {
+          if (tr.stage === "escort" || tr.stage === "loaded") {
+            transport = { stage: tr.stage, byPlayer: !!tr.byPlayer };
+          } else if (tr.stage === "inCell") {
+            transport = { stage: "inCell", byPlayer: !!tr.byPlayer,
+              cellLeft: remainingSec(tr.until) };
+          } else if (tr.stage === "toCell" || tr.stage === "npcEscort") {
+            transport = { stage: "inCell", byPlayer: !!tr.byPlayer, cellLeft: 20 };
+          }
+        }
+        var btnScale = Math.round((parseFloat(
+          overlay.style.getPropertyValue("--ui")) || 1) * 100);
+        function boxVal(id) {
+          var b = document.getElementById(id);
+          return b ? !!b.checked : null;
+        }
+        return {
+          v: 1,
+          savedAt: Date.now(),
+          pos: player.pos ? {
+            x: Math.round(player.pos.x * 100) / 100,
+            z: Math.round(player.pos.z * 100) / 100,
+            yaw: Math.round(player.yaw * 1000) / 1000,
+            pitch: Math.round(player.pitch * 1000) / 1000,
+            groundY: player.groundY || 0,
+            seated: player.seated || "",
+            prisonLeft: remainingSec(life.prisonUntil),
+            deadLeft: remainingSec(life.deadUntil)
+          } : null,
+          game: {
+            money: Math.round(game.money), hunger: Math.round(game.hunger),
+            energy: Math.round(game.energy),
+            health: Math.round(game.health == null ? 100 : game.health),
+            shifts: game.shifts || 0, deliveries: game.deliveries || 0,
+            inventory: Object.assign({}, game.inventory),
+            upgrades: Object.assign({}, game.upgrades),
+            playerName: game.playerName || "Ospite",
+            delivery: game.delivery ? Object.assign({}, game.delivery) : null
+          },
+          life: {
+            role: life.role || "", stars: life.stars || 0,
+            jobCooldowns: cooldowns,
+            robCooldownLeft: remainingSec(life.robCooldownUntil),
+            thiefBanLeft: remainingSec(life.thiefBanUntil),
+            firedLeft: remainingSec(life.firedUntil),
+            ownedHouses: Object.keys(life.ownedHouses || {}),
+            construction: construction,
+            servedCount: life.servedCount || 0,
+            contacts: Object.keys(life.contacts || {}),
+            dmThreads: threads,
+            musoniaCart: Object.assign({}, life.musoniaCart),
+            musoniaOrders: (life.musoniaOrders || []).map(function (o) {
+              return { items: Object.assign({}, o.items), destName: o.destName,
+                x: o.x, z: o.z };
+            }),
+            cart: life.cart ? { shopId: life.cart.shopId,
+              items: Object.assign({}, life.cart.items) } : null,
+            transport: transport,
+            policeCar: life.policeCar ? {
+              x: Math.round(life.policeCar.position.x * 100) / 100,
+              z: Math.round(life.policeCar.position.z * 100) / 100,
+              ry: Math.round(life.policeCar.rotation.y * 1000) / 1000
+            } : null
+          },
+          settings: {
+            btnScale: btnScale,
+            perfMode: boxVal("perfMode30"),
+            entityCulling: boxVal("entityCulling"),
+            adaptive: boxVal("adaptiveQuality"),
+            hideOtherMuse: boxVal("hideOtherMuse"),
+            joyAlways: boxVal("joyAlways")
+          },
+          progress: { gameHour: Math.round(gameHour * 100) / 100 }
+        };
+      }
+      function saveFetch(code, method, data, keepalive) {
+        var opts = { method: method };
+        if (data) {
+          opts.headers = { "Content-Type": "application/json" };
+          opts.body = JSON.stringify({ data: data });
+        }
+        if (keepalive) opts.keepalive = true;
+        var ctrl = null, timer = 0;
+        if (!keepalive && window.AbortController) {
+          ctrl = new AbortController();
+          opts.signal = ctrl.signal;
+          timer = setTimeout(function () { ctrl.abort(); }, 9000);
+        }
+        return fetch(SAVE_ENDPOINT + encodeURIComponent(code), opts)
+          .then(function (res) {
+            if (timer) clearTimeout(timer);
+            return res.json().catch(function () { return {}; })
+              .then(function (json) { return { status: res.status, ok: res.ok, json: json }; });
+          })
+          .catch(function (err) {
+            if (timer) clearTimeout(timer);
+            throw err;
+          });
+      }
+      function saveGameNow(manual, keepalive) {
+        var code = manual ? readSaveCode() : saveCodeSession;
+        if (!code || !player.pos || !buildState.enterable) return Promise.resolve(false);
+        if (saveBusy && !keepalive) return Promise.resolve(false);
+        saveBusy = true;
+        if (manual) setSaveStatus("💾 Salvataggio in corso sul server…");
+        return saveFetch(code, "POST", collectSaveData(), keepalive)
+          .then(function (r) {
+            saveBusy = false;
+            if (r.ok && r.json && r.json.ok !== false) {
+              saveCodeSession = code;
+              saveLastAutoAt = Date.now();
+              setSaveStatus("✅ Salvato sul server alle <strong>" +
+                saveClockText(Date.now()) + "</strong> col tuo codice. Da ora si salva da solo ogni 20 secondi e quando chiudi la pagina: quando riapri, scrivi il codice e premi <strong>Carica</strong>.");
+              if (manual) {
+                showGuide("💾 Gioco salvato sul server col tuo codice personale!", 4600);
+                beep3d(880, 1320, 0.16);
+              }
+              return true;
+            }
+            setSaveStatus("⚠️ Il server non ha accettato il salvataggio (codice " +
+              r.status + "). Controlla il codice e riprova.");
+            return false;
+          })
+          .catch(function () {
+            saveBusy = false;
+            if (manual) {
+              setSaveStatus("⚠️ Non riesco a raggiungere il server dei salvataggi: controlla la connessione e riprova. Il gioco continua normalmente.");
+              showGuide("💾 Salvataggio non riuscito: server non raggiungibile. Riprova tra poco.", 5200);
+            }
+            return false;
+          });
+      }
+      function saveGameAuto(keepalive) {
+        if (!saveCodeSession || !isOpen && !keepalive) return;
+        if (!keepalive && Date.now() - saveLastAutoAt < 8000) return;
+        saveGameNow(false, !!keepalive);
+      }
+      function queueAutosave() {
+        if (!saveCodeSession) return;
+        clearTimeout(saveQueueTimer);
+        saveQueueTimer = setTimeout(function () { saveGameAuto(false); }, 3500);
+      }
+      function loadGameNow() {
+        var code = readSaveCode();
+        if (!code || saveBusy) return;
+        saveBusy = true;
+        setSaveStatus("📂 Cerco il salvataggio col tuo codice sul server…");
+        saveFetch(code, "GET", null, false)
+          .then(function (r) {
+            saveBusy = false;
+            var save = r.json && r.json.save;
+            if (!r.ok || !save || !save.data) {
+              setSaveStatus("📭 Nessun salvataggio trovato per questo codice. Se è la prima volta, premi <strong>Salva ora</strong>; altrimenti controlla di aver scritto il codice giusto: è la chiave del salvataggio!");
+              showGuide("📭 Nessun salvataggio per questo codice: controllalo o premi Salva ora.", 5600);
+              return;
+            }
+            saveCodeSession = code;
+            if (!buildState.done) {
+              pendingSaveData = save.data;
+              setSaveStatus("📂 Salvataggio trovato! Lo carico appena la città finisce di costruirsi…");
+              showGuide("📂 Salvataggio trovato: lo carico appena la città è pronta!", 5600);
+              return;
+            }
+            applySaveData(save.data);
+            var when = save.updatedAt ? saveClockText(save.updatedAt) : "";
+            setSaveStatus("✅ Salvataggio caricato" + (when ? " (ultimo salvataggio alle <strong>" + when + "</strong>)" : "") +
+              ": posizione, soldi, inventario, casa e progressi ripristinati. Da ora si salva da solo col tuo codice.");
+          })
+          .catch(function () {
+            saveBusy = false;
+            setSaveStatus("⚠️ Non riesco a raggiungere il server dei salvataggi: controlla la connessione e riprova.");
+          });
+      }
+      function deleteSaveNow() {
+        var code = readSaveCode();
+        if (!code || saveBusy) return;
+        var btn = document.getElementById("saveDeleteBtn");
+        if (Date.now() > saveDeleteArmedUntil) {
+          saveDeleteArmedUntil = Date.now() + 5000;
+          if (btn) btn.textContent = "🗑️ Tocca di nuovo per cancellare davvero";
+          setSaveStatus("⚠️ Vuoi cancellare il salvataggio di questo codice dal server? Tocca di nuovo <strong>Cancella</strong> entro 5 secondi per confermare. Il gioco di adesso non cambia.");
+          setTimeout(function () {
+            if (btn && Date.now() > saveDeleteArmedUntil) {
+              btn.textContent = "🗑️ Cancella salvataggio";
+            }
+          }, 5200);
+          return;
+        }
+        saveDeleteArmedUntil = 0;
+        if (btn) btn.textContent = "🗑️ Cancella salvataggio";
+        saveBusy = true;
+        setSaveStatus("🗑️ Cancello il salvataggio dal server…");
+        saveFetch(code, "DELETE", null, false)
+          .then(function (r) {
+            saveBusy = false;
+            if (r.ok && r.json && r.json.ok !== false) {
+              if (saveCodeSession === code) saveCodeSession = "";
+              setSaveStatus("🗑️ Salvataggio cancellato dal server. Il gioco di adesso continua: premi <strong>Salva ora</strong> se vuoi crearne uno nuovo col tuo codice.");
+              showGuide("🗑️ Salvataggio cancellato dal server.", 4600);
+            } else {
+              setSaveStatus("⚠️ Cancellazione non riuscita (codice " + r.status + "): riprova tra poco.");
+            }
+          })
+          .catch(function () {
+            saveBusy = false;
+            setSaveStatus("⚠️ Non riesco a raggiungere il server dei salvataggi: controlla la connessione e riprova.");
+          });
+      }
+      function applyPendingSave() {
+        if (!pendingSaveData) return;
+        var data = pendingSaveData;
+        pendingSaveData = null;
+        applySaveData(data);
+        setSaveStatus("✅ Salvataggio caricato: posizione, soldi, inventario, casa e progressi ripristinati. Da ora si salva da solo col tuo codice.");
+      }
+      function safeRestorePosition(pos) {
+        var x = Math.max(-62, Math.min(62, Number(pos.x) || 0));
+        var z = Math.max(-34, Math.min(58, Number(pos.z) || 6));
+        var groundY = (Number(pos.groundY) > 1.1 && x > -7 && x < 7 && z > -5 && z < 5)
+          ? LOFT_Y : 0;
+        /* in mare: si riparte dalla spiaggia, non sott'acqua */
+        if (z > 47.5 && Math.abs(x) < 38) { z = 44.5; groundY = 0; }
+        /* in prigione o morto: si riparte liberi e in piedi, fuori */
+        var cell = life.prisonCell;
+        if (cell && x > cell.x1 - 0.5 && x < cell.x2 + 0.5 &&
+            z > cell.z1 - 0.5 && z < cell.z2 + 0.5) {
+          x = -24.5; z = -19.6; groundY = 0;
+        }
+        if (pos.deadLeft > 0) { x = 10; z = -19.6; groundY = 0; }
+        player.groundY = groundY;
+        if (collidesAt(x, z)) {
+          var found = null;
+          var radii = [0.7, 1.3, 2, 2.8, 3.8];
+          for (var ri = 0; ri < radii.length && !found; ri++) {
+            for (var ai = 0; ai < 8 && !found; ai++) {
+              var ang = ai / 8 * Math.PI * 2;
+              var nx = x + Math.cos(ang) * radii[ri];
+              var nz = z + Math.sin(ang) * radii[ri];
+              if (!collidesAt(nx, nz)) found = [nx, nz];
+            }
+          }
+          if (found) { x = found[0]; z = found[1]; }
+          else { x = 0; z = 6.8; player.groundY = 0; }
+        }
+        /* dentro un edificio: apri la sua porta, così puoi uscire */
+        var zone = (typeof perfZoneAt === "function") ? perfZoneAt(x, z) : null;
+        if (zone && cityDoors[zone.id]) toggleDoor(zone.id, true, true);
+        player.pos.set(x, player.groundY + 1.6, z);
+        player.yaw = Number(pos.yaw) || 0;
+        player.pitch = Math.max(-1.1, Math.min(1.1, Number(pos.pitch) || -0.04));
+        if (player.vel) player.vel.set(0, 0, 0);
+      }
+      function applySaveData(data) {
+        if (!data || typeof data !== "object") return;
+        var g = data.game || {}, l = data.life || {}, st = data.settings || {};
+        /* esci da auto/taxi/sonno prima di ripristinare */
+        if (life.drivingPolice) exitPoliceCar(true);
+        if (life.taxiRide) {
+          life.taxiRide = null; life.taxiRiding = false;
+          if (life.taxi) {
+            life.taxi.g.visible = false;
+            if (life.taxi.g.userData.collider) life.taxi.g.userData.collider.disabled = true;
+          }
+        }
+        cancelSleep();
+        player.seated = null; player.seatInfo = null;
+        life.prisonUntil = 0; life.deadUntil = 0;
+        document.getElementById("prisonBanner").hidden = true;
+        document.getElementById("deathOverlay").hidden = true;
+        document.getElementById("sleepOverlay").hidden = true;
+        game.money = Math.max(0, Number(g.money) || 0);
+        game.hunger = Math.max(0, Math.min(100, Number(g.hunger) || 0));
+        game.energy = Math.max(0, Math.min(100, Number(g.energy) || 0));
+        game.health = Math.max(0, Math.min(100, Number(g.health) || 0));
+        if (game.health <= 0) game.health = 55;
+        game.shifts = Math.max(0, Number(g.shifts) || 0);
+        game.deliveries = Math.max(0, Number(g.deliveries) || 0);
+        game.inventory = (g.inventory && typeof g.inventory === "object") ? g.inventory : {};
+        game.upgrades = (g.upgrades && typeof g.upgrades === "object") ? g.upgrades : {};
+        game.playerName = String(g.playerName || "Ospite").slice(0, 24);
+        game.delivery = (g.delivery && g.delivery.destName) ? g.delivery : null;
+        if (game.delivery && typeof setCarrying === "function") {
+          setCarrying({ type: "pacco", emoji: "📦",
+            name: "Pacco per " + game.delivery.destName, color: 0xc98a4b });
+        }
+        applyUpgradeVisibility();
+        life.role = ROLES[l.role] ? l.role : "";
+        life.shift = null;
+        life.stars = Math.max(0, Math.min(5, Number(l.stars) || 0));
+        life.lastSeenByPolice = nowSec();
+        life.jobCooldowns = {};
+        Object.keys(l.jobCooldowns || {}).forEach(function (id) {
+          var left = Number(l.jobCooldowns[id]) || 0;
+          if (left > 0) life.jobCooldowns[id] = nowSec() + left;
+        });
+        life.robCooldownUntil = nowSec() + (Number(l.robCooldownLeft) || 0);
+        life.thiefBanUntil = nowSec() + (Number(l.thiefBanLeft) || 0);
+        life.firedUntil = nowSec() + (Number(l.firedLeft) || 0);
+        life.servedCount = Math.max(0, Number(l.servedCount) || 0);
+        life.contacts = {};
+        (l.contacts || []).forEach(function (name) { life.contacts[name] = true; });
+        life.dmThreads = (l.dmThreads && typeof l.dmThreads === "object") ? l.dmThreads : {};
+        life.musoniaCart = (l.musoniaCart && typeof l.musoniaCart === "object") ? l.musoniaCart : {};
+        life.musoniaOrders = (l.musoniaOrders || []).map(function (o, i) {
+          return { id: "ordSave" + i + Math.floor(Math.random() * 1e6),
+            items: o.items || {}, destName: o.destName || "casa tua",
+            x: Number(o.x) || -13, z: Number(o.z) || 13.55,
+            state: "npc", at: nowSec() + 25 };
+        });
+        life.cart = (l.cart && l.cart.items) ? l.cart : null;
+        if (typeof refreshCartVisual === "function" && life.cartGroup) refreshCartVisual();
+        /* case comprate e cantieri */
+        life.ownedHouses = {};
+        (l.ownedHouses || []).forEach(function (lotId) {
+          var entry = lotGroups[lotId];
+          if (!entry) return;
+          life.ownedHouses[lotId] = true;
+          entry.site.visible = false;
+          entry.sign.visible = false;
+          entry.house.visible = true;
+          entry.colliders.forEach(function (c) { c.disabled = false; });
+          if (cityDoors[lotId]) cityDoors[lotId].collider.disabled = cityDoors[lotId].open;
+        });
+        life.construction = {};
+        Object.keys(l.construction || {}).forEach(function (lotId) {
+          var entry = lotGroups[lotId];
+          if (!entry || life.ownedHouses[lotId]) return;
+          entry.site.visible = true;
+          entry.sign.visible = false;
+          life.construction[lotId] = {
+            until: nowSec() + Math.max(2, Number(l.construction[lotId]) || 15) };
+        });
+        /* macchina della polizia dove l'avevi lasciata */
+        if (l.policeCar && life.policeCar) {
+          life.policeCar.position.set(
+            Math.max(-62, Math.min(62, Number(l.policeCar.x) || -19.5)), 0,
+            Math.max(-34, Math.min(46, Number(l.policeCar.z) || -18.9)));
+          life.policeCar.rotation.y = Number(l.policeCar.ry) || 0;
+          syncPoliceCarCollider();
+        }
+        /* posizione sicura (mai in mare, in cella o dentro un muro) */
+        if (data.pos) safeRestorePosition(data.pos);
+        /* trasporto del ladro, se era in corso */
+        restoreThiefTransport(l.transport);
+        /* impostazioni */
+        if (st.btnScale) applyBtnScale(Math.max(70, Math.min(160, Number(st.btnScale))));
+        function setBox(id, val) {
+          var b = document.getElementById(id);
+          if (b && val != null) b.checked = !!val;
+          return b;
+        }
+        setBox("perfMode30", st.perfMode);
+        setBox("entityCulling", st.entityCulling);
+        setBox("adaptiveQuality", st.adaptive);
+        setBox("hideOtherMuse", st.hideOtherMuse);
+        var joyBox = setBox("joyAlways", st.joyAlways);
+        if (joyBox) {
+          overlay.classList.toggle("joy-always", joyBox.checked);
+          if (joyBox.checked) overlay.classList.add("touch");
+        }
+        if (st.perfMode != null) perfOpts.perfMode = !!st.perfMode;
+        if (st.entityCulling != null) perfOpts.entityCulling = !!st.entityCulling;
+        if (st.adaptive != null) perfOpts.adaptive = !!st.adaptive;
+        if (st.hideOtherMuse != null) perfOpts.hideOtherMuse = !!st.hideOtherMuse;
+        if (scene) applyPerfTier(perfOpts.perfMode ? PERF_START_TIER : 0, true);
+        applyPerfCulling();
+        if (data.progress && data.progress.gameHour != null) {
+          gameHour = Math.max(0, Math.min(24, Number(data.progress.gameHour) || 12));
+          applyTimeOfDay();
+        }
+        if (!life.thiefTransport) {
+          if (life.role) {
+            setObjective(ROLES[life.role].emoji + " Sei " + ROLES[life.role].name +
+              ": vai sul posto di lavoro per un nuovo turno");
+          } else setObjective("");
+          cityGuideTarget = null;
+        }
+        updateHUD(); sendOnlineState(true);
+        var place = placeAt(player.pos.x, player.pos.z, player.groundY);
+        showGuide("📂 Bentornato! Sei a " + place.name + " con " + moneyText(game.money) +
+          ". Posizione, inventario, casa e progressi ripristinati dal tuo codice 💾", 7600);
+        beep3d(660, 1180, 0.2);
+      }
+      function restoreThiefTransport(saved) {
+        var thief = life.thiefNpc;
+        life.thiefTransport = null;
+        life.thiefNpcEvent = null;
+        if (!thief) return;
+        thief.seatedCar = false;
+        setThiefCuffed(false);
+        if (!saved || !saved.stage) {
+          thief.hidden = true;
+          thief.group.visible = false;
+          thief.path = [];
+          life.thiefEventTimer = 75;
+          return;
+        }
+        thief.hidden = false;
+        thief.group.visible = true;
+        thief.path = [];
+        if (saved.stage === "loaded" && life.policeCar) {
+          life.thiefTransport = { stage: "loaded", byPlayer: !!saved.byPlayer,
+            officer: null, until: 0, rewarded: false };
+          setThiefCuffed(true);
+          seatThiefInCar();
+          setObjective("🚓 Il ladro è ancora in macchina, ammanettato: sali e portalo alla prigione");
+          cityGuideTarget = { x: life.policeCar.position.x, z: life.policeCar.position.z,
+            emoji: "🚓", label: "Ladro in macchina" };
+        } else if (saved.stage === "inCell" && life.prisonCell) {
+          life.thiefTransport = { stage: "inCell", byPlayer: !!saved.byPlayer,
+            officer: null, until: nowSec() + Math.max(3, Number(saved.cellLeft) || 20),
+            rewarded: true };
+          thief.group.position.set(life.prisonCell.x, 0, life.prisonCell.z);
+          thief.yaw = Math.PI;
+          thief.group.rotation.y = Math.PI;
+          if (life.prisonBarsCollider) life.prisonBarsCollider.disabled = false;
+          setObjective("⛓️ Il ladro è in cella: sta scontando i suoi secondi");
+          cityGuideTarget = null;
+        } else {
+          life.thiefTransport = { stage: "escort", byPlayer: true,
+            officer: null, until: 0, rewarded: false };
+          setThiefCuffed(true);
+          thief.group.position.set(player.pos.x + 1.6, 0, player.pos.z + 1.6);
+          setObjective("⛓️ Il ladro ammanettato ti segue ancora: portalo alla macchina della polizia 🚓");
+          cityGuideTarget = life.policeCar ? { x: life.policeCar.position.x,
+            z: life.policeCar.position.z, emoji: "🚓", label: "Macchina della polizia" } : null;
+        }
+      }
+      (function setupSaveUi() {
+        var saveBtn = document.getElementById("saveNowBtn");
+        var loadBtn = document.getElementById("saveLoadBtn");
+        var delBtn = document.getElementById("saveDeleteBtn");
+        var input = document.getElementById("saveCodeInput");
+        if (saveBtn) saveBtn.addEventListener("click", function () { saveGameNow(true, false); });
+        if (loadBtn) loadBtn.addEventListener("click", loadGameNow);
+        if (delBtn) delBtn.addEventListener("click", deleteSaveNow);
+        if (input) input.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") { e.preventDefault(); loadGameNow(); }
+        });
+        /* salvataggio automatico periodico + quando la pagina si
+           nasconde o si chiude (solo col codice già usato in sessione) */
+        setInterval(function () {
+          if (saveCodeSession && isOpen && buildState.enterable) saveGameAuto(false);
+        }, 20000);
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState === "hidden") saveGameAuto(true);
+        });
+        window.addEventListener("pagehide", function () { saveGameAuto(true); });
+      })();
+
+      /* ---------- stabilità città: watchdog, errori isolati, riparo ----------
+         Il telefono in gioco può rispondere mentre la città 3D si
+         ferma: un errore ripetuto in un sottosistema, il contesto
+         grafico perso, una posizione NaN o il culling che nasconde
+         troppo. Qui ogni pezzo del fotogramma è isolato (un errore
+         non ferma più il disegno), un watchdog riavvia il rendering
+         se si impalla e la riparazione ricostruisce le parti città
+         (culling, ombre, risoluzione, posizioni) senza chiudere il
+         gioco e senza perdere progressi. */
+      var frameHealth = {
+        lastAt: 0, errors: {}, recoveries: 0, banner: false,
+        lastGoodPos: null, sanityAt: 0, stuckInsideT: 0,
+        lowFpsSince: 0, reloadArmedUntil: 0, autoDegraded: false,
+        log: [], lastBuildPct: -1, buildStallAt: 0
+      };
+      function healthLog(msg) {
+        var when = "";
+        try {
+          when = new Date().toLocaleTimeString("it-IT",
+            { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        } catch (e) {}
+        frameHealth.log.push((when ? when + " · " : "") + msg);
+        if (frameHealth.log.length > 12) frameHealth.log.shift();
+        renderHealthLog();
+      }
+      function renderHealthLog() {
+        var el = document.getElementById("healthLog");
+        if (!el) return;
+        el.textContent = frameHealth.log.length
+          ? "🩺 Registro città (anche senza errori in console):\n" +
+            frameHealth.log.slice(-6).join("\n")
+          : "🩺 Registro città: nessun intoppo finora.";
+      }
+      function safeStep(name, fn, a, b) {
+        try {
+          fn(a, b);
+          if (frameHealth.errors[name]) frameHealth.errors[name] = 0;
+        } catch (e) {
+          var n = (frameHealth.errors[name] || 0) + 1;
+          frameHealth.errors[name] = n;
+          if (n === 1) healthLog("Errore isolato in " + name + ": il resto della città continua.");
+          if (n === 1 || n % 240 === 0) {
+            try { console.warn("[città] errore in " + name, e); } catch (e2) {}
+          }
+          if (n === 120) {
+            showRecovery("Un pezzo della città (" + name + ") continua a dare " +
+              "errore e la scena si è fermata, anche se il telefono funziona. " +
+              "Riparo la città senza chiudere il gioco: i progressi restano.");
+          }
+        }
+      }
+      function finiteXYZ(p) {
+        return !!p && isFinite(p.x) && isFinite(p.y) && isFinite(p.z);
+      }
+      function sanityCity(nowMs) {
+        if (!player.pos) return;
+        if (!finiteXYZ(player.pos) || !isFinite(player.yaw)) {
+          var good = frameHealth.lastGoodPos || { x: 0, z: 6.8, yaw: Math.PI };
+          player.pos.set(good.x, 1.6, good.z);
+          player.yaw = good.yaw || Math.PI;
+          player.pitch = -0.04;
+          player.groundY = 0;
+          player.seated = null;
+          life.taxiRiding = false;
+          life.drivingPolice = false;
+          showGuide("🔧 Posizione ripristinata: la città si era confusa, ma sei di nuovo in piedi e i progressi sono salvi.", 5600);
+          frameHealth.recoveries++;
+        }
+        if (muse && !finiteXYZ(muse.position)) {
+          muse.position.set(0.8, 0, -1.6);
+          museGoal = null; musePose = null;
+          frameHealth.recoveries++;
+        }
+        if (nowMs - frameHealth.sanityAt < 2000) return;
+        frameHealth.sanityAt = nowMs;
+        if (finiteXYZ(player.pos) && !player.seated) {
+          frameHealth.lastGoodPos = {
+            x: player.pos.x, z: player.pos.z, yaw: player.yaw };
+        }
+        npcs.forEach(function (npc) {
+          if (!finiteXYZ(npc.group.position)) {
+            npc.group.position.set(npc.home[0], 0, npc.home[1]);
+            npc.path = [];
+            frameHealth.recoveries++;
+          }
+        });
+        (life.traffic || []).forEach(function (car) {
+          if (!finiteXYZ(car.g.position)) {
+            var pt = car.route[car.seg % car.route.length];
+            car.g.position.set(pt[0], 0, pt[1]);
+            car.cur = car.speed;
+            frameHealth.recoveries++;
+          }
+        });
+        (life.boats || []).forEach(function (b) {
+          if (!finiteXYZ(b.g.position)) {
+            b.g.position.set((b.x1 + b.x2) / 2, -0.05, b.z);
+            frameHealth.recoveries++;
+          }
+        });
+        if (life.taxi && !finiteXYZ(life.taxi.g.position)) {
+          life.taxi.g.position.set(34, 0, -16);
+          if (life.taxiRide && life.taxiRide.stage === "riding") {
+            game.money += life.taxiRide.fare;
+            updateHUD();
+            alightTaxi(false);
+            setObjective("");
+            showGuide("🚕 Il taxi si era perso: scendi qui e la tariffa ti è stata rimborsata.", 6400);
+          }
+          frameHealth.recoveries++;
+        }
+        if (life.policeCar && !finiteXYZ(life.policeCar.position)) {
+          life.policeCar.position.set(-19.5, 0, -18.9);
+          life.policeCar.rotation.y = 0;
+          syncPoliceCarCollider();
+          frameHealth.recoveries++;
+        }
+        /* incastrato dentro un collisore comparso intorno a te
+           (costruzione progressiva): ti sposto fuori piano piano */
+        if (!player.seated && player.groundY < 0.6 &&
+            npcCollidesAt(player.pos.x, player.pos.z, 0.05)) {
+          frameHealth.stuckInsideT += 2;
+          if (frameHealth.stuckInsideT >= 4) {
+            frameHealth.stuckInsideT = 0;
+            var radii = [0.8, 1.4, 2.2, 3.2];
+            var done = false;
+            for (var ri = 0; ri < radii.length && !done; ri++) {
+              for (var ai = 0; ai < 8 && !done; ai++) {
+                var ang = ai / 8 * Math.PI * 2;
+                var nx = player.pos.x + Math.cos(ang) * radii[ri];
+                var nz = player.pos.z + Math.sin(ang) * radii[ri];
+                if (!npcCollidesAt(nx, nz, 0.25)) {
+                  player.pos.x = nx; player.pos.z = nz;
+                  done = true;
+                }
+              }
+            }
+            if (done) {
+              showGuide("🔧 Ti ho liberato: eri incastrato in un pezzo di città appena costruito.", 5200);
+              frameHealth.recoveries++;
+            }
+          }
+        } else frameHealth.stuckInsideT = 0;
+        /* degrado sostenuto: prima si spegne da sola l'ottimizzazione
+           più delicata (occlusione/culling), tenendo merge e risoluzione */
+        if (buildState.done && perfQuality.measured && isOpen &&
+            !modalPanelOpen()) {
+          if (perfQuality.fps > 0 && perfQuality.fps < 12) {
+            if (!frameHealth.lowFpsSince) frameHealth.lowFpsSince = nowMs;
+            else if (nowMs - frameHealth.lowFpsSince > 7000 &&
+                !frameHealth.autoDegraded) {
+              frameHealth.autoDegraded = true;
+              repairCityRendering("fps", true);
+            }
+          } else if (perfQuality.fps >= 18) {
+            frameHealth.lowFpsSince = 0;
+          }
+        }
+        /* culling sospetto: quasi tutto nascosto da fuori = guasto */
+        if (perfOpts.entityCulling && cullStats.total > 200 &&
+            cullStats.hidden / cullStats.total > 0.93 &&
+            player.pos && !perfZoneAt(player.pos.x, player.pos.z)) {
+          repairCityRendering("culling", true);
+        }
+      }
+      function repairCityRendering(reason, auto) {
+        if (frameHealth.repairing) return;
+        frameHealth.repairing = true;
+        healthLog("Riparazione città avviata (" + reason + (auto ? ", automatica" : "") + ").");
+        frameHealth.recoveries++;
+        frameHealth.errors = {};
+        frameHealth.lowFpsSince = 0;
+        try {
+          /* posizioni sane prima di tutto */
+          sanityCity(performance.now() + 10000);
+          /* culling ricostruito da zero; se era il sospettato, si
+             spegne l'occlusione (resta il merge: prestazioni ok) */
+          if (typeof restoreCulledEntities === "function") restoreCulledEntities();
+          cullEntities = [];
+          cullKnown = new Set();
+          cullExcludedCache = null;
+          if (reason === "culling" || reason === "fps") {
+            perfOpts.entityCulling = false;
+            var cullBox = document.getElementById("entityCulling");
+            if (cullBox) cullBox.checked = false;
+          }
+          /* particelle e oggetti temporanei ripuliti */
+          for (var i = particles.length - 1; i >= 0; i--) {
+            scene.remove(particles[i].sp);
+            particles[i].sp.material.dispose();
+          }
+          particles = [];
+          /* livello prestazioni più prudente + ombre/risoluzione sane */
+          if (scene && perfOpts.perfMode &&
+              perfQuality.tier < PERF_TIERS.length - 1) {
+            applyPerfTier(perfQuality.tier + 1, true);
+          }
+          if (renderer) {
+            renderer.shadowMap.needsUpdate = true;
+            applyPixelRatio(Math.max(perfQuality.ratioFloor,
+              perfQuality.ratio - 0.08), true);
+            resize3d();
+          }
+          if (perfOpts.entityCulling) applyPerfCulling();
+          else {
+            npcs.forEach(function (n) { n.group.visible = !n.hidden; });
+          }
+          /* riavvia il loop di rendering senza perdere lo stato */
+          cancelAnimationFrame(rafId);
+          lastT = performance.now();
+          frameHealth.lastAt = performance.now();
+          if (isOpen) rafId = requestAnimationFrame(frame3d);
+        } catch (e) {
+          try { console.warn("[città] riparazione", e); } catch (e2) {}
+        }
+        frameHealth.repairing = false;
+        hideRecovery();
+        showGuide(auto
+          ? "🔧 La città si stava degradando: ho riparato rendering e culling da sola, senza chiudere il gioco. Progressi salvi!"
+          : "🔧 Città riparata: rendering, culling e ombre ricostruiti senza chiudere il gioco. Progressi salvi!", 6800);
+        beep3d(660, 1180, 0.18);
+        if (typeof queueAutosave === "function") queueAutosave();
+      }
+      function showRecovery(msg) {
+        var ov = document.getElementById("recoveryOverlay");
+        if (!ov || frameHealth.banner) return;
+        frameHealth.banner = true;
+        var txt = document.getElementById("recoveryText");
+        if (txt && msg) txt.textContent = msg;
+        var reloadBtn = document.getElementById("recoveryReloadBtn");
+        if (reloadBtn) {
+          reloadBtn.textContent = saveCodeSession
+            ? "💾 Salva e ricarica"
+            : "↻ Ricarica (prima salva col codice!)";
+        }
+        ov.hidden = false;
+        healthLog("Mostrata la schermata di recupero città.");
+        if (typeof saveGameAuto === "function") saveGameAuto(true);
+      }
+      function hideRecovery() {
+        var ov = document.getElementById("recoveryOverlay");
+        if (ov) ov.hidden = true;
+        frameHealth.banner = false;
+      }
+      (function setupRecoveryUi() {
+        var repairBtn = document.getElementById("recoveryRepairBtn");
+        var continueBtn = document.getElementById("recoveryContinueBtn");
+        var reloadBtn = document.getElementById("recoveryReloadBtn");
+        var settingsRepair = document.getElementById("repairCityBtn");
+        if (repairBtn) repairBtn.addEventListener("click", function () {
+          repairCityRendering("manuale", false);
+        });
+        if (settingsRepair) settingsRepair.addEventListener("click", function () {
+          repairCityRendering("manuale", false);
+        });
+        if (continueBtn) continueBtn.addEventListener("click", function () {
+          hideRecovery();
+          frameHealth.errors = {};
+          cancelAnimationFrame(rafId);
+          lastT = performance.now();
+          frameHealth.lastAt = performance.now();
+          if (isOpen) rafId = requestAnimationFrame(frame3d);
+        });
+        if (reloadBtn) reloadBtn.addEventListener("click", function () {
+          if (!saveCodeSession && Date.now() > frameHealth.reloadArmedUntil) {
+            frameHealth.reloadArmedUntil = Date.now() + 5000;
+            reloadBtn.textContent = "↻ Tocca di nuovo: ricarico senza salvataggio";
+            var txt = document.getElementById("recoveryText");
+            if (txt) txt.textContent = "Non hai ancora usato un codice di salvataggio in questa sessione: ricaricando perdi i progressi non salvati. Prima prova «Ripara la città», oppure tocca di nuovo per ricaricare lo stesso.";
+            return;
+          }
+          reloadBtn.disabled = true;
+          reloadBtn.textContent = "💾 Salvataggio in corso…";
+          var done = function () { window.location.reload(); };
+          if (saveCodeSession) {
+            saveGameNow(false, true).then(done, done);
+            setTimeout(done, 3500);
+          } else done();
+        });
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState === "visible") {
+            frameHealth.lastAt = performance.now();
+            lastT = performance.now();
+          }
+        });
+        /* watchdog: se il rendering si ferma ma la pagina vive
+           (telefono in gioco compreso), riavvia il loop e ripara */
+        setInterval(function () {
+          if (!isOpen) return;
+          if (document.visibilityState !== "visible") return;
+          var nowMs = performance.now();
+          /* costruzione progressiva ferma senza errori: la risveglio */
+          if (buildState.started && !buildState.done) {
+            if (buildState.pct !== frameHealth.lastBuildPct) {
+              frameHealth.lastBuildPct = buildState.pct;
+              frameHealth.buildStallAt = nowMs;
+            } else if (nowMs - frameHealth.buildStallAt > 15000 &&
+                buildState.resume) {
+              frameHealth.buildStallAt = nowMs;
+              frameHealth.recoveries++;
+              healthLog("Costruzione città ferma al " +
+                Math.round(buildState.pct * 100) + "%: la riavvio.");
+              buildState.resume();
+            }
+          }
+          if (!buildState.enterable) return;
+          if (!frameHealth.lastAt) { frameHealth.lastAt = nowMs; return; }
+          var stale = nowMs - frameHealth.lastAt;
+          if (stale > 3500) {
+            frameHealth.lastAt = nowMs;
+            frameHealth.recoveries++;
+            healthLog("Rendering fermo da " + Math.round(stale / 1000) +
+              "s senza errori: loop riavviato.");
+            cancelAnimationFrame(rafId);
+            lastT = nowMs;
+            rafId = requestAnimationFrame(frame3d);
+            if (typeof saveGameAuto === "function") saveGameAuto(true);
+            if (frameHealth.recoveries >= 3 && stale > 7000) {
+              showRecovery("La città 3D si è fermata più volte mentre il resto " +
+                "funziona. Posso ripararla senza chiudere il gioco, oppure " +
+                "salvare col tuo codice e ricaricare la pagina.");
+            } else {
+              showGuide("🔧 La città si era impallata: ho riavviato il rendering senza perdere niente.", 5600);
+            }
+          }
+        }, 1000);
+        /* pulizia periodica leggera per le sessioni lunghe */
+        setInterval(function () {
+          Object.keys(life.dmThreads || {}).forEach(function (name) {
+            if (life.dmThreads[name].length > 60) {
+              life.dmThreads[name] = life.dmThreads[name].slice(-60);
+            }
+          });
+          if (life.npcRequests.length > 10) {
+            life.npcRequests = life.npcRequests.slice(-10);
+          }
+          var log = document.getElementById("chatLog");
+          while (log && log.children.length > 90) log.removeChild(log.firstChild);
+        }, 60000);
+      })();
+
       var frameCount3d = 0, interactTimer3d = 0;
       function frame3d(now) {
         if (!isOpen) return;
         rafId = requestAnimationFrame(frame3d);
         frameCount3d++;
+        frameHealth.lastAt = now;
         if (renderer && buildState.done && perfQuality.shadows && perfQuality.shadowEvery > 0 &&
             frameCount3d % perfQuality.shadowEvery === 0) renderer.shadowMap.needsUpdate = true;
         var rawDt = (now - lastT) / 1000 || 0.016;
         var dt = Math.min(rawDt, 0.05);
         lastT = now;
         var t = now / 1000;
-        try {
+        /* ogni sottosistema isolato: un errore in uno non ferma più
+           il disegno della città (prima il catch generale saltava il
+           render a ogni fotogramma: telefono vivo, città ferma) */
+        safeStep("giocatore", function () {
           if (!modalPanelOpen()) updatePlayer(dt);
           else { camera.position.copy(player.pos); camera.rotation.order = "YXZ"; camera.rotation.y = player.yaw; camera.rotation.x = player.pitch; }
-          updateMuse(dt, t);
-          updateInvite(Math.min(rawDt, 2));
+        });
+        safeStep("Muse", updateMuse, dt, t);
+        safeStep("inviti", updateInvite, Math.min(rawDt, 2));
+        safeStep("schermi", function () {
           if (tvPanel.classList.contains("open") && tvChannel === "pong") updatePong(dt);
           if (pcPanel.classList.contains("open")) {
             pcDrawTimer -= dt;
@@ -15719,12 +17459,14 @@
                 ("0" + nowD.getHours()).slice(-2) + ":" + ("0" + nowD.getMinutes()).slice(-2);
             }
           }
-          updateParticles(dt);
-          updateCook(dt, t);
-          updateCity(dt, t);
-          updateExpansion(dt, t);
-          updateOnline(dt, t);
-          updateFlyingFood(dt);
+        });
+        safeStep("particelle", updateParticles, dt);
+        safeStep("cucina", updateCook, dt, t);
+        safeStep("citta", updateCity, dt, t);
+        safeStep("eventi", updateExpansion, dt, t);
+        safeStep("online", updateOnline, dt, t);
+        safeStep("cibo", updateFlyingFood, dt);
+        safeStep("dettagli", function () {
           /* frigo che si apre piano */
           var target = fridgeOpen ? -1.85 : 0;
           fridgeAngle += (target - fridgeAngle) * Math.min(dt * 7, 1);
@@ -15759,25 +17501,41 @@
             clockHands.m.rotation.z = -(d.getMinutes() + d.getSeconds() / 60) / 60 * Math.PI * 2;
             clockHands.h.rotation.z = -((d.getHours() % 12) + d.getMinutes() / 60) / 12 * Math.PI * 2;
           }
+        });
+        safeStep("interazioni", function () {
           interactTimer3d -= dt;
           if (interactTimer3d <= 0) { interactTimer3d = perfQuality.interactEvery; updateInteract(); }
-          /* con telefono/pannelli aperti la città resta viva ma si disegna meno spesso */
-          if (!modalPanelOpen() || frameCount3d % 4 === 0) {
+        });
+        safeStep("controlli", sanityCity, now);
+        /* il disegno si tenta sempre, anche se un sottosistema ha
+           dato errore in questo fotogramma */
+        if (!modalPanelOpen() || frameCount3d % 4 === 0) {
+          try {
             renderer.render(scene, camera);
             perfQuality.calls = renderer.info.render.calls;
             perfQuality.tris = renderer.info.render.triangles;
+            if (frameHealth.errors.render) frameHealth.errors.render = 0;
+          } catch (err) {
+            var rn = (frameHealth.errors.render || 0) + 1;
+            frameHealth.errors.render = rn;
+            if (rn === 1 || rn % 240 === 0) {
+              try { console.warn("[città] errore render", err); } catch (e2) {}
+            }
+            if (rn === 90) {
+              showRecovery("Il disegno della città continua a dare errore " +
+                "mentre il telefono in gioco funziona. Riparo rendering e " +
+                "culling senza chiudere il gioco, oppure salva e ricarica.");
+            }
           }
-          /* ottimizzazione: dopo il disegno, così le posizioni sono aggiornate */
+        }
+        /* ottimizzazione: dopo il disegno, così le posizioni sono aggiornate */
+        safeStep("ottimizzazione", function () {
           updateSunShadow(false);
           updateAdaptiveQuality(rawDt);
           updatePerfCulling(dt);
-          /* col telefono aperto le statistiche restano vive anche se
-             culling e regolatore sono fermi */
           if (phoneWrap.classList.contains("open") && frameCount3d % 30 === 0) updatePerfStats();
-          updateBubble();
-        } catch (err) {
-          /* un fotogramma storto non deve bloccare la casa */
-        }
+        });
+        safeStep("fumetto", updateBubble);
       }
 
       function open3d() {
@@ -15815,6 +17573,7 @@
         exitBtn.focus({ preventScroll: true });
       }
       function close3d() {
+        if (typeof saveGameAuto === "function") saveGameAuto(true);
         isOpen = false;
         cancelAnimationFrame(rafId);
         overlay.classList.remove("open");
