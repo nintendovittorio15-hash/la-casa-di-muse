@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="game-version" content="2026.12.31.7" />
+    <meta name="game-version" content="2026.12.31.8" />
     <link rel="icon" href="data:," />
     <title>La casa di Muse</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -2305,7 +2305,7 @@
                   <button type="button" class="phone-app" data-phone-view="musecalls"><span class="app-ico">☎️</span>MuseCalls<small>scrivi dove sei e chiama</small></button>
                   <button type="button" class="phone-app" data-phone-view="mtransfer"><span class="app-ico">🔁</span>MTransfer<small>trasferisci salvataggi</small></button>
                   <button type="button" class="phone-app" data-phone-view="noupd"><span class="app-ico">⬆️</span>No-Upd<small>aggiorna senza ricaricare</small></button>
-                  <button type="button" class="phone-app" id="phoneAdminApp" hidden><span class="app-ico">🛡️</span>Admin<small>solo TP da un player · tasto /</small></button>
+                  <button type="button" class="phone-app" id="phoneAdminApp" hidden><span class="app-ico">🛡️</span>Admin<small>solo creatore città · TP player · /</small></button>
                   <button type="button" class="phone-app" data-phone-view="settings"><span class="app-ico">⚙️</span>Impostazioni<small>salvataggio, pulsanti, ottimizzazione</small></button>
                   <button type="button" class="phone-app" id="phoneShopApp"><span class="app-ico">🛒</span>Negozio<small>cibo e upgrade</small></button>
                   <button type="button" class="phone-app" id="phoneCloseApp"><span class="app-ico">🏠</span>Torna in città<small>chiudi telefono</small></button>
@@ -2581,7 +2581,7 @@
         </div></div>
       </div>
       <div class="h3d-joy" id="h3dJoy" aria-hidden="true"><div class="h3d-joy-knob" id="h3dJoyKnob">🚶</div></div>
-      <div class="h3d-hint">🚶 W A S D / frecce per camminare · Shift per correre (stamina blu) · E per toccare<br />📱 T telefono · 🎒 I inventario · 🌐 O online · 🗺️ M mappa · 🛡️ / Admin: solo TP da un player (solo host)</div>
+      <div class="h3d-hint">🚶 W A S D / frecce per camminare · Shift per correre (stamina blu) · E per toccare<br />📱 T telefono · 🎒 I inventario · 🌐 O online · 🗺️ M mappa · 🛡️ / Admin: TP da un player o un player da te (solo chi ha creato la città online)</div>
     </div>
 
     <div class="look-modal" id="lookModal" role="dialog" aria-modal="true" aria-labelledby="lookTitle">
@@ -10967,7 +10967,7 @@
           if (online.connected && online.code) {
             window.localStorage.setItem(NOUPD_KEY, JSON.stringify({
               code: online.code, name: online.name,
-              isHost: !!online.isHost, publicCity: !!online.publicCity,
+              isHost: !!online.isCreator, publicCity: !!online.publicCity,
               cityName: online.cityName || "",
               fromVersion: GAME_VERSION, toVersion: noupdState.latest,
               at: Date.now()
@@ -11060,7 +11060,7 @@
           (online.connected ? "; città online attiva, altri giocatori visibili: " + Object.keys(online.players).length : "; non è in una stanza online") +
           "; ora reale " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) +
           ". Luoghi della città grande: Casa di Muse, casa tua azzurra e gialla, negozio, lavoro, stazione di polizia (puoi diventare poliziotto; arrestare un innocente = licenziato 1 minuto), agenzia del detective, ladro con stelle ricercato dalla polizia (prigione 20 secondi), biblioteca (Muse ci lavora come bibliotecario), ospedale (rinasci lì se muori), banca, farmacia, palestra, Alimentari Gigante, Mobili & Casa (letti veri), Tech & Giochi, magazzino Musonia, terreni in vendita sul lungomare (casa costruita in 15 secondi), concessionaria Muse Motors sul lungomare est oltre l'Hotel Muse (prima utilitaria GRATIS una volta sola, poi 300 euro; Berlina 600, SUV 1000, Sportiva 1800; auto personale guidabile e salvata), spiaggia e mare a sud. La mappa sul telefono è aggiornata con tutta la città lunga e, scegliendo una destinazione o facendo un lavoro, frecce gialle sulla strada guidano fino al luogo. La città è lunghissima: a est e ovest ci sono i quartieri delle Torri con palazzi alti e l'Hotel Muse sul lungomare est (camera 30 € per dormire). Le auto del traffico hanno un Muse al volante: sorpassano chi è fermo in strada, fanno retromarcia se bloccate, si spostano quando le sorpassi, mantengono la distanza, se si incastrano tra loro si sbuggano da sole (una fa retromarcia e si accosta, l'altra passa piano) e se un'auto guidata dall'AI finisce per sbaglio fuori strada o dentro una casa viene rimessa automaticamente sulla corsia giusta più vicina; mentre guidi la tua auto o quella della polizia c'è il pulsante Torna sulla strada che la raddrizza sulla corsia più vicina e premendo R (o il pulsante Salta) l'auto salta in alto di un bel po' e atterra in sicurezza; anche il tassista è un Muse e sa sorpassare; in città girano più taxi gialli con tassisti Muse che vanno a prendere gli altri Muse cittadini, li caricano e li portano a destinazione. Nei negozi si prende il carrello, si prendono i prodotti dagli scaffali e si paga in cassa automatica o da un giocatore cassiere. Sul telefono c'è Musonia per ordinare pacchi a casa. " +
-          "Novità: avvicinandosi a ogni Muse, quello reagisce con una frase (Gemini) anche in base al lavoro del giocatore; con F (o pulsante Parla) il giocatore scrive qualcosa al Muse più vicino e lui risponde con Gemini; parolaccia a un poliziotto = 1 stella, pugno a un poliziotto = 3 stelle, a 4 stelle arriva la SWAT; premendo Rapina si diventa ladro automaticamente; la polizia ha le pistole e sparando a un poliziotto durante una rapina arriva l'ambulanza a soccorrerlo; dietro il covo c'è una botola con tunnel segreto, porta segreta e caveau dei ladri con armi e deposito di soldi; a est c'è l'Aeroporto Muse con check-in automatico o da un giocatore online, porta col codice giusto del biglietto e voli di 1 minuto per MuseIsland (isola con palme) e NewMuse City (grattacieli stile New York), con ritorno allo stesso modo; online ci sono le città pubbliche in lista: chi preme Unisciti manda una richiesta all'host e, se accettato, sceglie il nome e spawna nell'ultimo posto in cui si trovava. Online il mondo è veramente condiviso e uguale per tutti: l'host simula cittadini, Muse originale, ladro e rapine, polizia, SWAT, ambulanze, taxi, traffico, porte e ora del giorno, e gli ospiti vedono lo stesso mondo in tempo reale; se l'host esce, un ospite diventa host di riserva. I poliziotti hanno la vita: dopo alcuni pugni o colpi svengono a terra e dopo pochi secondi arriva l'ambulanza a soccorrerli. Ovviamente anche polizia e SWAT possono sparare al giocatore ricercato con proiettili veri: tolgono vita, possono mancare se scappi o guidi, e se la vita arriva a zero muori e l'ambulanza ti porta in ospedale, dove rinasci dopo 15 secondi. Sul telefono c'è l'app No-Upd che controlla gli aggiornamenti e li applica senza ricaricare la pagina a mano, salvando posizione e rientrando nella stanza online. La mappa è aggiornata ovunque: minimappa GTA con covo, tunnel, caveau, aeroporti, servizi, SWAT, traffico e indicatori al bordo, e mappa sul telefono a regioni (Città, Aeroporto, MuseIsland, NewMuse City, Tunnel/Caveau) con giocatori online, Muse, ladro e polizia in tempo reale. Admin: solo l'host della stanza lo apre col tasto / o col pulsante Admin sul telefono/dock e ha UN solo comando, il TP verso un player online scelto dalla lista. Niente teletrasporti a edifici o luoghi e niente altri comandi admin: niente soldi, stelle, spawn, tempo o espulsioni, né per l'host né per gli ospiti. " +
+          "Novità: avvicinandosi a ogni Muse, quello reagisce con una frase (Gemini) anche in base al lavoro del giocatore; con F (o pulsante Parla) il giocatore scrive qualcosa al Muse più vicino e lui risponde con Gemini; parolaccia a un poliziotto = 1 stella, pugno a un poliziotto = 3 stelle, a 4 stelle arriva la SWAT; premendo Rapina si diventa ladro automaticamente; la polizia ha le pistole e sparando a un poliziotto durante una rapina arriva l'ambulanza a soccorrerlo; dietro il covo c'è una botola con tunnel segreto, porta segreta e caveau dei ladri con armi e deposito di soldi; a est c'è l'Aeroporto Muse con check-in automatico o da un giocatore online, porta col codice giusto del biglietto e voli di 1 minuto per MuseIsland (isola con palme) e NewMuse City (grattacieli stile New York), con ritorno allo stesso modo; online ci sono le città pubbliche in lista: chi preme Unisciti manda una richiesta all'host e, se accettato, sceglie il nome e spawna nell'ultimo posto in cui si trovava. Online il mondo è veramente condiviso e uguale per tutti: l'host simula cittadini, Muse originale, ladro e rapine, polizia, SWAT, ambulanze, taxi, traffico, porte e ora del giorno, e gli ospiti vedono lo stesso mondo in tempo reale; se l'host esce, un ospite diventa host di riserva. I poliziotti hanno la vita: dopo alcuni pugni o colpi svengono a terra e dopo pochi secondi arriva l'ambulanza a soccorrerli. Ovviamente anche polizia e SWAT possono sparare al giocatore ricercato con proiettili veri: tolgono vita, possono mancare se scappi o guidi, e se la vita arriva a zero muori e l'ambulanza ti porta in ospedale, dove rinasci dopo 15 secondi. Sul telefono c'è l'app No-Upd che controlla gli aggiornamenti e li applica senza ricaricare la pagina a mano, salvando posizione e rientrando nella stanza online. La mappa è aggiornata ovunque: minimappa GTA con covo, tunnel, caveau, aeroporti, servizi, SWAT, traffico e indicatori al bordo, e mappa sul telefono a regioni (Città, Aeroporto, MuseIsland, NewMuse City, Tunnel/Caveau) con giocatori online, Muse, ladro e polizia in tempo reale. Admin: SOLO chi ha creato la città online lo apre col tasto / o col pulsante Admin sul telefono/dock e ha SOLO i TP player: teletrasportarsi da un player online scelto dalla lista, oppure tippare quel player da sé. Host di riserva e ospiti NON possono usare admin. Niente teletrasporti a edifici o luoghi e niente altri comandi admin: niente soldi, stelle, spawn, tempo o espulsioni per nessuno. " +
           "Se il giocatore è poliziotto, picchiare o sparare NON gli dà stelle: un pugno a un ladro lo ammanetta e lo arresta, e può sempre ammanettare i ladri. La pistola si ripone col pulsante Riponi pistola o tasto H (poi Tira fuori pistola per riprenderla) e si butta via col pulsante Butta via pistola o tasto X. Le chiamate MuseCalls si chiudono sempre col pulsante Chiudi chiamata, anche mentre il mezzo sta arrivando. " +
           "Se il giocatore ti chiede di incontrarvi in un luogo (es. 'incontriamoci al mare'), accetta con entusiasmo e nomina chiaramente il luogo: il gioco ti farà camminare davvero fin lì. " +
           "Rispondi in italiano come Muse del gioco, caldo e concreto; se serve indica il prossimo passo nel gioco.";
@@ -11219,7 +11219,7 @@
           return "Sì, puoi comprare un'auto alla Concessionaria Muse Motors, sul lungomare est oltre l'Hotel Muse 🚗 Prezzi: Utilitaria 300 € (la prima volta gratis, poi 300 €), Berlina 600 €, SUV 1.000 €, Sportiva 1.800 €. " + carInfo + " Apri la mappa sul telefono e tocca 🚗 Auto: le frecce gialle ti portano lì!";
         }
         if (/admin|comandi|espell|teletrasport/.test(text)) {
-          return "Admin ha un solo comando 🛡️: l'host della stanza preme / (o il pulsante Admin sul telefono), sceglie un player online dalla lista e si teletrasporta da lui. Niente TP a edifici/luoghi e niente altri comandi admin!";
+          return "Admin 🛡️ può usarlo SOLO chi ha creato la città online: preme / (o il pulsante Admin sul telefono), sceglie un player online dalla lista e si teletrasporta da lui, oppure tippa quel player da sé. Host di riserva e ospiti no. Niente TP a edifici/luoghi e niente altri comandi admin!";
         }
         if (/mappa|frecce|navigatore|percorso|strada per/.test(text)) {
           return "La mappa è aggiornata ovunque 🗺️ Minimappa GTA con covo, tunnel, aeroporti, servizi e SWAT; sul telefono mappa a regioni: Città, Aeroporto, MuseIsland, NewMuse City e Tunnel/Caveau, con giocatori online, ladro e polizia dal vivo. Tocca un posto e le frecce gialle ti portano lì!";
@@ -11660,11 +11660,12 @@
 
       /* ---------- Città online: host con codice + amici via Worker ---------- */
       var online = {
-        ws: null, code: "", name: "", isHost: false, connected: false, connecting: false,
+        ws: null, code: "", name: "", isHost: false, isCreator: false, connected: false, connecting: false,
         players: {}, chat: [], lastSent: 0, lastOwnChat: null, status: "Non sei online: puoi ospitare la città o entrare col codice di un amico.",
         publicCity: false, cityName: "", pendingJoin: null, heartbeatTimer: null,
         publicCities: [], myId: "", evSeq: 0, evChunks: {},
         publicId: "", joinPollTimer: null, hostReqTimer: null,
+        creatorId: "", creatorName: "",
         hostReqShown: {}
       };
       var PUBLIC_CITIES_URL = "https://muse-gemini-proxy.nintendo-vittorio15.workers.dev/public";
@@ -11929,6 +11930,7 @@
         /* il Worker inoltra solo name/x/y/z/ry/look: i veicoli
            viaggiano dentro look, altrimenti si perdono per strada */
         look.veh = veh;
+        if (online.isCreator) look.creator = 1;
         /* MONDO IN UN SOLO MESSAGGIO: chi simula il mondo (host o
            host di riserva) mette lo snapshot intero dentro
            look.world, che il Worker inoltra tale e quale. Prima lo
@@ -12046,7 +12048,7 @@
         Object.keys(msg.look || {}).forEach(function (k) {
           if (k !== "veh" && k !== "world" && k !== "v" &&
               k !== "role" && k !== "stars" && k !== "cart" &&
-              k !== "houses") lookCopy[k] = msg.look[k];
+              k !== "houses" && k !== "creator") lookCopy[k] = msg.look[k];
         });
         var lookKey = JSON.stringify(lookCopy);
         var remote = online.players[id];
@@ -12075,6 +12077,17 @@
         } else {
           remote.target.set(Number(msg.x) || 0, Number(msg.y) || 0, Number(msg.z) || 0);
           remote.targetYaw = Number(msg.ry) || 0;
+        }
+        remote.isCreator = !!(msg.look && msg.look.creator);
+        if (remote.isCreator && (!online.creatorId ||
+            online.creatorId === id ||
+            (!online.players[online.creatorId] &&
+             remote.name === online.creatorName))) {
+          /* il primo creatore visto resta quello: un ospite che si
+             dichiara creatore dopo non può sostituirlo. Può solo
+             rientrare lui (stesso nome, vecchia connessione uscita,
+             es. dopo No-Upd). */
+          online.creatorId = id; online.creatorName = remote.name;
         }
         remote.role = (msg.look && msg.look.role) || "";
         remote.stars = Number(msg.look && msg.look.stars) || 0;
@@ -12162,6 +12175,10 @@
         }
         disconnectOnline(true);
         online.code = code; online.name = name; online.isHost = !!isHost;
+        /* creatore = solo chi ha creato/ospitato la città (o ci rientra
+           da creatore con No-Upd). Chi entra col codice o diventa
+           host di riserva NON è creatore e non ha admin. */
+        online.isCreator = !!isHost;
         online.publicCity = !!(isHost && opts.publicCity);
         online.cityName = String(opts.cityName || "").trim().slice(0, 40);
         online.pendingJoin = opts.pendingJoin || null;
@@ -12314,6 +12331,8 @@
         online.publicId = "";
         if (online.isHost && online.publicCity) publicCityRemove();
         online.publicCity = false;
+        online.isCreator = false;
+        online.creatorId = ""; online.creatorName = "";
         online.pendingJoin = null;
         if (online.ws) {
           var ws = online.ws;
@@ -21100,6 +21119,12 @@
           showGuide("🚓 " + (ev.from || "Un giocatore") +
             " ti ha detto una parolaccia, agente: gli hai dato 1 stella ⭐!", 6800);
           beep3d(880, 440, 0.2);
+        } else if (ev.ev === "tpHere") {
+          /* TP da me: lo accetto SOLO dal creatore della città */
+          if (online.isCreator) return;
+          if (!online.creatorId || String((msg && msg.id) || "") !== online.creatorId) return;
+          if (ev.toId && online.myId && String(ev.toId) !== String(online.myId)) return;
+          if (typeof applyAdminTpHere === "function") applyAdminTpHere(ev);
         } else if (ev.ev === "house") {
           applyRemoteHouses(ev.lot);
           showGuide("🏡 Un giocatore ha costruito una casa sul lungomare!", 4800);
@@ -21108,16 +21133,19 @@
 
 
       /* ============================================================
-         ADMIN (tasto / o pulsante 🛡️ Admin): SOLO TP DA UN PLAYER
-         L'host sceglie un player online dalla lista e si
-         teletrasporta da lui. Niente TP a edifici/luoghi e niente
-         altri comandi admin: nessun soldi/stelle/spawn/tempo/
-         espulsioni, né per l'host né per gli ospiti. Il TP è
-         locale all'host e non manda ordini agli altri client.
+         ADMIN (tasto / o pulsante 🛡️ Admin): SOLO TP PLAYER
+         SOLO chi ha creato la città online (online.isCreator) può
+         usarlo: host di riserva e ospiti NO, anche se simulano il
+         mondo. Il creatore sceglie un player online dalla lista e
+         si teletrasporta da lui, oppure lo tippa da sé (evento
+         "tpHere", accettato dal guest solo se arriva dal creatore
+         noto). Niente TP a edifici/luoghi e
+         niente altri comandi admin: nessun soldi/stelle/spawn/
+         tempo/espulsioni per nessuno.
          ============================================================ */
       function isAdmin() {
-        return !!(online.connected && (online.isHost ||
-          (typeof carSync !== "undefined" && !!carSync.acting)));
+        /* solo il creatore originale della città online */
+        return !!(online.connected && online.isCreator);
       }
       function updateAdminUI() {
         var show = false;
@@ -21129,33 +21157,10 @@
         var ov = document.getElementById("house3d");
         if (ov) ov.classList.toggle("admin-on", show);
       }
-      function adminTeleportToPlayer(id) {
-        if (!isAdmin()) {
-          showGuide("🛡️ Admin è solo per l'host: unico comando, TP da un player online!", 5600);
-          beep3d(392, 262, 0.2);
-          return false;
-        }
-        var remote = online.players[String(id)];
-        if (!remote || !remote.target) {
-          showGuide("🛡️ Quel player non è più online: aggiorna la lista e riprova.", 5600);
-          return false;
-        }
-        if (life.flight) {
-          showGuide("✈️ Sei in volo: aspetta l'atterraggio per fare TP da un player!", 5200);
-          return false;
-        }
-        var tx = Number(remote.target.x), tz = Number(remote.target.z);
-        var groundY = Math.max(0, Number(remote.target.y) || 0);
-        var remoteYaw = isFinite(Number(remote.targetYaw))
-          ? Number(remote.targetYaw) : 0;
-        if (!isFinite(tx) || !isFinite(tz)) {
-          showGuide("🛡️ Posizione di quel player non disponibile: riprova tra un attimo.", 5600);
-          return false;
-        }
-        /* arrivo accanto al player, non sopra di lui e non dentro
-           muri/auto: prima dietro, poi ai lati, poi intorno */
-        var behind = [Math.sin(remoteYaw), Math.cos(remoteYaw)];
-        var right = [Math.cos(remoteYaw), -Math.sin(remoteYaw)];
+      function findTpSpot(tx, tz, groundY, yaw, inCar) {
+        /* arrivo accanto, non sopra e non dentro muri/auto */
+        var behind = [Math.sin(yaw), Math.cos(yaw)];
+        var right = [Math.cos(yaw), -Math.sin(yaw)];
         var dirs = [
           behind, right, [-right[0], -right[1]],
           [behind[0] + right[0], behind[1] + right[1]],
@@ -21164,25 +21169,19 @@
           [-behind[0] - right[0], -behind[1] - right[1]],
           [-behind[0], -behind[1]]
         ];
-        var radii = remote.inCar ? [2.7, 3.4, 4.2, 5] : [1.45, 1.9, 2.5, 3.2, 4];
-        var dest = null;
-        for (var ri = 0; ri < radii.length && !dest; ri++) {
+        var radii = inCar ? [2.7, 3.4, 4.2, 5] : [1.45, 1.9, 2.5, 3.2, 4];
+        for (var ri = 0; ri < radii.length; ri++) {
           for (var di = 0; di < dirs.length; di++) {
             var len = Math.hypot(dirs[di][0], dirs[di][1]) || 1;
             var cx = tx + dirs[di][0] / len * radii[ri];
             var cz = tz + dirs[di][1] / len * radii[ri];
             if (groundY >= 0.6 || typeof npcCollidesAt !== "function" ||
-                !npcCollidesAt(cx, cz)) {
-              dest = { x: cx, z: cz };
-              break;
-            }
+                !npcCollidesAt(cx, cz)) return { x: cx, z: cz };
           }
         }
-        if (!dest) {
-          showGuide("🛡️ Non c'è spazio libero vicino a " + remote.name +
-            " per il TP: riprova quando si sposta.", 6200);
-          return false;
-        }
+        return null;
+      }
+      function arriveByTp(tx, tz, groundY, dest) {
         if (life.drivingPolice) exitPoliceCar(true);
         if (life.drivingOwn) exitOwnCar(true);
         if (life.taxiRide && typeof cancelTaxi === "function") cancelTaxi();
@@ -21205,17 +21204,96 @@
         beep3d(520, 1180, 0.2);
         updateHUD(); sendOnlineState(true);
         if (typeof queueAutosave === "function") queueAutosave();
+      }
+      function adminTeleportToPlayer(id) {
+        if (!isAdmin()) {
+          showGuide("🛡️ Admin è solo per chi ha creato la città online: TP da un player o un player da te!", 5600);
+          beep3d(392, 262, 0.2);
+          return false;
+        }
+        var remote = online.players[String(id)];
+        if (!remote || !remote.target) {
+          showGuide("🛡️ Quel player non è più online: aggiorna la lista e riprova.", 5600);
+          return false;
+        }
+        if (life.flight) {
+          showGuide("✈️ Sei in volo: aspetta l'atterraggio per fare TP da un player!", 5200);
+          return false;
+        }
+        var tx = Number(remote.target.x), tz = Number(remote.target.z);
+        var groundY = Math.max(0, Number(remote.target.y) || 0);
+        var remoteYaw = isFinite(Number(remote.targetYaw))
+          ? Number(remote.targetYaw) : 0;
+        if (!isFinite(tx) || !isFinite(tz)) {
+          showGuide("🛡️ Posizione di quel player non disponibile: riprova tra un attimo.", 5600);
+          return false;
+        }
+        var dest = findTpSpot(tx, tz, groundY, remoteYaw, remote.inCar);
+        if (!dest) {
+          showGuide("🛡️ Non c'è spazio libero vicino a " + remote.name +
+            " per il TP: riprova quando si sposta.", 6200);
+          return false;
+        }
+        arriveByTp(tx, tz, groundY, dest);
         showGuide("🛡️ TP da " + remote.name + "!", 5200);
         return true;
       }
+      function adminBringPlayer(id) {
+        if (!isAdmin()) {
+          showGuide("🛡️ Admin è solo per chi ha creato la città online: TP da un player o un player da te!", 5600);
+          beep3d(392, 262, 0.2);
+          return false;
+        }
+        var remote = online.players[String(id)];
+        if (!remote) {
+          showGuide("🛡️ Quel player non è più online: aggiorna la lista e riprova.", 5600);
+          return false;
+        }
+        if (life.flight) {
+          showGuide("✈️ Sei in volo: aspetta l'atterraggio per tippare un player da te!", 5200);
+          return false;
+        }
+        var ok = sendOnlineEvent({ ev: "tpHere", to: remote.name,
+          toId: remote.id, from: online.name,
+          x: Math.round(player.pos.x * 100) / 100,
+          z: Math.round(player.pos.z * 100) / 100,
+          y: Math.round((player.groundY || 0) * 100) / 100,
+          yaw: Math.round(player.yaw * 1000) / 1000,
+          inCar: (life.drivingOwn || life.drivingPolice) ? 1 : 0 });
+        if (!ok) {
+          showGuide("🛡️ TP non mandato: connessione online non pronta, riprova.", 5600);
+          return false;
+        }
+        beep3d(880, 1320, 0.18);
+        showGuide("🛡️ " + remote.name + " arriva da te! (Se non arriva, deve aggiornare con No-Upd.)", 6200);
+        return true;
+      }
+      function applyAdminTpHere(ev) {
+        if (life.flight) {
+          showGuide("✈️ Il creatore della città voleva tippare te da lui, ma sei in volo: atterra prima!", 6200);
+          return;
+        }
+        var tx = Number(ev.x), tz = Number(ev.z);
+        var groundY = Math.max(0, Number(ev.y) || 0);
+        var yaw = isFinite(Number(ev.yaw)) ? Number(ev.yaw) : 0;
+        if (!isFinite(tx) || !isFinite(tz)) return;
+        var dest = findTpSpot(tx, tz, groundY, yaw, !!ev.inCar);
+        if (!dest) {
+          showGuide("🛡️ Il creatore della città voleva tippare te da lui, ma lì non c'è spazio libero!", 6200);
+          return;
+        }
+        arriveByTp(tx, tz, groundY, dest);
+        showGuide("🛡️ " + (ev.from || "Il creatore della città") +
+          " ti ha tippato da lui!", 6200);
+      }
       function openAdminPanel() {
         if (!online.connected) {
-          showGuide("🛡️ Admin serve solo online: ospita una città e potrai fare TP da un player. Nient'altro!", 6400);
+          showGuide("🛡️ Admin serve solo online e solo a chi crea la città: creala tu e potrai fare TP da un player o tipparlo da te. Nient'altro!", 6400);
           beep3d(392, 262, 0.2);
           return;
         }
         if (!isAdmin()) {
-          showGuide("🛡️ Admin è solo per l'host della stanza: tu sei un ospite!", 6400);
+          showGuide("🛡️ Admin è solo per chi ha creato questa città online: host di riserva e ospiti non possono usarlo!", 6400);
           beep3d(392, 262, 0.2);
           return;
         }
@@ -21224,25 +21302,34 @@
         }).sort(function (a, b) {
           return String(a.name).localeCompare(String(b.name));
         });
-        openCustomPanel("🛡️ Admin · TP da un player",
-          "Sei l'host della stanza " + online.code +
-          ". Unico comando admin: scegli un player online e ti teletrasporti da lui. " +
+        openCustomPanel("🛡️ Admin · TP player",
+          "Hai creato tu la città online " + online.code +
+          ". Unici comandi admin: 🌀 ti teletrasporti da un player, oppure 📍 lo tippi da te. " +
           "Niente TP a edifici/luoghi e niente altri comandi. Premi / per riaprire.",
           (players.length
             ? '<div class="admin-grid">' + players.map(function (remote) {
                 return '<button type="button" class="city-btn gold" data-admin-tp="' +
-                  escHtml(remote.id) + '">🌀 TP da ' + escHtml(remote.name) + '</button>';
+                  escHtml(remote.id) + '">🌀 Io da ' + escHtml(remote.name) + '</button>' +
+                  '<button type="button" class="city-btn teal" data-admin-bring="' +
+                  escHtml(remote.id) + '">📍 ' + escHtml(remote.name) + ' da me</button>';
               }).join("") + '</div>'
-            : '<p class="settings-note">Nessun player online adesso: quando qualcuno si unisce alla tua città, comparirà qui e potrai fare TP da lui.</p>') +
+            : '<p class="settings-note">Nessun player online adesso: quando qualcuno si unisce alla tua città, comparirà qui e potrai andare da lui o tipparlo da te.</p>') +
           '<div class="city-row" style="margin-top:14px">' +
           '<button type="button" class="city-btn secondary" id="adminRefresh">🔄 Aggiorna player</button>' +
           '<button type="button" class="city-btn secondary" id="adminClose">Chiudi ( / )</button></div>' +
-          '<p class="city-note admin-status" aria-live="polite">🛡️ Solo TP da un player online, e basta.</p>',
+          '<p class="city-note admin-status" aria-live="polite">🛡️ Solo per il creatore della città: TP da un player o un player da te, e basta.</p>',
           function () {
             cityPanelKind = "admin";
             cityPanelBody.querySelectorAll("[data-admin-tp]").forEach(function (b) {
               b.addEventListener("click", function () {
                 if (adminTeleportToPlayer(b.getAttribute("data-admin-tp"))) {
+                  closeCityPanel();
+                }
+              });
+            });
+            cityPanelBody.querySelectorAll("[data-admin-bring]").forEach(function (b) {
+              b.addEventListener("click", function () {
+                if (adminBringPlayer(b.getAttribute("data-admin-bring"))) {
                   closeCityPanel();
                 }
               });
@@ -22411,6 +22498,8 @@
             box(g, 0.5, 0.3, 0.5, sx, 1.05, sz, mat(0x2b3438, 0.7)).castShadow = false;
             box(g, 0.2, 0.3, 0.5, sx - 0.3, 2.08, sz, mat(0xfffdf6, 0.95)).castShadow = false;
             box(g, 0.05, 0.34, 0.52, sx - 0.43, 1.62, sz, mat(0xd8dee2, 0.7)).castShadow = false;
+            box(g, 0.04, 0.26, 0.4, sx - 0.45, 1.86, sz,
+              new THREE.MeshBasicMaterial({ color: [0x35b6e8, 0xffd94d, 0x7dd87d, 0xff7fa5][row % 4] })).castShadow = false;
             box(g, 0.5, 0.07, 0.09, sx, 1.5, sz + (sz > 0 ? 0.4 : -0.4),
               mat(0x2b3438, 0.6)).castShadow = false;
             box(g, 0.4, 0.03, 0.12, sx + 0.05, 1.38, sz, mat(0xffd94d, 0.8)).castShadow = false;
@@ -23101,6 +23190,15 @@
         collide(-137.9, -134.1, -99.9, -96.1, 2, 0.05);
         addSign(-136, 3.1, -91.8, 0, 6.4, "🌳 MUSE PARK", "#1d7a72", "#ffffff");
         bench(-141, -94, Math.PI); bench(-131, -102, 0);
+        [-102.8, -93.2].forEach(function (az) {
+          cyl(scene, 0.3, 0.4, 6.2, -128, 3.1, az, mat(0x315c9e, 0.6, 0.25), 16);
+          ball(scene, 0.32, -128, 6.45, az,
+            new THREE.MeshBasicMaterial({ color: 0xffd94d })).castShadow = false;
+          collide(-128.45, -127.55, az - 0.45, az + 0.45, 2, 0.05);
+        });
+        box(scene, 0.5, 1.1, 11, -128, 5.9, -98, mat(0x315c9e, 0.6, 0.25));
+        addSign(-128.3, 5.9, -98, -Math.PI / 2, 9, "🗽 NEWMUSE CITY", "#315c9e", "#ffd94d");
+        addSign(-127.7, 5.9, -98, Math.PI / 2, 9, "🗽 MUSE AVENUE", "#315c9e", "#ffd94d");
         tree(-141.5, -101.5, 1.05); tree(-130.5, -94.5, 1.0, "fruit");
         /* tanti Muse che passeggiano sull'avenue, da un capo all'altro */
         var walkers = [
@@ -23785,7 +23883,8 @@
           carSync.wTargets = null;
           onBecomeWorldAuthority();
           showGuide("🌐 L'host è uscito: sei tu il nuovo host, la città continua uguale per tutti!", 7200);
-          addOnlineChat("", "🌐 Sei diventato l'host di riserva: il mondo continua da te.", true);
+          addOnlineChat("", "🌐 Sei diventato l'host di riserva: il mondo continua da te. (Admin resta solo del creatore della città.)", true);
+          if (typeof updateAdminUI === "function") updateAdminUI();
         }
         var pri = online.isHost ? 2 : (carSync.acting ? 1 : 0);
         /* lo snapshot principale viaggia dentro lo stato (look.world,
