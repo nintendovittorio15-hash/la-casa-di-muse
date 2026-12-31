@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="game-version" content="2026.12.31.9" />
+    <meta name="game-version" content="2026.12.31.10" />
     <link rel="icon" href="data:," />
     <title>La casa di Muse</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -27114,6 +27114,24 @@
       var saveDeleteArmedUntil = 0;
       var saveResetting = false;
       var saveStorageOk = true;
+      var saveWipedCheat = false;
+      /* Cancellazione forzata richiesta: il salvataggio di Vittorio
+         (NON Vitty) con circa 24000 euro, ottenuto cheattando, viene
+         azzerato anche in locale su questo dispositivo, all'avvio e
+         dopo No-Upd. Vitty e tutti gli altri nomi non vengono toccati:
+         il confronto sul nome e' esatto (lettere soltanto). */
+      function isCheatSaveName(name) {
+        return String(name || "").toLowerCase()
+          .replace(/[^a-z]/g, "") === "vittorio";
+      }
+      function isCheatSaveData(data) {
+        return !!(data && data.game && isCheatSaveName(data.game.playerName) &&
+          Number(data.game.money) >= 23900);
+      }
+      function isCheatCurrent() {
+        return isCheatSaveName(game.playerName) &&
+          Number(game.money) >= 23900;
+      }
       function setSaveStatus(msg) {
         var el = document.getElementById("saveStatus");
         if (el) el.innerHTML = msg;
@@ -27131,9 +27149,21 @@
           localSaveRemove();
           return null;
         }
+        if (isCheatSaveData(data)) {
+          /* Vittorio con circa 24000 euro: salvataggio locale
+             cancellato subito, progressi mai ricaricati. */
+          localSaveRemove();
+          saveWipedCheat = true;
+          return null;
+        }
         return data;
       }
       function localSaveWrite(data) {
+        if (isCheatSaveData(data)) {
+          localSaveRemove();
+          saveWipedCheat = true;
+          return false;
+        }
         try {
           window.localStorage.setItem(SAVE_LOCAL_KEY, JSON.stringify(data));
           saveStorageOk = true;
@@ -27271,6 +27301,22 @@
               ? "📂 Sto ancora ricaricando il salvataggio di questo dispositivo: aspetta che la città sia pronta, poi si salva da solo."
               : "⏳ Entra prima in città: da lì il gioco si salva da solo su questo dispositivo, senza codice.");
           }
+          return Promise.resolve(false);
+        }
+        if (isCheatCurrent()) {
+          /* Vittorio con circa 24000 euro in partita: azzera il
+             salvataggio locale e ricomincia da capo. */
+          saveResetting = true;
+          clearTimeout(saveQueueTimer);
+          pendingSaveData = null;
+          localSaveRemove();
+          saveWipedCheat = true;
+          setSaveStatus("🗑️ Salvataggio di <strong>Vittorio</strong> " +
+            "con circa 24000 euro cancellato anche da questo " +
+            "dispositivo: ricomincio da capo.");
+          showGuide("🗑️ Salvataggio di Vittorio con circa " +
+            "24000 euro cancellato: ricomincia da capo!", 5200);
+          setTimeout(function () { window.location.reload(); }, 900);
           return Promise.resolve(false);
         }
         var ok = localSaveWrite(collectSaveData());
@@ -27433,6 +27479,11 @@
       }
       function applySaveData(data) {
         if (!data || typeof data !== "object") return;
+        if (isCheatSaveData(data)) {
+          localSaveRemove();
+          saveWipedCheat = true;
+          return;
+        }
         var g = data.game || {}, l = data.life || {}, st = data.settings || {};
         /* esci da auto/taxi/sonno prima di ripristinare */
         if (life.drivingPolice) exitPoliceCar(true);
@@ -27667,6 +27718,13 @@
             (when ? " (ultimo salvataggio alle <strong>" + when + "</strong>)" : "") +
             ": lo ricarico da solo appena la città è pronta, senza codice.");
           if (buildState.done) applyPendingSave();
+        } else if (saveWipedCheat) {
+          setSaveStatus("🗑️ Salvataggio di <strong>Vittorio</strong> " +
+            "con circa 24000 euro <strong>cancellato anche da questo " +
+            "dispositivo</strong>: progressi azzerati, si ricomincia " +
+            "da capo. Gli altri salvataggi non sono stati toccati.");
+          showGuide("🗑️ Salvataggio di Vittorio con circa " +
+            "24000 euro cancellato: ricomincia da capo!", 7000);
         } else if (!saveStorageOk) {
           setSaveStatus("⚠️ Questo browser blocca la memoria locale: " +
             "qui non posso salvare sul dispositivo. Aprendo il gioco " +
@@ -27789,6 +27847,15 @@
           setTransferStatus("mtransferSendStatus", pendingSaveData
             ? "📂 Sto ancora ricaricando il salvataggio di questo dispositivo: aspetta che la città sia pronta, poi genera il codice."
             : "⏳ Entra prima in città: da lì MTransfer può generare il codice del tuo salvataggio.");
+          return;
+        }
+        if (isCheatCurrent()) {
+          localSaveRemove();
+          saveWipedCheat = true;
+          setTransferStatus("mtransferSendStatus",
+            "🗑️ Il salvataggio di <strong>Vittorio</strong> con " +
+            "circa 24000 euro è stato cancellato: non può essere " +
+            "trasferito. Ricarica il gioco per ricominciare da capo.");
           return;
         }
         transferBusy = true;
@@ -27960,6 +28027,18 @@
             setTransferStatus("mtransferReceiveStatus",
               "⚠️ Con quel codice non ho trovato un salvataggio valido: " +
               "genera un nuovo codice sull'altro dispositivo e riprova.");
+            return;
+          }
+          if (isCheatSaveData(data)) {
+            transferBusy = false;
+            resetReceiveButton();
+            if (input) input.value = "";
+            setTransferStatus("mtransferReceiveStatus",
+              "🗑️ Questo è il salvataggio di <strong>Vittorio</strong> " +
+              "con circa 24000 euro: è stato cancellato e non viene " +
+              "caricato. I progressi di questo dispositivo restano " +
+              "com'erano.");
+            transferFetch(code, { method: "DELETE" }).catch(function () {});
             return;
           }
           try {
