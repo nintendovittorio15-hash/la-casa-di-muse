@@ -9827,7 +9827,7 @@
             : "; non ha ancora un'auto personale") +
           (online.connected ? "; città online attiva, altri giocatori visibili: " + Object.keys(online.players).length : "; non è in una stanza online") +
           "; ora reale " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) +
-          ". Luoghi della città grande: Casa di Muse, casa tua azzurra e gialla, negozio, lavoro, stazione di polizia (puoi diventare poliziotto; arrestare un innocente = licenziato 1 minuto), agenzia del detective, ladro con stelle ricercato dalla polizia (prigione 20 secondi), biblioteca (Muse ci lavora come bibliotecario), ospedale (rinasci lì se muori), banca, farmacia, palestra, Alimentari Gigante, Mobili & Casa (letti veri), Tech & Giochi, magazzino Musonia, terreni in vendita sul lungomare (casa costruita in 15 secondi), concessionaria Muse Motors sul lungomare est oltre l'Hotel Muse (prima utilitaria GRATIS una volta sola, poi 300 euro; Berlina 600, SUV 1000, Sportiva 1800; auto personale guidabile e salvata), spiaggia e mare a sud. La mappa sul telefono è aggiornata con tutta la città lunga e, scegliendo una destinazione o facendo un lavoro, frecce gialle sulla strada guidano fino al luogo. La città è lunghissima: a est e ovest ci sono i quartieri delle Torri con palazzi alti e l'Hotel Muse sul lungomare est (camera 30 € per dormire). Le auto del traffico hanno un Muse al volante: sorpassano chi è fermo in strada, fanno retromarcia se bloccate e si spostano quando le sorpassi; anche il tassista è un Muse e sa sorpassare. Nei negozi si prende il carrello, si prendono i prodotti dagli scaffali e si paga in cassa automatica o da un giocatore cassiere. Sul telefono c'è Musonia per ordinare pacchi a casa. " +
+          ". Luoghi della città grande: Casa di Muse, casa tua azzurra e gialla, negozio, lavoro, stazione di polizia (puoi diventare poliziotto; arrestare un innocente = licenziato 1 minuto), agenzia del detective, ladro con stelle ricercato dalla polizia (prigione 20 secondi), biblioteca (Muse ci lavora come bibliotecario), ospedale (rinasci lì se muori), banca, farmacia, palestra, Alimentari Gigante, Mobili & Casa (letti veri), Tech & Giochi, magazzino Musonia, terreni in vendita sul lungomare (casa costruita in 15 secondi), concessionaria Muse Motors sul lungomare est oltre l'Hotel Muse (prima utilitaria GRATIS una volta sola, poi 300 euro; Berlina 600, SUV 1000, Sportiva 1800; auto personale guidabile e salvata), spiaggia e mare a sud. La mappa sul telefono è aggiornata con tutta la città lunga e, scegliendo una destinazione o facendo un lavoro, frecce gialle sulla strada guidano fino al luogo. La città è lunghissima: a est e ovest ci sono i quartieri delle Torri con palazzi alti e l'Hotel Muse sul lungomare est (camera 30 € per dormire). Le auto del traffico hanno un Muse al volante: sorpassano chi è fermo in strada, fanno retromarcia se bloccate e si spostano quando le sorpassi; anche il tassista è un Muse e sa sorpassare; in città girano più taxi gialli con tassisti Muse che vanno a prendere gli altri Muse cittadini, li caricano e li portano a destinazione. Nei negozi si prende il carrello, si prendono i prodotti dagli scaffali e si paga in cassa automatica o da un giocatore cassiere. Sul telefono c'è Musonia per ordinare pacchi a casa. " +
           "Se il giocatore ti chiede di incontrarvi in un luogo (es. 'incontriamoci al mare'), accetta con entusiasmo e nomina chiaramente il luogo: il gioco ti farà camminare davvero fin lì. " +
           "Rispondi in italiano come Muse del gioco, caldo e concreto; se serve indica il prossimo passo nel gioco.";
       }
@@ -11994,6 +11994,8 @@
         });
         var trafficGroups = {};
         (life.traffic || []).forEach(function (c) { trafficGroups[c.g.uuid] = true; });
+        var ambientByUuid = {};
+        (life.ambientTaxis || []).forEach(function (c) { ambientByUuid[c.g.uuid] = c; });
         carBodies.forEach(function (g) {
           if (g === selfG || !g.visible) return;
           if (trafficGroups[g.uuid]) return;
@@ -12001,6 +12003,12 @@
             var th = carHeading(g);
             list.push({ key: g, x: g.position.x, z: g.position.z,
               speed: life.taxi.cur, hx: th.x, hz: th.z, kind: "taxi" });
+            return;
+          }
+          if (ambientByUuid[g.uuid]) {
+            var ah = carHeading(g);
+            list.push({ key: g, x: g.position.x, z: g.position.z,
+              speed: ambientByUuid[g.uuid].cur, hx: ah.x, hz: ah.z, kind: "taxi" });
             return;
           }
           if (life.policeCar === g) {
@@ -12092,6 +12100,8 @@
       function separateCars(dt) {
         var trafficSet = {};
         (life.traffic || []).forEach(function (c) { trafficSet[c.g.uuid] = c; });
+        var ambientSet = {};
+        (life.ambientTaxis || []).forEach(function (c) { ambientSet[c.g.uuid] = c; });
         var cars = [];
         carBodies.forEach(function (g) {
           if (!g.visible) return;
@@ -12099,6 +12109,7 @@
             return life.serviceVehicles[k] === g;
           });
           var kind = trafficSet[g.uuid] ? "traffic"
+            : ambientSet[g.uuid] ? "ambientTaxi"
             : (life.taxi && life.taxi.g === g) ? "taxi"
             : (life.policeCar === g) ? "police"
             : (life.ownCar === g && life.ownCarModel) ? "own"
@@ -12154,6 +12165,8 @@
                 trafficSet[c.g.uuid].cur *= (1 - Math.min(0.25, 3 * (dt || 0.016)));
               } else if (c.kind === "taxi" && life.taxi) {
                 life.taxi.cur *= (1 - Math.min(0.2, 2.4 * (dt || 0.016)));
+              } else if (c.kind === "ambientTaxi" && ambientSet[c.g.uuid]) {
+                ambientSet[c.g.uuid].cur *= (1 - Math.min(0.2, 2.4 * (dt || 0.016)));
               } else if (c.kind === "police" && life.drivingPolice) {
                 life.policeCarSpeed *= 0.9;
               } else if (c.kind === "own" && life.drivingOwn) {
@@ -12525,6 +12538,7 @@
         buildDealership();
         yield;
         spawnCityPeople();
+        buildAmbientTaxis();
         /* mano per mangiare + carrello del giocatore */
         life.eatHand = new THREE.Group();
         life.eatHand.position.set(0.34, -0.42, -0.62);
@@ -15255,6 +15269,7 @@
         });
         updateTraffic(dt, t);
         updateTaxi(dt, t);
+        updateAmbientTaxis(dt, t);
         separateCars(dt);
         var flash = (Math.sin(t * (life.alarmUntil > now || life.stars ? 11 : 2.2)) > 0);
         if (life.policeLights) {
@@ -15368,6 +15383,12 @@
           dt = baseDt;
           if (npc.hidden) return;
           var g = npc.group;
+          if (npc.ambientTaxi) {
+            /* aspetta il taxi o ci è sopra: lo muove updateAmbientTaxis
+               (a piedi verso marciapiede/portiera, seduto in corsa) */
+            if (!npc.seatedCar) moveNpc(npc, dt, t);
+            return;
+          }
           if (npc.resident && npc.homeTower) {
             var twd = Math.hypot(player.pos.x - npc.homeTower.cx, player.pos.z - npc.homeTower.cz);
             var showRes = npc.atHome
@@ -15556,7 +15577,8 @@
               { kind: "remote", name: r.name, stars: r.stars || 0, role: r.role || "" }, r.stars ? 1.2 : 0);
           });
           npcs.forEach(function (npc) {
-            if (npc.hidden || npc.kind === "polizia" || npc === life.thiefNpc) return;
+            if (npc.hidden || npc.kind === "polizia" || npc === life.thiefNpc ||
+                npc.ambientTaxi) return;
             add("arresta", npc.group.position.x, npc.group.position.z, 2.0,
               { kind: "citizen", name: npc.name, npc: npc }, -0.4);
           });
@@ -15591,7 +15613,8 @@
           }
         });
         npcs.forEach(function (npc) {
-          if (npc.hidden || npc === life.thiefNpc || npc.kind === "polizia") return;
+          if (npc.hidden || npc === life.thiefNpc || npc.kind === "polizia" ||
+              npc.ambientTaxi) return;
           if (Math.abs((npc.group.position.y || 0) - player.groundY) > 2) return;
           add("parlaNpc", npc.group.position.x, npc.group.position.z, 2.2, { npc: npc }, -0.55);
         });
@@ -16604,9 +16627,11 @@
         }
         return { fare: 6 + Math.round(len * 0.32), len: Math.round(len) };
       }
-      function ensureTaxi() {
-        if (life.taxi) return life.taxi;
-        var g = makeCar(35.05, -14.95, Math.PI / 2, 0xf7c948);
+      /* un taxi giallo vero: insegna sul tetto e tassista Muse in
+         divisa gialla al volante. Usato dal tuo taxi e dalla flotta
+         che gira in città portando gli altri Muse. */
+      function makeTaxiCar(x, z, ry, fur, driverName) {
+        var g = makeCar(x, z, ry, 0xf7c948);
         var sign = box(g, 0.95, 0.34, 0.5, -0.12, 1.72, 0, mat(0x22262c, 0.5));
         sign.castShadow = false;
         [-0.26, 0.26].forEach(function (pz) {
@@ -16618,7 +16643,12 @@
         });
         /* il tassista è un Muse vero: pelliccia, faccia crema,
            divisa gialla da tassista e zampe sul volante */
-        addCarDriver(g, "#f39c2c", "tassista", "Tassista Muse 🚕");
+        addCarDriver(g, fur || "#f39c2c", "tassista", driverName || "");
+        return g;
+      }
+      function ensureTaxi() {
+        if (life.taxi) return life.taxi;
+        var g = makeTaxiCar(35.05, -14.95, Math.PI / 2, "#f39c2c", "Tassista Muse 🚕");
         g.visible = false;
         if (g.userData.collider) g.userData.collider.disabled = true;
         life.taxi = { g: g, route: [], seg: 0, cur: 0, speed: 7.4,
@@ -17014,6 +17044,418 @@
           player.yaw = angleLerp(player.yaw, g.rotation.y - Math.PI / 2, Math.min(dt * 2.2, 1));
         }
       }
+      /* ---------- flotta taxi: altri taxi per gli altri Muse ----------
+         Quattro taxi gialli girano sempre in città con un tassista
+         Muse al volante: vanno a prendere i cittadini Muse (che li
+         aspettano sul marciapiede con 🚕 sopra la testa), li fanno
+         salire sul sedile davanti e li portano a destinazione,
+         poi ripartono per un'altra corsa. Guidano come il tuo taxi:
+         corsia giusta, frenano, sorpassano chi è fermo in strada e
+         fanno retromarcia se bloccati. */
+      function buildAmbientTaxis() {
+        if (life.ambientTaxis) return;
+        var defs = [
+          { x: -70, z: -16, ry: 0, fur: "#3aa655", job: 3 },
+          { x: 70, z: 10.2, ry: Math.PI, fur: "#315c9e", job: 9 },
+          { x: -34, z: 20, ry: -Math.PI / 2, fur: "#7a4fd0", job: 15 },
+          { x: 82, z: -6, ry: Math.PI / 2, fur: "#d94a35", job: 21 }
+        ];
+        life.ambientTaxis = defs.map(function (d, i) {
+          var g = makeTaxiCar(d.x, d.z, d.ry, d.fur, "");
+          var taxi = { g: g, route: [], seg: 0, cur: 0, speed: 6.4 + i * 0.22,
+            laneOff: 1.05, overtaking: false, passKey: null, passCd: 0,
+            reverseT: 0, reverseCd: 0, blockedFor: 0, stuckT: 0,
+            stage: "cruise", jobTimer: d.job, passenger: null,
+            pickup: null, curb: null, dest: null, destName: "",
+            waitT: 0, boardT: 0, recoveries: 0 };
+          ambientTaxiDriveTo(taxi, ambientRandomRoadPoint(taxi));
+          return taxi;
+        });
+      }
+      function ambientRandomRoadPoint(taxi) {
+        var pts = [];
+        TAXI_V_ROADS.forEach(function (rx) {
+          TAXI_H_ROADS.forEach(function (rz) { pts.push({ x: rx, z: rz }); });
+        });
+        Object.keys(PLACES).forEach(function (id) {
+          var p = PLACES[id];
+          if (p.x != null) pts.push(roadSnap(p.x, p.z));
+        });
+        var pos = taxi.g.position;
+        var far = pts.filter(function (p) {
+          return Math.hypot(p.x - pos.x, p.z - pos.z) > 34;
+        });
+        var list = far.length ? far : pts;
+        return list[Math.floor(Math.random() * list.length)];
+      }
+      function ambientTaxiDriveTo(taxi, goal) {
+        taxi.route = taxiRoute(
+          roadSnap(taxi.g.position.x, taxi.g.position.z), goal);
+        taxi.seg = 0;
+        taxi.stuckT = 0;
+      }
+      /* punto sul marciapiede vicino alla strada, dal lato del Muse:
+         mai in corsia, così il taxi arriva senza frenare per lui */
+      function taxiCurbPoint(snap, towardX, towardZ) {
+        var dx = towardX - snap.x, dz = towardZ - snap.z;
+        var d = Math.hypot(dx, dz);
+        var dirs = [];
+        if (d > 0.9) dirs.push([dx / d, dz / d]);
+        /* lati della strada su cui si ferma il taxi */
+        if (TAXI_V_ROADS.indexOf(snap.x) >= 0) dirs.push([1, 0], [-1, 0]);
+        if (TAXI_H_ROADS.indexOf(snap.z) >= 0) dirs.push([0, 1], [0, -1]);
+        if (!dirs.length) dirs.push([0, 1]);
+        /* preferisci il lato verso il Muse */
+        dirs.sort(function (a, b) {
+          return (b[0] * dx + b[1] * dz) - (a[0] * dx + a[1] * dz);
+        });
+        var offs = [2.75, 2.3, 3.2];
+        for (var i = 0; i < dirs.length; i++) {
+          for (var j = 0; j < offs.length; j++) {
+            var cx = snap.x + dirs[i][0] * offs[j];
+            var cz = snap.z + dirs[i][1] * offs[j];
+            if (!npcCollidesAt(cx, cz, 0.3)) return { x: cx, z: cz };
+          }
+        }
+        return { x: snap.x + dirs[0][0] * 2.75, z: snap.z + dirs[0][1] * 2.75 };
+      }
+      function assignAmbientJob(taxi) {
+        var free = npcs.filter(function (n) {
+          return n.kind === "cittadino" && n.mode === "wander" &&
+            !n.hidden && !n.ambientTaxi && !n.seatedCar &&
+            (n.group.position.y || 0) < 0.6;
+        });
+        if (!free.length) { taxi.jobTimer = 6; return false; }
+        var pos = taxi.g.position;
+        free.sort(function (a, b) {
+          return Math.hypot(a.group.position.x - pos.x, a.group.position.z - pos.z) -
+            Math.hypot(b.group.position.x - pos.x, b.group.position.z - pos.z);
+        });
+        var passenger = free[Math.floor(Math.random() * Math.min(4, free.length))];
+        var pickup = roadSnap(passenger.group.position.x, passenger.group.position.z);
+        var dests = Object.keys(PLACES).filter(function (id) {
+          var p = PLACES[id];
+          return p.x != null && id !== "home" &&
+            Math.hypot(p.x - pickup.x, p.z - pickup.z) > 30;
+        });
+        if (!dests.length) { taxi.jobTimer = 6; return false; }
+        var dest = PLACES[dests[Math.floor(Math.random() * dests.length)]];
+        taxi.passenger = passenger;
+        taxi.pickup = pickup;
+        taxi.curb = taxiCurbPoint(pickup,
+          passenger.group.position.x, passenger.group.position.z);
+        taxi.dest = dest;
+        taxi.destName = dest.name;
+        taxi.stage = "toPickup";
+        taxi.waitT = 0; taxi.boardT = 0; taxi.recoveries = 0;
+        passenger.ambientTaxi = taxi;
+        if (!passenger.taxiSprite) {
+          var sp = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: makeSpriteTex("🚕"), transparent: true, depthWrite: false }));
+          sp.scale.set(0.58, 0.58, 1);
+          sp.position.set(0, 2.08, 0);
+          passenger.group.add(sp);
+          passenger.taxiSprite = sp;
+        }
+        passenger.taxiSprite.visible = true;
+        /* il Muse va sul marciapiede ad aspettare il suo taxi */
+        npcGoTo(passenger, taxi.curb.x, taxi.curb.z, 1.85);
+        ambientTaxiDriveTo(taxi, pickup);
+        return true;
+      }
+      /* il passeggero scende (o rinuncia): torna a passeggiare */
+      function releaseAmbientPassenger(taxi, walkToDest) {
+        var passenger = taxi.passenger;
+        if (passenger) {
+          if (passenger.seatedCar) {
+            var pos = taxi.g.position, yaw = taxi.g.rotation.y;
+            var spots = [[0.2, 1.75], [0.2, -1.75], [-1.7, 1.75], [-1.7, -1.75]];
+            var placed = false;
+            for (var i = 0; i < spots.length && !placed; i++) {
+              var sx = pos.x + spots[i][0] * Math.cos(yaw) + spots[i][1] * Math.sin(yaw);
+              var sz = pos.z - spots[i][0] * Math.sin(yaw) + spots[i][1] * Math.cos(yaw);
+              if (!npcCollidesAt(sx, sz, 0.3)) {
+                passenger.group.position.set(sx, 0, sz);
+                placed = true;
+              }
+            }
+            if (!placed) passenger.group.position.set(pos.x + 2.2, 0, pos.z);
+          }
+          passenger.seatedCar = false;
+          passenger.ambientTaxi = null;
+          passenger.group.scale.setScalar(1);
+          passenger.group.position.y = 0;
+          if (passenger.taxiSprite) passenger.taxiSprite.visible = false;
+          passenger.speed = 1.35;
+          if (walkToDest && taxi.dest) {
+            npcGoTo(passenger, taxi.dest.x, taxi.dest.z, 1.35);
+          } else {
+            passenger.path = [];
+            passenger.pause = 1 + Math.random() * 2.5;
+          }
+        }
+        taxi.passenger = null;
+        taxi.pickup = null; taxi.curb = null; taxi.dest = null;
+        taxi.stage = "cruise";
+        taxi.jobTimer = 5 + Math.random() * 9;
+        ambientTaxiDriveTo(taxi, ambientRandomRoadPoint(taxi));
+      }
+      function seatAmbientPassenger(taxi, t) {
+        var passenger = taxi.passenger;
+        if (!passenger) return;
+        passenger.seatedCar = true;
+        passenger.path = [];
+        passenger.group.scale.setScalar(0.8);
+        if (passenger.taxiSprite) passenger.taxiSprite.visible = false;
+        taxi.stage = "riding";
+        taxi.waitT = 0; taxi.recoveries = 0;
+        ambientTaxiDriveTo(taxi, roadSnap(taxi.dest.x, taxi.dest.z));
+        if (player.pos && Math.hypot(player.pos.x - taxi.g.position.x,
+            player.pos.z - taxi.g.position.z) < 21 &&
+            t > (life._ambientTaxiHintAt || 0) + 40) {
+          life._ambientTaxiHintAt = t;
+          showGuide("🚕 " + passenger.name + " è sul taxi: il tassista Muse guida verso " +
+            taxi.destName + "!", 5600);
+        }
+      }
+      /* guida sulle strade come il taxi del giocatore; true = arrivato */
+      function driveAmbientTaxi(taxi, dt, t, entities) {
+        var g = taxi.g, pos = g.position;
+        if (!taxi.route || taxi.seg >= taxi.route.length) {
+          taxi.cur += (0 - taxi.cur) * Math.min(dt * 3, 1);
+          return true;
+        }
+        var target = taxi.route[taxi.seg];
+        var dx = target.x - pos.x, dz = target.z - pos.z;
+        var dist = Math.hypot(dx, dz);
+        var isLast = taxi.seg === taxi.route.length - 1;
+        if (dist < (isLast ? 0.95 : 1.5)) {
+          taxi.seg++;
+          if (taxi.seg >= taxi.route.length) { taxi.cur = 0; return true; }
+          target = taxi.route[taxi.seg];
+          dx = target.x - pos.x; dz = target.z - pos.z;
+          dist = Math.hypot(dx, dz) || 1;
+          isLast = taxi.seg === taxi.route.length - 1;
+        }
+        var fx = dx / dist, fz = dz / dist;
+        taxi.reverseCd = Math.max(0, taxi.reverseCd - dt);
+        taxi.passCd = Math.max(0, (taxi.passCd || 0) - dt);
+        var selfLat = (taxi.laneOff == null ? 1.05 : taxi.laneOff) - 1.05;
+        var scan = scanRoad(pos, fx, fz, selfLat, entities, g);
+        var obs = scan.obs;
+        var want = taxi.speed;
+        if (isLast && dist < 7) want = Math.max(1.1, taxi.speed * dist / 7);
+        var desiredLane = (isLast && dist < 3.5) ? 0 : 1.05;
+        var personObs = obs && (obs.kind === "player" || obs.kind === "npc");
+        var oncoming = obs && obs.headingDot < -0.3 && obs.speed > 0.6 && !personObs;
+        /* sorpasso di auto ferme/lente e Muse/player in strada */
+        if (taxi.overtaking) {
+          var tracked = (obs && obs.key === taxi.passKey) ? obs
+            : (scan.obsBehind && scan.obsBehind.key === taxi.passKey)
+            ? scan.obsBehind : null;
+          if (!tracked || tracked.ahead < -4.8 ||
+              (scan.leftBlocked && tracked.ahead > 3.2)) {
+            taxi.overtaking = false; taxi.passKey = null; taxi.passCd = 2.4;
+          } else {
+            desiredLane = -1.05;
+            want = Math.min(want, Math.max(3.1, Math.abs(tracked.speed) + 2.9));
+            if (scan.leftBlocked && Math.abs(tracked.ahead) <= 3.2) {
+              want = taxi.speed * 1.05;
+            }
+          }
+        }
+        if (!taxi.overtaking && obs && taxi.reverseT <= 0 && !(isLast && dist < 10)) {
+          var slowEnough = personObs ? obs.speed < 2.3
+            : Math.abs(obs.speed) < taxi.speed - 1.5 || Math.abs(obs.speed) < 2.4;
+          if (slowEnough && !oncoming && obs.ahead > 2.0 && obs.ahead < 10.5 &&
+              dist > 10 && !scan.leftBlocked && (taxi.passCd || 0) <= 0) {
+            taxi.overtaking = true; taxi.passKey = obs.key;
+            desiredLane = -1.05;
+            want = Math.min(want, Math.max(3.1, Math.abs(obs.speed) + 2.9));
+          }
+        }
+        /* frenata prudente: mai trapassare nessuno */
+        if (obs && obs.ahead > -1 && obs.ahead < 9.5) {
+          var followWant;
+          if (oncoming) {
+            desiredLane = Math.max(desiredLane, 1.55);
+            followWant = obs.ahead < 6 ? 0 : 2.2;
+          } else if (personObs) {
+            followWant = obs.ahead < 3.5 ? 0
+              : obs.ahead < 5.5 ? taxi.speed * 0.32 : taxi.speed * 0.7;
+          } else if (obs.headingDot < 0.45 && obs.speed > 0.6) {
+            followWant = obs.ahead < 6.5 ? 0 : 2.0;
+          } else {
+            followWant = obs.ahead < 4.6 ? 0
+              : obs.ahead < 6.4 ? Math.abs(obs.speed) * 0.72
+              : Math.abs(obs.speed) + (obs.ahead - 6.4) * 0.85;
+          }
+          if (taxi.overtaking) {
+            if (obs.ahead < 4.4 && selfLat > -1.35) {
+              want = Math.min(want, Math.max(0, Math.abs(obs.speed) * 0.6));
+            }
+          } else {
+            want = Math.min(want, Math.max(0, followWant));
+          }
+        }
+        /* retromarcia per sbloccarsi, poi riprova */
+        if (taxi.reverseT > 0) {
+          taxi.reverseT -= dt;
+          want = -1.5;
+          desiredLane = 0.3;
+          taxi.blockedFor = 0; taxi.stuckT = 0;
+        } else if (want < 0.3 && taxi.cur < 0.35 && obs &&
+            obs.ahead > 0 && obs.ahead < 4.9 && !taxi.overtaking &&
+            !(isLast && dist < 4)) {
+          taxi.blockedFor = (taxi.blockedFor || 0) + dt;
+          if (taxi.blockedFor > 2.4 && taxi.reverseCd <= 0 && !scan.behindBlocked) {
+            taxi.reverseT = 1.45; taxi.reverseCd = 7;
+            taxi.blockedFor = 0; taxi.stuckT = 0;
+          }
+        } else if (want > 0.3) {
+          taxi.blockedFor = 0;
+        }
+        /* watchdog: fermo troppo a lungo lontano dalla meta =
+           ricalcola il percorso; al secondo blocco la corsa si
+           chiude in sicurezza e il passeggero scende sul posto */
+        var goal = taxi.route[taxi.route.length - 1];
+        var goalDist = Math.hypot(goal.x - pos.x, goal.z - pos.z);
+        if (taxi.cur < 0.3 && taxi.cur > -0.3 && !(taxi.reverseT > 0) &&
+            goalDist > 2.2 && want < 1.7) {
+          taxi.stuckT = (taxi.stuckT || 0) + dt;
+          if (taxi.stuckT > 9) {
+            taxi.stuckT = 0;
+            taxi.recoveries = (taxi.recoveries || 0) + 1;
+            if (taxi.recoveries > 1 && taxi.stage !== "cruise") {
+              releaseAmbientPassenger(taxi, false);
+            } else {
+              ambientTaxiDriveTo(taxi, goal);
+            }
+            return false;
+          }
+        } else {
+          taxi.stuckT = Math.max(0, (taxi.stuckT || 0) - dt * 2);
+        }
+        /* cambio corsia morbido e movimento */
+        var laneNow = taxi.laneOff == null ? 1.05 : taxi.laneOff;
+        var laneVel = Math.max(-0.8, Math.min(0.8, (desiredLane - laneNow) * 1.1));
+        taxi.laneOff = laneNow + laneVel * dt;
+        var tx = target.x - fz * taxi.laneOff;
+        var tz = target.z + fx * taxi.laneOff;
+        var tdx = tx - pos.x, tdz = tz - pos.z;
+        var tDist = Math.hypot(tdx, tdz) || 1;
+        var mfx = tdx / tDist, mfz = tdz / tDist;
+        taxi.cur += (want - taxi.cur) *
+          Math.min(dt * (want < taxi.cur ? 3.2 : 1.3), 1);
+        pos.x += mfx * taxi.cur * dt;
+        pos.z += mfz * taxi.cur * dt;
+        var yawT = taxi.cur < -0.12 ? Math.atan2(-fz, fx)
+          : Math.atan2(-mfz, mfx);
+        var yawDiff = Math.atan2(Math.sin(yawT - g.rotation.y),
+          Math.cos(yawT - g.rotation.y));
+        var maxYaw = dt * 0.85;
+        g.rotation.y += Math.max(-maxYaw, Math.min(maxYaw, yawDiff));
+        (g.userData.brakeLights || []).forEach(function (m) {
+          m.color.setHex(want < taxi.cur - 0.6 ? 0xff3524 : 0xc22e24);
+        });
+        (g.userData.reverseLights || []).forEach(function (m) {
+          m.material.opacity = taxi.cur < -0.15 ? 1 : 0;
+        });
+        if (g.userData.steeringWheel) {
+          g.userData.steeringWheel.rotation.z = Math.max(-0.9,
+            Math.min(0.9, (desiredLane - taxi.laneOff) * 0.7));
+        }
+        return false;
+      }
+      /* portiera più vicina al passeggero, ai lati del taxi */
+      function taxiDoorPoint(taxi, passenger) {
+        var pos = taxi.g.position, yaw = taxi.g.rotation.y;
+        var best = null;
+        [1, -1].forEach(function (side) {
+          var px = pos.x + 0.2 * Math.cos(yaw) + side * 1.7 * Math.sin(yaw);
+          var pz = pos.z - 0.2 * Math.sin(yaw) + side * 1.7 * Math.cos(yaw);
+          var d = Math.hypot(passenger.group.position.x - px,
+            passenger.group.position.z - pz);
+          if (!best || d < best.d) best = { x: px, z: pz, d: d };
+        });
+        return [best.x, best.z];
+      }
+      function updateAmbientTaxis(dt, t) {
+        if (!life.ambientTaxis || !life.ambientTaxis.length) return;
+        var entities = roadEntities(null);
+        life.ambientTaxis.forEach(function (taxi) {
+          var g = taxi.g, pos = g.position;
+          if (taxi.stage === "cruise") {
+            taxi.jobTimer -= dt;
+            if (taxi.jobTimer <= 0 && assignAmbientJob(taxi)) {
+              /* nuova corsa assegnata: si parte subito dal passeggero */
+            } else if (driveAmbientTaxi(taxi, dt, t, entities)) {
+              ambientTaxiDriveTo(taxi, ambientRandomRoadPoint(taxi));
+            }
+          } else if (taxi.stage === "toPickup") {
+            if (!taxi.passenger || taxi.passenger.hidden) {
+              releaseAmbientPassenger(taxi, false);
+            } else if (driveAmbientTaxi(taxi, dt, t, entities)) {
+              taxi.stage = "boarding";
+              taxi.waitT = 0; taxi.boardT = 0;
+              /* il passeggero viene alla portiera */
+              taxi.passenger.path = [taxiDoorPoint(taxi, taxi.passenger)];
+              taxi.passenger.pause = 0;
+              if (player.pos && Math.hypot(player.pos.x - pos.x,
+                  player.pos.z - pos.z) < 17) beep3d(392, 392, 0.14);
+            }
+          } else if (taxi.stage === "boarding") {
+            taxi.cur += (0 - taxi.cur) * Math.min(dt * 3, 1);
+            taxi.waitT += dt;
+            var p = taxi.passenger;
+            if (!p || p.hidden) {
+              releaseAmbientPassenger(taxi, false);
+            } else if (Math.hypot(p.group.position.x - pos.x,
+                p.group.position.z - pos.z) < 2.55) {
+              taxi.boardT += dt;
+              p.yaw = angleLerp(p.yaw, Math.atan2(pos.x - p.group.position.x,
+                pos.z - p.group.position.z), dt * 6);
+              if (taxi.boardT > 0.8) seatAmbientPassenger(taxi, t);
+            } else if (taxi.waitT > 35) {
+              releaseAmbientPassenger(taxi, false);
+            } else if (!p.path || !p.path.length) {
+              /* riprova a raggiungere la portiera */
+              p.path = [taxiDoorPoint(taxi, p)];
+              p.pause = 0;
+            }
+          } else if (taxi.stage === "riding") {
+            if (driveAmbientTaxi(taxi, dt, t, entities)) {
+              taxi.stage = "alighting";
+              taxi.waitT = 0;
+            }
+          } else if (taxi.stage === "alighting") {
+            taxi.cur += (0 - taxi.cur) * Math.min(dt * 3, 1);
+            taxi.waitT += dt;
+            if (taxi.waitT > 1.15) releaseAmbientPassenger(taxi, true);
+          }
+          /* passeggero seduto davanti, accanto al tassista Muse */
+          var seated = taxi.passenger;
+          if (seated && seated.seatedCar) {
+            var syaw = g.rotation.y;
+            seated.group.position.set(
+              pos.x + 0.22 * Math.cos(syaw) + 0.37 * Math.sin(syaw), 0.3,
+              pos.z - 0.22 * Math.sin(syaw) + 0.37 * Math.cos(syaw));
+            var head = carHeading(g);
+            seated.yaw = Math.atan2(head.x, head.z);
+            updateNpcAnim(seated, dt, t, false, 0);
+          }
+          g.position.y = REDUCED3D ? 0 :
+            Math.abs(Math.sin(t * 9 + pos.x)) * 0.012 *
+            Math.min(Math.abs(taxi.cur) / taxi.speed, 1);
+          var col = g.userData.collider;
+          if (col && !col.disabled) {
+            var alongX = Math.abs(Math.cos(g.rotation.y)) > 0.6;
+            var hx = alongX ? 1.95 : 0.86, hz = alongX ? 0.86 : 1.95;
+            col.x1 = pos.x - hx; col.x2 = pos.x + hx;
+            col.z1 = pos.z - hz; col.z2 = pos.z + hz;
+          }
+        });
+      }
       function renderTaxi() {
         var body = document.getElementById("taxiBody");
         if (!body) return;
@@ -17025,7 +17467,8 @@
           : "🚕 Il taxi se ne sta andando…";
         var html = '<p class="settings-note" id="taxiStatus">' + escHtml(status) + '</p>' +
           '<p class="settings-note">Hai <strong>' + moneyText(game.money) + '</strong>. ' +
-          'La tariffa si paga quando sali; se annulli a metà corsa paghi solo metà.</p>';
+          'La tariffa si paga quando sali; se annulli a metà corsa paghi solo metà. ' +
+          'In città girano anche altri taxi gialli: portano in giro gli altri Muse 🚕</p>';
         if (ride && ride.stage !== "leaving") {
           html += '<div class="city-row" style="margin:12px 0">' +
             '<button type="button" class="city-btn" id="taxiCancel">❌ Annulla corsa' +
@@ -18064,6 +18507,7 @@
       function cullExcludedSet() {
         var sig = npcs.length + "|" + Object.keys(online.players).length + "|" +
           (life.taxi ? 1 : 0) + (life.policeCar ? 1 : 0) + (life.ownCar ? 1 : 0) +
+          (life.ambientTaxis || []).length +
           Object.keys(life.serviceVehicles || {}).length +
           (typeof navArrowGroup !== "undefined" && navArrowGroup ? 1 : 0) +
           (life.cartGroup ? 1 : 0) + Object.keys(lotGroups).length;
@@ -18084,6 +18528,7 @@
         (life.boats || []).forEach(function (b) { ex.add(b.g); });
         (life.traffic || []).forEach(function (c) { ex.add(c.g); });
         if (life.taxi) ex.add(life.taxi.g);
+        (life.ambientTaxis || []).forEach(function (c) { ex.add(c.g); });
         if (life.policeCar) ex.add(life.policeCar);
         if (life.ownCar) ex.add(life.ownCar);
         Object.keys(life.serviceVehicles || {}).forEach(function (k) {
@@ -18254,6 +18699,7 @@
         cityAnim.birds.forEach(function (b) { movingRoots.add(b.g); });
         (life.boats || []).forEach(function (b) { movingRoots.add(b.g); });
         (life.traffic || []).forEach(function (c) { movingRoots.add(c.g); });
+        (life.ambientTaxis || []).forEach(function (c) { movingRoots.add(c.g); });
         if (life.policeCar) movingRoots.add(life.policeCar);
         if (life.ownCar) movingRoots.add(life.ownCar);
         var gameVisRoots = new Set();
@@ -18359,6 +18805,7 @@
         cityAnim.birds.forEach(function (b) { dynamic.add(b.g); dynamic.add(b.wl); dynamic.add(b.wr); });
         (life.boats || []).forEach(function (b) { dynamic.add(b.g); });
         (life.traffic || []).forEach(function (c) { dynamic.add(c.g); });
+        (life.ambientTaxis || []).forEach(function (c) { dynamic.add(c.g); });
         if (life.policeCar) dynamic.add(life.policeCar);
         if (life.ownCar) dynamic.add(life.ownCar);
         if (typeof navArrowGroup !== "undefined" && navArrowGroup) {
@@ -19773,6 +20220,14 @@
           }
           frameHealth.recoveries++;
         }
+        (life.ambientTaxis || []).forEach(function (taxi) {
+          if (!finiteXYZ(taxi.g.position)) {
+            taxi.g.position.set(34, 0, -16);
+            taxi.cur = 0;
+            releaseAmbientPassenger(taxi, false);
+            frameHealth.recoveries++;
+          }
+        });
         if (life.policeCar && !finiteXYZ(life.policeCar.position)) {
           life.policeCar.position.set(-19.5, 0, -18.9);
           life.policeCar.rotation.y = 0;
