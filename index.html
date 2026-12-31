@@ -1526,6 +1526,25 @@
         background: #d94a35; border: 4px solid #fff; box-shadow: 0 6px 14px rgba(0,0,0,0.35); z-index: 3;
       }
       .settings-note { font-weight: 700; line-height: 1.55; color: #3d6058; }
+      .mtransfer-box {
+        background: rgba(255,255,255,0.94); border-radius: 22px; padding: 16px;
+        margin-bottom: 14px; box-shadow: 0 10px 22px rgba(20,63,58,0.16);
+      }
+      .mtransfer-box h3 { font-family: "Baloo 2", sans-serif; margin: 0 0 6px; color: #0e3a40; font-size: 1.25rem; }
+      .mtransfer-box .settings-note { margin: 0 0 12px; }
+      .mtransfer-code {
+        font-family: "Baloo 2", sans-serif; font-size: clamp(1.8rem, 9vw, 2.6rem); letter-spacing: 0.12em;
+        text-align: center; background: #0e3a40; color: #ffd98a; border-radius: 20px;
+        padding: 12px 8px; margin: 0 0 10px; overflow-wrap: anywhere; user-select: all;
+      }
+      .mtransfer-code.expired { color: #ff9d8f; }
+      .mtransfer-count { text-align: center; font-weight: 900; color: #14555a; margin: 0 0 10px; }
+      .mtransfer-input {
+        width: 100%; min-height: 3.4rem; border: 2px solid #b9d2c2; border-radius: 16px;
+        padding: 10px 14px; font: inherit; font-size: 1.35rem; font-weight: 900; color: #173f3a;
+        background: #fff; text-align: center; letter-spacing: 0.18em; text-transform: uppercase;
+        box-sizing: border-box;
+      }
       @media (max-width: 700px) {
         .city-hud { top: calc(86px + env(safe-area-inset-top, 0px)); max-width: calc(100vw - 28px); }
         .h3d-action {
@@ -2034,6 +2053,7 @@
                   <button type="button" class="phone-app" id="phoneOnlineApp"><span class="app-ico">🌐</span>Online<small>host e codice</small></button>
                   <button type="button" class="phone-app" data-phone-view="musonia"><span class="app-ico">📦</span>Musonia<small>ordina e fatti consegnare</small></button>
                   <button type="button" class="phone-app" data-phone-view="taxi"><span class="app-ico">🚕</span>Taxi<small>chiama e vai dove vuoi</small></button>
+                  <button type="button" class="phone-app" data-phone-view="mtransfer"><span class="app-ico">🔁</span>MTransfer<small>trasferisci salvataggi</small></button>
                   <button type="button" class="phone-app" data-phone-view="settings"><span class="app-ico">⚙️</span>Impostazioni<small>salvataggio, pulsanti, ottimizzazione</small></button>
                   <button type="button" class="phone-app" id="phoneShopApp"><span class="app-ico">🛒</span>Negozio<small>cibo e upgrade</small></button>
                   <button type="button" class="phone-app" id="phoneCloseApp"><span class="app-ico">🏠</span>Torna in città<small>chiudi telefono</small></button>
@@ -2160,6 +2180,41 @@
               <div class="phone-body" id="taxiBody"></div>
             </section>
 
+            <section class="phone-view" id="phoneMTransferView" aria-label="MTransfer: trasferisci il salvataggio su un altro dispositivo">
+              <div class="phone-head">
+                <button type="button" class="phone-back" data-phone-home>← App</button>
+                <strong>🔁 MTransfer<small>sposta il salvataggio su un altro dispositivo</small></strong>
+                <button type="button" class="phone-close" data-phone-close>✕</button>
+              </div>
+              <div class="phone-body">
+                <p class="settings-note" style="margin:0 0 14px">Il salvataggio normale resta <strong>automatico su questo dispositivo, senza codice</strong>. Con MTransfer lo sposti su un altro telefono o computer: genera un codice qui, poi inseriscilo nell'altro dispositivo <strong>entro 1 minuto</strong>.</p>
+
+                <div class="mtransfer-box">
+                  <h3>📤 Invia da questo dispositivo</h3>
+                  <p class="settings-note">Tocca «Genera codice»: il salvataggio di adesso (posizione, soldi, inventario, casa e progressi) resta disponibile per <strong>60 secondi</strong> con quel codice, poi scade da solo.</p>
+                  <div class="mtransfer-code" id="mtransferCode" hidden aria-label="Codice di trasferimento"></div>
+                  <div class="work-bar" id="mtransferBarWrap" hidden aria-hidden="true"><i id="mtransferBar"></i></div>
+                  <p class="mtransfer-count" id="mtransferCountdown" hidden></p>
+                  <div class="city-row">
+                    <button type="button" class="city-btn teal" id="mtransferGenerateBtn">🔁 Genera codice</button>
+                    <button type="button" class="city-btn secondary" id="mtransferCopyBtn" hidden>📋 Copia codice</button>
+                  </div>
+                  <p class="settings-note" id="mtransferSendStatus" aria-live="polite" style="margin:12px 0 0">Sull'altro dispositivo apri il gioco, entra in città e vai su Telefono → MTransfer → «Ricevi salvataggio».</p>
+                </div>
+
+                <div class="mtransfer-box">
+                  <h3>📥 Ricevi su questo dispositivo</h3>
+                  <p class="settings-note">Scrivi il codice generato sull'altro dispositivo: ritrovi qui posizione, soldi, inventario, casa e progressi, e da quel momento si salvano da soli anche su questo dispositivo.</p>
+                  <label class="settings-note" for="mtransferCodeInput" style="display:block;margin:0 0 6px"><strong>Codice di trasferimento</strong></label>
+                  <input class="mtransfer-input" id="mtransferCodeInput" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="9" placeholder="ABCD-EFGH" aria-label="Codice di trasferimento di 8 caratteri" />
+                  <div class="city-row" style="margin-top:12px">
+                    <button type="button" class="city-btn teal" id="mtransferReceiveBtn">📥 Ricevi salvataggio</button>
+                  </div>
+                  <p class="settings-note" id="mtransferReceiveStatus" aria-live="polite" style="margin:12px 0 0">Il codice dura 1 minuto e si può usare una volta sola.</p>
+                </div>
+              </div>
+            </section>
+
             <section class="phone-view" id="phoneSettingsView" aria-label="Collegamento Gemini">
               <div class="phone-head">
                 <button type="button" class="phone-back" data-phone-home>← App</button>
@@ -2168,7 +2223,7 @@
               </div>
               <div class="phone-body">
                 <p class="settings-note" style="margin:0 0 8px"><strong>💾 Salvataggio su questo dispositivo</strong></p>
-                <p class="settings-note">Il gioco si salva <strong>da solo, in locale su questo dispositivo, senza nessun codice</strong>: posizione, soldi, inventario, vita, lavoro, casa, upgrade e impostazioni. Quando chiudi e riapri su questo stesso browser ritrovi tutto com'era. Se cancelli i dati del browser, anche il salvataggio sparisce.</p>
+                <p class="settings-note">Il gioco si salva <strong>da solo, in locale su questo dispositivo, senza nessun codice</strong>: posizione, soldi, inventario, vita, lavoro, casa, upgrade e impostazioni. Quando chiudi e riapri su questo stesso browser ritrovi tutto com'era. Se cancelli i dati del browser, anche il salvataggio sparisce. Per spostarlo su un altro dispositivo usa l'app <strong>🔁 MTransfer</strong> del telefono: genera un codice che dura 1 minuto.</p>
                 <div class="city-row" style="margin:0 0 8px">
                   <button type="button" class="city-btn teal" id="saveNowBtn">💾 Salva ora</button>
                 </div>
@@ -9222,7 +9277,7 @@
         phoneView = view;
         var map = { home: "phoneHomeView", messages: "phoneMessagesView", call: "phoneCallView",
           games: "phoneGamesView", map: "phoneMapView", settings: "phoneSettingsView", musonia: "phoneMusoniaView",
-          taxi: "phoneTaxiView" };
+          taxi: "phoneTaxiView", mtransfer: "phoneMTransferView" };
         Object.keys(map).forEach(function (k) {
           document.getElementById(map[k]).classList.toggle("on", k === view);
         });
@@ -17076,6 +17131,356 @@
         });
         window.addEventListener("pagehide", function () { saveGameAuto(true); });
         window.addEventListener("beforeunload", function () { saveGameAuto(true); });
+      })();
+
+      /* ---------- MTransfer: trasferimento salvataggi ----------
+         Il salvataggio normale resta locale e automatico, senza
+         codice. Solo per spostarlo su un altro dispositivo si
+         genera un codice casuale di 8 caratteri: il salvataggio
+         viene appoggiato per 60 secondi sul server del gioco
+         (lo stesso Worker di Gemini/online, endpoint /save con
+         ttlSeconds) e poi scade da solo. Sull'altro dispositivo
+         si inserisce il codice in MTransfer: il salvataggio
+         viene scaricato, applicato, salvato in locale lì e il
+         codice viene cancellato (uso singolo). */
+      var TRANSFER_SAVE_URL =
+        "https://muse-gemini-proxy.nintendo-vittorio15.workers.dev/save";
+      var transferCode = "";
+      var transferExpiresAt = 0;
+      var transferTimer = 0;
+      var transferBusy = false;
+      var receiveArmedCode = "";
+      var receiveArmedUntil = 0;
+      function setTransferStatus(id, msg) {
+        var el = document.getElementById(id);
+        if (el) el.innerHTML = msg;
+      }
+      function makeTransferCode() {
+        /* niente caratteri che si confondono: via I, O, 0, 1 */
+        var alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        var out = "";
+        try {
+          var buf = new Uint8Array(8);
+          window.crypto.getRandomValues(buf);
+          for (var i = 0; i < 8; i++) out += alphabet[buf[i] % alphabet.length];
+        } catch (e) {
+          for (var j = 0; j < 8; j++) {
+            out += alphabet[Math.floor(Math.random() * alphabet.length)];
+          }
+        }
+        return out;
+      }
+      function prettyTransferCode(code) {
+        return code.slice(0, 4) + "-" + code.slice(4);
+      }
+      function normalizeTransferCode(text) {
+        return String(text || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      }
+      function transferFetch(code, options) {
+        return fetch(TRANSFER_SAVE_URL + "?code=" + encodeURIComponent(code), options)
+          .then(function (res) {
+            return res.json().catch(function () { return {}; })
+              .then(function (body) { return { res: res, body: body }; });
+          });
+      }
+      function stopTransferCountdown() {
+        if (transferTimer) { clearInterval(transferTimer); transferTimer = 0; }
+      }
+      function renderTransferCountdown() {
+        var leftMs = transferExpiresAt - Date.now();
+        var leftSec = Math.max(0, Math.ceil(leftMs / 1000));
+        var count = document.getElementById("mtransferCountdown");
+        var bar = document.getElementById("mtransferBar");
+        if (bar) bar.style.width = Math.max(0, Math.min(100, leftMs / 600)) + "%";
+        if (leftMs <= 0) {
+          stopTransferCountdown();
+          var codeEl = document.getElementById("mtransferCode");
+          if (codeEl) {
+            codeEl.textContent = "SCADUTO";
+            codeEl.classList.add("expired");
+          }
+          var copyBtn = document.getElementById("mtransferCopyBtn");
+          if (copyBtn) copyBtn.hidden = true;
+          if (count) count.textContent = "⏰ Codice scaduto";
+          var genBtn = document.getElementById("mtransferGenerateBtn");
+          if (genBtn) genBtn.textContent = "🔁 Genera un nuovo codice";
+          setTransferStatus("mtransferSendStatus",
+            "⏰ Il codice è <strong>scaduto</strong> (durava 1 minuto): " +
+            "il salvataggio sul server è stato cancellato. Genera un " +
+            "nuovo codice e inseriscilo subito sull'altro dispositivo.");
+          transferCode = "";
+          transferExpiresAt = 0;
+          return;
+        }
+        if (count) {
+          count.textContent = "⏳ Scade tra " + leftSec +
+            (leftSec === 1 ? " secondo" : " secondi") +
+            ": inseriscilo ora sull'altro dispositivo!";
+        }
+      }
+      function generateTransferCode() {
+        if (transferBusy) return;
+        if (pendingSaveData || !player.pos || !buildState.enterable) {
+          setTransferStatus("mtransferSendStatus", pendingSaveData
+            ? "📂 Sto ancora ricaricando il salvataggio di questo dispositivo: aspetta che la città sia pronta, poi genera il codice."
+            : "⏳ Entra prima in città: da lì MTransfer può generare il codice del tuo salvataggio.");
+          return;
+        }
+        transferBusy = true;
+        var genBtn = document.getElementById("mtransferGenerateBtn");
+        if (genBtn) { genBtn.disabled = true; genBtn.textContent = "🔁 Creo il codice…"; }
+        setTransferStatus("mtransferSendStatus", "🔁 Salvo e creo il codice di trasferimento…");
+        /* prima salva in locale, poi invia quella copia */
+        var data = collectSaveData();
+        localSaveWrite(data);
+        saveLastAutoAt = Date.now();
+        var oldCode = transferCode;
+        var code = makeTransferCode();
+        var startedAt = Date.now();
+        transferFetch(code, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ data: data, ttlSeconds: 60 })
+        }).then(function (r) {
+          transferBusy = false;
+          if (genBtn) genBtn.disabled = false;
+          if (!r.res.ok) {
+            setTransferStatus("mtransferSendStatus",
+              "⚠️ Non sono riuscito a creare il codice (il server del " +
+              "gioco ha risposto con un errore). Controlla la connessione " +
+              "e riprova: il salvataggio resta su questo dispositivo.");
+            if (genBtn) genBtn.textContent = "🔁 Genera codice";
+            return;
+          }
+          /* il vecchio codice, se c'era, non deve restare valido */
+          if (oldCode && oldCode !== code) {
+            transferFetch(oldCode, { method: "DELETE" }).catch(function () {});
+          }
+          transferCode = code;
+          transferExpiresAt = startedAt + 60000;
+          var codeEl = document.getElementById("mtransferCode");
+          if (codeEl) {
+            codeEl.hidden = false;
+            codeEl.classList.remove("expired");
+            codeEl.textContent = prettyTransferCode(code);
+          }
+          var barWrap = document.getElementById("mtransferBarWrap");
+          if (barWrap) barWrap.hidden = false;
+          var count = document.getElementById("mtransferCountdown");
+          if (count) count.hidden = false;
+          var copyBtn = document.getElementById("mtransferCopyBtn");
+          if (copyBtn) copyBtn.hidden = false;
+          if (genBtn) genBtn.textContent = "🔁 Genera un nuovo codice";
+          setTransferStatus("mtransferSendStatus",
+            "✅ Codice pronto! Sull'altro dispositivo apri <strong>Telefono → " +
+            "MTransfer → Ricevi salvataggio</strong> e scrivi <strong>" +
+            prettyTransferCode(code) + "</strong> entro 1 minuto.");
+          showGuide("🔁 MTransfer: codice " + prettyTransferCode(code) +
+            " pronto, scade tra 1 minuto!", 7000);
+          beep3d(880, 1320, 0.16);
+          stopTransferCountdown();
+          renderTransferCountdown();
+          transferTimer = setInterval(renderTransferCountdown, 250);
+        }).catch(function () {
+          transferBusy = false;
+          if (genBtn) {
+            genBtn.disabled = false;
+            genBtn.textContent = "🔁 Genera codice";
+          }
+          setTransferStatus("mtransferSendStatus",
+            "⚠️ Non riesco a raggiungere il server di MTransfer. " +
+            "Controlla la connessione a internet e riprova: il " +
+            "salvataggio resta su questo dispositivo.");
+        });
+      }
+      function hasMeaningfulProgress(g, l) {
+        g = g || {}; l = l || {};
+        if (Number(g.money) !== 35) return true;
+        if ((Number(g.shifts) || 0) > 0) return true;
+        if ((Number(g.deliveries) || 0) > 0) return true;
+        if ((Number(g.stars) || 0) > 0) return true;
+        if ((Number(l.stars) || 0) > 0) return true;
+        if (l.role) return true;
+        if (Array.isArray(l.ownedHouses)
+            ? l.ownedHouses.length
+            : Object.keys(l.ownedHouses || {}).length) return true;
+        if (Object.keys(l.construction || {}).length) return true;
+        if ((l.musoniaOrders || []).length) return true;
+        if (Object.keys(l.dmThreads || {}).length) return true;
+        var inv = g.inventory || {};
+        for (var k in inv) { if (Number(inv[k]) > 0) return true; }
+        var ups = g.upgrades || {};
+        for (var u in ups) { if (ups[u]) return true; }
+        return false;
+      }
+      function existingProgressHere() {
+        if (hasMeaningfulProgress(game, life)) return true;
+        var existing = localSaveRead();
+        if (existing && hasMeaningfulProgress(existing.game, existing.life)) return true;
+        return false;
+      }
+      function resetReceiveButton() {
+        var btn = document.getElementById("mtransferReceiveBtn");
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "📥 Ricevi salvataggio";
+        }
+      }
+      function receiveTransferSave() {
+        if (transferBusy) return;
+        var input = document.getElementById("mtransferCodeInput");
+        var code = normalizeTransferCode(input ? input.value : "");
+        if (input) input.value = code ? prettyTransferCode(code) : "";
+        if (code.length !== 8) {
+          setTransferStatus("mtransferReceiveStatus",
+            "⚠️ Il codice è di <strong>8 caratteri</strong> (tipo " +
+            "ABCD-EFGH): controllalo e riprova, prima che scada.");
+          if (input) input.focus();
+          return;
+        }
+        if (!buildState.done || pendingSaveData) {
+          setTransferStatus("mtransferReceiveStatus",
+            "📂 Aspetta che la città finisca di caricarsi, poi tocca " +
+            "di nuovo «Ricevi salvataggio» (il codice dura 1 minuto).");
+          return;
+        }
+        /* conferma prima di sovrascrivere progressi già presenti */
+        if (existingProgressHere() &&
+            !(receiveArmedCode === code && Date.now() < receiveArmedUntil)) {
+          receiveArmedCode = code;
+          receiveArmedUntil = Date.now() + 20000;
+          var armBtn = document.getElementById("mtransferReceiveBtn");
+          if (armBtn) armBtn.textContent = "⚠️ Tocca di nuovo: sovrascrivo i progressi di qui";
+          setTransferStatus("mtransferReceiveStatus",
+            "⚠️ Su questo dispositivo ci sono già dei progressi " +
+            "(soldi, inventario, casa…). Ricevendo il salvataggio li " +
+            "<strong>sovrascrivo</strong>. Tocca di nuovo «Ricevi " +
+            "salvataggio» entro pochi secondi per confermare, oppure " +
+            "cambia codice per annullare.");
+          beep3d(520, 340, 0.14);
+          return;
+        }
+        receiveArmedCode = "";
+        receiveArmedUntil = 0;
+        transferBusy = true;
+        var btn = document.getElementById("mtransferReceiveBtn");
+        if (btn) { btn.disabled = true; btn.textContent = "📥 Scarico il salvataggio…"; }
+        setTransferStatus("mtransferReceiveStatus", "📥 Scarico il salvataggio con quel codice…");
+        transferFetch(code, { method: "GET" }).then(function (r) {
+          if (!r.res.ok) {
+            transferBusy = false;
+            resetReceiveButton();
+            if (r.res.status === 410 || (r.body && r.body.error === "expired")) {
+              setTransferStatus("mtransferReceiveStatus",
+                "⏰ Codice <strong>scaduto</strong>: durava 1 minuto. " +
+                "Sull'altro dispositivo genera un nuovo codice in " +
+                "MTransfer e inseriscilo subito qui.");
+            } else if (r.res.status === 404) {
+              setTransferStatus("mtransferReceiveStatus",
+                "🔎 Codice <strong>non trovato</strong>: controlla le " +
+                "lettere (niente 0, 1, I, O) oppure potrebbe essere già " +
+                "scaduto o già usato. Generane uno nuovo sull'altro dispositivo.");
+            } else {
+              setTransferStatus("mtransferReceiveStatus",
+                "⚠️ Il server di MTransfer ha risposto con un errore: " +
+                "riprova subito, il codice dura 1 minuto.");
+            }
+            return;
+          }
+          var data = r.body && r.body.save && r.body.save.data;
+          if (!data || typeof data !== "object" ||
+              !data.game || typeof data.game !== "object") {
+            transferBusy = false;
+            resetReceiveButton();
+            setTransferStatus("mtransferReceiveStatus",
+              "⚠️ Con quel codice non ho trovato un salvataggio valido: " +
+              "genera un nuovo codice sull'altro dispositivo e riprova.");
+            return;
+          }
+          try {
+            pendingSaveData = null;
+            applySaveData(data);
+          } catch (e) {
+            transferBusy = false;
+            resetReceiveButton();
+            try { console.warn("[MTransfer] applicazione salvataggio", e); } catch (e2) {}
+            setTransferStatus("mtransferReceiveStatus",
+              "⚠️ Ho scaricato il salvataggio ma non si è applicato bene: " +
+              "i progressi di questo dispositivo restano com'erano. " +
+              "Genera un nuovo codice e riprova.");
+            return;
+          }
+          /* da ora il salvataggio vive anche su questo dispositivo */
+          data.savedAt = Date.now();
+          var wrote = localSaveWrite(collectSaveData());
+          saveLastAutoAt = Date.now();
+          transferBusy = false;
+          resetReceiveButton();
+          if (input) input.value = "";
+          setTransferStatus("mtransferReceiveStatus", wrote
+            ? "✅ <strong>Salvataggio ricevuto!</strong> Posizione, soldi, " +
+              "inventario, casa e progressi sono ora su questo dispositivo " +
+              "e si salvano da soli in locale, senza codice."
+            : "✅ Salvataggio ricevuto e applicato, ma questo browser non " +
+              "mi lascia salvarlo in locale: gioca pure, però chiudendo " +
+              "potresti perderlo.");
+          setSaveStatus("✅ Salvataggio ricevuto con MTransfer e salvato " +
+            "su questo dispositivo: da ora si salva da solo in locale, senza codice.");
+          showGuide("🔁 MTransfer: salvataggio ricevuto! Sei a " +
+            moneyText(game.money) + " e tutto è stato ripristinato qui 📥", 7600);
+          beep3d(660, 1320, 0.2);
+          /* codice a uso singolo: cancellalo dal server */
+          if (wrote) {
+            transferFetch(code, { method: "DELETE" }).catch(function () {});
+          }
+        }).catch(function () {
+          transferBusy = false;
+          resetReceiveButton();
+          setTransferStatus("mtransferReceiveStatus",
+            "⚠️ Non riesco a raggiungere il server di MTransfer. " +
+            "Controlla la connessione a internet e riprova subito: " +
+            "il codice dura 1 minuto.");
+        });
+      }
+      (function setupMTransfer() {
+        var genBtn = document.getElementById("mtransferGenerateBtn");
+        var copyBtn = document.getElementById("mtransferCopyBtn");
+        var recvBtn = document.getElementById("mtransferReceiveBtn");
+        var input = document.getElementById("mtransferCodeInput");
+        if (genBtn) genBtn.addEventListener("click", generateTransferCode);
+        if (recvBtn) recvBtn.addEventListener("click", receiveTransferSave);
+        if (input) {
+          input.addEventListener("input", function () {
+            /* cambiando codice si annulla la conferma di sovrascrittura */
+            receiveArmedCode = "";
+            receiveArmedUntil = 0;
+            resetReceiveButton();
+          });
+          input.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") { e.preventDefault(); receiveTransferSave(); }
+          });
+        }
+        if (copyBtn) copyBtn.addEventListener("click", function () {
+          if (!transferCode) return;
+          var done = function () {
+            setTransferStatus("mtransferSendStatus",
+              "📋 Codice <strong>" + prettyTransferCode(transferCode) +
+              "</strong> copiato: incollalo o scrivilo sull'altro " +
+              "dispositivo entro 1 minuto.");
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(prettyTransferCode(transferCode))
+              .then(done).catch(function () {
+                setTransferStatus("mtransferSendStatus",
+                  "📋 Copia non riuscita: scrivi a mano <strong>" +
+                  prettyTransferCode(transferCode) + "</strong> sull'altro dispositivo.");
+              });
+          } else {
+            setTransferStatus("mtransferSendStatus",
+              "📋 Scrivi a mano <strong>" + prettyTransferCode(transferCode) +
+              "</strong> sull'altro dispositivo entro 1 minuto.");
+          }
+        });
       })();
 
       /* ---------- stabilità città: watchdog, errori isolati, riparo ----------
