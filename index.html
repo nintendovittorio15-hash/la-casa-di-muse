@@ -898,6 +898,23 @@
       }
       .h3d-action.show { opacity: 1; pointer-events: auto; transform: translateX(-50%); }
       .h3d-action:active { transform: translateX(-50%) scale(0.96); }
+      /* pulsante «Torna sulla strada»: visibile solo mentre guidi,
+         a destra (telefono e PC), sopra il riquadro dei comandi */
+      .h3d-roadbtn {
+        position: absolute; right: 14px; z-index: 6; display: none;
+        bottom: calc(104px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        border: 3px solid #fff; border-radius: 999px; font-weight: 800;
+        background: #1d7a72; color: #fff;
+        padding: calc(11px * var(--ui, 1)) calc(18px * var(--ui, 1));
+        min-height: calc(3rem * var(--ui, 1)); font-size: calc(0.98rem * var(--ui, 1));
+        box-shadow: 0 12px 26px rgba(0,0,0,0.4);
+        white-space: nowrap; max-width: calc(100vw - 24px);
+      }
+      .h3d-roadbtn.show { display: block; animation: pop 0.3s ease; }
+      .h3d-roadbtn:active { transform: scale(0.95); }
+      .house3d.touch .h3d-roadbtn {
+        bottom: calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
       .h3d-food {
         position: absolute; left: 50%; z-index: 7;
         bottom: calc(92px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
@@ -1894,6 +1911,7 @@
         <div class="h3d-food-row" id="h3dFoodRow"></div>
       </div>
       <button type="button" class="h3d-action" id="h3dAction"></button>
+      <button type="button" class="h3d-roadbtn" id="h3dRoadBtn">🛣️ Torna sulla strada</button>
       <div class="h3d-topstack">
         <div class="city-objective" id="cityObjective" aria-live="polite"></div>
         <div class="h3d-guide" id="h3dGuide" aria-live="polite"></div>
@@ -3695,6 +3713,7 @@
       var openBtn = document.getElementById("enter3dBtn");
       var exitBtn = document.getElementById("exit3dBtn");
       var actionBtn = document.getElementById("h3dAction");
+      var roadBtn = document.getElementById("h3dRoadBtn");
       var bubble = document.getElementById("h3dBubble");
       var foodMenu = document.getElementById("h3dFood");
       var foodTitle = document.getElementById("h3dFoodTitle");
@@ -9827,7 +9846,7 @@
             : "; non ha ancora un'auto personale") +
           (online.connected ? "; città online attiva, altri giocatori visibili: " + Object.keys(online.players).length : "; non è in una stanza online") +
           "; ora reale " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) +
-          ". Luoghi della città grande: Casa di Muse, casa tua azzurra e gialla, negozio, lavoro, stazione di polizia (puoi diventare poliziotto; arrestare un innocente = licenziato 1 minuto), agenzia del detective, ladro con stelle ricercato dalla polizia (prigione 20 secondi), biblioteca (Muse ci lavora come bibliotecario), ospedale (rinasci lì se muori), banca, farmacia, palestra, Alimentari Gigante, Mobili & Casa (letti veri), Tech & Giochi, magazzino Musonia, terreni in vendita sul lungomare (casa costruita in 15 secondi), concessionaria Muse Motors sul lungomare est oltre l'Hotel Muse (prima utilitaria GRATIS una volta sola, poi 300 euro; Berlina 600, SUV 1000, Sportiva 1800; auto personale guidabile e salvata), spiaggia e mare a sud. La mappa sul telefono è aggiornata con tutta la città lunga e, scegliendo una destinazione o facendo un lavoro, frecce gialle sulla strada guidano fino al luogo. La città è lunghissima: a est e ovest ci sono i quartieri delle Torri con palazzi alti e l'Hotel Muse sul lungomare est (camera 30 € per dormire). Le auto del traffico hanno un Muse al volante: sorpassano chi è fermo in strada, fanno retromarcia se bloccate e si spostano quando le sorpassi; anche il tassista è un Muse e sa sorpassare; in città girano più taxi gialli con tassisti Muse che vanno a prendere gli altri Muse cittadini, li caricano e li portano a destinazione. Nei negozi si prende il carrello, si prendono i prodotti dagli scaffali e si paga in cassa automatica o da un giocatore cassiere. Sul telefono c'è Musonia per ordinare pacchi a casa. " +
+          ". Luoghi della città grande: Casa di Muse, casa tua azzurra e gialla, negozio, lavoro, stazione di polizia (puoi diventare poliziotto; arrestare un innocente = licenziato 1 minuto), agenzia del detective, ladro con stelle ricercato dalla polizia (prigione 20 secondi), biblioteca (Muse ci lavora come bibliotecario), ospedale (rinasci lì se muori), banca, farmacia, palestra, Alimentari Gigante, Mobili & Casa (letti veri), Tech & Giochi, magazzino Musonia, terreni in vendita sul lungomare (casa costruita in 15 secondi), concessionaria Muse Motors sul lungomare est oltre l'Hotel Muse (prima utilitaria GRATIS una volta sola, poi 300 euro; Berlina 600, SUV 1000, Sportiva 1800; auto personale guidabile e salvata), spiaggia e mare a sud. La mappa sul telefono è aggiornata con tutta la città lunga e, scegliendo una destinazione o facendo un lavoro, frecce gialle sulla strada guidano fino al luogo. La città è lunghissima: a est e ovest ci sono i quartieri delle Torri con palazzi alti e l'Hotel Muse sul lungomare est (camera 30 € per dormire). Le auto del traffico hanno un Muse al volante: sorpassano chi è fermo in strada, fanno retromarcia se bloccate, si spostano quando le sorpassi, mantengono la distanza e se si incastrano tra loro si sbuggano da sole (una fa retromarcia e si accosta, l'altra passa piano); mentre guidi la tua auto o quella della polizia c'è il pulsante Torna sulla strada (o tasto R) che la raddrizza sulla corsia più vicina; anche il tassista è un Muse e sa sorpassare; in città girano più taxi gialli con tassisti Muse che vanno a prendere gli altri Muse cittadini, li caricano e li portano a destinazione. Nei negozi si prende il carrello, si prendono i prodotti dagli scaffali e si paga in cassa automatica o da un giocatore cassiere. Sul telefono c'è Musonia per ordinare pacchi a casa. " +
           "Se il giocatore ti chiede di incontrarvi in un luogo (es. 'incontriamoci al mare'), accetta con entusiasmo e nomina chiaramente il luogo: il gioco ti farà camminare davvero fin lì. " +
           "Rispondi in italiano come Muse del gioco, caldo e concreto; se serve indica il prossimo passo nel gioco.";
       }
@@ -12128,94 +12147,138 @@
         });
         return { obs: obs, obsBehind: obsBehind, leftBlocked: leftBlocked, behindBlocked: behindBlocked };
       }
-      /* collisioni auto-auto vere: nessuna auto attraversa un'altra.
-         Rettangoli orientati (SAT): se due auto si sovrappongono,
-         vengono separate dolcemente lungo l'asse di minore
-         penetrazione e rallentano. Le parcheggiate non si muovono,
-         l'auto del giocatore si sposta poco, le altre di più. */
+      /* collisioni auto-auto vere: nessuna auto attraversa o resta
+         ATTACCATA a un'altra. Rettangoli orientati (SAT) con un
+         margine di sicurezza intorno a ogni auto: se due auto si
+         avvicinano troppo vengono separate SUBITO, in un fotogramma
+         (più passate per i grovigli), finché tra loro resta una
+         distanza vera. Chi arriva da dietro / di lato frena e per
+         un attimo non riaccelera contro l'altra auto: niente più
+         auto incollate che si spingono a vicenda. Le parcheggiate
+         e le auto del giocatore non guidate non si spostano: è
+         l'altra auto a staccarsi. */
       function separateCars(dt) {
+        /* il "contatto" scade col tempo: dopo essersi staccata,
+           l'auto può ripartire normalmente */
+        (life.traffic || []).concat(life.ambientTaxis || []).forEach(function (c) {
+          c.contactT = Math.max(0, (c.contactT || 0) - dt);
+        });
+        if (life.taxi) life.taxi.contactT = Math.max(0, (life.taxi.contactT || 0) - dt);
+        if (life.serviceCall) {
+          life.serviceCall.contactT = Math.max(0, (life.serviceCall.contactT || 0) - dt);
+        }
         var trafficSet = {};
         (life.traffic || []).forEach(function (c) { trafficSet[c.g.uuid] = c; });
         var ambientSet = {};
         (life.ambientTaxis || []).forEach(function (c) { ambientSet[c.g.uuid] = c; });
+        var following = carSyncFollowing();
         var cars = [];
         carBodies.forEach(function (g) {
           if (!g.visible) return;
-          var isSvc = Object.keys(life.serviceVehicles || {}).some(function (k) {
+          var svcId = Object.keys(life.serviceVehicles || {}).filter(function (k) {
             return life.serviceVehicles[k] === g;
-          });
+          })[0];
           var kind = trafficSet[g.uuid] ? "traffic"
             : ambientSet[g.uuid] ? "ambientTaxi"
             : (life.taxi && life.taxi.g === g) ? "taxi"
             : (life.policeCar === g) ? "police"
             : (life.ownCar === g && life.ownCarModel) ? "own"
-            : isSvc ? "service" : "parked";
+            : svcId ? "service" : "parked";
+          var ref = kind === "traffic" ? trafficSet[g.uuid]
+            : kind === "ambientTaxi" ? ambientSet[g.uuid]
+            : kind === "taxi" ? life.taxi
+            : (kind === "service" && life.serviceCall &&
+                life.serviceCall.id === svcId) ? life.serviceCall : null;
           var h = carHeading(g);
-          cars.push({ g: g, kind: kind, fx: h.x, fz: h.z,
+          cars.push({ g: g, kind: kind, ref: ref, fx: h.x, fz: h.z,
             rx: -h.z, rz: h.x, moved: false,
-            L: g.userData.halfLen || 1.9, W: g.userData.halfWid || 0.8 });
+            /* margine di sicurezza: 16 cm per lato = distanza vera */
+            L: (g.userData.halfLen || 1.9) + 0.16,
+            W: (g.userData.halfWid || 0.8) + 0.16 });
         });
+        function mobility(c) {
+          if (c.kind === "parked") return 0;
+          if ((c.kind === "traffic" || c.kind === "ambientTaxi") && following) return 0;
+          if (c.kind === "police") return life.drivingPolice ? 0.15 : 0;
+          if (c.kind === "own") return life.drivingOwn ? 0.15 : 0;
+          if (c.kind === "service") {
+            return (carSync.svcShownId &&
+              life.serviceVehicles[carSync.svcShownId] === c.g) ? 0
+              : (c.ref ? 1 : 0);
+          }
+          return 1;
+        }
         function projR(c, ax, az) {
           return c.L * Math.abs(ax * c.fx + az * c.fz) +
             c.W * Math.abs(ax * c.rx + az * c.rz);
         }
-        for (var i = 0; i < cars.length; i++) {
-          for (var j = i + 1; j < cars.length; j++) {
-            var a = cars[i], b = cars[j];
-            if (a.kind === "parked" && b.kind === "parked") continue;
-            var dx = b.g.position.x - a.g.position.x;
-            var dz = b.g.position.z - a.g.position.z;
-            if (dx * dx + dz * dz > 21.2) continue;
-            var axes = [[a.fx, a.fz], [a.rx, a.rz], [b.fx, b.fz], [b.rx, b.rz]];
-            var minOverlap = Infinity, pushX = 0, pushZ = 0, separated = false;
-            for (var k = 0; k < 4; k++) {
-              var ax = axes[k][0], az = axes[k][1];
-              var dProj = dx * ax + dz * az;
-              var overlap = projR(a, ax, az) + projR(b, ax, az) -
-                Math.abs(dProj);
-              if (overlap <= 0) { separated = true; break; }
-              if (overlap < minOverlap) {
-                minOverlap = overlap;
-                var sgn = dProj >= 0 ? 1 : -1;
-                pushX = ax * sgn; pushZ = az * sgn;
-              }
+        function dampContact(c, dirX, dirZ, realOverlap) {
+          /* dirX/dirZ: dall'auto c verso l'altra auto */
+          var aheadDot = dirX * c.fx + dirZ * c.fz;
+          if (c.ref && (c.kind === "traffic" || c.kind === "ambientTaxi" ||
+              c.kind === "taxi" || c.kind === "service")) {
+            var speedKey = c.kind === "service" ? "speed" : "cur";
+            if (aheadDot > 0.25) {
+              /* l'altra è davanti: frena forte e non spingerla */
+              c.ref.contactT = 0.7; c.ref.contactCap = 0.55;
+              c.ref[speedKey] *= 0.3;
+            } else if (aheadDot > -0.35) {
+              /* contatto laterale: rallenta e staccati */
+              c.ref.contactT = Math.max(c.ref.contactT || 0, 0.45);
+              c.ref.contactCap = Math.max(c.ref.contactCap || 0, 1.35);
+              c.ref[speedKey] *= 0.65;
             }
-            if (separated || minOverlap === Infinity || minOverlap < 0.012) continue;
-            /* spinta dolce e proporzionale al tempo: niente salti,
-               vibrazioni o rotazioni strane quando due auto si toccano */
-            var push = Math.min(minOverlap * 0.5, 2.4 * (dt || 0.016), 0.09);
-            function mobility(c) {
-              return c.kind === "parked" ? 0
-                : ((c.kind === "traffic" || c.kind === "ambientTaxi") &&
-                    carSyncFollowing()) ? 0
-                : (c.kind === "police" && !life.drivingPolice &&
-                    carSync.polTarget) ? 0
-                : (c.kind === "service" && carSync.svcShownId &&
-                    life.serviceVehicles[carSync.svcShownId] === c.g) ? 0
-                : (c.kind === "police" && life.drivingPolice) ? 0.25
-                : (c.kind === "own" && life.drivingOwn) ? 0.25 : 1;
-            }
-            var ma = mobility(a), mb = mobility(b), mt = ma + mb;
-            if (!mt) continue;
-            a.g.position.x -= pushX * push * (ma / mt);
-            a.g.position.z -= pushZ * push * (ma / mt);
-            b.g.position.x += pushX * push * (mb / mt);
-            b.g.position.z += pushZ * push * (mb / mt);
-            a.moved = b.moved = true;
-            [a, b].forEach(function (c) {
-              if (c.kind === "traffic" && trafficSet[c.g.uuid]) {
-                trafficSet[c.g.uuid].cur *= (1 - Math.min(0.25, 3 * (dt || 0.016)));
-              } else if (c.kind === "taxi" && life.taxi) {
-                life.taxi.cur *= (1 - Math.min(0.2, 2.4 * (dt || 0.016)));
-              } else if (c.kind === "ambientTaxi" && ambientSet[c.g.uuid]) {
-                ambientSet[c.g.uuid].cur *= (1 - Math.min(0.2, 2.4 * (dt || 0.016)));
-              } else if (c.kind === "police" && life.drivingPolice) {
-                life.policeCarSpeed *= 0.9;
-              } else if (c.kind === "own" && life.drivingOwn) {
-                life.ownCarSpeed *= 0.9;
-              }
-            });
+            /* l'altra è dietro: non frenare, allontanati guidando */
+          } else if (realOverlap > 0.04) {
+            if (c.kind === "police" && life.drivingPolice) life.policeCarSpeed *= 0.82;
+            if (c.kind === "own" && life.drivingOwn) life.ownCarSpeed *= 0.82;
           }
+        }
+        /* più passate: anche un groviglio di tre auto si scioglie
+           subito, senza restare incollato per secondi */
+        for (var iter = 0; iter < 3; iter++) {
+          var anyContact = false;
+          for (var i = 0; i < cars.length; i++) {
+            for (var j = i + 1; j < cars.length; j++) {
+              var a = cars[i], b = cars[j];
+              if (a.kind === "parked" && b.kind === "parked") continue;
+              var dx = b.g.position.x - a.g.position.x;
+              var dz = b.g.position.z - a.g.position.z;
+              if (dx * dx + dz * dz > 23) continue;
+              var axes = [[a.fx, a.fz], [a.rx, a.rz], [b.fx, b.fz], [b.rx, b.rz]];
+              var minOverlap = Infinity, pushX = 0, pushZ = 0, separated = false;
+              for (var k = 0; k < 4; k++) {
+                var ax = axes[k][0], az = axes[k][1];
+                var dProj = dx * ax + dz * az;
+                var overlap = projR(a, ax, az) + projR(b, ax, az) -
+                  Math.abs(dProj);
+                if (overlap <= 0) { separated = true; break; }
+                if (overlap < minOverlap) {
+                  minOverlap = overlap;
+                  var sgn = dProj >= 0 ? 1 : -1;
+                  pushX = ax * sgn; pushZ = az * sgn;
+                }
+              }
+              if (separated || minOverlap === Infinity || minOverlap < 0.008) continue;
+              var ma = mobility(a), mb = mobility(b), mt = ma + mb;
+              if (!mt) continue;
+              anyContact = true;
+              /* correzione completa subito (niente spintarelle da
+                 pochi centimetri mentre l'altra continua a venire
+                 addosso): al massimo 55 cm per passata */
+              var push = Math.min(minOverlap, 0.55);
+              a.g.position.x -= pushX * push * (ma / mt);
+              a.g.position.z -= pushZ * push * (ma / mt);
+              b.g.position.x += pushX * push * (mb / mt);
+              b.g.position.z += pushZ * push * (mb / mt);
+              a.moved = b.moved = true;
+              if (iter === 0) {
+                dampContact(a, pushX, pushZ, minOverlap - 0.32);
+                dampContact(b, -pushX, -pushZ, minOverlap - 0.32);
+              }
+            }
+          }
+          if (!anyContact) break;
         }
         cars.forEach(function (c) {
           if (!c.moved) return;
@@ -12230,6 +12293,245 @@
             syncPoliceCarCollider();
           }
           if (c.kind === "own") syncOwnCarCollider();
+        });
+      }
+      /* ---------- sbuggamento automatico degli incastri ----------
+         Se due auto restano bloccate una contro l'altra (fronte a
+         fronte, incrocio, fianco a fianco), si sbuggano DA SOLE in
+         modo coordinato: una sola manovra alla volta nella zona,
+         l'auto con meno precedenza fa retromarcia e si accosta a
+         destra, l'altra passa piano piano. Se dopo qualche manovra
+         sono ancora incastrate, l'auto che cede viene rimessa
+         dolcemente su un punto libero della sua strada. Le code
+         normali (auto dietro un'altra nella stessa direzione) non
+         vengono disturbate. */
+      function gridlockWalkRoute(route, closed, seg, pos, dist) {
+        var pts = route.map(function (p) {
+          return Array.isArray(p) ? { x: p[0], z: p[1] } : p;
+        });
+        var n = pts.length;
+        if (n < 2) return null;
+        var curSeg = Math.max(0, Math.min(seg, closed ? n - 1 : n - 2));
+        function segInfo(s) {
+          var a = pts[s], b = pts[closed ? (s + 1) % n : Math.min(s + 1, n - 1)];
+          var len = Math.hypot(b.x - a.x, b.z - a.z);
+          return { a: a, b: b, len: len,
+            fx: len ? (b.x - a.x) / len : 1, fz: len ? (b.z - a.z) / len : 0 };
+        }
+        var info = segInfo(curSeg);
+        var u = Math.max(0, Math.min(info.len,
+          (pos.x - info.a.x) * info.fx + (pos.z - info.a.z) * info.fz));
+        var remain = dist, guard = 0;
+        while (remain !== 0 && guard++ < 40) {
+          info = segInfo(curSeg);
+          if (remain > 0) {
+            var availF = info.len - u;
+            if (remain <= availF) { u += remain; remain = 0; }
+            else {
+              remain -= availF;
+              curSeg++;
+              if (closed) curSeg %= n;
+              else if (curSeg > n - 2) return null;
+              u = 0;
+            }
+          } else {
+            if (-remain <= u) { u += remain; remain = 0; }
+            else {
+              remain += u;
+              curSeg--;
+              if (closed) curSeg = (curSeg + n) % n;
+              else if (curSeg < 0) return null;
+              u = segInfo(curSeg).len;
+            }
+          }
+        }
+        info = segInfo(curSeg);
+        return { x: info.a.x + info.fx * u, z: info.a.z + info.fz * u,
+          fx: info.fx, fz: info.fz, seg: curSeg };
+      }
+      function gridlockReposition(entry) {
+        var car = entry.car, g = entry.g, pos = g.position;
+        var candidates = [];
+        if (entry.kind === "traffic") {
+          [10, -10, 16, -16, 23, -23].forEach(function (d) {
+            var p = gridlockWalkRoute(car.route, true, car.seg, pos, d);
+            if (p) candidates.push(p);
+          });
+        } else if (car.route && car.route.length > 1) {
+          [9, -9, 15, -15, 21, -21].forEach(function (d) {
+            var p = gridlockWalkRoute(car.route, false, car.seg, pos, d);
+            if (p) {
+              /* corsia giusta: 1,05 m a destra del centro strada */
+              p.x += -p.fz * 1.05; p.z += p.fx * 1.05;
+              candidates.push(p);
+            }
+          });
+        }
+        for (var i = 0; i < candidates.length; i++) {
+          var cand = candidates[i];
+          var clear = true;
+          carBodies.forEach(function (other) {
+            if (other === g || !other.visible) return;
+            if (Math.hypot(other.position.x - cand.x,
+                other.position.z - cand.z) < 5.4) clear = false;
+          });
+          if (player.pos && Math.hypot(player.pos.x - cand.x,
+              player.pos.z - cand.z) < 3.2) clear = false;
+          if (!clear) continue;
+          pos.x = cand.x; pos.z = cand.z;
+          g.rotation.y = Math.atan2(-cand.fz, cand.fx);
+          car.seg = cand.seg;
+          car.cur = 0; car.overtaking = false; car.passKey = null;
+          car.reverseT = 0; car.contactT = 0; car.blockedFor = 0;
+          if (entry.kind === "traffic") { car.lat = 0; car.desiredLat = 0; }
+          else car.laneOff = 1.05;
+          var col = g.userData.collider;
+          if (col && !col.disabled) {
+            var alongX = Math.abs(cand.fx) > Math.abs(cand.fz);
+            var hx = alongX ? 1.95 : 0.86, hz = alongX ? 0.86 : 1.95;
+            col.x1 = pos.x - hx; col.x2 = pos.x + hx;
+            col.z1 = pos.z - hz; col.z2 = pos.z + hz;
+          }
+          return true;
+        }
+        return false;
+      }
+      function gridlockYield(entry) {
+        var car = entry.car, g = entry.g, pos = g.position;
+        var h = carHeading(g);
+        var scan = scanRoad(pos, h.x, h.z, 0, roadEntities(g), g);
+        car.glYieldT = 2.7; car.glCreepT = 0;
+        car.reverseT = scan.behindBlocked ? 0 : 1.7;
+        car.reverseCd = Math.max(car.reverseCd || 0, 6);
+        car.overtaking = false; car.passKey = null;
+        car.passCd = Math.max(car.passCd || 0, 3);
+        car.glCool = 7.5; car.glStuck = 0; car.contactT = 0;
+      }
+      function gridlockCreep(entry) {
+        var car = entry.car;
+        car.glCreepT = 3.1; car.glCreepDelay = 0.75; car.glYieldT = 0;
+        car.reverseT = 0; car.overtaking = false; car.passKey = null;
+        car.glCool = 7.5; car.glStuck = 0;
+      }
+      function updateCarGridlock(dt, t) {
+        var allAi = (life.traffic || []).concat(life.ambientTaxis || []);
+        if (life.taxi) allAi.push(life.taxi);
+        allAi.forEach(function (car) {
+          car.glYieldT = Math.max(0, (car.glYieldT || 0) - dt);
+          car.glCreepT = Math.max(0, (car.glCreepT || 0) - dt);
+          car.glCreepDelay = Math.max(0, (car.glCreepDelay || 0) - dt);
+          car.glCool = Math.max(0, (car.glCool || 0) - dt);
+        });
+        var entries = [];
+        if (!carSyncFollowing()) {
+          (life.traffic || []).forEach(function (car, i) {
+            entries.push({ car: car, g: car.g, kind: "traffic", idx: i, pri: 1 });
+          });
+          (life.ambientTaxis || []).forEach(function (taxi, i) {
+            if (taxi.stage === "cruise" || taxi.stage === "toPickup" ||
+                taxi.stage === "riding") {
+              entries.push({ car: taxi, g: taxi.g, kind: "ambientTaxi", idx: i, pri: 2 });
+            }
+          });
+        }
+        if (life.taxi && life.taxi.g.visible && life.taxiRide &&
+            life.taxiRide.stage !== "waiting") {
+          entries.push({ car: life.taxi, g: life.taxi.g, kind: "taxi", idx: 0, pri: 3 });
+        }
+        if (!entries.length) return;
+        var entryByUuid = {}, speedByUuid = {};
+        entries.forEach(function (e) { entryByUuid[e.g.uuid] = e; });
+        (life.traffic || []).forEach(function (c) { speedByUuid[c.g.uuid] = c.cur; });
+        (life.ambientTaxis || []).forEach(function (c) { speedByUuid[c.g.uuid] = c.cur; });
+        if (life.taxi) speedByUuid[life.taxi.g.uuid] = life.taxi.cur;
+        if (life.policeCar) {
+          speedByUuid[life.policeCar.uuid] =
+            life.drivingPolice ? life.policeCarSpeed : 0;
+        }
+        if (life.ownCar) {
+          speedByUuid[life.ownCar.uuid] = life.drivingOwn ? life.ownCarSpeed : 0;
+        }
+        Object.keys(life.serviceVehicles || {}).forEach(function (k) {
+          speedByUuid[life.serviceVehicles[k].uuid] =
+            (life.serviceCall && life.serviceCall.id === k)
+              ? (life.serviceCall.speed || 0) : 0;
+        });
+        entries.forEach(function (e) {
+          var car = e.car, g = e.g, pos = g.position;
+          if (Math.abs(car.cur) > 0.45) {
+            car.glMoveT = (car.glMoveT || 0) + dt;
+            if (car.glMoveT > 1.6) car.glLevel = 0;
+            car.glStuck = 0;
+            return;
+          }
+          car.glMoveT = 0;
+          if (car.glYieldT > 0 || car.glCreepT > 0 || car.reverseT > 0) {
+            car.glStuck = 0;
+            return;
+          }
+          var h = carHeading(g), rx = -h.z, rz = h.x;
+          var blocker = null;
+          carBodies.forEach(function (other) {
+            if (other === g || !other.visible) return;
+            var dx = other.position.x - pos.x, dz = other.position.z - pos.z;
+            var dist = Math.hypot(dx, dz);
+            if (dist > 7) return;
+            var ahead = dx * h.x + dz * h.z;
+            var lat = dx * rx + dz * rz;
+            if (ahead < -2.4 || ahead > 6.4 || Math.abs(lat) > 2.1) return;
+            if (Math.abs(speedByUuid[other.uuid] || 0) > 0.55) return;
+            var oh = carHeading(other);
+            var dot = oh.x * h.x + oh.z * h.z;
+            /* blocco reciproco: anch'io sono davanti a lei */
+            var oAhead = -dx * oh.x - dz * oh.z;
+            var oLat = -dx * -oh.z - dz * oh.x;
+            var mutual = oAhead > -1.2 && oAhead < 6.4 && Math.abs(oLat) < 2.1;
+            var sideContact = dist < 4.7 && (car.contactT || 0) > 0 &&
+              !(dot > 0.7 && ahead > 2.2);
+            if (!(dot < 0.45 || mutual || sideContact)) return;
+            if (dot > 0.7 && ahead > 2.2 && !sideContact) return; /* coda normale */
+            if (!blocker || dist < blocker.dist) {
+              blocker = { g: other, dist: dist };
+            }
+          });
+          if (!blocker) { car.glStuck = 0; return; }
+          car.glStuck = (car.glStuck || 0) + dt;
+          if (car.glStuck < 2.1 || (car.glCool || 0) > 0) return;
+          /* una sola manovra alla volta nella zona: le altre aspettano */
+          var busy = entries.some(function (o) {
+            return o !== e && (o.car.glYieldT > 0 || o.car.glCreepT > 0) &&
+              Math.hypot(o.g.position.x - pos.x, o.g.position.z - pos.z) < 13.5;
+          });
+          if (busy) return;
+          var bEntry = entryByUuid[blocker.g.uuid] || null;
+          var yielder = e, creeper = null;
+          if (bEntry && bEntry !== e && !(bEntry.car.glCool > 0) &&
+              !(bEntry.car.glYieldT > 0 || bEntry.car.glCreepT > 0)) {
+            if (bEntry.pri < e.pri ||
+                (bEntry.pri === e.pri && bEntry.idx > e.idx)) {
+              yielder = bEntry; creeper = e;
+            } else {
+              yielder = e; creeper = bEntry;
+            }
+          }
+          yielder.car.glLevel = (yielder.car.glLevel || 0) + 1;
+          var repositioned = false;
+          if (yielder.car.glLevel >= 3) {
+            /* manovre non bastate: rimessa su un punto libero */
+            repositioned = gridlockReposition(yielder);
+            if (repositioned) {
+              yielder.car.glLevel = 0;
+              yielder.car.glCool = 8; yielder.car.glStuck = 0;
+            }
+          }
+          if (!repositioned) gridlockYield(yielder);
+          if (creeper) gridlockCreep(creeper);
+          if (player.pos && Math.hypot(player.pos.x - pos.x,
+                player.pos.z - pos.z) < 24 &&
+              t > (life._gridlockHintAt || 0) + 18) {
+            life._gridlockHintAt = t;
+            showGuide("🚗 Due auto si erano incastrate: una fa retromarcia e si accosta, l'altra passa piano. Si sbuggano da sole!", 5200);
+          }
         });
       }
       function buildTraffic() {
@@ -12375,9 +12677,9 @@
               /* auto che attraversa l'incrocio: precedenza, si frena */
               followWant = obs.ahead < 6.5 ? 0 : 2.0;
             } else {
-              followWant = obs.ahead < 4.6 ? 0
-                : obs.ahead < 6.4 ? Math.abs(obs.speed) * 0.72
-                : Math.abs(obs.speed) + (obs.ahead - 6.4) * 0.85;
+              followWant = obs.ahead < 4.9 ? 0
+                : obs.ahead < 6.7 ? Math.abs(obs.speed) * 0.72
+                : Math.abs(obs.speed) + (obs.ahead - 6.7) * 0.85;
             }
             if (car.overtaking) {
               /* in sorpasso frena solo se non è ancora abbastanza a sinistra */
@@ -12402,9 +12704,10 @@
             car.desiredLat = -0.45; /* indietreggia angolandosi appena, senza scatti */
             car.blockedFor = 0;
           } else if (want < 0.3 && car.cur < 0.35 && obs &&
-              obs.ahead > 0 && obs.ahead < 4.9 && !car.overtaking) {
+              obs.ahead > 0 && obs.ahead < 5.2 && !car.overtaking) {
             car.blockedFor += dt;
-            if (car.blockedFor > 2.4 && car.reverseCd <= 0 && !scan.behindBlocked) {
+            if (car.blockedFor > 2.4 && car.reverseCd <= 0 && !scan.behindBlocked &&
+                !(car.glCool > 0)) {
               car.reverseT = 1.5; car.reverseCd = 7; car.blockedFor = 0;
               if (player.pos && Math.hypot(player.pos.x - pos.x,
                   player.pos.z - pos.z) < 15) {
@@ -12417,6 +12720,21 @@
             }
           } else if (want > 0.3) {
             car.blockedFor = 0;
+          }
+          /* sbuggamento coordinato + contatto: chi cede si accosta
+             (e indietreggia), chi ha precedenza passa piano; dopo
+             un contatto niente riaccelerazioni contro l'altra */
+          if (car.glYieldT > 0) {
+            car.desiredLat = 0.62;
+            if (car.reverseT <= 0) want = 0;
+          } else if (car.glCreepT > 0) {
+            car.desiredLat = Math.max(car.desiredLat, 0.42);
+            if (car.reverseT <= 0) {
+              want = (car.glCreepDelay > 0) ? 0
+                : Math.max(Math.min(want, 1.7), 1.15);
+            }
+          } else if (car.contactT > 0 && car.reverseT <= 0) {
+            want = Math.min(want, car.contactCap || 0.6);
           }
 
           car.cur += (want - car.cur) *
@@ -13227,8 +13545,13 @@
           var target = route[call.seg];
           var dx = target.x - car.position.x, dz = target.z - car.position.z;
           var dist = Math.hypot(dx, dz);
-          if (dist < 1.1) { call.seg++; return; }
-          var wantYaw = Math.atan2(-dz, dx);
+          if (dist < 1.45) { call.seg++; return; } /* mira alla corsia: tolleranza sul centro */
+          /* corsia giusta (destra), frena per auto e pedoni e, se
+             resta incastrato, fa retromarcia da solo: niente più
+             mezzi di servizio incollati alle altre auto */
+          var sfx = dx / dist, sfz = dz / dist;
+          var laneTx = target.x - sfz * 1.05, laneTz = target.z + sfx * 1.05;
+          var wantYaw = Math.atan2(-(laneTz - car.position.z), laneTx - car.position.x);
           car.rotation.y = angleLerp(car.rotation.y, wantYaw, dt * 3.2);
           var cruise = call.id === "polizia" || call.id === "ambulanza" ? 8.5 : 7;
           var remain = dist;
@@ -13236,10 +13559,58 @@
             remain += Math.hypot(route[i].x - route[i - 1].x, route[i].z - route[i - 1].z);
           }
           var wantSpeed = remain < 7 ? Math.max(1.6, remain * 0.75) : cruise;
-          call.speed += Math.max(-9 * dt, Math.min(5 * dt, wantSpeed - call.speed));
-          car.position.x += Math.cos(car.rotation.y) * call.speed * dt;
-          car.position.z += -Math.sin(car.rotation.y) * call.speed * dt;
+          var sScan = scanRoad(car.position, sfx, sfz, 0, roadEntities(car), car);
+          var sObs = sScan.obs;
+          if (sObs && sObs.ahead > -1 && sObs.ahead < 9.5) {
+            var sPerson = sObs.kind === "player" || sObs.kind === "npc";
+            var sFollow;
+            if (sPerson) {
+              sFollow = sObs.ahead < 3.5 ? 0
+                : sObs.ahead < 5.5 ? cruise * 0.32 : cruise * 0.7;
+            } else if (sObs.headingDot < 0.45 && Math.abs(sObs.speed) > 0.6) {
+              sFollow = sObs.ahead < 6.5 ? 0 : 2.0;
+            } else {
+              sFollow = sObs.ahead < 4.9 ? 0
+                : sObs.ahead < 6.7 ? Math.abs(sObs.speed) * 0.72
+                : Math.abs(sObs.speed) + (sObs.ahead - 6.7) * 0.85;
+            }
+            wantSpeed = Math.min(wantSpeed, Math.max(0, sFollow));
+          }
+          if (call.contactT > 0 && !(call.reverseT > 0)) {
+            wantSpeed = Math.min(wantSpeed, call.contactCap || 0.6);
+          }
+          if (call.reverseT > 0) {
+            call.reverseT -= dt;
+            call.speed += (-1.45 - call.speed) * Math.min(dt * 3, 1);
+            var rfx = Math.cos(car.rotation.y), rfz = -Math.sin(car.rotation.y);
+            car.position.x += (-rfx * 1.45 + -rfz * 0.55) * dt;
+            car.position.z += (-rfz * 1.45 + rfx * 0.55) * dt;
+            call.stuckT = 0;
+          } else {
+            if (Math.abs(call.speed) < 0.35 && sObs && sObs.ahead > 0 &&
+                sObs.ahead < 5.2 && remain > 3.5) {
+              call.stuckT = (call.stuckT || 0) + dt;
+              if (call.stuckT > 3.2 && !sScan.behindBlocked) {
+                call.reverseT = 1.5; call.stuckT = 0;
+              } else if (call.stuckT > 10) {
+                /* ancora bloccato: ricalcola la strada e riprova */
+                var sGoal = route[route.length - 1];
+                call.route = navRouteBetween(car.position.x, car.position.z,
+                  sGoal.x, sGoal.z);
+                call.seg = Math.min(1, call.route.length - 1);
+                call.stuckT = 0;
+              }
+            } else if (wantSpeed > 0.3) {
+              call.stuckT = 0;
+            }
+            call.speed += Math.max(-9 * dt, Math.min(5 * dt, wantSpeed - call.speed));
+            car.position.x += Math.cos(car.rotation.y) * call.speed * dt;
+            car.position.z += -Math.sin(car.rotation.y) * call.speed * dt;
+          }
           syncCarCollider(car);
+          (car.userData.reverseLights || []).forEach(function (m) {
+            m.material.opacity = call.speed < -0.15 ? 1 : 0;
+          });
           if (call.id === "polizia" && Math.floor(t * 2.4) !== Math.floor((t - dt) * 2.4)) {
             beep3d(988, 988, 0.07);
           }
@@ -14905,12 +15276,96 @@
         if (typeof queueAutosave === "function") queueAutosave();
         sendOnlineState(true);
       }
+      /* «Torna sulla strada»: raddrizza l'auto che stai guidando e
+         la rimette sulla corsia giusta della strada più vicina, in
+         un punto libero (niente auto addosso, niente progressi
+         persi: resti al volante, da fermo, pronto a ripartire). */
+      function updateRoadBtn() {
+        if (roadBtn) {
+          roadBtn.classList.toggle("show",
+            !!(life.drivingOwn || life.drivingPolice));
+        }
+      }
+      function resetCarToRoad() {
+        var own = !!(life.drivingOwn && life.ownCar);
+        var car = own ? life.ownCar
+          : (life.drivingPolice ? life.policeCar : null);
+        if (!car) return;
+        var nowMs = performance.now();
+        if (nowMs - (life._roadResetAt || 0) < 800) return;
+        life._roadResetAt = nowMs;
+        var pos = car.position;
+        var heading = carHeading(car);
+        var candidates = [];
+        /* corsie giuste: destra, 1,05 m dal centro strada */
+        [-16, 10.2, 34].forEach(function (rz) {
+          var cx = Math.max(-108, Math.min(108, pos.x));
+          candidates.push({ x: cx, z: rz + 1.05, ry: 0, fx: 1, fz: 0 });
+          candidates.push({ x: cx, z: rz - 1.05, ry: Math.PI, fx: -1, fz: 0 });
+        });
+        [-82, -34, 34, 82].forEach(function (rx) {
+          var cz = Math.max(-14, Math.min(32, pos.z));
+          candidates.push({ x: rx + 1.05, z: cz, ry: Math.PI / 2, fx: 0, fz: -1 });
+          candidates.push({ x: rx - 1.05, z: cz, ry: -Math.PI / 2, fx: 0, fz: 1 });
+        });
+        /* anche punti spostati lungo la corsia, se il più vicino
+           è occupato da un'altra auto o da un Muse */
+        var expanded = [];
+        candidates.forEach(function (c) {
+          [0, 6.5, -6.5, 12, -12, 18, -18].forEach(function (d) {
+            expanded.push({ x: c.x + c.fx * d, z: c.z + c.fz * d,
+              ry: c.ry, fx: c.fx, fz: c.fz, shift: Math.abs(d) });
+          });
+        });
+        var best = null;
+        expanded.forEach(function (c) {
+          if (c.x < -109 || c.x > 109 || c.z < -19 || c.z > 37) return;
+          var clearance = Infinity;
+          carBodies.forEach(function (other) {
+            if (other === car || !other.visible) return;
+            clearance = Math.min(clearance, Math.hypot(
+              other.position.x - c.x, other.position.z - c.z));
+          });
+          npcs.forEach(function (npc) {
+            if (npc.hidden || npc.seatedCar) return;
+            clearance = Math.min(clearance, Math.hypot(
+              npc.group.position.x - c.x, npc.group.position.z - c.z) + 2.2);
+          });
+          var dist = Math.hypot(c.x - pos.x, c.z - pos.z);
+          /* preferisci la corsia nel verso in cui guardavi già */
+          var align = heading.x * c.fx + heading.z * c.fz;
+          var score = dist + c.shift * 0.35 - align * 2.4;
+          var clear = clearance > 5.2;
+          if (!best || (clear && !best.clear) ||
+              (clear === best.clear && score < best.score)) {
+            best = { x: c.x, z: c.z, ry: c.ry, score: score, clear: clear };
+          }
+        });
+        if (!best) return;
+        pos.set(best.x, 0, best.z);
+        car.rotation.y = best.ry;
+        car.rotation.x = 0; car.rotation.z = 0;
+        if (own) { life.ownCarSpeed = 0; syncOwnCarCollider(); }
+        else { life.policeCarSpeed = 0; syncPoliceCarCollider(); }
+        keys = {}; joy.x = 0; joy.y = 0;
+        var seat = carLocalToWorld(car, 0.25, -0.38);
+        player.pos.set(seat.x, 1.42, seat.z);
+        player.groundY = 0;
+        player.yaw = car.rotation.y - Math.PI / 2;
+        beep3d(660, 990, 0.16);
+        burst3d(new THREE.Vector3(best.x, 1.4, best.z), "spark", 12);
+        showGuide("🛣️ Ecco: auto raddrizzata sulla corsia giusta, pronta a ripartire!", 4200);
+        if (typeof queueAutosave === "function") queueAutosave();
+        if (typeof sendOnlineState === "function") sendOnlineState(true);
+      }
+      if (roadBtn) roadBtn.addEventListener("click", resetCarToRoad);
       function enterOwnCar() {
         var car = life.ownCar;
         if (!car || !life.ownCarModel || life.drivingOwn ||
             life.drivingPolice || life.taxiRiding) return;
         life.drivingOwn = true;
         life.ownCarSpeed = 0;
+        updateRoadBtn();
         player.seated = "ownCar";
         player.groundY = 0;
         syncOwnCarCollider();
@@ -14918,13 +15373,15 @@
         var model = carModelById(life.ownCarModel);
         showGuide("🚗 Al volante della tua " + model.name + "! W o joystick su per accelerare, " +
           "A/D o lati per sterzare, S o giù per frenare e fare retromarcia, E o pulsante per scendere. " +
-          "Puoi sorpassare: le altre auto si spostano a destra!", 8200);
+          "Puoi sorpassare: le altre auto si spostano a destra! " +
+          "Se ti incastri, tocca «🛣️ Torna sulla strada» (o tasto R).", 8200);
       }
       function exitOwnCar(silent) {
         var car = life.ownCar;
         if (!life.drivingOwn) return;
         life.drivingOwn = false;
         life.ownCarSpeed = 0;
+        updateRoadBtn();
         player.seated = null;
         if (car) {
           if (car.userData.collider) car.userData.collider.disabled = true;
@@ -14957,6 +15414,7 @@
         }
         life.drivingPolice = true;
         life.policeCarSpeed = 0;
+        updateRoadBtn();
         player.seated = "policeCar";
         player.groundY = 0;
         syncPoliceCarCollider();
@@ -14967,7 +15425,7 @@
           cityGuideTarget = { x: PRISON_FRONT.x, z: PRISON_FRONT.z, emoji: "⛓️", label: "Prigione" };
           showGuide("🚓 Al volante! W o joystick su per accelerare, A/D per sterzare, E o pulsante per scendere. Porta il ladro alla prigione!", 7600);
         } else {
-          showGuide("🚓 Macchina della polizia: W o joystick su per accelerare, A/D per sterzare, S per frenare e fare retromarcia, E per scendere. Puoi SORPASSARE le auto: si spostano a destra per farti passare!", 7800);
+          showGuide("🚓 Macchina della polizia: W o joystick su per accelerare, A/D per sterzare, S per frenare e fare retromarcia, E per scendere. Puoi SORPASSARE le auto: si spostano a destra per farti passare! Se ti incastri, «🛣️ Torna sulla strada» (o R).", 7800);
         }
       }
       function exitPoliceCar(silent) {
@@ -14975,6 +15433,7 @@
         if (!life.drivingPolice) return;
         life.drivingPolice = false;
         life.policeCarSpeed = 0;
+        updateRoadBtn();
         player.seated = null;
         if (car) {
           if (car.userData.collider) car.userData.collider.disabled = true;
@@ -15316,6 +15775,7 @@
         updateTaxi(dt, t);
         updateAmbientTaxis(dt, t);
         separateCars(dt);
+        updateCarGridlock(dt, t);
         var flash = (Math.sin(t * (life.alarmUntil > now || life.stars ? 11 : 2.2)) > 0);
         if (life.policeLights) {
           life.policeLights[0].material.color.set(flash ? 0xff3b30 : 0x5d1410);
@@ -16890,7 +17350,8 @@
             ? taxi.route[taxi.route.length - 1] : null;
           var goalDist = goalNow
             ? Math.hypot(goalNow.x - pos.x, goalNow.z - pos.z) : 0;
-          if (taxi.cur < 0.3 && taxi.cur > -0.3 && !(taxi.reverseT > 0) && goalDist > 2.2) {
+          if (taxi.cur < 0.3 && taxi.cur > -0.3 && !(taxi.reverseT > 0) && goalDist > 2.2 &&
+              !(taxi.glCool > 0) && !(taxi.glYieldT > 0) && !(taxi.glCreepT > 0)) {
             taxi.stuckT = (taxi.stuckT || 0) + dt;
             if (taxi.stuckT > 7) { taxiStuckRecovery(); return; }
           } else {
@@ -17005,9 +17466,9 @@
             } else if (obs.headingDot < 0.45 && obs.speed > 0.6) {
               followWant = obs.ahead < 6.5 ? 0 : 2.0;
             } else {
-              followWant = obs.ahead < 4.6 ? 0
-                : obs.ahead < 6.4 ? Math.abs(obs.speed) * 0.72
-                : Math.abs(obs.speed) + (obs.ahead - 6.4) * 0.85;
+              followWant = obs.ahead < 4.9 ? 0
+                : obs.ahead < 6.7 ? Math.abs(obs.speed) * 0.72
+                : Math.abs(obs.speed) + (obs.ahead - 6.7) * 0.85;
             }
             if (taxi.overtaking) {
               if (obs.ahead < 4.4 && selfLat > -1.35) {
@@ -17024,11 +17485,11 @@
             desiredLane = 0.3;
             taxi.blockedFor = 0; taxi.stuckT = 0;
           } else if (want < 0.3 && taxi.cur < 0.35 && obs &&
-              obs.ahead > 0 && obs.ahead < 4.9 && !taxi.overtaking &&
+              obs.ahead > 0 && obs.ahead < 5.2 && !taxi.overtaking &&
               !(isLast && dist < 4)) {
             taxi.blockedFor = (taxi.blockedFor || 0) + dt;
             if (taxi.blockedFor > 2.4 && taxi.reverseCd <= 0 &&
-                !scan.behindBlocked) {
+                !scan.behindBlocked && !(taxi.glCool > 0)) {
               taxi.reverseT = 1.45; taxi.reverseCd = 7;
               taxi.blockedFor = 0; taxi.stuckT = 0;
               beep3d(880, 880, 0.1);
@@ -17042,6 +17503,19 @@
           if ((taxi.stuckT || 0) > 4.5 && want < 1.7 && taxi.reverseT <= 0 &&
               !obs) {
             want = 1.7; /* solo se davanti è davvero libero */
+          }
+          /* sbuggamento coordinato + contatto (come il traffico) */
+          if (taxi.glYieldT > 0) {
+            desiredLane = 1.62;
+            if (taxi.reverseT <= 0) want = 0;
+          } else if (taxi.glCreepT > 0) {
+            desiredLane = Math.max(desiredLane, 1.45);
+            if (taxi.reverseT <= 0) {
+              want = (taxi.glCreepDelay > 0) ? 0
+                : Math.max(Math.min(want, 1.7), 1.15);
+            }
+          } else if (taxi.contactT > 0 && taxi.reverseT <= 0) {
+            want = Math.min(want, taxi.contactCap || 0.6);
           }
           /* cambio corsia morbido verso la corsia desiderata */
           var laneNow = taxi.laneOff == null ? 1.05 : taxi.laneOff;
@@ -17331,9 +17805,9 @@
           } else if (obs.headingDot < 0.45 && obs.speed > 0.6) {
             followWant = obs.ahead < 6.5 ? 0 : 2.0;
           } else {
-            followWant = obs.ahead < 4.6 ? 0
-              : obs.ahead < 6.4 ? Math.abs(obs.speed) * 0.72
-              : Math.abs(obs.speed) + (obs.ahead - 6.4) * 0.85;
+            followWant = obs.ahead < 4.9 ? 0
+              : obs.ahead < 6.7 ? Math.abs(obs.speed) * 0.72
+              : Math.abs(obs.speed) + (obs.ahead - 6.7) * 0.85;
           }
           if (taxi.overtaking) {
             if (obs.ahead < 4.4 && selfLat > -1.35) {
@@ -17350,10 +17824,11 @@
           desiredLane = 0.3;
           taxi.blockedFor = 0; taxi.stuckT = 0;
         } else if (want < 0.3 && taxi.cur < 0.35 && obs &&
-            obs.ahead > 0 && obs.ahead < 4.9 && !taxi.overtaking &&
+            obs.ahead > 0 && obs.ahead < 5.2 && !taxi.overtaking &&
             !(isLast && dist < 4)) {
           taxi.blockedFor = (taxi.blockedFor || 0) + dt;
-          if (taxi.blockedFor > 2.4 && taxi.reverseCd <= 0 && !scan.behindBlocked) {
+          if (taxi.blockedFor > 2.4 && taxi.reverseCd <= 0 && !scan.behindBlocked &&
+              !(taxi.glCool > 0)) {
             taxi.reverseT = 1.45; taxi.reverseCd = 7;
             taxi.blockedFor = 0; taxi.stuckT = 0;
           }
@@ -17366,7 +17841,7 @@
         var goal = taxi.route[taxi.route.length - 1];
         var goalDist = Math.hypot(goal.x - pos.x, goal.z - pos.z);
         if (taxi.cur < 0.3 && taxi.cur > -0.3 && !(taxi.reverseT > 0) &&
-            goalDist > 2.2 && want < 1.7) {
+            goalDist > 2.2 && want < 1.7 && !(taxi.glCool > 0)) {
           taxi.stuckT = (taxi.stuckT || 0) + dt;
           if (taxi.stuckT > 9) {
             taxi.stuckT = 0;
@@ -17380,6 +17855,19 @@
           }
         } else {
           taxi.stuckT = Math.max(0, (taxi.stuckT || 0) - dt * 2);
+        }
+        /* sbuggamento coordinato + contatto (come il traffico) */
+        if (taxi.glYieldT > 0) {
+          desiredLane = 1.62;
+          if (taxi.reverseT <= 0) want = 0;
+        } else if (taxi.glCreepT > 0) {
+          desiredLane = Math.max(desiredLane, 1.45);
+          if (taxi.reverseT <= 0) {
+            want = (taxi.glCreepDelay > 0) ? 0
+              : Math.max(Math.min(want, 1.7), 1.15);
+          }
+        } else if (taxi.contactT > 0 && taxi.reverseT <= 0) {
+          want = Math.min(want, taxi.contactCap || 0.6);
         }
         /* cambio corsia morbido e movimento */
         var laneNow = taxi.laneOff == null ? 1.05 : taxi.laneOff;
@@ -18091,6 +18579,7 @@
       }
       var bobPhase = 0;
       function updatePlayer(dt) {
+        updateRoadBtn();
         if ((life.drivingPolice && life.policeCar) ||
             (life.drivingOwn && life.ownCar)) {
           var drivingOwnNow = !!(life.drivingOwn && life.ownCar);
@@ -21626,6 +22115,8 @@
         }
         if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].indexOf(k) >= 0) e.preventDefault();
         if (k === "e" || k === "enter") { runCurrentAction(); return; }
+        if (k === "r" && typeof life !== "undefined" &&
+            (life.drivingOwn || life.drivingPolice)) { resetCarToRoad(); return; }
         if (k === "i") { openCityPanel("inventory"); return; }
         if (k === "t" || k === "p") {
           if (phoneWrap.classList.contains("open")) closePhone(); else openPhone("home");
