@@ -4,7 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="game-version" content="2026.12.31.10" />
+    <meta name="game-version" content="2026.12.31.11" />
+    <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
     <link rel="icon" href="data:," />
     <title>La casa di Muse</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -2512,7 +2514,7 @@
                   <p class="settings-note" id="noupdStatus" aria-live="polite" style="font-weight:800">Tocca «Controlla aggiornamenti» per verificare.</p>
                   <div class="city-row">
                     <button type="button" class="city-btn teal" id="noupdCheckBtn">🔎 Controlla aggiornamenti</button>
-                    <button type="button" class="city-btn gold" id="noupdApplyBtn" hidden>⬆️ Aggiorna ora</button>
+                    <button type="button" class="city-btn gold" id="noupdApplyBtn">⬆️ Aggiorna ora</button>
                   </div>
                 </div>
                 <div class="mtransfer-box">
@@ -2520,7 +2522,7 @@
                   <p class="settings-note">1️⃣ Controllo la versione sul sito pubblicato.<br />
                   2️⃣ Se è più nuova, salvo il gioco e la stanza online.<br />
                   3️⃣ Applico l'aggiornamento e ti rimetto nello stesso posto, con lo stesso salvataggio.<br />
-                  Se sei già aggiornato, te lo dico e non tocco niente. Serve la connessione a internet per il controllo.</p>
+                  Se sei già aggiornato, te lo dico chiaramente con il numero di versione. Il pulsante «Aggiorna ora» funziona sempre: se il controllo dice che sei già aggiornato ma il gioco ti sembra vecchio, toccalo un'altra volta e ricarico comunque l'ultima versione dal sito, salvando tutto e rimettendoti nello stesso punto. Serve la connessione a internet per il controllo.</p>
                 </div>
               </div>
             </section>
@@ -10917,7 +10919,8 @@
       var NOUPD_URL = "https://la-casa-di-muse.vercel.app/";
       var NOUPD_KEY = "la-casa-di-muse:noupd-rejoin:v1";
       var noupdState = { checking: false, latest: "", newer: false,
-        checkedAt: 0 };
+        checkedAt: 0, forceArmed: false, applying: false,
+        pendingApply: false };
       function versionParts(v) {
         return String(v || "0").split(".").map(function (x) {
           return Number(x) || 0;
@@ -10933,8 +10936,10 @@
       function renderNoUpd(autoCheck) {
         var cur = document.getElementById("noupdCurrent");
         if (cur) cur.textContent = GAME_VERSION;
+        var applyBtn = document.getElementById("noupdApplyBtn");
+        if (applyBtn) applyBtn.hidden = false;
         if (autoCheck && !noupdState.checking &&
-            Date.now() - noupdState.checkedAt > 30000) {
+            Date.now() - noupdState.checkedAt > 15000) {
           checkNoUpd();
         }
       }
@@ -10942,62 +10947,101 @@
         var el = document.getElementById("noupdStatus");
         if (el) el.textContent = text;
       }
+      /* Legge la versione sul sito pubblicato SEMPRE senza cache:
+         parametro anti-cache nuovo a ogni controllo + cache
+         "no-store". Se la home non risponde o non contiene la
+         versione, riprova con index.html (altro indirizzo, altra
+         cache). Risolve con la versione trovata o "" se il sito
+         non è raggiungibile. */
+      function fetchPublishedVersion() {
+        var stamp = Date.now() + "-" + Math.floor(Math.random() * 1e6);
+        var urls = [NOUPD_URL + "?noupd=" + stamp,
+          NOUPD_URL + "index.html?noupd=" + stamp];
+        function attempt(n) {
+          if (n >= urls.length) return Promise.resolve("");
+          return fetch(urls[n], { cache: "no-store",
+              credentials: "omit" })
+            .then(function (res) {
+              if (!res.ok) throw new Error("HTTP " + res.status);
+              return res.text();
+            })
+            .then(function (html) {
+              var m = html.match(
+                /<meta[^>]+name=["']game-version["'][^>]+content=["']([^"']+)["']/i) ||
+                html.match(
+                /<meta[^>]+content=["']([^"']+)["'][^>]+name=["']game-version["']/i);
+              if (m && m[1]) return m[1];
+              return attempt(n + 1);
+            })
+            .catch(function () { return attempt(n + 1); });
+        }
+        return attempt(0);
+      }
       function checkNoUpd() {
-        if (noupdState.checking) return;
+        if (noupdState.checking || noupdState.applying) {
+          return Promise.resolve(noupdState.newer);
+        }
         noupdState.checking = true;
         noupdState.checkedAt = Date.now();
         var checkBtn = document.getElementById("noupdCheckBtn");
         var applyBtn = document.getElementById("noupdApplyBtn");
         if (checkBtn) checkBtn.disabled = true;
-        if (applyBtn) applyBtn.hidden = true;
-        setNoUpdStatus("🔎 Controllo sul sito pubblicato se c'è una versione più nuova…");
-        fetch(NOUPD_URL + "?noupd=" + Date.now(), { cache: "no-store" })
-          .then(function (res) {
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            return res.text();
-          })
-          .then(function (html) {
-            var m = html.match(
-              /<meta[^>]+name=["']game-version["'][^>]+content=["']([^"']+)["']/i) ||
-              html.match(
-              /<meta[^>]+content=["']([^"']+)["'][^>]+name=["']game-version["']/i);
-            noupdState.latest = m ? m[1] : "";
+        if (applyBtn) applyBtn.hidden = false;
+        setNoUpdStatus("🔎 Controllo sul sito pubblicato (senza cache) se c'è una versione più nuova…");
+        return fetchPublishedVersion()
+          .then(function (latest) {
+            noupdState.latest = latest || "";
             noupdState.newer = !!noupdState.latest &&
               versionNewer(noupdState.latest, GAME_VERSION);
             if (noupdState.newer) {
+              noupdState.forceArmed = false;
               setNoUpdStatus("⬆️ C'è un aggiornamento! Versione " +
                 noupdState.latest + " (tu hai la " + GAME_VERSION +
                 "). Tocca «Aggiorna ora»: salvo tutto, applico l'aggiornamento e ti rimetto nello stesso punto" +
                 (online.connected
                   ? ", rientrando da solo nella stanza online " +
                     online.code + "." : "."));
-              if (applyBtn) applyBtn.hidden = false;
               beep3d(880, 1320, 0.18);
             } else if (noupdState.latest) {
-              setNoUpdStatus("✅ Sei già aggiornato: versione " +
-                GAME_VERSION + ", è l'ultima pubblicata. Buon gioco!");
+              /* Stessa versione (o più nuova qui che sul sito):
+                 messaggio chiaro, e «Aggiorna ora» resta armato
+                 per ricaricare comunque l'ultima versione. */
+              noupdState.forceArmed = true;
+              setNoUpdStatus("✅ Sei già aggiornato: hai la versione " +
+                GAME_VERSION + ", l'ultima pubblicata. Se il gioco ti sembra vecchio, tocca «Aggiorna ora» e ricarico comunque l'ultima versione dal sito, salvando tutto.");
               beep3d(760, 1180, 0.14);
             } else {
-              setNoUpdStatus("✅ Nessuna versione più nuova trovata sul sito pubblicato: stai giocando con la " +
-                GAME_VERSION + ".");
+              noupdState.forceArmed = true;
+              setNoUpdStatus("⚠️ Non riesco a leggere la versione sul sito pubblicato (connessione o sito non raggiungibile). Puoi comunque toccare «Aggiorna ora»: salvo tutto e ricarico l'ultima versione dal sito.");
             }
+            return noupdState.newer;
           })
-          .catch(function () {
-            setNoUpdStatus("⚠️ Non riesco a controllare adesso (connessione o sito non raggiungibile). Il gioco continua normale: riprova tra poco.");
-          })
-          .then(function () {
+          .then(function (newer) {
             noupdState.checking = false;
             if (checkBtn) checkBtn.disabled = false;
+            if (noupdState.pendingApply) {
+              noupdState.pendingApply = false;
+              if (newer) doApplyNoUpd(noupdState.latest);
+            }
+            return newer;
           });
       }
-      function applyNoUpd() {
-        if (!noupdState.newer) { checkNoUpd(); return; }
+      /* Applica davvero: salva, ricorda la stanza online e
+         riapre il gioco con un indirizzo anti-cache, così il
+         browser non può riservire la vecchia versione salvata
+         in cache. Funziona anche a parità di versione. */
+      function doApplyNoUpd(targetVersion) {
+        if (noupdState.applying) return;
+        noupdState.applying = true;
         var applyBtn = document.getElementById("noupdApplyBtn");
+        var checkBtn = document.getElementById("noupdCheckBtn");
         if (applyBtn) applyBtn.disabled = true;
+        if (checkBtn) checkBtn.disabled = true;
+        var target = targetVersion || noupdState.latest || GAME_VERSION;
         setNoUpdStatus("💾 Salvo posizione, soldi, inventario e stanza online… applico la versione " +
-          noupdState.latest + "!");
+          target + "!");
         showGuide("⬆️ No-Upd: aggiorno il gioco alla versione " +
-          noupdState.latest + " senza farti ricaricare la pagina a mano. Resti nello stesso punto!", 7000);
+          target + " senza farti ricaricare la pagina a mano. Resti nello stesso punto!", 7000);
         try {
           if (typeof saveGameAuto === "function") saveGameAuto(true);
         } catch (e) {}
@@ -11007,7 +11051,7 @@
               code: online.code, name: online.name,
               isHost: !!online.isCreator, publicCity: !!online.publicCity,
               cityName: online.cityName || "",
-              fromVersion: GAME_VERSION, toVersion: noupdState.latest,
+              fromVersion: GAME_VERSION, toVersion: target,
               at: Date.now()
             }));
           } else {
@@ -11015,7 +11059,36 @@
           }
         } catch (e2) {}
         beep3d(660, 1320, 0.25);
-        setTimeout(function () { window.location.reload(); }, 900);
+        setTimeout(function () {
+          try {
+            if (window.location.protocol === "http:" ||
+                window.location.protocol === "https:") {
+              var sep = window.location.search ? "&" : "?";
+              window.location.replace(window.location.pathname +
+                window.location.search + sep + "noupd=" + Date.now() +
+                "&v=" + encodeURIComponent(target));
+              return;
+            }
+          } catch (e3) {}
+          window.location.reload();
+        }, 900);
+      }
+      /* «Aggiorna ora» funziona SEMPRE: se c'è una versione più
+         nuova la applica; se non è ancora stato controllato,
+         controlla senza cache e applica se serve; se risulta
+         già aggiornato (o il controllo fallisce), il tocco
+         successivo ricarica comunque l'ultima versione. */
+      function applyNoUpd() {
+        if (noupdState.applying) return;
+        if (noupdState.newer) { doApplyNoUpd(noupdState.latest); return; }
+        if (noupdState.forceArmed) {
+          doApplyNoUpd(noupdState.latest || GAME_VERSION);
+          return;
+        }
+        if (noupdState.checking) { noupdState.pendingApply = true; return; }
+        noupdState.checkedAt = 0;
+        noupdState.pendingApply = true;
+        checkNoUpd();
       }
       function checkNoUpdRejoin() {
         var raw = null;
@@ -11098,7 +11171,7 @@
           (online.connected ? "; città online attiva, altri giocatori visibili: " + Object.keys(online.players).length : "; non è in una stanza online") +
           "; ora reale " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) +
           ". Luoghi della città grande: Casa di Muse, casa tua azzurra e gialla, negozio, lavoro, stazione di polizia (puoi diventare poliziotto; arrestare un innocente = licenziato 1 minuto), agenzia del detective, ladro con stelle ricercato dalla polizia (prigione 20 secondi), biblioteca (Muse ci lavora come bibliotecario), ospedale (rinasci lì se muori), banca, farmacia, palestra, Alimentari Gigante, Mobili & Casa (letti veri), Tech & Giochi, magazzino Musonia, terreni in vendita sul lungomare (casa costruita in 15 secondi), concessionaria Muse Motors sul lungomare est oltre l'Hotel Muse (prima utilitaria GRATIS una volta sola, poi 300 euro; Berlina 600, SUV 1000, Sportiva 1800; auto personale guidabile e salvata), spiaggia e mare a sud. La mappa sul telefono è aggiornata con tutta la città lunga e, scegliendo una destinazione o facendo un lavoro, frecce gialle sulla strada guidano fino al luogo. La città è lunghissima: a est e ovest ci sono i quartieri delle Torri con palazzi alti e l'Hotel Muse sul lungomare est (camera 30 € per dormire). Le auto del traffico hanno un Muse al volante: sorpassano chi è fermo in strada, fanno retromarcia se bloccate, si spostano quando le sorpassi, mantengono la distanza, se si incastrano tra loro si sbuggano da sole (una fa retromarcia e si accosta, l'altra passa piano) e se un'auto guidata dall'AI finisce per sbaglio fuori strada o dentro una casa viene rimessa automaticamente sulla corsia giusta più vicina; mentre guidi la tua auto o quella della polizia c'è il pulsante Torna sulla strada che la raddrizza sulla corsia più vicina e premendo R (o il pulsante Salta) l'auto salta in alto di un bel po' e atterra in sicurezza; anche il tassista è un Muse e sa sorpassare; in città girano più taxi gialli con tassisti Muse che vanno a prendere gli altri Muse cittadini, li caricano e li portano a destinazione. Nei negozi si prende il carrello, si prendono i prodotti dagli scaffali e si paga in cassa automatica o da un giocatore cassiere. Sul telefono c'è Musonia per ordinare pacchi a casa. " +
-          "Novità: avvicinandosi a ogni Muse, quello reagisce con una frase (Gemini) anche in base al lavoro del giocatore; con F (o pulsante Parla) il giocatore scrive qualcosa al Muse più vicino e lui risponde con Gemini; parolaccia a un poliziotto = 1 stella, pugno a un poliziotto = 3 stelle, a 4 stelle arriva la SWAT; premendo Rapina si diventa ladro automaticamente; la polizia ha le pistole e sparando a un poliziotto durante una rapina arriva l'ambulanza a soccorrerlo; dietro il covo c'è una botola con tunnel segreto, porta segreta e caveau dei ladri con armi e deposito di soldi; a est c'è l'Aeroporto Muse con check-in automatico o da un giocatore online, porta col codice giusto del biglietto e voli di 1 minuto per MuseIsland (isola con palme) e NewMuse City (grattacieli stile New York), con ritorno allo stesso modo; online ci sono le città pubbliche in lista: chi preme Unisciti manda una richiesta all'host e, se accettato, sceglie il nome e spawna nell'ultimo posto in cui si trovava. Online il mondo è veramente condiviso e uguale per tutti: l'host simula cittadini, Muse originale, ladro e rapine, polizia, SWAT, ambulanze, taxi, traffico, porte e ora del giorno, e gli ospiti vedono lo stesso mondo in tempo reale; se l'host esce, un ospite diventa host di riserva. I poliziotti hanno la vita: dopo alcuni pugni o colpi svengono a terra e dopo pochi secondi arriva l'ambulanza a soccorrerli. Ovviamente anche polizia e SWAT possono sparare al giocatore ricercato con proiettili veri: tolgono vita, possono mancare se scappi o guidi, e se la vita arriva a zero muori e l'ambulanza ti porta in ospedale, dove rinasci dopo 15 secondi. Sul telefono c'è l'app No-Upd che controlla gli aggiornamenti e li applica senza ricaricare la pagina a mano, salvando posizione e rientrando nella stanza online. La mappa è aggiornata ovunque: minimappa GTA con covo, tunnel, caveau, aeroporti, servizi, SWAT, traffico e indicatori al bordo, e mappa sul telefono a regioni (Città, Aeroporto, MuseIsland, NewMuse City, Tunnel/Caveau) con giocatori online, Muse, ladro e polizia in tempo reale. Console admin stile Minecraft: chi ha i permessi admin la apre col tasto / o col pulsante Console sul telefono/dock e SCRIVE i comandi: /tp nome (va da quel player), /tphere nome (quel player arriva da lui), /fps nome (vede i suoi FPS veri), /wantedstars nome (vede le sue stelle da ricercato), /help. Senza permessi admin la console è bloccata. Niente teletrasporti a edifici o luoghi e niente altri comandi visibili: niente soldi, dare stelle, spawn, tempo o espulsioni. " +
+          "Novità: avvicinandosi a ogni Muse, quello reagisce con una frase (Gemini) anche in base al lavoro del giocatore; con F (o pulsante Parla) il giocatore scrive qualcosa al Muse più vicino e lui risponde con Gemini; parolaccia a un poliziotto = 1 stella, pugno a un poliziotto = 3 stelle, a 4 stelle arriva la SWAT; premendo Rapina si diventa ladro automaticamente; la polizia ha le pistole e sparando a un poliziotto durante una rapina arriva l'ambulanza a soccorrerlo; dietro il covo c'è una botola con tunnel segreto, porta segreta e caveau dei ladri con armi e deposito di soldi; a est c'è l'Aeroporto Muse con check-in automatico o da un giocatore online, porta col codice giusto del biglietto e voli di 1 minuto per MuseIsland (isola con palme) e NewMuse City (grattacieli stile New York), con ritorno allo stesso modo; online ci sono le città pubbliche in lista: chi preme Unisciti manda una richiesta all'host e, se accettato, sceglie il nome e spawna nell'ultimo posto in cui si trovava. Online il mondo è veramente condiviso e uguale per tutti: l'host simula cittadini, Muse originale, ladro e rapine, polizia, SWAT, ambulanze, taxi, traffico, porte e ora del giorno, e gli ospiti vedono lo stesso mondo in tempo reale; se l'host esce, un ospite diventa host di riserva. I poliziotti hanno la vita: dopo alcuni pugni o colpi svengono a terra e dopo pochi secondi arriva l'ambulanza a soccorrerli. Ovviamente anche polizia e SWAT possono sparare al giocatore ricercato con proiettili veri: tolgono vita, possono mancare se scappi o guidi, e se la vita arriva a zero muori e l'ambulanza ti porta in ospedale, dove rinasci dopo 15 secondi. Sul telefono c'è l'app No-Upd che controlla gli aggiornamenti e li applica senza ricaricare la pagina a mano, salvando posizione e rientrando nella stanza online. La mappa è aggiornata ovunque: minimappa GTA con covo, tunnel, caveau, aeroporti, servizi, SWAT, traffico e indicatori al bordo, e mappa sul telefono a regioni (Città, Aeroporto, MuseIsland, NewMuse City, Tunnel/Caveau) con giocatori online, Muse, ladro e polizia in tempo reale. Console admin stile Minecraft: chi ha i permessi admin la apre col tasto / o col pulsante Console sul telefono/dock e SCRIVE i comandi: /tp nome (va da quel player), /tphere nome (quel player arriva da lui), /fps nome (vede i suoi FPS veri), /wantedstars nome (vede le sue stelle da ricercato), /help. Senza permessi admin la console è bloccata. Niente teletrasporti a edifici o luoghi e niente altri comandi per l'admin normale: niente dare stelle, spawn, tempo o espulsioni. Solo l'admin completo (sbloccato con un comando nascosto) ha in più /money nome importo per dare soldi a un player o a sé, sincronizzati e salvati sul suo dispositivo. " +
           "Se il giocatore è poliziotto, picchiare o sparare NON gli dà stelle: un pugno a un ladro lo ammanetta e lo arresta, e può sempre ammanettare i ladri. La pistola si ripone col pulsante Riponi pistola o tasto H (poi Tira fuori pistola per riprenderla) e si butta via col pulsante Butta via pistola o tasto X. Le chiamate MuseCalls si chiudono sempre col pulsante Chiudi chiamata, anche mentre il mezzo sta arrivando. " +
           "Se il giocatore ti chiede di incontrarvi in un luogo (es. 'incontriamoci al mare'), accetta con entusiasmo e nomina chiaramente il luogo: il gioco ti farà camminare davvero fin lì. " +
           "Rispondi in italiano come Muse del gioco, caldo e concreto; se serve indica il prossimo passo nel gioco.";
@@ -21182,6 +21255,27 @@
                 }
               }).catch(function () {});
           }
+        } else if (ev.ev === "adminMoney") {
+          /* soldi dall'admin completo: SOLO con firma valida
+             (il creatore normale non può firmare, quindi /money
+             resta esclusivo di chi ha sbloccato col comando
+             nascosto). Applicati e salvati su questo dispositivo. */
+          if (ev.toId && online.myId &&
+              String(ev.toId) !== String(online.myId)) return;
+          if (ev.sig && typeof verifyAdminTp === "function" &&
+              typeof applyAdminMoney === "function") {
+            verifyAdminTp(ev, String((msg && msg.id) || ""))
+              .then(function (ok) {
+                if (ok) applyAdminMoney(ev,
+                  String((msg && msg.id) || ""));
+              }).catch(function () {});
+          }
+        } else if (ev.ev === "adminMoneyAck") {
+          if (ev.toId && online.myId &&
+              String(ev.toId) === String(online.myId) &&
+              typeof noteAdminMoneyAck === "function") {
+            noteAdminMoneyAck(ev);
+          }
         } else if (ev.ev === "house") {
           applyRemoteHouses(ev.lot);
           showGuide("🏡 Un giocatore ha costruito una casa sul lungomare!", 4800);
@@ -21241,6 +21335,16 @@
           String(ev.inCar ? 1 : 0), String(ev.ts || ""),
           String(fromId || "")].join("|");
       }
+      function adminMoneyPayload(ev, fromId) {
+        return ["adminMoney", String(ev.toId || ""),
+          String(ev.amount || ""), String(ev.ts || ""),
+          String(fromId || "")].join("|");
+      }
+      function adminEventPayload(ev, fromId) {
+        return ev.ev === "adminMoney"
+          ? adminMoneyPayload(ev, fromId)
+          : adminTpPayload(ev, fromId);
+      }
       function derivePasscodeKey(normalized) {
         if (!window.crypto || !crypto.subtle) return;
         passcodeKeyPromise = crypto.subtle.digest("SHA-256",
@@ -21261,7 +21365,7 @@
           return crypto.subtle.sign(
             { name: "ECDSA", hash: "SHA-256" }, key,
             new TextEncoder().encode(
-              adminTpPayload(ev, online.myId)));
+              adminEventPayload(ev, online.myId)));
         }).then(function (sig) {
           return sig ? b64uEncode(new Uint8Array(sig)) : null;
         }).catch(function () { return null; });
@@ -21281,7 +21385,7 @@
             return crypto.subtle.verify(
               { name: "ECDSA", hash: "SHA-256" }, key,
               b64uDecode(ev.sig),
-              new TextEncoder().encode(adminTpPayload(ev, fromId)));
+              new TextEncoder().encode(adminEventPayload(ev, fromId)));
           }).catch(function () { return false; });
       }
       function tryPasscode(arg) {
@@ -21461,6 +21565,17 @@
         { cmd: "wantedstars", usage: "/wantedstars <nome>", desc: "vedi le sue stelle da ricercato" },
         { cmd: "help", usage: "/help", desc: "lista dei comandi" }
       ];
+      /* /money esiste SOLO per l'admin completo (comando
+         nascosto): l'admin normale/creatore non lo vede in
+         /help, chip o suggerimenti e non può usarlo. */
+      var ADMIN_MONEY_COMMAND = { cmd: "money",
+        usage: "/money <nome> <importo>",
+        desc: "dai soldi a quel player (o a te: /money io 500)" };
+      function adminCommands() {
+        return passcodeAdmin
+          ? ADMIN_COMMANDS.concat([ADMIN_MONEY_COMMAND])
+          : ADMIN_COMMANDS;
+      }
       var adminConsoleLog = [];
       var adminConsoleHistory = [];
       var adminConsoleHistIdx = -1;
@@ -21482,11 +21597,12 @@
         }
       }
       function adminHelpLines() {
-        ADMIN_COMMANDS.forEach(function (c) {
+        adminCommands().forEach(function (c) {
           adminLog(c.usage + "  —  " + c.desc, "help");
         });
         adminLog("Esempio: /tp Christian · /fps Christian · " +
-          "/wantedstars Christian", "dim");
+          "/wantedstars Christian" +
+          (passcodeAdmin ? " · /money Christian 500" : ""), "dim");
         adminLog("Basta anche l'inizio del nome. /fps io = i tuoi FPS. " +
           "Tab completa, ↑ richiama l'ultimo comando.", "dim");
       }
@@ -21562,7 +21678,8 @@
             adminLog(wasAdmin
               ? "🛡️ Admin completo già attivo!"
               : "🛡️ Admin completo sbloccato! Ora puoi usare " +
-                "tutti i comandi, anche da ospite e offline.", "ok");
+                "tutti i comandi, anche /money <nome> <importo> " +
+                "per dare soldi, anche da ospite e offline.", "ok");
             if (cityPanelKind === "admin" && cityPanelSub) {
               cityPanelSub.textContent =
                 "Admin completo attivo: scrivi un comando e premi Invio.";
@@ -21590,7 +21707,7 @@
           adminHelpLines();
           return false;
         }
-        var known = ADMIN_COMMANDS.filter(function (c) {
+        var known = adminCommands().filter(function (c) {
           return c.cmd === cmd;
         })[0];
         if (!known) {
@@ -21599,6 +21716,7 @@
           beep3d(392, 262, 0.18);
           return false;
         }
+        if (cmd === "money") return runMoneyCommand(arg);
         if (!arg) {
           adminLog("⚠️ Scrivi anche il nome del giocatore: " +
             known.usage, "err");
@@ -21691,6 +21809,124 @@
         }
         return false;
       }
+      /* ---------- /money: solo admin completo ---------- */
+      var ADMIN_MONEY_MAX = 10000000;
+      var adminMoneySeen = {};
+      var adminMoneyPending = null;
+      function parseMoneyAmount(text) {
+        var clean = String(text || "").trim().replace(/€/g, "")
+          .replace(/\s+/g, "");
+        if (/^\d{1,3}(\.\d{3})+$/.test(clean)) {
+          clean = clean.replace(/\./g, "");
+        }
+        clean = clean.replace(",", ".");
+        var n = Math.round(Number(clean));
+        return isFinite(n) && n > 0 && n <= ADMIN_MONEY_MAX ? n : 0;
+      }
+      function giveMoneyToSelf(amount) {
+        game.money += amount;
+        updateHUD();
+        try {
+          if (typeof saveGameAuto === "function") saveGameAuto(true);
+          else if (typeof queueAutosave === "function") queueAutosave();
+        } catch (e) {}
+      }
+      function applyAdminMoney(ev, fromId) {
+        var amount = Math.round(Number(ev.amount) || 0);
+        if (!(amount > 0 && amount <= ADMIN_MONEY_MAX)) return;
+        var key = String(fromId || "") + ":" + String(ev.ts || "") +
+          ":" + amount;
+        if (adminMoneySeen[key]) return;
+        adminMoneySeen[key] = Date.now();
+        giveMoneyToSelf(amount);
+        showGuide("🪙 " + (ev.from || "L'admin completo") +
+          " ti ha dato " + moneyText(amount) + "! Ora hai " +
+          moneyText(game.money) + " (salvato su questo dispositivo).",
+          7200);
+        beep3d(880, 1320, 0.22);
+        sendOnlineEvent({ ev: "adminMoneyAck", toId: fromId,
+          amount: amount, from: online.name || game.playerName });
+      }
+      function noteAdminMoneyAck(ev) {
+        if (!adminMoneyPending ||
+            Date.now() - adminMoneyPending.at > 120000) return;
+        if (Math.round(Number(ev.amount) || 0) !==
+            adminMoneyPending.amount) return;
+        showGuide("✅ " + (ev.from || adminMoneyPending.name) +
+          " ha ricevuto " + moneyText(adminMoneyPending.amount) +
+          " e li ha salvati sul suo dispositivo!", 6200);
+        adminMoneyPending = null;
+      }
+      function runMoneyCommand(arg) {
+        if (!passcodeAdmin) {
+          adminLog("🔒 /money è solo per l'admin completo.", "err");
+          beep3d(392, 262, 0.18);
+          return false;
+        }
+        var parts = String(arg || "").trim().split(/\s+/)
+          .filter(Boolean);
+        var amount = parts.length >= 2
+          ? parseMoneyAmount(parts[parts.length - 1]) : 0;
+        if (!amount) {
+          adminLog("⚠️ Uso: /money <nome> <importo> — esempio " +
+            "/money Christian 500 oppure /money io 500 " +
+            "(importo da 1 a " + moneyText(ADMIN_MONEY_MAX) + ").",
+            "err");
+          return false;
+        }
+        var nameQuery = parts.slice(0, -1).join(" ");
+        var found = findPlayerForCommand(nameQuery);
+        if (found.ambiguous) {
+          adminLog("⚠️ Più player con quel nome: " +
+            found.ambiguous.map(function (r) { return r.name; })
+              .join(", ") + ". Scrivi il nome intero.", "err");
+          return false;
+        }
+        if (found.self) {
+          giveMoneyToSelf(amount);
+          adminLog("🪙 Ti sei dato " + moneyText(amount) +
+            "! Ora hai " + moneyText(game.money) +
+            " (salvato su questo dispositivo).", "ok");
+          beep3d(880, 1320, 0.2);
+          return false;
+        }
+        if (found.notFound) {
+          adminLog("❌ Nessun player online chiamato «" + nameQuery +
+            "»." + (found.players.length
+              ? " Online adesso: " + found.players.map(function (r) {
+                  return r.name;
+                }).join(", ") + "."
+              : " Nessun altro player è online adesso."), "err");
+          beep3d(392, 262, 0.18);
+          return false;
+        }
+        var moneyEv = { ev: "adminMoney", to: found.name,
+          toId: found.remote.id, from: online.name,
+          amount: amount, ts: Date.now() };
+        adminLog("🪙 Mando " + moneyText(amount) + " a " +
+          found.name + "…", "dim");
+        signAdminTp(moneyEv).then(function (sig) {
+          if (!sig) {
+            adminLog("❌ Firma admin non riuscita: riprova tra " +
+              "un attimo.", "err");
+            return;
+          }
+          moneyEv.sig = sig;
+          if (!sendOnlineEvent(moneyEv)) {
+            adminLog("❌ Soldi non mandati: connessione online " +
+              "non pronta, riprova.", "err");
+            return;
+          }
+          adminMoneyPending = { name: found.name,
+            amount: amount, at: Date.now() };
+          adminLog("🪙 Hai dato " + moneyText(amount) + " a " +
+            found.name + ": li riceve subito e si salvano sul " +
+            "suo dispositivo. (Se non arrivano, deve aggiornare " +
+            "con No-Upd.)", "ok");
+          beep3d(880, 1320, 0.2);
+        });
+        return false;
+      }
       function openAdminPanel() {
         var players = onlinePlayerList();
         if (!adminConsoleLog.length) {
@@ -21710,7 +21946,7 @@
           '<div class="admin-console">' +
             '<div class="admin-console-log" id="adminConsoleLog" ' +
               'aria-live="polite">' + adminConsoleLogHtml() + '</div>' +
-            '<div class="admin-chip-row">' + ADMIN_COMMANDS.map(function (c) {
+            '<div class="admin-chip-row">' + adminCommands().map(function (c) {
                 return '<button type="button" class="admin-chip" ' +
                   'data-admin-cmd="' + c.cmd + '">/' + c.cmd + '</button>';
               }).join("") + '</div>' +
@@ -21767,13 +22003,13 @@
               var p = parts();
               var chips = [];
               if (p.arg === null) {
-                chips = ADMIN_COMMANDS.filter(function (c) {
+                chips = adminCommands().filter(function (c) {
                   return c.cmd.indexOf(p.cmd) === 0;
                 }).map(function (c) {
                   return { value: "/" + c.cmd + (c.cmd === "help" ? "" : " "),
                     label: "/" + c.cmd };
                 });
-              } else if (ADMIN_COMMANDS.some(function (c) {
+              } else if (adminCommands().some(function (c) {
                   return c.cmd === p.cmd && c.cmd !== "help";
                 })) {
                 var frag = p.arg.trim().toLowerCase();
@@ -21781,12 +22017,22 @@
                   return { value: r.name, label: r.name };
                 });
                 names.push({ value: "io", label: "io (tu)" });
-                chips = names.filter(function (n) {
-                  return n.value.toLowerCase().indexOf(frag) === 0;
-                }).map(function (n) {
-                  return { value: "/" + p.cmd + " " + n.value,
-                    label: n.label };
-                });
+                if (p.cmd === "money" && /\s\S*$/.test(p.arg) &&
+                    p.arg.trim().indexOf(" ") >= 0) {
+                  var moneyName = p.arg.trim()
+                    .replace(/\s+\S*$/, "");
+                  chips = [100, 500, 1000, 5000].map(function (n) {
+                    return { value: "/money " + moneyName + " " + n,
+                      label: n + " €" };
+                  });
+                } else {
+                  chips = names.filter(function (n) {
+                    return n.value.toLowerCase().indexOf(frag) === 0;
+                  }).map(function (n) {
+                    return { value: "/" + p.cmd + " " + n.value,
+                      label: n.label };
+                  });
+                }
               }
               suggest.innerHTML = chips.map(function (c) {
                 return '<button type="button" class="admin-chip" ' +
@@ -21808,7 +22054,7 @@
             cityPanelBody.querySelectorAll("[data-admin-player]").forEach(function (b) {
               b.addEventListener("click", function () {
                 var p = parts();
-                var cmd = ADMIN_COMMANDS.some(function (c) {
+                var cmd = adminCommands().some(function (c) {
                   return c.cmd === p.cmd && c.cmd !== "help";
                 }) ? p.cmd : "tp";
                 setInput("/" + cmd + " " + b.getAttribute("data-admin-player"));
