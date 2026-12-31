@@ -10254,7 +10254,7 @@
             : "; non ha ancora un'auto personale") +
           (online.connected ? "; città online attiva, altri giocatori visibili: " + Object.keys(online.players).length : "; non è in una stanza online") +
           "; ora reale " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) +
-          ". Luoghi della città grande: Casa di Muse, casa tua azzurra e gialla, negozio, lavoro, stazione di polizia (puoi diventare poliziotto; arrestare un innocente = licenziato 1 minuto), agenzia del detective, ladro con stelle ricercato dalla polizia (prigione 20 secondi), biblioteca (Muse ci lavora come bibliotecario), ospedale (rinasci lì se muori), banca, farmacia, palestra, Alimentari Gigante, Mobili & Casa (letti veri), Tech & Giochi, magazzino Musonia, terreni in vendita sul lungomare (casa costruita in 15 secondi), concessionaria Muse Motors sul lungomare est oltre l'Hotel Muse (prima utilitaria GRATIS una volta sola, poi 300 euro; Berlina 600, SUV 1000, Sportiva 1800; auto personale guidabile e salvata), spiaggia e mare a sud. La mappa sul telefono è aggiornata con tutta la città lunga e, scegliendo una destinazione o facendo un lavoro, frecce gialle sulla strada guidano fino al luogo. La città è lunghissima: a est e ovest ci sono i quartieri delle Torri con palazzi alti e l'Hotel Muse sul lungomare est (camera 30 € per dormire). Le auto del traffico hanno un Muse al volante: sorpassano chi è fermo in strada, fanno retromarcia se bloccate, si spostano quando le sorpassi, mantengono la distanza e se si incastrano tra loro si sbuggano da sole (una fa retromarcia e si accosta, l'altra passa piano); mentre guidi la tua auto o quella della polizia c'è il pulsante Torna sulla strada (o tasto R) che la raddrizza sulla corsia più vicina; anche il tassista è un Muse e sa sorpassare; in città girano più taxi gialli con tassisti Muse che vanno a prendere gli altri Muse cittadini, li caricano e li portano a destinazione. Nei negozi si prende il carrello, si prendono i prodotti dagli scaffali e si paga in cassa automatica o da un giocatore cassiere. Sul telefono c'è Musonia per ordinare pacchi a casa. " +
+          ". Luoghi della città grande: Casa di Muse, casa tua azzurra e gialla, negozio, lavoro, stazione di polizia (puoi diventare poliziotto; arrestare un innocente = licenziato 1 minuto), agenzia del detective, ladro con stelle ricercato dalla polizia (prigione 20 secondi), biblioteca (Muse ci lavora come bibliotecario), ospedale (rinasci lì se muori), banca, farmacia, palestra, Alimentari Gigante, Mobili & Casa (letti veri), Tech & Giochi, magazzino Musonia, terreni in vendita sul lungomare (casa costruita in 15 secondi), concessionaria Muse Motors sul lungomare est oltre l'Hotel Muse (prima utilitaria GRATIS una volta sola, poi 300 euro; Berlina 600, SUV 1000, Sportiva 1800; auto personale guidabile e salvata), spiaggia e mare a sud. La mappa sul telefono è aggiornata con tutta la città lunga e, scegliendo una destinazione o facendo un lavoro, frecce gialle sulla strada guidano fino al luogo. La città è lunghissima: a est e ovest ci sono i quartieri delle Torri con palazzi alti e l'Hotel Muse sul lungomare est (camera 30 € per dormire). Le auto del traffico hanno un Muse al volante: sorpassano chi è fermo in strada, fanno retromarcia se bloccate, si spostano quando le sorpassi, mantengono la distanza, se si incastrano tra loro si sbuggano da sole (una fa retromarcia e si accosta, l'altra passa piano) e se un'auto guidata dall'AI finisce per sbaglio fuori strada o dentro una casa viene rimessa automaticamente sulla corsia giusta più vicina; mentre guidi la tua auto o quella della polizia c'è il pulsante Torna sulla strada (o tasto R) che la raddrizza sulla corsia più vicina; anche il tassista è un Muse e sa sorpassare; in città girano più taxi gialli con tassisti Muse che vanno a prendere gli altri Muse cittadini, li caricano e li portano a destinazione. Nei negozi si prende il carrello, si prendono i prodotti dagli scaffali e si paga in cassa automatica o da un giocatore cassiere. Sul telefono c'è Musonia per ordinare pacchi a casa. " +
           "Novità: avvicinandosi a ogni Muse, quello reagisce con una frase (Gemini) anche in base al lavoro del giocatore; con F (o pulsante Parla) il giocatore scrive qualcosa al Muse più vicino e lui risponde con Gemini; parolaccia a un poliziotto = 1 stella, pugno a un poliziotto = 3 stelle, a 4 stelle arriva la SWAT; premendo Rapina si diventa ladro automaticamente; la polizia ha le pistole e sparando a un poliziotto durante una rapina arriva l'ambulanza a soccorrerlo; dietro il covo c'è una botola con tunnel segreto, porta segreta e caveau dei ladri con armi e deposito di soldi; a est c'è l'Aeroporto Muse con check-in automatico o da un giocatore online, porta col codice giusto del biglietto e voli di 1 minuto per MuseIsland (isola con palme) e NewMuse City (grattacieli stile New York), con ritorno allo stesso modo; online ci sono le città pubbliche in lista: chi preme Unisciti manda una richiesta all'host e, se accettato, sceglie il nome e spawna nell'ultimo posto in cui si trovava. " +
           "Se il giocatore è poliziotto, picchiare o sparare NON gli dà stelle: un pugno a un ladro lo ammanetta e lo arresta, e può sempre ammanettare i ladri. La pistola si ripone col pulsante Riponi pistola o tasto H (poi Tira fuori pistola per riprenderla) e si butta via col pulsante Butta via pistola o tasto X. Le chiamate MuseCalls si chiudono sempre col pulsante Chiudi chiamata, anche mentre il mezzo sta arrivando. " +
           "Se il giocatore ti chiede di incontrarvi in un luogo (es. 'incontriamoci al mare'), accetta con entusiasmo e nomina chiaramente il luogo: il gioco ti farà camminare davvero fin lì. " +
@@ -12687,6 +12687,239 @@
         });
         return { obs: obs, obsBehind: obsBehind, leftBlocked: leftBlocked, behindBlocked: behindBlocked };
       }
+      /* ---------- auto AI fuori strada: tornano sulla corsia ----------
+         Le auto guidate dall'AI (traffico, taxi, mezzi di servizio,
+         furgone SWAT) ogni tanto finivano fuori strada, ficcate
+         dentro le case o chissà dove: spinte dalle manovre, dalle
+         retromarce o dagli urti tra auto. Ora un controllo continuo
+         misura quanto ogni auto AI è lontana dalla strada più
+         vicina: se è fuori strada da più di un attimo (o è proprio
+         lontanissima), viene rimessa subito («tippata») sulla
+         corsia giusta più vicina, in un punto libero, raddrizzata
+         nel verso di marcia, e riparte verso la sua destinazione.
+         Le auto del giocatore non vengono toccate: per quelle c'è
+         il pulsante «Torna sulla strada». Online lo fa solo chi
+         simula il traffico, così tutti vedono la stessa correzione. */
+      var AI_ROAD_SEGS = [
+        [-112, -16, 112, -16], [-112, 10.2, 140, 10.2],
+        [-112, 34, 112, 34],
+        [-82, -18.25, -82, 36.25], [-34, -18.25, -34, 36.25],
+        [34, -18.25, 34, 36.25], [82, -18.25, 82, 36.25],
+        [139, -8, 139, 10.2] /* raccordo aeroporto */
+      ];
+      function aiRoadDist(x, z) {
+        var best = Infinity;
+        AI_ROAD_SEGS.forEach(function (s) {
+          var dx = s[2] - s[0], dz = s[3] - s[1];
+          var len2 = dx * dx + dz * dz || 1;
+          var u = Math.max(0, Math.min(1,
+            ((x - s[0]) * dx + (z - s[1]) * dz) / len2));
+          var d = Math.hypot(x - (s[0] + dx * u), z - (s[1] + dz * u));
+          if (d < best) best = d;
+        });
+        return best;
+      }
+      function aiSpotClear(g, x, z, ignorePlayer) {
+        var clear = true;
+        carBodies.forEach(function (other) {
+          if (other === g || !other.visible) return;
+          if (Math.hypot(other.position.x - x, other.position.z - z) < 5.4) {
+            clear = false;
+          }
+        });
+        if (!ignorePlayer && player.pos &&
+            Math.hypot(player.pos.x - x, player.pos.z - z) < 3.4) {
+          clear = false;
+        }
+        return clear;
+      }
+      /* punto libero sulla corsia giusta più vicina, nel verso in
+         cui l'auto guardava già se possibile */
+      function aiNearestLaneSpot(g, ignorePlayer) {
+        var pos = g.position, head = carHeading(g), best = null;
+        AI_ROAD_SEGS.forEach(function (s) {
+          var dx = s[2] - s[0], dz = s[3] - s[1];
+          var len = Math.hypot(dx, dz) || 1;
+          var ux = dx / len, uz = dz / len;
+          var proj = Math.max(0, Math.min(len,
+            (pos.x - s[0]) * ux + (pos.z - s[1]) * uz));
+          [1, -1].forEach(function (dir) {
+            var fx = ux * dir, fz = uz * dir;
+            var rx = -fz, rz = fx; /* destra: corsia a +1,05 m */
+            [0, 7, -7, 14, -14, 21, -21].forEach(function (shift) {
+              var along = proj + shift * dir;
+              if (along < 1.5 || along > len - 1.5) return;
+              var cx = s[0] + ux * along + rx * 1.05;
+              var cz = s[1] + uz * along + rz * 1.05;
+              var dist = Math.hypot(cx - pos.x, cz - pos.z);
+              var align = head.x * fx + head.z * fz;
+              var score = dist + Math.abs(shift) * 0.3 - align * 2.2;
+              var clear = aiSpotClear(g, cx, cz, ignorePlayer);
+              if (!best || (clear && !best.clear) ||
+                  (clear === best.clear && score < best.score)) {
+                best = { x: cx, z: cz, fx: fx, fz: fz,
+                  score: score, clear: clear };
+              }
+            });
+          });
+        });
+        return best;
+      }
+      /* traffico: rimessa sul suo anello, nel punto più vicino
+         della sua corsia (mai contro mano o su un'altra strada) */
+      function aiTrafficSpot(car) {
+        var route = car.route, pos = car.g.position;
+        var near = null;
+        for (var i = 0; i < route.length; i++) {
+          var a = route[i], b = route[(i + 1) % route.length];
+          var dx = b[0] - a[0], dz = b[1] - a[1];
+          var len2 = dx * dx + dz * dz || 1;
+          var u = Math.max(0, Math.min(1,
+            ((pos.x - a[0]) * dx + (pos.z - a[1]) * dz) / len2));
+          var px = a[0] + dx * u, pz = a[1] + dz * u;
+          var d = Math.hypot(pos.x - px, pos.z - pz);
+          if (!near || d < near.d) near = { x: px, z: pz, seg: i, d: d };
+        }
+        if (!near) return null;
+        var best = null;
+        [0, 9, -9, 17, -17, 26, -26].forEach(function (walk) {
+          var p = gridlockWalkRoute(route, true, near.seg, near, walk);
+          if (!p) return;
+          var score = Math.hypot(p.x - pos.x, p.z - pos.z) +
+            Math.abs(walk) * 0.3;
+          var clear = aiSpotClear(car.g, p.x, p.z, false);
+          if (!best || (clear && !best.clear) ||
+              (clear === best.clear && score < best.score)) {
+            best = { x: p.x, z: p.z, fx: p.fx, fz: p.fz, seg: p.seg,
+              score: score, clear: clear };
+          }
+        });
+        return best;
+      }
+      function aiCarBackToRoad(entry, t) {
+        var car = entry.car, g = entry.g, pos = g.position;
+        var spot = entry.kind === "traffic" ? aiTrafficSpot(car) : null;
+        if (!spot) {
+          spot = aiNearestLaneSpot(g,
+            entry.kind === "taxi" && life.taxiRiding);
+        }
+        if (!spot) return false;
+        pos.set(spot.x, 0, spot.z);
+        g.rotation.y = Math.atan2(-spot.fz, spot.fx);
+        g.rotation.x = 0; g.rotation.z = 0;
+        car.offRoadT = 0;
+        car.overtaking = false; car.passKey = null;
+        car.reverseT = 0; car.contactT = 0; car.blockedFor = 0;
+        car.glYieldT = 0; car.glCreepT = 0; car.glStuck = 0;
+        car.stuckT = 0;
+        if (entry.kind === "traffic") {
+          car.seg = spot.seg; car.cur = 0;
+          car.lat = 0; car.desiredLat = 0;
+        } else if (entry.kind === "ambientTaxi") {
+          car.cur = 0; car.laneOff = 1.05;
+          if (car.stage === "boarding" && car.passenger &&
+              !car.passenger.hidden) {
+            car.passenger.path = [taxiDoorPoint(car, car.passenger)];
+            car.passenger.pause = 0; car.waitT = 0;
+          } else if (car.stage !== "alighting") {
+            var aGoal = car.route && car.route.length
+              ? car.route[car.route.length - 1] : null;
+            if (aGoal) ambientTaxiDriveTo(car, aGoal);
+            else ambientTaxiDriveTo(car, ambientRandomRoadPoint(car));
+          }
+        } else if (entry.kind === "taxi") {
+          car.cur = 0; car.laneOff = 1.05;
+          if (life.taxiRide && life.taxiRide.stage !== "waiting" &&
+              car.route && car.route.length) {
+            taxiDriveTo(taxiRoute(roadSnap(pos.x, pos.z),
+              car.route[car.route.length - 1]));
+          }
+          if (life.taxiRiding && player.pos) {
+            player.pos.set(pos.x, 1.38, pos.z);
+            player.groundY = 0;
+          }
+        } else if (entry.kind === "service") {
+          car.speed = 0;
+          if ((car.stage === "coming" || car.stage === "leaving") &&
+              car.route && car.route.length) {
+            var sGoal = car.route[car.route.length - 1];
+            car.route = navRouteBetween(pos.x, pos.z, sGoal.x, sGoal.z);
+            car.seg = Math.min(1, car.route.length - 1);
+          }
+        } else if (entry.kind === "swat") {
+          if (car.stage === "drive" && car.route && car.route.length) {
+            var wGoal = car.route[car.route.length - 1];
+            car.route = navRouteBetween(pos.x, pos.z, wGoal.x, wGoal.z);
+            car.seg = Math.min(1, car.route.length - 1);
+          }
+        }
+        syncCarCollider(g);
+        if (player.pos && Math.hypot(player.pos.x - pos.x,
+              player.pos.z - pos.z) < 27) {
+          burst3d(new THREE.Vector3(pos.x, 1.3, pos.z), "spark", 10);
+          if (t > (life._offRoadHintAt || 0) + 20) {
+            life._offRoadHintAt = t;
+            showGuide("🚗 Un'auto era finita fuori strada: rimessa subito sulla corsia giusta!", 4600);
+          }
+        }
+        return true;
+      }
+      function keepAiCarsOnRoad(dt, t) {
+        var entries = [];
+        if (!carSyncFollowing()) {
+          (life.traffic || []).forEach(function (car) {
+            if (car.g.visible) {
+              entries.push({ car: car, g: car.g, kind: "traffic" });
+            }
+          });
+          (life.ambientTaxis || []).forEach(function (car) {
+            if (car.g.visible) {
+              entries.push({ car: car, g: car.g, kind: "ambientTaxi" });
+            }
+          });
+        }
+        if (life.taxi && life.taxi.g.visible && life.taxiRide) {
+          entries.push({ car: life.taxi, g: life.taxi.g, kind: "taxi" });
+        }
+        var call = life.serviceCall;
+        if (call && life.serviceVehicles[call.id] &&
+            life.serviceVehicles[call.id].visible &&
+            carSync.svcShownId !== call.id &&
+            (call.stage === "coming" || call.stage === "leaving" ||
+             call.stage === "arrived")) {
+          entries.push({ car: call, g: life.serviceVehicles[call.id],
+            kind: "service" });
+        }
+        if (life.swat && life.swat.active && life.swat.van &&
+            life.swat.van.visible) {
+          entries.push({ car: life.swat, g: life.swat.van, kind: "swat" });
+        }
+        entries.forEach(function (entry) {
+          var car = entry.car, pos = entry.g.position;
+          /* mezzo di servizio che rientra alla base: l'ultimo
+             tratto fuori strada è voluto, non va disturbato */
+          if (entry.kind === "service" && car.stage === "leaving" &&
+              car.route && car.route.length) {
+            var goal = car.route[car.route.length - 1];
+            if (Math.hypot(pos.x - goal.x, pos.z - goal.z) < 9) {
+              car.offRoadT = 0;
+              return;
+            }
+          }
+          var dist = aiRoadDist(pos.x, pos.z);
+          /* corsie vere: centro auto al massimo a ~1,7 m dal centro
+             strada. Oltre 2,6 m è fuori strada; oltre 4,3 m è
+             dentro una casa o chissà dove: torna subito */
+          if (dist > 4.3) {
+            aiCarBackToRoad(entry, t);
+          } else if (dist > 2.6) {
+            car.offRoadT = (car.offRoadT || 0) + dt;
+            if (car.offRoadT > 0.75) aiCarBackToRoad(entry, t);
+          } else {
+            car.offRoadT = 0;
+          }
+        });
+      }
       /* collisioni auto-auto vere: nessuna auto attraversa o resta
          ATTACCATA a un'altra. Rettangoli orientati (SAT) con un
          margine di sicurezza intorno a ogni auto: se due auto si
@@ -12807,10 +13040,24 @@
                  pochi centimetri mentre l'altra continua a venire
                  addosso): al massimo 55 cm per passata */
               var push = Math.min(minOverlap, 0.55);
+              var ax0 = a.g.position.x, az0 = a.g.position.z;
+              var bx0 = b.g.position.x, bz0 = b.g.position.z;
               a.g.position.x -= pushX * push * (ma / mt);
               a.g.position.z -= pushZ * push * (ma / mt);
               b.g.position.x += pushX * push * (mb / mt);
               b.g.position.z += pushZ * push * (mb / mt);
+              /* la spinta non deve ficcare un'auto AI fuori strada
+                 o dentro una casa: se la allontanerebbe dalla
+                 strada, quella resta dov'era e si sposta l'altra */
+              [a, b].forEach(function (c, ci) {
+                if (c.kind !== "traffic" && c.kind !== "ambientTaxi" &&
+                    c.kind !== "taxi" && c.kind !== "service") return;
+                var ox = ci ? bx0 : ax0, oz = ci ? bz0 : az0;
+                var newD = aiRoadDist(c.g.position.x, c.g.position.z);
+                if (newD > 2.5 && newD > aiRoadDist(ox, oz) + 0.02) {
+                  c.g.position.x = ox; c.g.position.z = oz;
+                }
+              });
               a.moved = b.moved = true;
               if (iter === 0) {
                 dampContact(a, pushX, pushZ, minOverlap - 0.32);
@@ -16764,6 +17011,7 @@
         updateAmbientTaxis(dt, t);
         separateCars(dt);
         updateCarGridlock(dt, t);
+        keepAiCarsOnRoad(dt, t);
         var flash = (Math.sin(t * (life.alarmUntil > now || life.stars ? 11 : 2.2)) > 0);
         if (life.policeLights) {
           life.policeLights[0].material.color.set(flash ? 0xff3b30 : 0x5d1410);
