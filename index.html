@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="game-version" content="2026.12.31.2" />
+    <meta name="game-version" content="2026.12.31.3" />
     <link rel="icon" href="data:," />
     <title>La casa di Muse</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -11139,7 +11139,9 @@
         ws: null, code: "", name: "", isHost: false, connected: false, connecting: false,
         players: {}, chat: [], lastSent: 0, lastOwnChat: null, status: "Non sei online: puoi ospitare la città o entrare col codice di un amico.",
         publicCity: false, cityName: "", pendingJoin: null, heartbeatTimer: null,
-        publicCities: [], myId: "", evSeq: 0, evChunks: {}
+        publicCities: [], myId: "", evSeq: 0, evChunks: {},
+        publicId: "", joinPollTimer: null, hostReqTimer: null,
+        hostReqShown: {}
       };
       var PUBLIC_CITIES_URL = "https://muse-gemini-proxy.nintendo-vittorio15.workers.dev/public";
       function publicCityHeartbeat() {
@@ -11149,8 +11151,151 @@
             method: "POST", headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ code: online.code, host: online.name,
               name: online.cityName || (online.name + " City") })
-          }).catch(function () {});
+          }).then(function (res) { return res.json(); })
+            .then(function (data) {
+              if (data && data.id) online.publicId = data.id;
+            }).catch(function () {});
         } catch (e) {}
+      }
+      /* Città pubbliche VERE: la lista non contiene il codice della
+         stanza (solo un id opaco). L'ospite manda una richiesta al
+         server, l'host la vede e accetta/rifiuta, e solo dopo
+         l'accettazione il server rivela il codice a quell'ospite.
+         Nessuno può più entrare scavalcando l'host. */
+      function pollHostJoinRequests() {
+        if (!online.isHost || !online.publicCity || !online.connected) return;
+        fetch(PUBLIC_CITIES_URL + "/requests?code=" +
+          encodeURIComponent(online.code))
+          .then(function (res) { return res.json(); })
+          .then(function (data) {
+            var reqs = (data && data.requests) || [];
+            for (var i = 0; i < reqs.length; i++) {
+              if (!online.hostReqShown[reqs[i].reqId]) {
+                online.hostReqShown[reqs[i].reqId] = 1;
+                showHostJoinRequest(reqs[i]);
+                break;
+              }
+            }
+          }).catch(function () {});
+      }
+      function showHostJoinRequest(req) {
+        var guestName = String(req.name || "Ospite").slice(0, 24);
+        beep3d(988, 1318, 0.2);
+        showGuide("🌍 " + guestName + " vuole entrare nella tua città pubblica!", 8200);
+        openCustomPanel("🌍 Richiesta di ingresso",
+          guestName + " vuole entrare",
+          '<p class="city-note" style="font-size:16px">👋 <strong>' +
+          escHtml(guestName) + '</strong> vuole entrare nella tua città ' +
+          'pubblica. Se accetti, sceglierà il nome da avere in città e ' +
+          'spawnerà nell\'ultimo posto in cui si trovava.</p>' +
+          '<div class="city-row" style="margin-top:12px">' +
+          '<button type="button" class="city-btn teal" id="joinAccept">✅ Accetta ' +
+          escHtml(guestName) + '</button>' +
+          '<button type="button" class="city-btn secondary" id="joinReject">❌ Rifiuta</button></div>',
+          function () {
+            function decide(accept) {
+              closeCityPanel();
+              delete online.hostReqShown[req.reqId];
+              fetch(PUBLIC_CITIES_URL + "/approve", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ code: online.code,
+                  reqId: req.reqId, accept: accept })
+              }).catch(function () {});
+              showGuide(accept
+                ? "✅ Hai accettato " + guestName + ": sta scegliendo il nome in città!"
+                : "❌ Hai rifiutato l'ingresso di " + guestName + ".", 6200);
+            }
+            document.getElementById("joinAccept")
+              .addEventListener("click", function () { decide(true); });
+            document.getElementById("joinReject")
+              .addEventListener("click", function () { decide(false); });
+          });
+      }
+      function requestPublicJoin(city, tempName) {
+        clearInterval(online.joinPollTimer);
+        online.status = "⏳ Richiesta mandata a " + (city.host || "l'host") +
+          ": aspetta che accetti il tuo ingresso…";
+        updateOnlineUI();
+        showGuide("⏳ Richiesta mandata: " + (city.host || "l'host") +
+          " deve accettarti per farti entrare!", 7200);
+        fetch(PUBLIC_CITIES_URL + "/join", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: city.id, name: tempName })
+        }).then(function (res) { return res.json(); })
+          .then(function (data) {
+            if (!data || !data.reqId) throw new Error("join failed");
+            var startedAt = Date.now();
+            online.joinPollTimer = setInterval(function () {
+              if (Date.now() - startedAt > 150000) {
+                clearInterval(online.joinPollTimer);
+                online.status = "⏰ " + (city.host || "L'host") +
+                  " non ha risposto: riprova o entra col codice di un amico.";
+                updateOnlineUI();
+                return;
+              }
+              fetch(PUBLIC_CITIES_URL + "/join-status?reqId=" +
+                encodeURIComponent(data.reqId) + "&secret=" +
+                encodeURIComponent(data.secret))
+                .then(function (res) { return res.json(); })
+                .then(function (st) {
+                  if (!st) return;
+                  if (st.status === "approved" && st.code) {
+                    clearInterval(online.joinPollTimer);
+                    connectOnline(st.code, tempName, false, {
+                      pendingJoin: { approved: true,
+                        host: st.host || city.host || "l'host" }
+                    });
+                  } else if (st.status === "rejected") {
+                    clearInterval(online.joinPollTimer);
+                    online.status = "❌ " + (city.host || "L'host") +
+                      " non ti ha fatto entrare nella sua città pubblica. " +
+                      "Prova un'altra città dalla lista!";
+                    updateOnlineUI();
+                    showGuide("❌ " + (city.host || "L'host") +
+                      " ha rifiutato la tua richiesta di ingresso.", 6800);
+                  }
+                }).catch(function () {});
+            }, 2000);
+          }).catch(function () {
+            online.status = "⚠️ Richiesta non riuscita: la città potrebbe " +
+              "essersi chiusa. Aggiorna la lista e riprova.";
+            updateOnlineUI();
+          });
+      }
+      function showJoinNamePanel(hostName) {
+        beep3d(880, 1320, 0.2);
+        openCustomPanel("🎉 Sei stato accettato!",
+          (hostName || "L'host") + " ti ha fatto entrare. Scegli il nome da avere in città:",
+          '<form class="city-form" id="joinNameForm">' +
+          '<label for="joinNameInput">Il tuo nome in città<input id="joinNameInput" type="text" maxlength="24" autocomplete="off" value="' +
+          escHtml(online.name) + '" /></label>' +
+          '<div class="city-row"><button type="submit" class="city-btn teal">🚪 Entra in città</button></div>' +
+          '<p class="settings-note">Spawnerai nell\'ultimo posto in cui ti trovavi.</p></form>',
+          function () {
+            document.getElementById("joinNameForm").addEventListener("submit", function (e) {
+              e.preventDefault();
+              var chosen = document.getElementById("joinNameInput").value.trim().slice(0, 24) ||
+                online.name || "Ospite";
+              online.name = chosen;
+              game.playerName = chosen;
+              online.pendingJoin = null;
+              online.status = "✅ Sei entrato nella città pubblica di " +
+                (hostName || "un amico") + " come " + chosen + "!";
+              try {
+                var saved = localSaveRead();
+                if (saved && saved.pos) safeRestorePosition(saved.pos);
+              } catch (err) {}
+              closeCityPanel();
+              sendOnlineState(true);
+              sendOnlineEvent({ ev: "syncReq", from: online.name,
+                v: (typeof GAME_VERSION !== "undefined" ? GAME_VERSION : "") });
+              addOnlineChat("", "🏙️ Sei entrato in città come " + chosen + ".", true);
+              showGuide("🎉 Benvenuto in città, " + chosen +
+                "! Sei spawnato nell'ultimo posto in cui ti trovavi.", 7600);
+              queueAutosave();
+            });
+          });
       }
       function publicCityRemove() {
         if (!online.publicCity || !online.code) return;
@@ -11180,7 +11325,8 @@
           return;
         }
         box.innerHTML = online.publicCities.map(function (c) {
-          var mine = online.connected && online.code === c.code;
+          var mine = online.connected && online.publicCity &&
+            online.publicId && online.publicId === c.id;
           return '<div class="city-item" style="display:flex;align-items:center;gap:10px;text-align:left">' +
             '<span class="ci-ico">🏙️</span><span style="flex:1"><b>' + escHtml(c.name || "Città pubblica") +
             '</b><br><small>Host: ' + escHtml(c.host || "?") + '</small></span>' +
@@ -11193,11 +11339,8 @@
             var nameInput = document.getElementById("onlineName");
             var tempName = (nameInput && nameInput.value.trim()) || game.playerName || "Ospite";
             var city = online.publicCities[Number(b.getAttribute("data-join-public"))];
-            if (!city || !city.code) return;
-            connectOnline(city.code, tempName, false, {
-              pendingJoin: { token: Math.random().toString(36).slice(2, 10),
-                host: city.host || "l'host" }
-            });
+            if (!city || !city.id) return;
+            requestPublicJoin(city, tempName);
           });
         });
       }
@@ -11208,9 +11351,27 @@
         acting: false, lastSent: 0, myId: null,
         polTarget: null, svcTarget: null, svcShownId: null,
         wTargets: null, wLastAt: 0, wSeq: 0, carPri2At: 0,
-        svcInfo: [], planeTargets: null, announcedSync: false
+        svcInfo: [], planeTargets: null, announcedSync: false,
+        lastWorldState: 0, lastWorldEv: 0, verWarned: {}
       };
       function onlinePlayerCount() { return Object.keys(online.players).length + (online.connected ? 1 : 0); }
+      /* Battito online indipendente dal rendering 3D: anche se la
+         pagina è in secondo piano o il fotogramma si ferma un
+         attimo, posizione e mondo dell'host continuano ad arrivare
+         agli ospiti (prima tutto dipendeva da requestAnimationFrame:
+         host in background = mondo fermo, ospite che dopo pochi
+         secondi si metteva a simulare un mondo suo, diverso). */
+      setInterval(function () {
+        if (!online.connected) return;
+        sendOnlineState(false);
+        if (typeof carSyncTick === "function") carSyncTick(0);
+      }, 300);
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden && online.connected) {
+          online.lastSent = 0; carSync.lastWorldState = 0;
+          sendOnlineState(true);
+        }
+      });
       function addOnlineChat(name, text, system) {
         online.chat.push({ name: name || "", text: String(text || "").slice(0, 240), system: !!system });
         if (online.chat.length > 70) online.chat = online.chat.slice(-70);
@@ -11230,7 +11391,8 @@
           accessoryColor: look.accessoryColor, accessory: look.accessory,
           width: look.width, height: look.height,
           role: extra.role || "", stars: extra.stars || 0,
-          houses: extra.houses || "", cart: extra.cart || 0
+          houses: extra.houses || "", cart: extra.cart || 0,
+          v: (typeof GAME_VERSION !== "undefined" ? GAME_VERSION : "")
         };
       }
       function sendOnlineState(force) {
@@ -11243,6 +11405,23 @@
         /* il Worker inoltra solo name/x/y/z/ry/look: i veicoli
            viaggiano dentro look, altrimenti si perdono per strada */
         look.veh = veh;
+        /* MONDO IN UN SOLO MESSAGGIO: chi simula il mondo (host o
+           host di riserva) mette lo snapshot intero dentro
+           look.world, che il Worker inoltra tale e quale. Prima lo
+           snapshot viaggiava a pezzetti da 128 caratteri dentro la
+           chat: decine di messaggi ogni 200 ms, coda che cresceva
+           sul telefono dell'host, snapshot in ritardo di secondi e
+           ospiti che smettevano di seguire l'host e vedevano un
+           mondo diverso. Ora: un messaggio solo, in ordine con la
+           posizione, e chi si unisce riceve subito l'ultimo stato
+           salvato dal Worker: stesso mondo dal primo istante. */
+        var priW = online.isHost ? 2 : (carSync.acting ? 1 : 0);
+        if (priW && typeof buildWorldSnapshot === "function" &&
+            (force || now - carSync.lastWorldState >= 180)) {
+          carSync.lastWorldState = now;
+          try { look.world = buildWorldSnapshot(priW); } catch (e) {}
+          if (!look.world) delete look.world;
+        }
         sendOnline({
           type: "state", name: online.name,
           x: Math.round(player.pos.x * 100) / 100,
@@ -11341,7 +11520,9 @@
         var id = String(msg.id);
         var lookCopy = {};
         Object.keys(msg.look || {}).forEach(function (k) {
-          if (k !== "veh") lookCopy[k] = msg.look[k];
+          if (k !== "veh" && k !== "world" && k !== "v" &&
+              k !== "role" && k !== "stars" && k !== "cart" &&
+              k !== "houses") lookCopy[k] = msg.look[k];
         });
         var lookKey = JSON.stringify(lookCopy);
         var remote = online.players[id];
@@ -11364,6 +11545,9 @@
             remote.carKey = oldVehicles.carKey;
           }
           addOnlineChat("", "👋 " + remote.name + " è nella città!", true);
+          /* appena qualcuno si unisce, rimandagli subito posizione
+             e mondo intero: deve vedere tutto uguale a me */
+          online.lastSent = 0; carSync.lastWorldState = 0;
         } else {
           remote.target.set(Number(msg.x) || 0, Number(msg.y) || 0, Number(msg.z) || 0);
           remote.targetYaw = Number(msg.ry) || 0;
@@ -11371,6 +11555,22 @@
         remote.role = (msg.look && msg.look.role) || "";
         remote.stars = Number(msg.look && msg.look.stars) || 0;
         remote.cart = Number(msg.look && msg.look.cart) || 0;
+        if (msg.look && msg.look.world &&
+            typeof receiveWorldSnapshot === "function") {
+          try { receiveWorldSnapshot(msg.look.world, msg); } catch (e) {}
+        }
+        if (msg.look && msg.look.v &&
+            typeof GAME_VERSION !== "undefined" &&
+            msg.look.v !== GAME_VERSION && !carSync.verWarned[id]) {
+          carSync.verWarned[id] = 1;
+          addOnlineChat("", "⚠️ " + remote.name + " ha una versione " +
+            "diversa del gioco (" + msg.look.v + ", tu " + GAME_VERSION +
+            "): per vedere lo stesso mondo deve aggiornare con No-Upd " +
+            "sul telefono!", true);
+          showGuide("⚠️ " + remote.name + " ha una versione diversa del " +
+            "gioco: digli di aggiornare con 📲 No-Upd sul telefono, " +
+            "altrimenti vedete due mondi diversi!", 9000);
+        }
         applyRemoteVehicles(remote, msg);
         if (typeof applyRemoteHouses === "function") applyRemoteHouses(msg.look && msg.look.houses);
         updateOnlineUI();
@@ -11479,11 +11679,23 @@
           online.evChunks = {};
           dockOnlineBtn.classList.add("live");
           dockOnlineBtn.textContent = "🌐 Online · " + code;
-          if (online.pendingJoin) {
+          if (online.pendingJoin && online.pendingJoin.approved) {
+            online.status = "🎉 " + online.pendingJoin.host +
+              " ti ha accettato! Scegli il nome da avere in città.";
+            addOnlineChat("", "🎉 " + online.pendingJoin.host +
+              " ti ha fatto entrare: scegli il nome in città.", true);
+            if (typeof sendOnlineEvent === "function") {
+              sendOnlineEvent({ ev: "syncReq", from: online.name,
+                v: (typeof GAME_VERSION !== "undefined" ? GAME_VERSION : "") });
+            }
+            showJoinNamePanel(online.pendingJoin.host);
+            updateOnlineUI();
+          } else if (online.pendingJoin) {
             online.status = "⏳ Richiesta mandata a " + online.pendingJoin.host +
               ": aspetta che accetti il tuo ingresso…";
             addOnlineChat("", "⏳ Hai chiesto di entrare: aspetti l'ok dell'host.", true);
             sendOnlineEvent({ ev: "joinReq", from: online.name,
+              v: (typeof GAME_VERSION !== "undefined" ? GAME_VERSION : ""),
               token: online.pendingJoin.token });
             showGuide("⏳ Richiesta mandata: " + online.pendingJoin.host +
               " deve accettarti per farti entrare!", 7200);
@@ -11495,11 +11707,19 @@
               : "✅ Sei entrato nella città " + code + "! Guarda in giro: gli altri sono Muse colorati col nome.";
             addOnlineChat("", online.isHost ? "🏙️ Hai ospitato la città " + code + "." : "🏙️ Sei entrato nella città " + code + ".", true);
             sendOnlineState(true);
+            if (!online.isHost && typeof sendOnlineEvent === "function") {
+              sendOnlineEvent({ ev: "syncReq", from: online.name,
+                v: (typeof GAME_VERSION !== "undefined" ? GAME_VERSION : "") });
+            }
             showGuide("🌐 Città online attiva · codice " + code, 5200);
             if (online.isHost && online.publicCity) {
               publicCityHeartbeat();
               clearInterval(online.heartbeatTimer);
               online.heartbeatTimer = setInterval(publicCityHeartbeat, 30000);
+              clearInterval(online.hostReqTimer);
+              online.hostReqShown = {};
+              pollHostJoinRequests();
+              online.hostReqTimer = setInterval(pollHostJoinRequests, 3000);
             }
           }
           beep3d(760, 1180, 0.16);
@@ -11563,6 +11783,11 @@
       function disconnectOnline(silent) {
         clearInterval(online.heartbeatTimer);
         online.heartbeatTimer = null;
+        clearInterval(online.hostReqTimer);
+        online.hostReqTimer = null;
+        clearInterval(online.joinPollTimer);
+        online.joinPollTimer = null;
+        online.publicId = "";
         if (online.isHost && online.publicCity) publicCityRemove();
         online.publicCity = false;
         online.pendingJoin = null;
@@ -11584,7 +11809,7 @@
       }
       function renderOnline() {
         cityPanelTitle.textContent = "🌐 Città online";
-        cityPanelSub.textContent = "Ospita una città privata col codice, oppure una CITTÀ PUBBLICA: compare nella lista, chi preme Unisciti ti manda una richiesta «(nome) vuole entrare» e solo se accetti può scegliere il nome ed entrare, spawnando nell'ultimo posto in cui si trovava. Online è TUTTO uguale per tutti: ogni Muse, il ladro che rapina, polizia, SWAT, ambulanze, taxi, traffico, porte e ora del giorno li decide l'host e gli ospiti vedono lo stesso mondo in tempo reale.";
+        cityPanelSub.textContent = "Ospita una città privata col codice, oppure una CITTÀ PUBBLICA: compare nella lista, chi preme Unisciti ti manda una richiesta «(nome) vuole entrare» e solo se accetti può scegliere il nome ed entrare, spawnando nell'ultimo posto in cui si trovava. Online è TUTTO uguale per tutti: ogni Muse, il ladro che rapina, polizia, SWAT, ambulanze, taxi, traffico, porte e ora del giorno li decide l'host e gli ospiti vedono lo stesso mondo in tempo reale. Entrate tutti con la stessa versione del gioco: se un amico vede un mondo diverso, deve aggiornare con 📲 No-Upd sul telefono.";
         cityPanelBody.innerHTML =
           '<form class="city-form" id="onlineForm">' +
           '<label for="onlineName">Il tuo nome in città<input id="onlineName" type="text" maxlength="24" autocomplete="off" value="' + escHtml(game.playerName) + '" placeholder="Es. Nintendo" /></label>' +
@@ -20141,6 +20366,16 @@
           beep3d(988, 659, 0.25);
         } else if (ev.ev === "cars") {
           receiveCarSnapshot(ev, msg);
+        } else if (ev.ev === "syncReq") {
+          /* un ospite si è appena unito: mandagli SUBITO posizione
+             e mondo intero, così vede tutto uguale a me dal primo
+             istante (niente attesa, niente mondo suo) */
+          var priS = online.isHost ? 2 : (carSync.acting ? 1 : 0);
+          if (priS) {
+            online.lastSent = 0; carSync.lastWorldState = 0;
+            sendOnlineState(true);
+            if (typeof broadcastWorld === "function") broadcastWorld(priS);
+          }
         } else if (ev.ev === "joinReq") {
           if (!online.isHost) return;
           var guestName = String(ev.from || "Ospite").slice(0, 24);
@@ -20170,37 +20405,7 @@
             });
         } else if (ev.ev === "joinAccept") {
           if (!online.pendingJoin || ev.token !== online.pendingJoin.token) return;
-          beep3d(880, 1320, 0.2);
-          openCustomPanel("🎉 Sei stato accettato!",
-            (ev.from || "L'host") + " ti ha fatto entrare. Scegli il nome da avere in città:",
-            '<form class="city-form" id="joinNameForm">' +
-            '<label for="joinNameInput">Il tuo nome in città<input id="joinNameInput" type="text" maxlength="24" autocomplete="off" value="' +
-            escHtml(online.name) + '" /></label>' +
-            '<div class="city-row"><button type="submit" class="city-btn teal">🚪 Entra in città</button></div>' +
-            '<p class="settings-note">Spawnerai nell\'ultimo posto in cui ti trovavi.</p></form>',
-            function () {
-              document.getElementById("joinNameForm").addEventListener("submit", function (e) {
-                e.preventDefault();
-                var chosen = document.getElementById("joinNameInput").value.trim().slice(0, 24) ||
-                  online.name || "Ospite";
-                online.name = chosen;
-                game.playerName = chosen;
-                online.pendingJoin = null;
-                online.status = "✅ Sei entrato nella città pubblica di " +
-                  (ev.from || "un amico") + " come " + chosen + "!";
-                /* spawn nell'ultimo posto salvato */
-                try {
-                  var saved = localSaveRead();
-                  if (saved && saved.pos) safeRestorePosition(saved.pos);
-                } catch (err) {}
-                closeCityPanel();
-                sendOnlineState(true);
-                addOnlineChat("", "🏙️ Sei entrato in città come " + chosen + ".", true);
-                showGuide("🎉 Benvenuto in città, " + chosen +
-                  "! Sei spawnato nell'ultimo posto in cui ti trovavi.", 7600);
-                queueAutosave();
-              });
-            });
+          showJoinNamePanel(ev.from || "L'host");
         } else if (ev.ev === "joinReject") {
           if (!online.pendingJoin || ev.token !== online.pendingJoin.token) return;
           var hostWho = ev.from || "L'host";
@@ -22150,7 +22355,7 @@
       function r3(v) { return Math.round(v * 1000) / 1000; }
       function worldFollowing() {
         return !!(online.connected && !online.isHost && !carSync.acting &&
-          carSync.wTargets && performance.now() - carSync.wLastAt < 3500);
+          carSync.wTargets && performance.now() - carSync.wLastAt < 5000);
       }
       function worldAuthority() {
         /* true se sono io a simulare il mondo per la stanza */
@@ -22158,7 +22363,7 @@
       }
       function carSyncFollowing() {
         return !!(online.connected && carSync.targets && !carSync.acting &&
-          performance.now() - carSync.lastAt < 3500);
+          performance.now() - carSync.lastAt < 5000);
       }
       function packSyncedCars(list) {
         return (list || []).map(function (c) {
@@ -22213,8 +22418,8 @@
         });
         return out;
       }
-      function broadcastWorld(pri) {
-        if (typeof life === "undefined" || !life.traffic) return;
+      function buildWorldSnapshot(pri) {
+        if (typeof life === "undefined" || !life.traffic) return null;
         var nowS = nowSec();
         var ev = life.thiefNpcEvent, tr = life.thiefTransport;
         var construction = {};
@@ -22239,7 +22444,7 @@
             r1(ap.plane.position.y), r1(ap.plane.position.z),
             r2(ap.plane.rotation.y), ap.plane.visible ? 1 : 0] : null);
         });
-        sendOnlineEvent({
+        return {
           ev: "world", pri: pri, tok: carSync.tok, seq: ++carSync.wSeq,
           ht: Math.round(performance.now() / 100) / 10,
           tr: packSyncedCars(life.traffic),
@@ -22285,7 +22490,13 @@
           cn: construction, gt: gates, pl: planes,
           tv: [tvOn ? 1 : 0, tvChannel], fire: fireOn ? 1 : 0,
           fridge: fridgeOpen ? 1 : 0
-        });
+        };
+      }
+      function broadcastWorld(pri) {
+        /* via di riserva a pezzetti per gli ospiti con versione
+           vecchia: lo snapshot vero viaggia in look.world */
+        var snap = buildWorldSnapshot(pri);
+        if (snap) sendOnlineEvent(snap);
       }
       function carSyncTick(dt) {
         if (!online.connected) { carSync.acting = false; return; }
@@ -22298,7 +22509,7 @@
           });
         }
         if (!online.isHost && !carSync.acting &&
-            now - carSync.wLastAt > 3500 && now - carSync.carPri2At > 3500) {
+            now - carSync.wLastAt > 5000 && now - carSync.carPri2At > 5000) {
           /* nessuno manda lo snapshot del mondo (host uscito):
              divento io l'host di riserva e continuo il mondo
              esattamente da dove si trovava per tutti */
@@ -22310,8 +22521,11 @@
           addOnlineChat("", "🌐 Sei diventato l'host di riserva: il mondo continua da te.", true);
         }
         var pri = online.isHost ? 2 : (carSync.acting ? 1 : 0);
-        if (pri && now - carSync.lastSent >= 200) {
-          carSync.lastSent = now;
+        /* lo snapshot principale viaggia dentro lo stato (look.world,
+           un messaggio solo ogni ~200 ms); questo a pezzetti è solo
+           la riserva per ospiti con versione vecchia, ogni 2 s */
+        if (pri && now - carSync.lastWorldEv >= 2000) {
+          carSync.lastWorldEv = now;
           broadcastWorld(pri);
         }
         /* chiamata servizio da ospite senza risposta dell'host
@@ -22462,7 +22676,7 @@
             showGuide("🌐 L'host è tornato: segui di nuovo il suo mondo, uguale per tutti.", 5200);
           } else return false;
         }
-        var fresh = now - carSync.wLastAt <= 3500 && carSync.wTargets;
+        var fresh = now - carSync.wLastAt <= 5000 && carSync.wTargets;
         if (fresh && carSync.authId && fromId !== carSync.authId &&
             pri <= carSync.authPri) return false;
         return true;
@@ -22525,7 +22739,7 @@
           else return;
         }
         if (worldFollowing()) return; /* lo snapshot mondo comanda */
-        var fresh = now - carSync.lastAt <= 3500 && carSync.targets;
+        var fresh = now - carSync.lastAt <= 5000 && carSync.targets;
         if (fresh && carSync.authId && fromId !== carSync.authId &&
             pri <= carSync.authPri) return;
         var wasFollowing = carSyncFollowing();
@@ -25706,7 +25920,15 @@
         return String(text || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
       }
       function transferFetch(code, options) {
-        return fetch(TRANSFER_SAVE_URL + "?code=" + encodeURIComponent(code), options)
+        options = options || {};
+        var headers = {};
+        Object.keys(options.headers || {}).forEach(function (k) {
+          headers[k] = options.headers[k];
+        });
+        /* codice nell'header, non nell'URL (niente log con il codice) */
+        headers["X-MTransfer-Code"] = code;
+        options.headers = headers;
+        return fetch(TRANSFER_SAVE_URL, options)
           .then(function (res) {
             return res.json().catch(function () { return {}; })
               .then(function (body) { return { res: res, body: body }; });
