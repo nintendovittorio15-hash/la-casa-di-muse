@@ -10426,6 +10426,13 @@
         ws: null, code: "", name: "", isHost: false, connected: false, connecting: false,
         players: {}, chat: [], lastSent: 0, lastOwnChat: null, status: "Non sei online: puoi ospitare la città o entrare col codice di un amico."
       };
+      /* sincronizzazione auto online: vedi receiveCarSnapshot */
+      var carSync = {
+        tok: Math.random().toString(36).slice(2, 9),
+        authId: null, authPri: 0, lastAt: 0, targets: null,
+        acting: false, lastSent: 0, myId: null,
+        polTarget: null, svcTarget: null, svcShownId: null
+      };
       function onlinePlayerCount() { return Object.keys(online.players).length + (online.connected ? 1 : 0); }
       function addOnlineChat(name, text, system) {
         online.chat.push({ name: name || "", text: String(text || "").slice(0, 240), system: !!system });
@@ -10454,13 +10461,15 @@
         var now = performance.now();
         if (!force && now - online.lastSent < 100) return;
         online.lastSent = now;
+        var veh = ownVehiclesForOnline();
         sendOnline({
           type: "state", name: online.name,
           x: Math.round(player.pos.x * 100) / 100,
           y: Math.round(player.groundY * 100) / 100,
           z: Math.round(player.pos.z * 100) / 100,
           ry: Math.round(player.yaw * 1000) / 1000,
-          look: currentLookForOnline()
+          look: currentLookForOnline(),
+          car: veh.car, taxi: veh.taxi, pol: veh.pol, svc: veh.svc
         });
       }
       function makeNameSprite(name) {
@@ -10553,6 +10562,8 @@
         var remote = online.players[id];
         if (!remote || remote.lookKey !== lookKey || remote.name !== msg.name) {
           var oldPos = remote ? remote.group.position.clone() : null;
+          var oldVehicles = remote ? { carG: remote.carG, taxiG: remote.taxiG,
+            carKey: remote.carKey } : null;
           if (remote) removeAndDispose(scene, remote.group);
           var group = buildRemoteMuse(msg.name || "Amico", msg.look || {});
           if (oldPos) group.position.copy(oldPos);
@@ -10563,6 +10574,10 @@
             target: new THREE.Vector3(Number(msg.x) || 0, Number(msg.y) || 0, Number(msg.z) || 0),
             targetYaw: Number(msg.ry) || 0, phase: Math.random() * 6, moving: 0
           };
+          if (oldVehicles) {
+            remote.carG = oldVehicles.carG; remote.taxiG = oldVehicles.taxiG;
+            remote.carKey = oldVehicles.carKey;
+          }
           addOnlineChat("", "👋 " + remote.name + " è nella città!", true);
         } else {
           remote.target.set(Number(msg.x) || 0, Number(msg.y) || 0, Number(msg.z) || 0);
@@ -10571,19 +10586,24 @@
         remote.role = (msg.look && msg.look.role) || "";
         remote.stars = Number(msg.look && msg.look.stars) || 0;
         remote.cart = Number(msg.look && msg.look.cart) || 0;
+        applyRemoteVehicles(remote, msg);
         if (typeof applyRemoteHouses === "function") applyRemoteHouses(msg.look && msg.look.houses);
         updateOnlineUI();
       }
       function removeRemotePlayer(id) {
         var remote = online.players[String(id)];
         if (!remote) return;
+        disposeRemoteVehicles(remote);
         removeAndDispose(scene, remote.group);
         delete online.players[String(id)];
         addOnlineChat("", "👋 " + remote.name + " è uscito dalla città.", true);
         updateOnlineUI();
       }
       function clearRemotePlayers() {
-        Object.keys(online.players).forEach(function (id) { removeAndDispose(scene, online.players[id].group); });
+        Object.keys(online.players).forEach(function (id) {
+          disposeRemoteVehicles(online.players[id]);
+          removeAndDispose(scene, online.players[id].group);
+        });
         online.players = {};
       }
       function updateOnline(dt, t) {
@@ -10600,6 +10620,7 @@
           }
           r.group.rotation.y = angleLerp(r.group.rotation.y, r.targetYaw + Math.PI, dt * 9);
           var speed = dt > 0 ? Math.hypot(r.group.position.x - bx, r.group.position.y - by, r.group.position.z - bz) / dt : 0;
+          r.speedEst = speed;
           if (!r.group.visible) return; /* nascosto dall'ottimizzazione: si muove, ma senza animazione */
           r.moving += ((speed > 0.18 ? 1 : 0) - r.moving) * Math.min(dt * 8, 1);
           r.phase += dt * (4 + speed * 3.2);
@@ -10612,6 +10633,8 @@
           parts.body.position.y = r.moving > 0.08 && !REDUCED3D ? Math.abs(Math.sin(r.phase)) * 0.05 : Math.sin(t * 2.1 + r.phase) * 0.012;
           parts.body.rotation.z = r.moving > 0.08 && !REDUCED3D ? Math.sin(r.phase) * 0.05 : Math.sin(t * 1.3 + r.phase) * 0.015;
         });
+        updateRemoteVehicles(dt);
+        carSyncTick(dt);
       }
       function randomRoomCode() {
         var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", code = "";
@@ -10658,6 +10681,8 @@
           opened = true;
           clearTimeout(timeout);
           online.connecting = false; online.connected = true;
+          carSync.targets = null; carSync.authId = null; carSync.authPri = 0;
+          carSync.acting = false; carSync.lastAt = performance.now();
           online.status = online.isHost ?
             "✅ Stai ospitando la città! Dai il codice agli amici: entreranno qui con te." :
             "✅ Sei entrato nella città " + code + "! Guarda in giro: gli altri sono Muse colorati col nome.";
@@ -10707,6 +10732,7 @@
           var wasConnected = online.connected;
           online.ws = null; online.connected = false; online.connecting = false;
           clearRemotePlayers();
+          resetCarSync();
           dockOnlineBtn.classList.remove("live");
           dockOnlineBtn.textContent = "🌐 Online";
           if (wasConnected) {
@@ -10726,6 +10752,7 @@
         }
         online.connected = false; online.connecting = false;
         clearRemotePlayers();
+        resetCarSync();
         dockOnlineBtn.classList.remove("live");
         dockOnlineBtn.textContent = "🌐 Online";
         if (!silent) {
@@ -10736,7 +10763,7 @@
       }
       function renderOnline() {
         cityPanelTitle.textContent = "🌐 Città online";
-        cityPanelSub.textContent = "Un host ospita la città e ottiene un codice: gli amici lo scrivono qui e compaiono come Muse colorati col nome sopra la testa. Se il Worker non risponde, giochi offline.";
+        cityPanelSub.textContent = "Un host ospita la città e ottiene un codice: gli amici lo scrivono qui e compaiono come Muse colorati col nome sopra la testa. Se il Worker non risponde, giochi offline. Le auto sono le stesse per tutti: traffico, taxi e auto personali sincronizzati.";
         cityPanelBody.innerHTML =
           '<form class="city-form" id="onlineForm">' +
           '<label for="onlineName">Il tuo nome in città<input id="onlineName" type="text" maxlength="24" autocomplete="off" value="' + escHtml(game.playerName) + '" placeholder="Es. Nintendo" /></label>' +
@@ -12038,7 +12065,7 @@
           }
           var h2 = carHeading(g);
           list.push({ key: g, x: g.position.x, z: g.position.z,
-            speed: 0, hx: h2.x, hz: h2.z, kind: "parked" });
+            speed: g.userData.remoteSpeed || 0, hx: h2.x, hz: h2.z, kind: "parked" });
         });
         if (player.pos && !life.taxiRiding && !life.drivingPolice && !life.drivingOwn &&
             player.groundY < 0.6 && !player.seated) {
@@ -12047,6 +12074,15 @@
             speed: pv, hx: -Math.sin(player.yaw), hz: -Math.cos(player.yaw),
             kind: "player" });
         }
+        /* amici online a piedi: le auto frenano/sorpassano anche loro */
+        Object.keys(online.players).forEach(function (id) {
+          var r = online.players[id];
+          if (r.inCar || r.group.position.y > 0.6) return;
+          list.push({ key: "remote:" + id, x: r.group.position.x,
+            z: r.group.position.z, speed: r.speedEst || 0,
+            hx: Math.sin(r.group.rotation.y), hz: Math.cos(r.group.rotation.y),
+            kind: "player" });
+        });
         npcs.forEach(function (npc) {
           if (npc.hidden || npc.seatedCar) return;
           list.push({ key: npc, x: npc.group.position.x, z: npc.group.position.z,
@@ -12150,6 +12186,12 @@
             var push = Math.min(minOverlap * 0.5, 2.4 * (dt || 0.016), 0.09);
             function mobility(c) {
               return c.kind === "parked" ? 0
+                : ((c.kind === "traffic" || c.kind === "ambientTaxi") &&
+                    carSyncFollowing()) ? 0
+                : (c.kind === "police" && !life.drivingPolice &&
+                    carSync.polTarget) ? 0
+                : (c.kind === "service" && carSync.svcShownId &&
+                    life.serviceVehicles[carSync.svcShownId] === c.g) ? 0
                 : (c.kind === "police" && life.drivingPolice) ? 0.25
                 : (c.kind === "own" && life.drivingOwn) ? 0.25 : 1;
             }
@@ -12222,6 +12264,7 @@
       }
       function updateTraffic(dt, t) {
         if (!life.traffic) return;
+        if (carSyncFollowing()) { applySyncedTraffic(dt, t); return; }
         var entitiesAll = roadEntities(null);
         life.traffic.forEach(function (car) {
           var g = car.g, pos = g.position;
@@ -17384,6 +17427,7 @@
       }
       function updateAmbientTaxis(dt, t) {
         if (!life.ambientTaxis || !life.ambientTaxis.length) return;
+        if (carSyncFollowing()) { applySyncedAmbientTaxis(dt, t); return; }
         var entities = roadEntities(null);
         life.ambientTaxis.forEach(function (taxi) {
           var g = taxi.g, pos = g.position;
@@ -17652,10 +17696,341 @@
             (life.role === "detective" ? "Segui gli indizi gialli 🕵️" :
              life.role === "polizia" ? "Cerca il ladro con le stelle ⭐" : "La polizia è in allerta 🚓"), 6800);
           beep3d(988, 659, 0.25);
+        } else if (ev.ev === "cars") {
+          receiveCarSnapshot(ev, msg);
         } else if (ev.ev === "house") {
           applyRemoteHouses(ev.lot);
           showGuide("🏡 Un giocatore ha costruito una casa sul lungomare!", 4800);
         }
+      }
+
+      /* ---------- auto sincronizzate online ----------
+         Nella stanza online tutti vedono le STESSE auto nello stesso
+         momento: l'host simula traffico e flotta taxi e manda uno
+         snapshot leggero ogni 160 ms; gli ospiti non simulano quelle
+         auto, le muovono dolcemente verso le posizioni dell'host
+         (con estrapolazione, niente salti). Se l'host esce, un
+         ospite diventa "host di riserva" e continua a mandare gli
+         snapshot. Auto personali, taxi chiamato, auto della polizia
+         e mezzi di servizio viaggiano nello stato di ogni giocatore:
+         modello, colore e posizione uguali per tutti. Offline e in
+         singolo non cambia niente. */
+      function r2(v) { return Math.round(v * 100) / 100; }
+      function r3(v) { return Math.round(v * 1000) / 1000; }
+      function carSyncFollowing() {
+        return !!(online.connected && carSync.targets && !carSync.acting &&
+          performance.now() - carSync.lastAt < 3500);
+      }
+      function packSyncedCars(list) {
+        return (list || []).map(function (c) {
+          return [r2(c.g.position.x), r2(c.g.position.z),
+            r3(c.g.rotation.y), r2(c.cur || 0)];
+        });
+      }
+      function broadcastCars(pri) {
+        if (typeof life === "undefined" || !life.traffic) return;
+        sendOnlineEvent({ ev: "cars", pri: pri, tok: carSync.tok,
+          tr: packSyncedCars(life.traffic),
+          tx: packSyncedCars(life.ambientTaxis) });
+      }
+      function carSyncTick(dt) {
+        if (!online.connected) { carSync.acting = false; return; }
+        var now = performance.now();
+        if (!online.isHost && !carSync.acting && now - carSync.lastAt > 3500) {
+          /* nessuno manda gli snapshot (host uscito): divento io
+             l'host di riserva, ripartendo dalle posizioni attuali */
+          carSync.acting = true;
+          carSync.targets = null;
+          resyncLocalCarRoutes();
+        }
+        var pri = online.isHost ? 2 : (carSync.acting ? 1 : 0);
+        if (pri && now - carSync.lastSent >= 160) {
+          carSync.lastSent = now;
+          broadcastCars(pri);
+        }
+      }
+      function receiveCarSnapshot(ev, msg) {
+        var now = performance.now();
+        if (ev.tok === carSync.tok) {
+          if (msg && msg.id) carSync.myId = String(msg.id);
+          return;
+        }
+        if (online.isHost) return; /* l'host è la fonte di verità */
+        var pri = Number(ev.pri) || 1;
+        var fromId = msg && msg.id ? String(msg.id) : "?";
+        if (carSync.acting) {
+          if (pri > 1 || !carSync.myId || fromId < carSync.myId) {
+            carSync.acting = false; /* cedo il posto: seguo lui */
+          } else return;
+        }
+        var fresh = now - carSync.lastAt > 3500;
+        if (!fresh && carSync.authId && fromId !== carSync.authId &&
+            pri <= carSync.authPri) return;
+        var wasFollowing = carSyncFollowing();
+        var prev = carSync.targets;
+        function prep(list, prevList) {
+          return (list || []).map(function (a, i) {
+            var vx = 0, vz = 0, p = prevList && prevList[i];
+            if (p && prev) {
+              var dtS = (now - prev.at) / 1000;
+              if (dtS > 0.04 && dtS < 1) {
+                vx = (a[0] - p[0]) / dtS; vz = (a[1] - p[1]) / dtS;
+                var sp = Math.hypot(vx, vz);
+                if (sp > 16) { vx *= 16 / sp; vz *= 16 / sp; }
+              }
+            }
+            return [Number(a[0]) || 0, Number(a[1]) || 0,
+              Number(a[2]) || 0, Number(a[3]) || 0, vx, vz];
+          });
+        }
+        carSync.targets = { tr: prep(ev.tr, prev && prev.tr),
+          tx: prep(ev.tx, prev && prev.tx), at: now };
+        carSync.authId = fromId;
+        carSync.authPri = pri;
+        carSync.lastAt = now;
+        if (!wasFollowing) {
+          snapSyncedCars();
+          releaseAmbientPassengersForSync();
+        }
+      }
+      function placeSyncedCar(car, a, dt, t, snap) {
+        var g = car.g, pos = g.position;
+        var age = Math.min((performance.now() - carSync.targets.at) / 1000, 0.4);
+        var tx = a[0] + a[4] * age, tz = a[1] + a[5] * age;
+        if (snap || Math.hypot(tx - pos.x, tz - pos.z) > 30) {
+          pos.x = tx; pos.z = tz; g.rotation.y = a[2];
+        } else {
+          var k = Math.min(dt * 7, 1);
+          pos.x += (tx - pos.x) * k;
+          pos.z += (tz - pos.z) * k;
+          g.rotation.y = angleLerp(g.rotation.y, a[2], k);
+        }
+        car.cur = a[3];
+        pos.y = REDUCED3D ? 0 :
+          Math.abs(Math.sin(t * 9 + pos.x)) * 0.012 *
+          Math.min(Math.abs(car.cur) / (car.speed || 6), 1);
+        (g.userData.brakeLights || []).forEach(function (m) {
+          m.color.setHex(car.cur > 0.1 && car.cur < (car.speed || 6) * 0.55
+            ? 0xff3524 : 0xc22e24);
+        });
+        (g.userData.reverseLights || []).forEach(function (m) {
+          m.material.opacity = car.cur < -0.15 ? 1 : 0;
+        });
+        var col = g.userData.collider;
+        if (col) {
+          var alongX = Math.abs(Math.cos(g.rotation.y)) > 0.6;
+          var hx = alongX ? 1.95 : 0.86, hz = alongX ? 0.86 : 1.95;
+          col.x1 = pos.x - hx; col.x2 = pos.x + hx;
+          col.z1 = pos.z - hz; col.z2 = pos.z + hz;
+          col.disabled = false;
+        }
+      }
+      function snapSyncedCars() {
+        if (typeof life === "undefined" || !carSync.targets) return;
+        (life.traffic || []).forEach(function (car, i) {
+          if (carSync.targets.tr[i]) placeSyncedCar(car, carSync.targets.tr[i], 0, 0, true);
+        });
+        (life.ambientTaxis || []).forEach(function (car, i) {
+          if (carSync.targets.tx[i]) placeSyncedCar(car, carSync.targets.tx[i], 0, 0, true);
+        });
+      }
+      function applySyncedTraffic(dt, t) {
+        (life.traffic || []).forEach(function (car, i) {
+          if (carSync.targets.tr[i]) placeSyncedCar(car, carSync.targets.tr[i], dt, t, false);
+        });
+      }
+      function applySyncedAmbientTaxis(dt, t) {
+        (life.ambientTaxis || []).forEach(function (car, i) {
+          if (carSync.targets.tx[i]) placeSyncedCar(car, carSync.targets.tx[i], dt, t, false);
+        });
+      }
+      function releaseAmbientPassengersForSync() {
+        /* da ospite la flotta la guida l'host: i passeggeri locali
+           scendono, così nessuno resta seduto su un taxi "fantasma" */
+        if (typeof life === "undefined") return;
+        (life.ambientTaxis || []).forEach(function (taxi) {
+          if (taxi.passenger) releaseAmbientPassenger(taxi, false);
+          taxi.stage = "cruise";
+        });
+      }
+      function resyncLocalCarRoutes() {
+        /* torno a simulare io (host di riserva o offline): ogni auto
+           riparte dal tratto di strada più vicino a dove si trova,
+           così non taglia la città per tornare sul percorso */
+        if (typeof life === "undefined") return;
+        (life.traffic || []).forEach(function (car) {
+          var pos = car.g.position, best = 0, bestD = Infinity;
+          car.route.forEach(function (a, i) {
+            var b = car.route[(i + 1) % car.route.length];
+            var abx = b[0] - a[0], abz = b[1] - a[1];
+            var len2 = abx * abx + abz * abz || 1;
+            var u = Math.max(0, Math.min(1,
+              ((pos.x - a[0]) * abx + (pos.z - a[1]) * abz) / len2));
+            var d = Math.hypot(pos.x - (a[0] + abx * u), pos.z - (a[1] + abz * u));
+            if (d < bestD) { bestD = d; best = i; }
+          });
+          car.seg = best;
+          car.lat = 0; car.desiredLat = 0;
+          car.overtaking = false; car.passKey = null;
+          car.reverseT = 0; car.blockedFor = 0;
+        });
+        (life.ambientTaxis || []).forEach(function (taxi) {
+          if (taxi.passenger) releaseAmbientPassenger(taxi, false);
+          taxi.stage = "cruise";
+          taxi.jobTimer = 4 + Math.random() * 8;
+          ambientTaxiDriveTo(taxi, ambientRandomRoadPoint(taxi));
+        });
+      }
+      function resetCarSync() {
+        var wasFollowing = carSyncFollowing();
+        carSync.authId = null; carSync.authPri = 0;
+        carSync.targets = null; carSync.acting = false;
+        carSync.polTarget = null; carSync.svcTarget = null;
+        if (carSync.svcShownId && typeof life !== "undefined" &&
+            life.serviceVehicles && life.serviceVehicles[carSync.svcShownId] &&
+            !(life.serviceCall && life.serviceCall.id === carSync.svcShownId)) {
+          var sv = life.serviceVehicles[carSync.svcShownId];
+          sv.visible = false;
+          if (sv.userData.collider) sv.userData.collider.disabled = true;
+        }
+        carSync.svcShownId = null;
+        if (wasFollowing) resyncLocalCarRoutes();
+      }
+      /* veicoli del giocatore mandati agli amici nello stato online */
+      function ownVehiclesForOnline() {
+        var out = { car: null, taxi: null, pol: null, svc: null };
+        if (typeof life === "undefined") return out;
+        if (life.ownCar && life.ownCarModel && life.ownCar.visible) {
+          out.car = { m: life.ownCarModel, c: life.ownCarColor,
+            x: r2(life.ownCar.position.x), z: r2(life.ownCar.position.z),
+            ry: r3(life.ownCar.rotation.y), d: life.drivingOwn ? 1 : 0 };
+        }
+        if (life.taxi && life.taxi.g.visible) {
+          out.taxi = { x: r2(life.taxi.g.position.x), z: r2(life.taxi.g.position.z),
+            ry: r3(life.taxi.g.rotation.y), r: life.taxiRiding ? 1 : 0 };
+        }
+        if (life.policeCar) {
+          out.pol = { x: r2(life.policeCar.position.x), z: r2(life.policeCar.position.z),
+            ry: r3(life.policeCar.rotation.y), d: life.drivingPolice ? 1 : 0 };
+        }
+        if (life.serviceCall && life.serviceVehicles &&
+            life.serviceVehicles[life.serviceCall.id] &&
+            life.serviceVehicles[life.serviceCall.id].visible) {
+          var sv = life.serviceVehicles[life.serviceCall.id];
+          out.svc = { id: life.serviceCall.id,
+            x: r2(sv.position.x), z: r2(sv.position.z), ry: r3(sv.rotation.y) };
+        }
+        return out;
+      }
+      function applyRemoteVehicles(remote, msg) {
+        remote.veh = { car: msg.car || null, taxi: msg.taxi || null };
+        remote.inCar = !!((msg.car && msg.car.d) || (msg.taxi && msg.taxi.r) ||
+          (msg.pol && msg.pol.d));
+        if (msg.car && carModelById(msg.car.m)) {
+          if (!remote.carG) {
+            remote.carG = makeCar(Number(msg.car.x) || 0, Number(msg.car.z) || 0,
+              Number(msg.car.ry) || 0, 0xd94a35);
+            remote.carKey = "";
+          }
+          var key = msg.car.m + "|" + (msg.car.c || "");
+          if (remote.carKey !== key) {
+            applyCarModelVisual(remote.carG, msg.car.m, msg.car.c);
+            remote.carKey = key;
+          }
+          remote.carG.visible = true;
+        } else if (remote.carG) {
+          remote.carG.visible = false;
+          if (remote.carG.userData.collider) remote.carG.userData.collider.disabled = true;
+          remote.carG.userData.remoteSpeed = 0;
+        }
+        if (msg.taxi) {
+          if (!remote.taxiG) {
+            remote.taxiG = makeTaxiCar(Number(msg.taxi.x) || 0, Number(msg.taxi.z) || 0,
+              Number(msg.taxi.ry) || 0, "#f39c2c", "");
+          }
+          remote.taxiG.visible = true;
+        } else if (remote.taxiG) {
+          remote.taxiG.visible = false;
+          if (remote.taxiG.userData.collider) remote.taxiG.userData.collider.disabled = true;
+          remote.taxiG.userData.remoteSpeed = 0;
+        }
+        if (msg.pol && typeof life !== "undefined" && !life.drivingPolice) {
+          carSync.polTarget = { x: Number(msg.pol.x) || 0, z: Number(msg.pol.z) || 0,
+            ry: Number(msg.pol.ry) || 0, at: performance.now() };
+        }
+        if (msg.svc && msg.svc.id) {
+          carSync.svcTarget = { id: String(msg.svc.id),
+            x: Number(msg.svc.x) || 0, z: Number(msg.svc.z) || 0,
+            ry: Number(msg.svc.ry) || 0, at: performance.now() };
+        }
+      }
+      function moveRemoteVehicle(g, target, dt) {
+        if (!g || !target) return;
+        var pos = g.position;
+        var tx = Number(target.x) || 0, tz = Number(target.z) || 0;
+        var dist = Math.hypot(tx - pos.x, tz - pos.z);
+        if (dist > 30) {
+          pos.x = tx; pos.z = tz; g.rotation.y = Number(target.ry) || 0;
+          g.userData.remoteSpeed = 0;
+        } else {
+          var k = Math.min(dt * 8, 1);
+          var bx = pos.x, bz = pos.z;
+          pos.x += (tx - pos.x) * k;
+          pos.z += (tz - pos.z) * k;
+          g.rotation.y = angleLerp(g.rotation.y, Number(target.ry) || 0, k);
+          var sp = dt > 0 ? Math.hypot(pos.x - bx, pos.z - bz) / dt : 0;
+          g.userData.remoteSpeed = (g.userData.remoteSpeed || 0) * 0.7 + sp * 0.3;
+        }
+        pos.y = 0;
+        syncCarCollider(g);
+      }
+      function updateRemoteVehicles(dt) {
+        Object.keys(online.players).forEach(function (id) {
+          var r = online.players[id];
+          if (r.veh) {
+            moveRemoteVehicle(r.carG, r.veh.car, dt);
+            moveRemoteVehicle(r.taxiG, r.veh.taxi, dt);
+          }
+          var parts = r.group.userData.parts;
+          if (parts && parts.body) parts.body.visible = !r.inCar;
+        });
+        if (typeof life === "undefined") return;
+        var now = performance.now();
+        /* auto della polizia: una sola in città, uguale per tutti */
+        if (carSync.polTarget && life.policeCar && !life.drivingPolice &&
+            now - carSync.polTarget.at < 2000) {
+          moveRemoteVehicle(life.policeCar, carSync.polTarget, dt);
+        }
+        /* mezzo di servizio chiamato da un amico (ambulanza, pizza...) */
+        var svcT = carSync.svcTarget;
+        if (svcT && life.serviceVehicles && life.serviceVehicles[svcT.id] &&
+            !(life.serviceCall && life.serviceCall.id === svcT.id)) {
+          if (now - svcT.at < 2500) {
+            var sv = life.serviceVehicles[svcT.id];
+            if (!sv.visible) {
+              sv.position.set(svcT.x, 0, svcT.z);
+              sv.rotation.y = svcT.ry;
+              sv.visible = true;
+            }
+            carSync.svcShownId = svcT.id;
+            moveRemoteVehicle(sv, svcT, dt);
+          } else if (carSync.svcShownId === svcT.id) {
+            var sv2 = life.serviceVehicles[svcT.id];
+            sv2.visible = false;
+            if (sv2.userData.collider) sv2.userData.collider.disabled = true;
+            carSync.svcShownId = null;
+            carSync.svcTarget = null;
+          }
+        }
+      }
+      function disposeRemoteVehicles(remote) {
+        [remote.carG, remote.taxiG].forEach(function (g) {
+          if (!g) return;
+          var i = carBodies.indexOf(g);
+          if (i >= 0) carBodies.splice(i, 1);
+          removeAndDispose(scene, g);
+        });
+        remote.carG = null; remote.taxiG = null; remote.carKey = "";
       }
 
       function standUp() {
@@ -18512,7 +18887,10 @@
           (life.ambientTaxis || []).length +
           Object.keys(life.serviceVehicles || {}).length +
           (typeof navArrowGroup !== "undefined" && navArrowGroup ? 1 : 0) +
-          (life.cartGroup ? 1 : 0) + Object.keys(lotGroups).length;
+          (life.cartGroup ? 1 : 0) + Object.keys(lotGroups).length +
+          Object.keys(online.players).filter(function (id) {
+            return online.players[id].carG || online.players[id].taxiG;
+          }).length;
         if (cullExcludedCache && sig === cullExcludedSig) return cullExcludedCache;
         cullExcludedSig = sig;
         var ex = new Set();
@@ -18537,7 +18915,11 @@
           ex.add(life.serviceVehicles[k]);
         });
         if (typeof navArrowGroup !== "undefined" && navArrowGroup) ex.add(navArrowGroup);
-        Object.keys(online.players).forEach(function (id) { ex.add(online.players[id].group); });
+        Object.keys(online.players).forEach(function (id) {
+          ex.add(online.players[id].group);
+          if (online.players[id].carG) ex.add(online.players[id].carG);
+          if (online.players[id].taxiG) ex.add(online.players[id].taxiG);
+        });
         cityAnim.clouds.forEach(function (c) { ex.add(c.g); });
         cityAnim.birds.forEach(function (b) { ex.add(b.g); });
         cullExcludedCache = ex;
