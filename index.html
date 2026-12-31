@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="game-version" content="2026.12.31.2" />
     <link rel="icon" href="data:," />
     <title>La casa di Muse</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1492,6 +1493,7 @@
       .city-btn.teal { background: #14555a; }
       .city-btn.gold { background: var(--mustard); color: #4a2f02; }
       .city-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+      .city-btn[hidden] { display: none !important; }
       .city-note { background: #fff3d6; border: 2px dashed #d9a84e; border-radius: 16px; padding: 12px 14px; font-weight: 700; line-height: 1.5; }
       .car-colors { display: flex; flex-wrap: wrap; gap: 7px; margin: 4px 0 2px; }
       .car-color { width: 34px; height: 34px; min-height: 34px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px #b9d2c2; cursor: pointer; padding: 0; }
@@ -2248,6 +2250,7 @@
                   <button type="button" class="phone-app" data-phone-view="taxi"><span class="app-ico">🚕</span>Taxi<small>chiama e vai dove vuoi</small></button>
                   <button type="button" class="phone-app" data-phone-view="musecalls"><span class="app-ico">☎️</span>MuseCalls<small>scrivi dove sei e chiama</small></button>
                   <button type="button" class="phone-app" data-phone-view="mtransfer"><span class="app-ico">🔁</span>MTransfer<small>trasferisci salvataggi</small></button>
+                  <button type="button" class="phone-app" data-phone-view="noupd"><span class="app-ico">⬆️</span>No-Upd<small>aggiorna senza ricaricare</small></button>
                   <button type="button" class="phone-app" data-phone-view="settings"><span class="app-ico">⚙️</span>Impostazioni<small>salvataggio, pulsanti, ottimizzazione</small></button>
                   <button type="button" class="phone-app" id="phoneShopApp"><span class="app-ico">🛒</span>Negozio<small>cibo e upgrade</small></button>
                   <button type="button" class="phone-app" id="phoneCloseApp"><span class="app-ico">🏠</span>Torna in città<small>chiudi telefono</small></button>
@@ -2400,6 +2403,33 @@
                     <button type="button" class="city-btn teal" id="mtransferReceiveBtn">📥 Ricevi salvataggio</button>
                   </div>
                   <p class="settings-note" id="mtransferReceiveStatus" aria-live="polite" style="margin:12px 0 0">Il codice dura 1 minuto e si può usare una volta sola.</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="phone-view" id="phoneNoUpdView" aria-label="No-Upd: aggiorna il gioco senza ricaricare la pagina a mano">
+              <div class="phone-head">
+                <button type="button" class="phone-back" data-phone-home>← App</button>
+                <strong>⬆️ No-Upd<small>aggiorna il gioco senza ricaricare la pagina a mano</small></strong>
+                <button type="button" class="phone-close" data-phone-close>✕</button>
+              </div>
+              <div class="phone-body">
+                <div class="mtransfer-box">
+                  <h3>🎮 Versione del gioco</h3>
+                  <p class="settings-note">Stai giocando con la versione <strong id="noupdCurrent">…</strong>.<br />
+                  No-Upd controlla sul sito pubblicato se è uscita una versione più nuova. Se c'è, la scarica e la applica <strong>da solo</strong>: prima salva tutto (posizione, soldi, inventario, auto e progressi) e, se sei online, si ricorda la stanza e ci rientra da solo. Tu non devi ricaricare la pagina a mano: il gioco si riapre un attimo nello stesso punto in cui eri.</p>
+                  <p class="settings-note" id="noupdStatus" aria-live="polite" style="font-weight:800">Tocca «Controlla aggiornamenti» per verificare.</p>
+                  <div class="city-row">
+                    <button type="button" class="city-btn teal" id="noupdCheckBtn">🔎 Controlla aggiornamenti</button>
+                    <button type="button" class="city-btn gold" id="noupdApplyBtn" hidden>⬆️ Aggiorna ora</button>
+                  </div>
+                </div>
+                <div class="mtransfer-box">
+                  <h3>ℹ️ Come funziona</h3>
+                  <p class="settings-note">1️⃣ Controllo la versione sul sito pubblicato.<br />
+                  2️⃣ Se è più nuova, salvo il gioco e la stanza online.<br />
+                  3️⃣ Applico l'aggiornamento e ti rimetto nello stesso posto, con lo stesso salvataggio.<br />
+                  Se sei già aggiornato, te lo dico e non tocco niente. Serve la connessione a internet per il controllo.</p>
                 </div>
               </div>
             </section>
@@ -5652,7 +5682,11 @@
         if (!silent) {
           beep3d(next ? 420 : 620, next ? 760 : 360, 0.16);
           showGuide((next ? "🚪 Porta aperta: " : "🚪 Porta chiusa: ") + d.label, 2400);
-          sendOnline({ type: "door", id: id, open: next });
+          if (typeof sendOnlineEvent === "function" &&
+              typeof online !== "undefined" && online && online.connected) {
+            sendOnlineEvent({ ev: "door", id: id, open: next,
+              from: online.name || "" });
+          }
         }
       }
       function cityWindow(x, y, z, ry, w, h, opts) {
@@ -7748,6 +7782,96 @@
 
       function updateMuse(dt, t) {
         var st = museState, p = muse.position;
+        if (typeof worldFollowing === "function" && worldFollowing() &&
+            carSync.wTargets && carSync.wTargets.mu) {
+          /* ospite: Muse lo muove l'host, qui lo seguo dolcemente
+             così sta nello stesso posto per tutti, senza salti */
+          var mu = carSync.wTargets.mu;
+          var ageM = Math.min((performance.now() -
+            carSync.wTargets._at) / 1000, 0.4);
+          var velM = carSync.wTargets._museVel || { vx: 0, vz: 0 };
+          var txM = mu[0] + velM.vx * ageM, tzM = mu[2] + velM.vz * ageM;
+          var bxM = p.x, bzM = p.z;
+          if (Math.hypot(txM - bxM, tzM - bzM) > 25) {
+            p.set(txM, mu[1], tzM);
+          } else {
+            var kM = Math.min(dt * 8, 1);
+            p.x += (txM - bxM) * kM;
+            p.z += (tzM - bzM) * kM;
+            p.y += (mu[1] - p.y) * Math.min(dt * 10, 1);
+          }
+          musePose = mu[4] || null;
+          st.yaw = angleLerp(st.yaw, mu[3], Math.min(dt * 9, 1));
+          muse.rotation.y = st.yaw;
+          if (mu[5]) st.wave = Math.max(st.wave, 0.35);
+          st.eat = mu[7] ? 0.35 : 0;
+          var speedM = dt > 0
+            ? Math.hypot(p.x - bxM, p.z - bzM) / dt : 0;
+          var movingM = speedM > 0.25;
+          st.phase += dt * (4 + speedM * 3.4);
+          var swingM = movingM ? Math.sin(st.phase) * 0.58 : 0;
+          var seatedM = musePose && musePose !== "stand" &&
+            musePose !== "work" && !movingM;
+          museParts.legL.rotation.x +=
+            ((seatedM ? -1.12 : swingM) - museParts.legL.rotation.x) *
+            Math.min(dt * 12, 1);
+          museParts.legR.rotation.x +=
+            ((seatedM ? -1.12 : -swingM) - museParts.legR.rotation.x) *
+            Math.min(dt * 12, 1);
+          if (st.eat > 0) {
+            museParts.head.rotation.x = Math.abs(Math.sin(t * 9)) * 0.16;
+            museParts.armL.rotation.x = -1.9 + Math.sin(t * 9) * 0.25;
+            museParts.armR.rotation.x = -1.9 - Math.sin(t * 9) * 0.25;
+            museParts.armR.rotation.z +=
+              (-0.26 - museParts.armR.rotation.z) * Math.min(dt * 8, 1);
+          } else if (st.wave > 0) {
+            st.wave -= dt;
+            museParts.armR.rotation.z = -2.55 + Math.sin(t * 11) * 0.45;
+            museParts.armR.rotation.x = 0;
+            museParts.armL.rotation.x +=
+              ((movingM ? -swingM * 0.8 : 0) - museParts.armL.rotation.x) *
+              Math.min(dt * 12, 1);
+            museParts.head.rotation.x = -0.04;
+          } else {
+            museParts.armR.rotation.z +=
+              (-0.26 - museParts.armR.rotation.z) * Math.min(dt * 8, 1);
+            museParts.armL.rotation.z +=
+              (0.26 - museParts.armL.rotation.z) * Math.min(dt * 8, 1);
+            var armBase = musePose === "eating"
+              ? -0.95 : musePose ? -0.42 : 0;
+            museParts.armL.rotation.x +=
+              ((movingM ? -swingM * 0.8
+                : armBase + Math.sin(t * 1.6) * 0.07) -
+               museParts.armL.rotation.x) * Math.min(dt * 12, 1);
+            museParts.armR.rotation.x +=
+              ((movingM ? swingM * 0.8
+                : armBase - Math.sin(t * 1.6) * 0.07) -
+               museParts.armR.rotation.x) * Math.min(dt * 12, 1);
+            museParts.head.rotation.x = musePose === "work"
+              ? 0.12 + Math.sin(t * 2.4) * 0.08
+              : musePose === "eating"
+                ? Math.abs(Math.sin(t * 5.2)) * 0.15
+                : Math.sin(t * 0.7) * 0.04;
+            museParts.head.rotation.y = Math.sin(t * 0.55) * 0.14;
+          }
+          museParts.body.position.y = movingM && !REDUCED3D
+            ? Math.abs(Math.sin(st.phase)) * 0.055
+            : Math.sin(t * 2.1) * 0.012;
+          museParts.body.rotation.z = movingM && !REDUCED3D
+            ? Math.sin(st.phase) * 0.055 : Math.sin(t * 1.3) * 0.015;
+          var distPM = Math.hypot(player.pos.x - p.x, player.pos.z - p.z);
+          if (distPM < 1.75 && !st.nearPlayer && !musePose) {
+            st.nearPlayer = true;
+            st.wave = Math.max(st.wave, 1.8);
+            say3d("Ciao ciao! Che bello vederti da vicino! ❤️");
+            beep3d(660, 990, 0.16);
+          } else if (distPM > 2.5) st.nearPlayer = false;
+          st.blink -= dt;
+          var eyeM = st.blink < 0.12 && st.blink > 0 ? 0.12 : 1;
+          if (st.blink <= 0) st.blink = 1.8 + Math.random() * 2.6;
+          museParts.eyes.forEach(function (e) { e.scale.y = eyeM; });
+          return;
+        }
         var dxP = player.pos.x - p.x, dzP = player.pos.z - p.z;
         var distP = Math.hypot(dxP, dzP);
         var moving = false, goalMoving = false;
@@ -8401,6 +8525,9 @@
           removeAndDispose(scene, flyingFood.g);
           museState.eat = 2.1;
           museState.wave = 0;
+          if (typeof worldFollowing === "function" && worldFollowing()) {
+            sendGuestAction("museEat", {});
+          }
           say3d(flyingFood.food.line, 4200);
           burst3d(new THREE.Vector3(muse.position.x, 1.75, muse.position.z), "heart", 14);
           beep3d(300, 520, 0.22);
@@ -8757,6 +8884,7 @@
       }
       function setTvChannel(ch) {
         tvChannel = ch; tvOn = true;
+        if (typeof syncHouseObj === "function") syncHouseObj();
         document.querySelectorAll(".tv-channels button").forEach(function (b) {
           b.setAttribute("aria-pressed", b.getAttribute("data-channel") === ch ? "true" : "false");
         });
@@ -8781,8 +8909,19 @@
       document.querySelectorAll(".tv-channels button").forEach(function (b) {
         b.addEventListener("click", function () { beep3d(880, 1320, 0.1); setTvChannel(b.getAttribute("data-channel")); });
       });
-      document.getElementById("tvNewsNext").addEventListener("click", function () { newsIndex++; newsTimer = 11; renderNews(); });
-      document.getElementById("tvNewsPrev").addEventListener("click", function () { newsIndex = (newsIndex + NEWS3D.length - 1) % NEWS3D.length; newsTimer = 11; renderNews(); });
+      document.getElementById("tvNewsNext").addEventListener("click", function () {
+        newsIndex++; newsTimer = 11; renderNews();
+        if (typeof worldFollowing === "function" && worldFollowing()) {
+          sendGuestAction("news", { index: newsIndex });
+        }
+      });
+      document.getElementById("tvNewsPrev").addEventListener("click", function () {
+        newsIndex = (newsIndex + NEWS3D.length - 1) % NEWS3D.length;
+        newsTimer = 11; renderNews();
+        if (typeof worldFollowing === "function" && worldFollowing()) {
+          sendGuestAction("news", { index: newsIndex });
+        }
+      });
       function openTv(channel, atYourHome) {
         tvOn = true; keys = {};
         actionBtn.classList.remove("show");
@@ -8959,6 +9098,10 @@
         }
       };
       function museGoTo(path, yaw, pose) {
+        if (typeof worldFollowing === "function" && worldFollowing()) {
+          sendGuestAction("museGo", { path: path, yaw: yaw, pose: pose });
+          return;
+        }
         museGoal = { path: path.slice(), yaw: yaw, pose: pose };
         musePose = null;
       }
@@ -10147,7 +10290,8 @@
         phoneView = view;
         var map = { home: "phoneHomeView", messages: "phoneMessagesView", call: "phoneCallView",
           games: "phoneGamesView", map: "phoneMapView", settings: "phoneSettingsView", musonia: "phoneMusoniaView",
-          taxi: "phoneTaxiView", mtransfer: "phoneMTransferView", musecalls: "phoneMuseCallsView" };
+          taxi: "phoneTaxiView", mtransfer: "phoneMTransferView", musecalls: "phoneMuseCallsView",
+          noupd: "phoneNoUpdView" };
         Object.keys(map).forEach(function (k) {
           document.getElementById(map[k]).classList.toggle("on", k === view);
         });
@@ -10160,6 +10304,7 @@
         if (view === "taxi" && typeof renderTaxi === "function") renderTaxi();
         if (view === "musecalls" && typeof renderMuseCalls === "function") renderMuseCalls();
         if (view === "settings" && typeof updatePerfStats === "function") updatePerfStats();
+        if (view === "noupd" && typeof renderNoUpd === "function") renderNoUpd(true);
         if (view === "games") drawSnake();
       }
       function openPhone(view) {
@@ -10195,6 +10340,145 @@
         b.addEventListener("click", closePhone);
       });
       phoneWrap.addEventListener("pointerdown", function (e) { if (e.target === phoneWrap) closePhone(); });
+      /* ---------- No-Upd: aggiorna senza ricaricare a mano ----------
+         Confronta la versione di questa pagina con quella sul
+         sito pubblicato. Se è più nuova: salva tutto, ricorda la
+         stanza online e applica l'aggiornamento riaprendo il
+         gioco da solo nello stesso punto (il salvataggio locale
+         e il rientro online fanno il resto). IMPORTANTE per chi
+         pubblica: alzare meta game-version a ogni aggiornamento. */
+      var GAME_VERSION = (document.querySelector(
+        'meta[name="game-version"]') || {}).content || "0";
+      var NOUPD_URL = "https://la-casa-di-muse.vercel.app/";
+      var NOUPD_KEY = "la-casa-di-muse:noupd-rejoin:v1";
+      var noupdState = { checking: false, latest: "", newer: false,
+        checkedAt: 0 };
+      function versionParts(v) {
+        return String(v || "0").split(".").map(function (x) {
+          return Number(x) || 0;
+        });
+      }
+      function versionNewer(a, b) {
+        var pa = versionParts(a), pb = versionParts(b);
+        for (var i = 0; i < Math.max(pa.length, pb.length); i++) {
+          if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0);
+        }
+        return false;
+      }
+      function renderNoUpd(autoCheck) {
+        var cur = document.getElementById("noupdCurrent");
+        if (cur) cur.textContent = GAME_VERSION;
+        if (autoCheck && !noupdState.checking &&
+            Date.now() - noupdState.checkedAt > 30000) {
+          checkNoUpd();
+        }
+      }
+      function setNoUpdStatus(text) {
+        var el = document.getElementById("noupdStatus");
+        if (el) el.textContent = text;
+      }
+      function checkNoUpd() {
+        if (noupdState.checking) return;
+        noupdState.checking = true;
+        noupdState.checkedAt = Date.now();
+        var checkBtn = document.getElementById("noupdCheckBtn");
+        var applyBtn = document.getElementById("noupdApplyBtn");
+        if (checkBtn) checkBtn.disabled = true;
+        if (applyBtn) applyBtn.hidden = true;
+        setNoUpdStatus("🔎 Controllo sul sito pubblicato se c'è una versione più nuova…");
+        fetch(NOUPD_URL + "?noupd=" + Date.now(), { cache: "no-store" })
+          .then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.text();
+          })
+          .then(function (html) {
+            var m = html.match(
+              /<meta[^>]+name=["']game-version["'][^>]+content=["']([^"']+)["']/i) ||
+              html.match(
+              /<meta[^>]+content=["']([^"']+)["'][^>]+name=["']game-version["']/i);
+            noupdState.latest = m ? m[1] : "";
+            noupdState.newer = !!noupdState.latest &&
+              versionNewer(noupdState.latest, GAME_VERSION);
+            if (noupdState.newer) {
+              setNoUpdStatus("⬆️ C'è un aggiornamento! Versione " +
+                noupdState.latest + " (tu hai la " + GAME_VERSION +
+                "). Tocca «Aggiorna ora»: salvo tutto, applico l'aggiornamento e ti rimetto nello stesso punto" +
+                (online.connected
+                  ? ", rientrando da solo nella stanza online " +
+                    online.code + "." : "."));
+              if (applyBtn) applyBtn.hidden = false;
+              beep3d(880, 1320, 0.18);
+            } else if (noupdState.latest) {
+              setNoUpdStatus("✅ Sei già aggiornato: versione " +
+                GAME_VERSION + ", è l'ultima pubblicata. Buon gioco!");
+              beep3d(760, 1180, 0.14);
+            } else {
+              setNoUpdStatus("✅ Nessuna versione più nuova trovata sul sito pubblicato: stai giocando con la " +
+                GAME_VERSION + ".");
+            }
+          })
+          .catch(function () {
+            setNoUpdStatus("⚠️ Non riesco a controllare adesso (connessione o sito non raggiungibile). Il gioco continua normale: riprova tra poco.");
+          })
+          .then(function () {
+            noupdState.checking = false;
+            if (checkBtn) checkBtn.disabled = false;
+          });
+      }
+      function applyNoUpd() {
+        if (!noupdState.newer) { checkNoUpd(); return; }
+        var applyBtn = document.getElementById("noupdApplyBtn");
+        if (applyBtn) applyBtn.disabled = true;
+        setNoUpdStatus("💾 Salvo posizione, soldi, inventario e stanza online… applico la versione " +
+          noupdState.latest + "!");
+        showGuide("⬆️ No-Upd: aggiorno il gioco alla versione " +
+          noupdState.latest + " senza farti ricaricare la pagina a mano. Resti nello stesso punto!", 7000);
+        try {
+          if (typeof saveGameAuto === "function") saveGameAuto(true);
+        } catch (e) {}
+        try {
+          if (online.connected && online.code) {
+            window.localStorage.setItem(NOUPD_KEY, JSON.stringify({
+              code: online.code, name: online.name,
+              isHost: !!online.isHost, publicCity: !!online.publicCity,
+              cityName: online.cityName || "",
+              fromVersion: GAME_VERSION, toVersion: noupdState.latest,
+              at: Date.now()
+            }));
+          } else {
+            window.localStorage.removeItem(NOUPD_KEY);
+          }
+        } catch (e2) {}
+        beep3d(660, 1320, 0.25);
+        setTimeout(function () { window.location.reload(); }, 900);
+      }
+      function checkNoUpdRejoin() {
+        var raw = null;
+        try { raw = window.localStorage.getItem(NOUPD_KEY); } catch (e) {}
+        if (!raw) return false;
+        try { window.localStorage.removeItem(NOUPD_KEY); } catch (e2) {}
+        var data = null;
+        try { data = JSON.parse(raw); } catch (e3) {}
+        if (!data || !data.code || Date.now() - (data.at || 0) > 600000) {
+          return false;
+        }
+        setTimeout(function () {
+          showGuide("⬆️ Aggiornato con No-Upd alla versione " +
+            GAME_VERSION + "! Rientro da solo nella stanza online " +
+            data.code + "…", 7600);
+          connectOnline(data.code, data.name || game.playerName,
+            !!data.isHost, { publicCity: !!data.publicCity,
+              cityName: data.cityName || "" });
+        }, 1200);
+        return true;
+      }
+      document.getElementById("noupdCheckBtn")
+        .addEventListener("click", function () {
+          noupdState.checkedAt = 0;
+          checkNoUpd();
+        });
+      document.getElementById("noupdApplyBtn")
+        .addEventListener("click", applyNoUpd);
       document.getElementById("phoneCloseApp").addEventListener("click", closePhone);
       document.getElementById("phoneBagApp").addEventListener("click", function () { closePhone(); openCityPanel("inventory"); });
       document.getElementById("phoneOnlineApp").addEventListener("click", function () { closePhone(); openCityPanel("online"); });
@@ -10255,7 +10539,7 @@
           (online.connected ? "; città online attiva, altri giocatori visibili: " + Object.keys(online.players).length : "; non è in una stanza online") +
           "; ora reale " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) +
           ". Luoghi della città grande: Casa di Muse, casa tua azzurra e gialla, negozio, lavoro, stazione di polizia (puoi diventare poliziotto; arrestare un innocente = licenziato 1 minuto), agenzia del detective, ladro con stelle ricercato dalla polizia (prigione 20 secondi), biblioteca (Muse ci lavora come bibliotecario), ospedale (rinasci lì se muori), banca, farmacia, palestra, Alimentari Gigante, Mobili & Casa (letti veri), Tech & Giochi, magazzino Musonia, terreni in vendita sul lungomare (casa costruita in 15 secondi), concessionaria Muse Motors sul lungomare est oltre l'Hotel Muse (prima utilitaria GRATIS una volta sola, poi 300 euro; Berlina 600, SUV 1000, Sportiva 1800; auto personale guidabile e salvata), spiaggia e mare a sud. La mappa sul telefono è aggiornata con tutta la città lunga e, scegliendo una destinazione o facendo un lavoro, frecce gialle sulla strada guidano fino al luogo. La città è lunghissima: a est e ovest ci sono i quartieri delle Torri con palazzi alti e l'Hotel Muse sul lungomare est (camera 30 € per dormire). Le auto del traffico hanno un Muse al volante: sorpassano chi è fermo in strada, fanno retromarcia se bloccate, si spostano quando le sorpassi, mantengono la distanza, se si incastrano tra loro si sbuggano da sole (una fa retromarcia e si accosta, l'altra passa piano) e se un'auto guidata dall'AI finisce per sbaglio fuori strada o dentro una casa viene rimessa automaticamente sulla corsia giusta più vicina; mentre guidi la tua auto o quella della polizia c'è il pulsante Torna sulla strada (o tasto R) che la raddrizza sulla corsia più vicina; anche il tassista è un Muse e sa sorpassare; in città girano più taxi gialli con tassisti Muse che vanno a prendere gli altri Muse cittadini, li caricano e li portano a destinazione. Nei negozi si prende il carrello, si prendono i prodotti dagli scaffali e si paga in cassa automatica o da un giocatore cassiere. Sul telefono c'è Musonia per ordinare pacchi a casa. " +
-          "Novità: avvicinandosi a ogni Muse, quello reagisce con una frase (Gemini) anche in base al lavoro del giocatore; con F (o pulsante Parla) il giocatore scrive qualcosa al Muse più vicino e lui risponde con Gemini; parolaccia a un poliziotto = 1 stella, pugno a un poliziotto = 3 stelle, a 4 stelle arriva la SWAT; premendo Rapina si diventa ladro automaticamente; la polizia ha le pistole e sparando a un poliziotto durante una rapina arriva l'ambulanza a soccorrerlo; dietro il covo c'è una botola con tunnel segreto, porta segreta e caveau dei ladri con armi e deposito di soldi; a est c'è l'Aeroporto Muse con check-in automatico o da un giocatore online, porta col codice giusto del biglietto e voli di 1 minuto per MuseIsland (isola con palme) e NewMuse City (grattacieli stile New York), con ritorno allo stesso modo; online ci sono le città pubbliche in lista: chi preme Unisciti manda una richiesta all'host e, se accettato, sceglie il nome e spawna nell'ultimo posto in cui si trovava. " +
+          "Novità: avvicinandosi a ogni Muse, quello reagisce con una frase (Gemini) anche in base al lavoro del giocatore; con F (o pulsante Parla) il giocatore scrive qualcosa al Muse più vicino e lui risponde con Gemini; parolaccia a un poliziotto = 1 stella, pugno a un poliziotto = 3 stelle, a 4 stelle arriva la SWAT; premendo Rapina si diventa ladro automaticamente; la polizia ha le pistole e sparando a un poliziotto durante una rapina arriva l'ambulanza a soccorrerlo; dietro il covo c'è una botola con tunnel segreto, porta segreta e caveau dei ladri con armi e deposito di soldi; a est c'è l'Aeroporto Muse con check-in automatico o da un giocatore online, porta col codice giusto del biglietto e voli di 1 minuto per MuseIsland (isola con palme) e NewMuse City (grattacieli stile New York), con ritorno allo stesso modo; online ci sono le città pubbliche in lista: chi preme Unisciti manda una richiesta all'host e, se accettato, sceglie il nome e spawna nell'ultimo posto in cui si trovava. Online il mondo è veramente condiviso e uguale per tutti: l'host simula cittadini, Muse originale, ladro e rapine, polizia, SWAT, ambulanze, taxi, traffico, porte e ora del giorno, e gli ospiti vedono lo stesso mondo in tempo reale; se l'host esce, un ospite diventa host di riserva. I poliziotti hanno la vita: dopo alcuni pugni o colpi svengono a terra e dopo pochi secondi arriva l'ambulanza a soccorrerli. Ovviamente anche polizia e SWAT possono sparare al giocatore ricercato con proiettili veri: tolgono vita, possono mancare se scappi o guidi, e se la vita arriva a zero muori e l'ambulanza ti porta in ospedale, dove rinasci dopo 15 secondi. Sul telefono c'è l'app No-Upd che controlla gli aggiornamenti e li applica senza ricaricare la pagina a mano, salvando posizione e rientrando nella stanza online. " +
           "Se il giocatore è poliziotto, picchiare o sparare NON gli dà stelle: un pugno a un ladro lo ammanetta e lo arresta, e può sempre ammanettare i ladri. La pistola si ripone col pulsante Riponi pistola o tasto H (poi Tira fuori pistola per riprenderla) e si butta via col pulsante Butta via pistola o tasto X. Le chiamate MuseCalls si chiudono sempre col pulsante Chiudi chiamata, anche mentre il mezzo sta arrivando. " +
           "Se il giocatore ti chiede di incontrarvi in un luogo (es. 'incontriamoci al mare'), accetta con entusiasmo e nomina chiaramente il luogo: il gioco ti farà camminare davvero fin lì. " +
           "Rispondi in italiano come Muse del gioco, caldo e concreto; se serve indica il prossimo passo nel gioco.";
@@ -10855,7 +11139,7 @@
         ws: null, code: "", name: "", isHost: false, connected: false, connecting: false,
         players: {}, chat: [], lastSent: 0, lastOwnChat: null, status: "Non sei online: puoi ospitare la città o entrare col codice di un amico.",
         publicCity: false, cityName: "", pendingJoin: null, heartbeatTimer: null,
-        publicCities: []
+        publicCities: [], myId: "", evSeq: 0, evChunks: {}
       };
       var PUBLIC_CITIES_URL = "https://muse-gemini-proxy.nintendo-vittorio15.workers.dev/public";
       function publicCityHeartbeat() {
@@ -10922,7 +11206,9 @@
         tok: Math.random().toString(36).slice(2, 9),
         authId: null, authPri: 0, lastAt: 0, targets: null,
         acting: false, lastSent: 0, myId: null,
-        polTarget: null, svcTarget: null, svcShownId: null
+        polTarget: null, svcTarget: null, svcShownId: null,
+        wTargets: null, wLastAt: 0, wSeq: 0, carPri2At: 0,
+        svcInfo: [], planeTargets: null, announcedSync: false
       };
       function onlinePlayerCount() { return Object.keys(online.players).length + (online.connected ? 1 : 0); }
       function addOnlineChat(name, text, system) {
@@ -10953,13 +11239,17 @@
         if (!force && now - online.lastSent < 100) return;
         online.lastSent = now;
         var veh = ownVehiclesForOnline();
+        var look = currentLookForOnline();
+        /* il Worker inoltra solo name/x/y/z/ry/look: i veicoli
+           viaggiano dentro look, altrimenti si perdono per strada */
+        look.veh = veh;
         sendOnline({
           type: "state", name: online.name,
           x: Math.round(player.pos.x * 100) / 100,
           y: Math.round(player.groundY * 100) / 100,
           z: Math.round(player.pos.z * 100) / 100,
           ry: Math.round(player.yaw * 1000) / 1000,
-          look: currentLookForOnline(),
+          look: look,
           car: veh.car, taxi: veh.taxi, pol: veh.pol, svc: veh.svc
         });
       }
@@ -11049,7 +11339,11 @@
       function upsertRemotePlayer(msg) {
         if (!msg.id) return;
         var id = String(msg.id);
-        var lookKey = JSON.stringify(msg.look || {});
+        var lookCopy = {};
+        Object.keys(msg.look || {}).forEach(function (k) {
+          if (k !== "veh") lookCopy[k] = msg.look[k];
+        });
+        var lookKey = JSON.stringify(lookCopy);
         var remote = online.players[id];
         if (!remote || remote.lookKey !== lookKey || remote.name !== msg.name) {
           var oldPos = remote ? remote.group.position.clone() : null;
@@ -11125,6 +11419,7 @@
           parts.body.rotation.z = r.moving > 0.08 && !REDUCED3D ? Math.sin(r.phase) * 0.05 : Math.sin(t * 1.3 + r.phase) * 0.015;
         });
         updateRemoteVehicles(dt);
+        if (typeof applySyncedWorld === "function") applySyncedWorld(dt, t);
         carSyncTick(dt);
       }
       function randomRoomCode() {
@@ -11178,6 +11473,10 @@
           online.connecting = false; online.connected = true;
           carSync.targets = null; carSync.authId = null; carSync.authPri = 0;
           carSync.acting = false; carSync.lastAt = performance.now();
+          carSync.wTargets = null; carSync.wLastAt = performance.now();
+          carSync.carPri2At = 0; carSync.svcInfo = [];
+          carSync.planeTargets = null; carSync.announcedSync = false;
+          online.evChunks = {};
           dockOnlineBtn.classList.add("live");
           dockOnlineBtn.textContent = "🌐 Online · " + code;
           if (online.pendingJoin) {
@@ -11210,16 +11509,21 @@
           if (online.ws !== ws) return;
           var msg;
           try { msg = JSON.parse(event.data); } catch (e) { return; }
-          if (msg.type === "peer") upsertRemotePlayer(msg);
+          if (msg.type === "welcome") {
+            online.myId = String(msg.id || "");
+            if (online.myId) carSync.myId = online.myId;
+          }
+          else if (msg.type === "peer") upsertRemotePlayer(msg);
           else if (msg.type === "leave") removeRemotePlayer(msg.id);
           else if (msg.type === "chat") {
-            var text = String(msg.text || "").slice(0, 900);
-            if (text.indexOf("\u0001EV") === 0) {
+            var rawText = String(msg.text || "");
+            if (rawText.indexOf("\u0001EV") === 0) {
               if (typeof handleOnlineEvent === "function") {
-                try { handleOnlineEvent(JSON.parse(text.slice(3)), msg); } catch (e) {}
+                try { handleOnlineEvent(JSON.parse(rawText.slice(3)), msg); } catch (e) {}
               }
               return;
             }
+            var text = rawText.slice(0, 240);
             var ownEcho = online.lastOwnChat && msg.name === online.name &&
               text === online.lastOwnChat.text && Date.now() - online.lastOwnChat.at < 2500;
             if (!ownEcho && text) {
@@ -11280,7 +11584,7 @@
       }
       function renderOnline() {
         cityPanelTitle.textContent = "🌐 Città online";
-        cityPanelSub.textContent = "Ospita una città privata col codice, oppure una CITTÀ PUBBLICA: compare nella lista, chi preme Unisciti ti manda una richiesta «(nome) vuole entrare» e solo se accetti può scegliere il nome ed entrare, spawnando nell'ultimo posto in cui si trovava. Le auto sono le stesse per tutti.";
+        cityPanelSub.textContent = "Ospita una città privata col codice, oppure una CITTÀ PUBBLICA: compare nella lista, chi preme Unisciti ti manda una richiesta «(nome) vuole entrare» e solo se accetti può scegliere il nome ed entrare, spawnando nell'ultimo posto in cui si trovava. Online è TUTTO uguale per tutti: ogni Muse, il ladro che rapina, polizia, SWAT, ambulanze, taxi, traffico, porte e ora del giorno li decide l'host e gli ospiti vedono lo stesso mondo in tempo reale.";
         cityPanelBody.innerHTML =
           '<form class="city-form" id="onlineForm">' +
           '<label for="onlineName">Il tuo nome in città<input id="onlineName" type="text" maxlength="24" autocomplete="off" value="' + escHtml(game.playerName) + '" placeholder="Es. Nintendo" /></label>' +
@@ -11428,6 +11732,7 @@
               return;
             }
             fridgeOpen = !fridgeOpen;
+            if (typeof syncHouseObj === "function") syncHouseObj();
             beep3d(fridgeOpen ? 420 : 640, fridgeOpen ? 720 : 380, 0.16);
             if (fridgeOpen) {
               openDishMenu();
@@ -11490,6 +11795,7 @@
           label: function () { return fireOn ? "🔥 Spegni il camino" : "🔥 Accendi il camino"; },
           run: function () {
             fireOn = !fireOn;
+            if (typeof syncHouseObj === "function") syncHouseObj();
             beep3d(fireOn ? 240 : 500, fireOn ? 560 : 220, 0.25);
             say3d(fireOn ? "Che calduccio! Il camino è il cuore della casa 🔥" : "Camino spento. Brrr, quasi quasi lo riaccendo!");
           }
@@ -12199,7 +12505,11 @@
           area: opts.area || null, stars: 0, hidden: !!opts.hidden, workPoint: opts.workPoint || null,
           lane: ((name.split("").reduce(function (a, ch) {
             return a + ch.charCodeAt(0); }, 0) % 5) - 2) * 0.27,
-          avoidSide: 0, stuckCount: 0
+          avoidSide: 0, stuckCount: 0,
+          /* vita: polizia 64 (4 pugni o 2 colpi), SWAT 128 */
+          maxHp: kind === "swat" ? 128 : kind === "polizia" ? 64 : 100,
+          hp: kind === "swat" ? 128 : kind === "polizia" ? 64 : 100,
+          lastHitAt: 0
         };
         g.visible = !npc.hidden;
         npcs.push(npc);
@@ -12882,7 +13192,7 @@
           entries.push({ car: life.taxi, g: life.taxi.g, kind: "taxi" });
         }
         var call = life.serviceCall;
-        if (call && life.serviceVehicles[call.id] &&
+        if (call && !call.remote && life.serviceVehicles[call.id] &&
             life.serviceVehicles[call.id].visible &&
             carSync.svcShownId !== call.id &&
             (call.stage === "coming" || call.stage === "leaving" ||
@@ -12890,7 +13200,8 @@
           entries.push({ car: call, g: life.serviceVehicles[call.id],
             kind: "service" });
         }
-        if (life.swat && life.swat.active && life.swat.van &&
+        if (!(typeof worldFollowing === "function" && worldFollowing()) &&
+            life.swat && life.swat.active && life.swat.van &&
             life.swat.van.visible) {
           entries.push({ car: life.swat, g: life.swat.van, kind: "swat" });
         }
@@ -12975,6 +13286,9 @@
           if (c.kind === "police") return life.drivingPolice ? 0.15 : 0;
           if (c.kind === "own") return life.drivingOwn ? 0.15 : 0;
           if (c.kind === "service") {
+            if (typeof worldFollowing === "function" && worldFollowing()) {
+              return 0; /* il mezzo lo guida l'host */
+            }
             return (carSync.svcShownId &&
               life.serviceVehicles[carSync.svcShownId] === c.g) ? 0
               : (c.ref ? 1 : 0);
@@ -14292,6 +14606,16 @@
         var call = life.serviceCall;
         if (!call) return;
         var svc = serviceById(call.id);
+        if (call.remote && worldFollowing()) {
+          /* il mezzo lo guida l'host: gli dico di annullare,
+             lo snapshot lo farà sparire per tutti */
+          sendGuestAction("svcCancel", { id: call.id });
+          life.serviceCall = null;
+          showGuide("📵 Chiamata chiusa" + (svc ? " con " + svc.name : "") +
+            ". Puoi chiamare un altro servizio quando vuoi!", 3200);
+          renderMuseCalls();
+          return;
+        }
         var car = life.serviceVehicles[call.id];
         if (car) {
           car.visible = false;
@@ -14299,11 +14623,7 @@
         }
         if (call.rescueNpc) {
           /* niente feriti bloccati a terra per sempre se chiudi tu */
-          var hurt = call.rescueNpc;
-          hurt.downUntil = 0; hurt.wounded = false;
-          if (hurt.parts && hurt.parts.body) {
-            hurt.parts.body.rotation.x = 0; hurt.parts.body.position.y = 0;
-          }
+          reviveOfficer(call.rescueNpc);
           call.rescueNpc = null;
         }
         if (cityGuideTarget && svc && cityGuideTarget.emoji === svc.emoji) {
@@ -14496,6 +14816,36 @@
         var svc = serviceById(call.id);
         var dest = call.dest || serviceDestinationFromText(call.userText || "", svc);
         call.dest = dest;
+        if (worldFollowing() && call.id !== "concessionaria") {
+          /* ospite: il mezzo lo fa partire l'host, così ambulanza,
+             pattuglia, pizza... sono le stesse per tutti */
+          var meetG = navRoadSnap(dest.x, dest.z);
+          call.remote = true;
+          call.remoteAck = false;
+          call.remoteWaitUntil = nowSec() + 4;
+          call.stage = "coming";
+          call.meet = meetG;
+          call.status = svc.emoji + " In arrivo a " + dest.label +
+            "! Segui il segnale sulla strada e sulla minimappa.";
+          cityGuideTarget = { x: meetG.x, z: meetG.z, emoji: svc.emoji,
+            label: svc.name + " → " + dest.label };
+          setObjective(svc.emoji + " " + svc.name + " sta arrivando a " +
+            dest.label + ": aspetta lì vicino alla strada!");
+          showGuide(svc.emoji + " " + svc.name + " è partita verso " +
+            dest.label + (dest.fromText
+              ? " (il luogo che hai scritto)" : " (dove sei tu)") + "!", 6800);
+          sendGuestAction("svc", { id: call.id, x: dest.x, z: dest.z,
+            dest: dest.label, text: call.userText || "" });
+          beep3d(660, 990, 0.16);
+          renderMuseCalls();
+          return;
+        }
+        departServiceCallLocal(call);
+      }
+      function departServiceCallLocal(call) {
+        var svc = serviceById(call.id);
+        var dest = call.dest || serviceDestinationFromText(call.userText || "", svc);
+        call.dest = dest;
         if (call.id === "concessionaria") {
           call.stage = "replied";
           call.status = "🧭 Frecce gialle attive: ti portano alla Concessionaria Muse Motors.";
@@ -14537,6 +14887,53 @@
         var destLabel = call.dest ? call.dest.label : "dove sei tu";
         var playerNear = Math.hypot(player.pos.x - meet.x,
           player.pos.z - meet.z) < 21;
+        if (call.remoteCaller) {
+          /* chiamata di un ospite: effetti sul mondo qui dall'host,
+             effetti personali (cura, pizza, auto) a casa sua */
+          call.stage = "arrived";
+          call.leaveAt = nowSec() + 14;
+          call.status = svc.emoji + " Arrivati a " + destLabel + "!";
+          var remoteText = null;
+          if (call.id === "polizia") {
+            if (life.thiefNpcEvent && life.thiefNpc &&
+                !life.thiefNpc.hidden) {
+              life.thiefNpcEvent.policeCalled = true;
+              var tdMeetR = Math.hypot(
+                life.thiefNpc.group.position.x - meet.x,
+                life.thiefNpc.group.position.z - meet.z);
+              if (tdMeetR < 32) {
+                remoteText = "🚓 La pattuglia è arrivata a " + destLabel +
+                  " e ha bloccato il ladro! Ora lo portano in prigione.";
+                endThiefEvent(true, false, npcByKind("polizia")[0]);
+              } else {
+                remoteText = "🚓 Pattuglia arrivata a " + destLabel +
+                  "! Gli agenti inseguono il ladro: segui le frecce gialle!";
+              }
+            } else {
+              remoteText = "🚓 Pattuglia arrivata a " + destLabel +
+                ": «Tutto bene qui? Noi continuiamo il giro. Chiamaci se serve!»";
+            }
+          } else if (call.id === "ambulanza" && call.rescueNpc) {
+            var hurtR = call.rescueNpc;
+            reviveOfficer(hurtR);
+            burst3d(new THREE.Vector3(hurtR.group.position.x, 1.8,
+              hurtR.group.position.z), "heart", 16);
+            remoteText = "🚑 L'ambulanza è arrivata: il medico ha soccorso " +
+              hurtR.name + ", che si rialza piano.";
+            call.rescueNpc = null;
+          } else if (call.id === "pompieri") {
+            burst3d(new THREE.Vector3(meet.x, 2.2, meet.z), "spark", 26);
+            remoteText = "🚒 I pompieri sono arrivati a " + destLabel +
+              ", hanno controllato la zona e spruzzato acqua ovunque: tutto sicuro!";
+          }
+          sendOnlineEvent({ ev: "svcArrived", to: call.remoteCaller,
+            id: call.id, rescue: remoteText && call.id === "ambulanza" ? 1 : 0,
+            text: remoteText });
+          showGuide(svc.emoji + " " + svc.name + " è arrivata a " +
+            destLabel + " per " + call.remoteCaller + "!", 6200);
+          beep3d(784, 1175, 0.2);
+          return;
+        }
         call.stage = "arrived";
         call.leaveAt = nowSec() + 14;
         call.status = svc.emoji + " Arrivati a " + destLabel + "! " + svc.name + " è qui.";
@@ -14572,11 +14969,10 @@
         } else if (call.id === "ambulanza") {
           if (call.rescueNpc) {
             var hurt = call.rescueNpc;
-            hurt.downUntil = 0; hurt.wounded = false;
-            hurt.parts.body.rotation.x = 0; hurt.parts.body.position.y = 0;
+            reviveOfficer(hurt);
             burst3d(new THREE.Vector3(hurt.group.position.x, 1.8, hurt.group.position.z), "heart", 16);
             showGuide("🚑 L'ambulanza è arrivata: il medico ha soccorso " + hurt.name +
-              ", che si rialza piano. La polizia però ti cerca ancora!", 7600);
+              ", che si rialza piano con la vita piena. La polizia però ti cerca ancora!", 7600);
             call.rescueNpc = null;
           } else if (playerNear) {
             game.health = 100;
@@ -14629,9 +15025,56 @@
         beep3d(784, 1175, 0.2);
         if (phoneWrap.classList.contains("open") && phoneView === "musecalls") renderMuseCalls();
       }
+      function serviceVehicleBusy(id) {
+        if (life.serviceCall && life.serviceCall.id === id &&
+            !life.serviceCall.remote) return true;
+        return (life.remoteServiceCalls || []).some(function (c) {
+          return c.id === id;
+        });
+      }
+      function finishServiceVehicle(id) {
+        /* mezzo libero: parte la prossima chiamata in coda, e
+           l'ambulanza in attesa per un ferito */
+        var queue = life.queuedServiceCalls || [];
+        var nextIdx = -1;
+        for (var i = 0; i < queue.length; i++) {
+          if (queue[i].id === id) { nextIdx = i; break; }
+        }
+        if (nextIdx >= 0) {
+          var next = queue.splice(nextIdx, 1)[0];
+          departRemoteServiceCall(next);
+          sendOnlineEvent({ ev: "svcAck", to: next.remoteCaller,
+            id: next.id, queued: 0, started: 1 });
+          return;
+        }
+        if (id === "ambulanza" && !worldFollowing()) {
+          (life.ambulanceQueue || []).forEach(function (q) {
+            q.at = Math.min(q.at, nowSec());
+          });
+          processAmbulanceQueue();
+        }
+      }
       function updateServiceCall(dt, t, now) {
-        var call = life.serviceCall;
-        if (!call) return;
+        var calls = [];
+        if (life.serviceCall) calls.push(life.serviceCall);
+        (life.remoteServiceCalls || []).forEach(function (c) {
+          calls.push(c);
+        });
+        calls.slice().forEach(function (call) {
+          if (call.remote) {
+            /* ospite: il mezzo lo guida l'host, io aspetto solo
+               l'arrivo e poi chiudo la chiamata */
+            if (call.stage === "arrived" && now >= call.leaveAt) {
+              if (life.serviceCall === call) life.serviceCall = null;
+              if (phoneWrap.classList.contains("open") &&
+                  phoneView === "musecalls") renderMuseCalls();
+            }
+            return;
+          }
+          updateOneServiceCall(call, dt, t, now);
+        });
+      }
+      function updateOneServiceCall(call, dt, t, now) {
         if (call.stage === "ringing" && now >= call.at) {
           call.stage = "answered";
           call.status = "☎️ Ha risposto! Scrivi dove sei e i dettagli qui sotto.";
@@ -14649,8 +15092,11 @@
             else {
               car.visible = false;
               if (car.userData.collider) car.userData.collider.disabled = true;
-              life.serviceCall = null;
+              if (life.serviceCall === call) life.serviceCall = null;
+              life.remoteServiceCalls = (life.remoteServiceCalls || [])
+                .filter(function (c) { return c !== call; });
               if (phoneWrap.classList.contains("open") && phoneView === "musecalls") renderMuseCalls();
+              finishServiceVehicle(call.id);
             }
             return;
           }
@@ -15696,6 +16142,12 @@
           " L'ambulanza ti porta in ospedale… rinasci tra 15 secondi.";
         beep3d(392, 130, 0.6);
         updateHUD(); sendOnlineState(true);
+        if (online.connected) {
+          sendOnlineEvent({ ev: "note",
+            text: "🏥 " + (online.name || game.playerName) +
+              " è finito in ospedale: " +
+              String(reason || "vita arrivata a zero") });
+        }
       }
       function respawnHospital() {
         life.deadUntil = 0;
@@ -15867,6 +16319,18 @@
       function museAway() { return life.museOut; }
       function museTripTo(x, z, pose, onArrive, speed) {
         if (!muse) return;
+        if (typeof worldFollowing === "function" && worldFollowing()) {
+          /* Muse lo muove l'host: gli chiedo di venire qui, e
+             quando arriva (pose nello snapshot) scatta onArrive */
+          endTogether(true);
+          inviteEl.classList.remove("show"); inviteKind = null;
+          life.museTrip = { x: x, z: z, pose: pose || "stand",
+            onArrive: onArrive || null };
+          life.museOut = !(x > -7 && x < 7 && z > -5 && z < 5);
+          sendGuestAction("museTrip", { x: x, z: z, pose: pose || "stand",
+            state2: life.museState2 || "meet" });
+          return;
+        }
         endTogether(true);
         inviteEl.classList.remove("show"); inviteKind = null;
         var path;
@@ -16145,9 +16609,18 @@
         if (!life.shift) setObjective("");
         cityGuideTarget = null;
       }
-      function helpMuseFromThief() {
+      function helpMuseFromThief(byName) {
         var ev = life.thiefNpcEvent, thief = life.thiefNpc;
         if (!ev || !ev.spot || ev.spot.kind !== "muse" || !thief || thief.hidden) return;
+        if (worldFollowing()) {
+          /* lo applica l'host, una volta sola per tutti */
+          sendGuestAction(life.role === "polizia" ? "arrestThief" : "helpMuse", {});
+          showGuide(life.role === "polizia"
+            ? "🚓 Stai arrestando il ladro che rapina Muse!"
+            : "🆘 Stai aiutando Muse: fermi il ladro!", 5200);
+          beep3d(760, 1320, 0.2);
+          return;
+        }
         if (life.role === "polizia") { endThiefEvent(true, true); return; }
         if (ev.helped) return;
         ev.helped = true;
@@ -16155,11 +16628,13 @@
         ev.policeCalled = true; /* gli agenti lo inseguono mentre scappa */
         thief.group.position.y = 0;
         npcGoTo(thief, -58.5, -2.4, 3.1);
-        game.money += 25;
+        if (!byName) game.money += 25;
         if (museState) museState.wave = 3.2;
         say3d("Grazieee! ❤️ Hai spaventato il ladro: ha lasciato tutto ed è scappato!", 6800);
-        showGuide("🆘 Hai aiutato Muse! Il ladro ha mollato il bottino e scappa verso il covo: " +
-          "la polizia lo insegue. Muse ti ringrazia: +25 € ❤️", 8200);
+        showGuide(byName
+          ? "🆘 " + byName + " ha aiutato Muse! Il ladro ha mollato il bottino e scappa verso il covo: la polizia lo insegue ❤️"
+          : "🆘 Hai aiutato Muse! Il ladro ha mollato il bottino e scappa verso il covo: " +
+            "la polizia lo insegue. Muse ti ringrazia: +25 € ❤️", 8200);
         setObjective("🥷 Il ladro che rapinava Muse scappa verso il covo: la polizia lo insegue!");
         cityGuideTarget = { x: thief.group.position.x, z: thief.group.position.z,
           emoji: "🥷", label: "Ladro in fuga" };
@@ -16731,16 +17206,6 @@
           var dx = tx - g.position.x, dz = tz - g.position.z;
           var dist = Math.hypot(dx, dz);
           var distPlayer = Math.hypot(player.pos.x - g.position.x, player.pos.z - g.position.z);
-          if (npc.downUntil && nowSec() < npc.downUntil) {
-            npc.parts.body.rotation.x += (-1.25 - npc.parts.body.rotation.x) * Math.min(dt * 6, 1);
-            npc.parts.body.position.y = 0.12;
-            return;
-          }
-          if (npc.downUntil && nowSec() >= npc.downUntil) {
-            npc.downUntil = 0; npc.wounded = false;
-            npc.parts.body.rotation.x = 0; npc.parts.body.position.y = 0;
-          }
-          if (npc.kind === "swat") return; /* li muove updateSwat */
           if (distPlayer > 30) {
             /* ti ha perso (teletrasporto, ospedale…): ti raggiunge di corsa
                da dietro l'angolo più vicino, senza sparire nel nulla */
@@ -16988,12 +17453,17 @@
         }
         var seaOv = document.getElementById("seaOverlay");
         if (seaOv) seaOv.classList.toggle("show", !!life.underwater);
-        /* mare, barche, lampeggianti */
+        /* mare, barche, lampeggianti: da ospite uso l'orologio
+           dell'host, così onde e lampeggianti sono in sincrono */
+        var worldT = worldFollowing() && carSync.wTargets
+          ? carSync.wTargets.ht +
+            (performance.now() - carSync.wTargets._at) / 1000
+          : t;
         if (life.foam) life.foam.forEach(function (f) {
-          f.mesh.position.z = f.baseZ + Math.sin(t * 0.7 + f.phase) * 0.55;
-          f.mesh.material.opacity = 0.34 + Math.sin(t * 0.7 + f.phase) * 0.18;
+          f.mesh.position.z = f.baseZ + Math.sin(worldT * 0.7 + f.phase) * 0.55;
+          f.mesh.material.opacity = 0.34 + Math.sin(worldT * 0.7 + f.phase) * 0.18;
         });
-        if (life.boats) life.boats.forEach(function (b) {
+        if (!worldFollowing() && life.boats) life.boats.forEach(function (b) {
           /* navigano davvero: avanti e indietro sul mare, virando
              piano alle estremità della rotta (mai sul molo) */
           b.g.position.x += b.dir * b.speed * dt;
@@ -17012,7 +17482,7 @@
         separateCars(dt);
         updateCarGridlock(dt, t);
         keepAiCarsOnRoad(dt, t);
-        var flash = (Math.sin(t * (life.alarmUntil > now || life.stars ? 11 : 2.2)) > 0);
+        var flash = (Math.sin(worldT * (life.alarmUntil > now || life.stars ? 11 : 2.2)) > 0);
         if (life.policeLights) {
           life.policeLights[0].material.color.set(flash ? 0xff3b30 : 0x5d1410);
           life.policeLights[1].material.color.set(flash ? 0x123a6e : 0x2a7fff);
@@ -17021,15 +17491,16 @@
           life.ambulanceLights[0].material.color.set(flash ? 0xff3b30 : 0x5d1410);
           life.ambulanceLights[1].material.color.set(flash ? 0x123a6e : 0x2a7fff);
         }
-        /* cittadini, polizia, ladro NPC */
-        updatePeople(dt, t, now);
+        /* cittadini, polizia, ladro NPC: da ospite li muove
+           lo snapshot dell'host (applySyncedWorld), non io */
+        if (!worldFollowing()) updatePeople(dt, t, now);
         /* Muse: lavoro in biblioteca e appuntamenti */
         if (life.museTrip && !museGoal && musePose === life.museTrip.pose) {
           var trip = life.museTrip;
           life.museTrip = null;
           if (trip.onArrive) trip.onArrive();
         }
-        if (!life.museTrip && !together && !cook) {
+        if (!worldFollowing() && !life.museTrip && !together && !cook) {
           if (life.museState2 === "home") {
             life.museWorkTimer -= dt;
             if (life.museWorkTimer <= 0 && !(cook && cook.phase === "portaAMuse")) museGoWork();
@@ -17078,16 +17549,22 @@
           if (life.customerTimer <= 0 && life.customerNpc && life.customerNpc.hidden) {
             life.customerTimer = 20;
             var cust = life.customerNpc, cStep = currentStep();
-            cust.group.position.set(cStep.x, 0, cStep.z + 2.2);
-            cust.group.visible = true; cust.hidden = false;
-            npcGoTo(cust, cStep.x, cStep.z, 1.5);
+            if (worldFollowing()) {
+              /* il cliente lo fa arrivare l'host, uguale per tutti */
+              sendGuestAction("customerReq",
+                { x: cStep.x, z: cStep.z, shop: cStep.shop });
+            } else {
+              cust.group.position.set(cStep.x, 0, cStep.z + 2.2);
+              cust.group.visible = true; cust.hidden = false;
+              npcGoTo(cust, cStep.x, cStep.z, 1.5);
+            }
             showGuide("🧾 Un cliente è in cassa da " + cStep.shop + ": vai al bancone e servilo!", 5600);
             cityGuideTarget = { x: cStep.x, z: cStep.z, emoji: "🧾", label: "Cliente · " + cStep.shop };
           }
         }
-        /* nuotatore da salvare */
-        life.swimmerTimer -= dt;
-        if (life.swimmerTimer <= 0 && life.swimmerNpc && life.swimmerNpc.hidden) {
+        /* nuotatore da salvare: lo decide l'host, per tutti */
+        if (!worldFollowing()) life.swimmerTimer -= dt;
+        if (!worldFollowing() && life.swimmerTimer <= 0 && life.swimmerNpc && life.swimmerNpc.hidden) {
           life.swimmerTimer = 85 + Math.random() * 55;
           var sw = life.swimmerNpc;
           sw.group.position.set(10 + Math.random() * 10, -0.75, 53 + Math.random() * 3);
@@ -17102,17 +17579,19 @@
           life.swimmerNpc.group.position.y = -0.75 + Math.sin(t * 3.1) * 0.12;
           life.swimmerNpc.parts.armL.rotation.z = 2.6 + Math.sin(t * 7) * 0.5;
           life.swimmerNpc.parts.armR.rotation.z = -2.6 - Math.sin(t * 7 + 1) * 0.5;
-          if (now - life.swimmer.since > 55) {
+          if (!worldFollowing() && now - life.swimmer.since > 55) {
             life.swimmerNpc.group.visible = false; life.swimmerNpc.hidden = true;
             life.swimmer = null;
             showGuide("🛟 Il bagnino Marco ha salvato il nuotatore. Tutto bene!", 4600);
           }
         }
-        /* trasporto del ladro ammanettato (mai sparito nel nulla) */
-        updateThiefTransport(dt, t, now);
+        /* trasporto del ladro ammanettato (mai sparito nel nulla):
+           da ospite lo muove l'host e lo vedo nello snapshot */
+        if (!worldFollowing()) updateThiefTransport(dt, t, now);
         updateServiceCall(dt, t, now);
-        /* evento ladro NPC */
-        if (!life.thiefNpcEvent && !life.thiefTransport) {
+        processAmbulanceQueue();
+        /* evento ladro NPC: lo fa partire solo l'host */
+        if (!worldFollowing() && !life.thiefNpcEvent && !life.thiefTransport) {
           life.thiefEventTimer -= dt;
           if (life.thiefEventTimer <= 0) startThiefEvent();
         }
@@ -17124,6 +17603,32 @@
           dt = baseDt;
           if (npc.hidden) return;
           var g = npc.group;
+          /* svenuto a terra (poliziotto colpito troppe volte o
+             cittadino steso): resta giù finché non si rialza o
+             l'ambulanza lo soccorre */
+          if (npc.downUntil && now < npc.downUntil) {
+            npc.parts.body.rotation.x +=
+              (-1.25 - npc.parts.body.rotation.x) * Math.min(dt * 6, 1);
+            npc.parts.body.position.y = 0.12;
+            updateNpcAnim(npc, dt, t, false, 0);
+            npc.parts.body.rotation.x +=
+              (-1.25 - npc.parts.body.rotation.x) * Math.min(dt * 6, 1);
+            npc.parts.body.position.y = 0.12;
+            return;
+          }
+          if (npc.downUntil && now >= npc.downUntil && !npc.wounded) {
+            npc.downUntil = 0;
+            npc.parts.body.rotation.x = 0;
+            npc.parts.body.position.y = 0;
+            if ((npc.kind === "polizia" || npc.kind === "swat") &&
+                npc.hp <= 0) npc.hp = Math.round(npc.maxHp / 2);
+          }
+          /* vita agente: si ricarica piano se nessuno lo colpisce */
+          if ((npc.kind === "polizia" || npc.kind === "swat") &&
+              !npc.wounded && npc.hp > 0 && npc.hp < npc.maxHp &&
+              now - (npc.lastHitAt || 0) > 18) {
+            npc.hp = Math.min(npc.maxHp, npc.hp + dt * 2.5);
+          }
           if (npc.ambientTaxi) {
             /* aspetta il taxi o ci è sopra: lo muove updateAmbientTaxis
                (a piedi verso marciapiede/portiera, seduto in corsa) */
@@ -17168,10 +17673,35 @@
               return;
             }
             var chaseTarget = null;
-            if (life.stars > 0 && !life.prisonUntil) chaseTarget = { x: player.pos.x, z: player.pos.z, player: true };
-            else if (life.thiefNpcEvent && life.thiefNpc && !life.thiefNpc.hidden &&
-                     life.thiefNpcEvent.policeCalled) {
-              chaseTarget = { x: life.thiefNpc.group.position.x, z: life.thiefNpc.group.position.z, thief: true };
+            /* ricercato più vicino: io oppure un ospite online con
+               le stelle (l'host lo insegue per tutti) */
+            var wanted = [];
+            if (life.stars > 0 && !life.prisonUntil) {
+              wanted.push({ x: player.pos.x, z: player.pos.z,
+                player: true, remoteName: null });
+            }
+            if (worldAuthority()) {
+              Object.keys(online.players).forEach(function (id) {
+                var r = online.players[id];
+                if (r.stars > 0) {
+                  wanted.push({ x: r.group.position.x,
+                    z: r.group.position.z, player: true,
+                    remoteName: r.name });
+                }
+              });
+            }
+            wanted.forEach(function (w) {
+              var wd = Math.hypot(w.x - g.position.x, w.z - g.position.z);
+              if (!chaseTarget || wd < chaseTarget._d) {
+                chaseTarget = w;
+                chaseTarget._d = wd;
+              }
+            });
+            if (!chaseTarget && life.thiefNpcEvent && life.thiefNpc &&
+                !life.thiefNpc.hidden &&
+                life.thiefNpcEvent.policeCalled) {
+              chaseTarget = { x: life.thiefNpc.group.position.x,
+                z: life.thiefNpc.group.position.z, thief: true };
             }
             if (chaseTarget) {
               npc.chaseTimer = (npc.chaseTimer || 0) - dt;
@@ -17182,10 +17712,21 @@
                   : cityPath(g.position.x, g.position.z, chaseTarget.x, chaseTarget.z);
                 npc.speed = 3.15;
               }
-              if (chaseTarget.player && dTarget < 9) life.lastSeenByPolice = now;
+              if (chaseTarget.player && !chaseTarget.remoteName &&
+                  dTarget < 9) life.lastSeenByPolice = now;
               if (chaseTarget.player && dTarget < 1.15 && !life.deadUntil &&
                   !segmentBlocked(g.position.x, g.position.z, chaseTarget.x, chaseTarget.z)) {
-                sendToPrison(20, npc.name + " ti ha preso con " + life.stars + " stelle ⭐.");
+                if (chaseTarget.remoteName) {
+                  if (nowSec() >= (npc.arrestSentAt || 0)) {
+                    npc.arrestSentAt = nowSec() + 5;
+                    sendOnlineEvent({ ev: "arrest",
+                      to: chaseTarget.remoteName, from: npc.name });
+                    showGuide("🚓 " + npc.name + " ha preso " +
+                      chaseTarget.remoteName + ": va in prigione per 20 secondi!", 6200);
+                  }
+                } else {
+                  sendToPrison(20, npc.name + " ti ha preso con " + life.stars + " stelle ⭐.");
+                }
                 return;
               }
               if (chaseTarget.thief && dTarget < 1.15 &&
@@ -17825,7 +18366,15 @@
           },
           run: function () {
             var ctx = life.dynCtx;
-            if (ctx.kind === "thiefNpc") { startThiefTransport(true); return; }
+            if (ctx.kind === "thiefNpc") {
+              if (worldFollowing()) {
+                sendGuestAction("arrestThief", {});
+                showGuide("🚓 Stai arrestando il ladro: l'host lo ammanetta e la polizia lo porta in prigione!", 6200);
+                beep3d(760, 1320, 0.2);
+                return;
+              }
+              startThiefTransport(true); return;
+            }
             if (ctx.kind === "remote" && ctx.stars > 0) {
               sendOnlineEvent({ ev: "arrest", to: ctx.name, from: online.name || game.playerName });
               showGuide("🚓 Hai arrestato " + ctx.name + "! Va in prigione per 20 secondi.", 5600);
@@ -17885,6 +18434,7 @@
         salvataggio: {
           label: function () { return "🛟 Salva il nuotatore!"; },
           run: function () {
+            if (worldFollowing()) sendGuestAction("swimmerRescue", {});
             life.swimmerNpc.group.visible = false;
             life.swimmerNpc.hidden = true;
             life.swimmer = null;
@@ -17898,6 +18448,7 @@
         serviCliente: {
           label: function () { return "🧾 Servi il cliente in cassa"; },
           run: function () {
+            if (worldFollowing()) sendGuestAction("customerServed", {});
             var cust = life.customerNpc;
             cust.group.visible = false; cust.hidden = true;
             life.servedCount++;
@@ -18057,6 +18608,9 @@
             entry.site.visible = true;
             entry.sign.visible = false;
             life.construction[lot.id] = { until: nowSec() + 15 };
+            if (worldFollowing()) {
+              sendGuestAction("construction", { lot: lot.id, left: 15 });
+            }
             showGuide("🏗️ Cantiere aperto! La gru sta costruendo " + lot.name + ": pronta tra 15 secondi…", 6400);
             beep3d(520, 880, 0.2);
             cityGuideTarget = { x: lot.cx, z: lot.cz + 4.6, emoji: "🏗️", label: "Cantiere" };
@@ -19407,18 +19961,113 @@
         if (phoneWrap.classList.contains("open") && phoneView === "messages") renderContacts();
         beep3d(988, 1318, 0.12);
       }
-      /* ---------- eventi online (stato/chat esistenti) ---------- */
+      /* ---------- eventi online (stato/chat esistenti) ----------
+         ATTENZIONE Worker: i messaggi chat vengono tagliati a 200
+         caratteri. Prima gli snapshot (auto ecc.) arrivavano
+         troncati, il JSON non si leggeva e ogni giocatore vedeva
+         un mondo diverso. Ora gli eventi lunghi viaggiano a pezzi
+         ("_c") e vengono ricuciti all'arrivo: nessun taglio. */
       function sendOnlineEvent(obj) {
         if (!online.connected) return false;
-        return sendOnline({
-          type: "chat", name: online.name,
-          text: "\u0001EV" + JSON.stringify(obj)
+        var json = JSON.stringify(obj);
+        if (json.length <= 190) {
+          return sendOnline({
+            type: "chat", name: online.name, text: "\u0001EV" + json
+          });
+        }
+        var key = carSync.tok + (++online.evSeq);
+        var parts = [], pos = 0;
+        while (pos < json.length) {
+          var take = Math.min(128, json.length - pos);
+          var piece = json.slice(pos, pos + take);
+          while (take > 16 && JSON.stringify({ ev: "_c", k: key,
+              i: 99, n: 99, d: piece }).length > 192) {
+            take -= 8;
+            piece = json.slice(pos, pos + take);
+          }
+          parts.push(piece);
+          pos += take;
+        }
+        var ok = true;
+        parts.forEach(function (piece, i) {
+          if (!sendOnline({ type: "chat", name: online.name,
+              text: "\u0001EV" + JSON.stringify(
+                { ev: "_c", k: key, i: i, n: parts.length, d: piece }) })) {
+            ok = false;
+          }
         });
+        return ok;
+      }
+      function receiveEventChunk(ev, msg) {
+        var storeKey = String((msg && msg.id) || "?") + ":" + ev.k;
+        var slot = online.evChunks[storeKey];
+        if (!slot) {
+          slot = online.evChunks[storeKey] =
+            { n: Number(ev.n) || 0, parts: {}, got: 0, at: Date.now() };
+        }
+        if (slot.parts[ev.i] == null) {
+          slot.parts[ev.i] = String(ev.d || "");
+          slot.got++;
+        }
+        if (slot.n && slot.got >= slot.n) {
+          delete online.evChunks[storeKey];
+          var joined = "";
+          for (var i = 0; i < slot.n; i++) joined += slot.parts[i] || "";
+          try { handleOnlineEvent(JSON.parse(joined), msg); } catch (e) {}
+        }
       }
       function handleOnlineEvent(ev, msg) {
         if (!ev || !ev.ev) return;
+        if (ev.ev === "_c") { receiveEventChunk(ev, msg); return; }
         var myName = online.name || game.playerName;
         if (ev.to && ev.to !== myName) return;
+        if (ev.ev === "world") { receiveWorldSnapshot(ev, msg); return; }
+        if (ev.ev === "door") {
+          if (ev.from !== myName && cityDoors[ev.id]) {
+            toggleDoor(ev.id, !!ev.open, true);
+          }
+          return;
+        }
+        if (ev.ev === "act") {
+          /* azione di un ospite: la applica solo chi simula il mondo */
+          if (typeof handleGuestAction === "function") handleGuestAction(ev, msg);
+          return;
+        }
+        if (ev.ev === "svcAck") {
+          if (life.serviceCall && life.serviceCall.id === ev.id) {
+            life.serviceCall.remoteAck = true;
+            life.serviceCall.status = ev.queued
+              ? "⏳ Il mezzo è impegnato in un'altra emergenza: parte appena si libera, resta in linea!"
+              : ev.started
+                ? "🚨 Il mezzo si è liberato ed è partito verso di te!"
+                : life.serviceCall.status;
+            if (phoneWrap.classList.contains("open") &&
+                phoneView === "musecalls") renderMuseCalls();
+          }
+          return;
+        }
+        if (ev.ev === "svcArrived") {
+          if (typeof applyRemoteServiceArrival === "function") {
+            applyRemoteServiceArrival(ev);
+          }
+          return;
+        }
+        if (ev.ev === "reward") {
+          if (ev.money) earnMoney(Number(ev.money) || 0, ev.reason || "aiuto in città");
+          if (ev.text) showGuide(ev.text, 7600);
+          beep3d(760, 1320, 0.2);
+          return;
+        }
+        if (ev.ev === "say") {
+          if (ev.from === myName) return;
+          if (ev.muse) say3d(String(ev.text || "").slice(0, 220), 5600);
+          else if (ev.npc != null && npcs[ev.npc]) {
+            showNpcBubble({ name: npcs[ev.npc].name,
+              group: npcs[ev.npc].group, _remoteSay: true },
+              String(ev.text || "").slice(0, 220), 5600);
+          }
+          return;
+        }
         if (ev.ev === "arrest") {
           if (life.stars > 0) {
             sendToPrison(20, (ev.from || "Un poliziotto") + " ti ha arrestato!");
@@ -19484,6 +20133,7 @@
           receiveDm(ev.from || msg.name || "Amico", String(ev.text || "").slice(0, 300));
         } else if (ev.ev === "robbery") {
           if (ev.from === myName) return;
+          life.alarmUntil = nowSec() + 25;
           spawnClues(Number(ev.x) || 0, Number(ev.z) || 0);
           showGuide("🚨 Rapina a " + ev.place + "! " +
             (life.role === "detective" ? "Segui gli indizi gialli 🕵️" :
@@ -19595,12 +20245,29 @@
           showGuide("🧑‍✈️ Il giocatore al banco non può farti il check-in ora: usa quello automatico 🤖", 6800);
         } else if (ev.ev === "hurt") {
           var amount = Math.max(1, Math.min(30, Number(ev.amount) || 8));
-          damageHealth(amount, (ev.from || "Un giocatore") +
-            (ev.kind === "shot" ? " ti ha sparato!" : " ti ha picchiato!"));
-          showGuide((ev.kind === "shot" ? "🔫 " : "👊 ") + (ev.from || "Un giocatore") +
-            (ev.kind === "shot" ? " ti ha sparato" : " ti ha picchiato") +
-            ": vita -" + amount + "!", 6200);
+          damageHealth(amount, ev.text || ((ev.from || "Un giocatore") +
+            (ev.kind === "shot" ? " ti ha sparato!" : " ti ha picchiato!")));
+          if (!life.deadUntil) {
+            showGuide((ev.kind === "shot" ? "🔫 " : "👊 ") +
+              (ev.from || "Un giocatore") +
+              (ev.kind === "shot" ? " ti ha sparato" : " ti ha picchiato") +
+              ": vita -" + amount + "! ❤️" + Math.round(game.health), 6200);
+          }
           beep3d(240, 140, 0.2);
+        } else if (ev.ev === "note") {
+          addOnlineChat("", String(ev.text || "").slice(0, 220), true);
+        } else if (ev.ev === "fx") {
+          /* tracciante sparo deciso dall'host: lo vedono tutti */
+          if (ev.fromName !== myName && ev.a && ev.b) {
+            tracerFx(new THREE.Vector3(ev.a[0], ev.a[1], ev.a[2]),
+              new THREE.Vector3(ev.b[0], ev.b[1], ev.b[2]),
+              ev.color || 0xffd94d);
+            beep3d(170, 80, 0.12);
+          }
+          if (ev.missTo === myName) {
+            showGuide("🔫 " + (ev.from || "La polizia") +
+              " ti ha sparato e ti ha MANCATO di poco! Scappa!", 4600);
+          }
         } else if (ev.ev === "insultPolice") {
           showGuide("🚓 " + (ev.from || "Un giocatore") +
             " ti ha detto una parolaccia, agente: gli hai dato 1 stella ⭐!", 6800);
@@ -19677,6 +20344,23 @@
       function showNpcBubble(target, text, dur) {
         var el = document.getElementById("npcBubble");
         if (!el || !target) return;
+        /* la frase del Muse si sente in tutta la stanza online */
+        if (!target._remoteSay && typeof online !== "undefined" &&
+            online && online.connected && !target.isRemote) {
+          if (target.isMuse) {
+            sendOnlineEvent({ ev: "say", muse: 1,
+              from: online.name || game.playerName,
+              text: String(text || "").slice(0, 220) });
+          } else {
+            var npcIdx = target.npc ? npcs.indexOf(target.npc)
+              : npcs.indexOf(target);
+            if (npcIdx >= 0) {
+              sendOnlineEvent({ ev: "say", npc: npcIdx,
+                from: online.name || game.playerName,
+                text: String(text || "").slice(0, 220) });
+            }
+          }
+        }
         el.innerHTML = "";
         var b = document.createElement("b");
         b.textContent = target.name;
@@ -19940,26 +20624,79 @@
         showGuide("🗑️ Pistola buttata via! Se te ne serve un'altra, in stazione di polizia te la ridanno, oppure cercala nel caveau segreto dei ladri.", 6000);
         updateWeaponUI(); updateHUD(); queueAutosave();
       }
-      function dispatchAmbulanceFor(npc) {
+      function reviveOfficer(npc) {
+        if (!npc) return;
+        npc.hp = npc.maxHp || 64;
+        npc.downUntil = 0;
+        npc.wounded = false;
+        if (npc.parts && npc.parts.body) {
+          npc.parts.body.rotation.x = 0;
+          npc.parts.body.position.y = 0;
+        }
+      }
+      function damageOfficer(npc, amount, kind, byName) {
+        /* vita dell'agente: dopo un po' di colpi sviene a terra
+           e dopo qualche secondo parte l'ambulanza a salvarlo */
+        if (!npc || npc.wounded ||
+            (npc.downUntil && nowSec() < npc.downUntil)) {
+          return { hp: Math.max(0, npc ? npc.hp : 0), fainted: false };
+        }
+        npc.hp = Math.max(0, (npc.hp == null ? npc.maxHp : npc.hp) - amount);
+        npc.lastHitAt = nowSec();
+        npc.path = [];
+        if (npc.hp > 0) return { hp: npc.hp, fainted: false };
+        npc.wounded = true;
+        npc.downUntil = nowSec() + 999;
+        showNpcBubble({ name: npc.name, group: npc.group },
+          "😵 Sono svenuto… ambulanza… 🚑", 7000);
+        showGuide("😵 " + npc.name + " è SVENUTO a terra dopo i colpi" +
+          (byName ? " di " + byName : "") +
+          "! Tra pochi secondi arriva l'ambulanza a soccorrerlo 🚑", 8200);
+        beep3d(392, 196, 0.35);
+        dispatchAmbulanceFor(npc, 4);
+        return { hp: 0, fainted: true };
+      }
+      function dispatchAmbulanceFor(npc, delaySec) {
         if (!npc) return;
         npc.wounded = true;
         npc.downUntil = nowSec() + 999;
-        if (life.serviceCall) {
-          life.pendingAmbulance = npc;
+        life.ambulanceQueue = life.ambulanceQueue || [];
+        if (!life.ambulanceQueue.some(function (q) { return q.npc === npc; })) {
+          life.ambulanceQueue.push(
+            { npc: npc, at: nowSec() + (delaySec || 0) });
+        }
+        if (serviceVehicleBusy("ambulanza")) {
           showGuide("🚑 Ambulanza chiamata per " + npc.name +
             ": arriva appena finisce l'altra emergenza!", 6200);
-          return;
         }
+      }
+      function processAmbulanceQueue() {
+        if (worldFollowing()) return;
+        var queue = life.ambulanceQueue || [];
+        if (!queue.length || serviceVehicleBusy("ambulanza")) return;
+        var item = queue[0];
+        if (nowSec() < item.at) return;
+        queue.shift();
+        var npc = item.npc;
+        if (!npc.wounded) return;
         var call = {
           id: "ambulanza", stage: "answered", token: Math.random(),
-          userText: "Poliziotto ferito a " + placeAt(npc.group.position.x, npc.group.position.z, 0).name,
-          reply: "Ambulanza in partenza per soccorrere il poliziotto ferito!",
+          userText: "Poliziotto svenuto a " +
+            placeAt(npc.group.position.x, npc.group.position.z, 0).name,
+          reply: "Ambulanza in partenza per soccorrere il poliziotto svenuto!",
           replySource: "local", rescueNpc: npc,
           dest: { x: npc.group.position.x, z: npc.group.position.z,
-            label: "il poliziotto ferito", fromText: true }
+            label: "il poliziotto svenuto", fromText: true }
         };
-        life.serviceCall = call;
-        departServiceCall(call);
+        if (!life.serviceCall) life.serviceCall = call;
+        else {
+          call.remoteCaller = "";
+          life.remoteServiceCalls = life.remoteServiceCalls || [];
+          life.remoteServiceCalls.push(call);
+        }
+        departServiceCallLocal(call);
+        showGuide("🚑 L'ambulanza è partita per soccorrere " + npc.name +
+          ", svenuto a terra!", 6800);
       }
       function tracerFx(from, to, color) {
         if (!scene) return;
@@ -20061,7 +20798,48 @@
         } else {
           var npc = best.npc;
           npc.path = [];
-          if ((npc.kind === "polizia" || npc.kind === "swat") &&
+          if (worldFollowing()) {
+            /* ospite: stelle e guide mie, effetto sul mondo
+               (ferito, ambulanza, ladro preso) lo applica l'host */
+            if (npc === life.thiefNpc &&
+                (life.thiefNpcEvent || life.role === "polizia")) {
+              if (life.thiefTransport) {
+                showGuide("⛓️ Il ladro è già ammanettato: lo portano in prigione!", 4800);
+              } else {
+                sendGuestAction("hitNpc",
+                  { npc: npcs.indexOf(npc), kind: "shot" });
+                showGuide("🔫 Ladro colpito e fermato! La polizia lo ammanetta e lo porta in prigione.", 6400);
+              }
+            } else if ((npc.kind === "polizia" || npc.kind === "swat") &&
+                life.role === "polizia") {
+              showNpcBubble(best, "Ehi collega! Attento con quella pistola 🚓", 5200);
+              showGuide("🚓 Era un tuo collega: niente stelle e niente ambulanza, ma mira meglio agente!", 5400);
+            } else if (npc.kind === "polizia" || npc.kind === "swat") {
+              var duringRobberyG = nowSec() < life.robberyUntil ||
+                life.role === "ladro";
+              addStars(2, duringRobberyG
+                ? "Hai sparato a un poliziotto durante la rapina!"
+                : "Hai sparato a un poliziotto!");
+              npc.hp = Math.max(0, (npc.hp == null ? npc.maxHp : npc.hp) - 32);
+              showNpcBubble(best, npc.hp > 0
+                ? "Ahi! Sono ferito… vita " + npc.hp + "/" + npc.maxHp + " ❤️"
+                : "😵 Sono svenuto… ambulanza… 🚑", 6500);
+              sendGuestAction("hitNpc",
+                { npc: npcs.indexOf(npc), kind: "shot" });
+              showGuide(npc.hp > 0
+                ? "🔫 " + npc.name + " è ferito: vita " + npc.hp + "/" +
+                  npc.maxHp + ". Ancora colpi e sviene a terra! Scappa, la polizia ti cerca!"
+                : "😵 " + npc.name + " è SVENUTO a terra dopo i colpi! Tra pochi secondi arriva l'ambulanza a soccorrerlo 🚑 Scappa!", 8200);
+            } else if (life.role === "polizia") {
+              showNpcBubble(best, "Agente, io sono innocente! 😱", 5200);
+              showGuide("🚓 Sei un poliziotto: non sparare ai cittadini innocenti! Niente stelle, ma fai attenzione.", 5400);
+            } else {
+              showNpcBubble(best, "Ahi! Mi hai colpito! 😵", 5200);
+              addStars(1, "Hai sparato a " + npc.name + "!");
+              sendGuestAction("hitNpc",
+                { npc: npcs.indexOf(npc), kind: "shot" });
+            }
+          } else if ((npc.kind === "polizia" || npc.kind === "swat") &&
               life.role === "polizia") {
             showNpcBubble(best, "Ehi collega! Attento con quella pistola 🚓", 5200);
             showGuide("🚓 Era un tuo collega: niente stelle e niente ambulanza, ma mira meglio agente!", 5400);
@@ -20070,9 +20848,14 @@
             addStars(2, duringRobbery
               ? "Hai sparato a un poliziotto durante la rapina!"
               : "Hai sparato a un poliziotto!");
-            showNpcBubble(best, "Aiuto! Sono ferito… ambulanza! 🚑", 6500);
-            dispatchAmbulanceFor(npc);
-            showGuide("🚑 " + npc.name + " è ferito: l'ambulanza sta arrivando a soccorrerlo. Scappa, la polizia ti cerca!", 7600);
+            var shotRes = damageOfficer(npc, 32, "shot");
+            if (!shotRes.fainted) {
+              showNpcBubble(best, "Ahi! Sono ferito… vita " +
+                shotRes.hp + "/" + npc.maxHp + " ❤️", 6500);
+              showGuide("🔫 " + npc.name + " è ferito: vita " + shotRes.hp +
+                "/" + npc.maxHp +
+                ". Ancora colpi e sviene a terra! Scappa, la polizia ti cerca!", 7600);
+            }
           } else if (npc === life.thiefNpc &&
               (life.thiefNpcEvent || life.role === "polizia")) {
             if (life.thiefTransport) {
@@ -20142,7 +20925,47 @@
         } else {
           var npc = target.npc;
           npc.path = [];
-          if (npc === life.thiefNpc && (life.thiefNpcEvent || officer)) {
+          if (worldFollowing()) {
+            if (npc === life.thiefNpc &&
+                (life.thiefNpcEvent || officer)) {
+              if (life.thiefTransport) {
+                showGuide("⛓️ Il ladro è già ammanettato: lo portano in prigione!", 5400);
+              } else if (officer) {
+                sendGuestAction("arrestThief", {});
+                showGuide("👊⛓️ Pugno al ladro e manette ai polsi, agente! La polizia lo scorta in prigione. Niente stelle per te!", 7600);
+              } else {
+                sendGuestAction("hitNpc",
+                  { npc: npcs.indexOf(npc), kind: "punch" });
+                showGuide("👊 Pugno al ladro! La polizia lo ammanetta e lo porta in prigione.", 6200);
+              }
+            } else if (npc.kind === "polizia" || npc.kind === "swat") {
+              if (officer) {
+                showNpcBubble(target, "Ehi collega! Niente pugni tra agenti 🚓", 5200);
+                showGuide("🚓 Era un tuo collega: niente stelle, agente. I pugni usali sui ladri per ammanettarli!", 5800);
+              } else {
+                npc.hp = Math.max(0, (npc.hp == null ? npc.maxHp : npc.hp) - 16);
+                showNpcBubble(target, npc.hp > 0
+                  ? "Ahi! Hai picchiato un agente: 3 stelle! Vita " +
+                    npc.hp + "/" + npc.maxHp + " ❤️"
+                  : "😵 Sono svenuto… ambulanza… 🚑", 6500);
+                addStars(3, "Hai picchiato un poliziotto!");
+                sendGuestAction("hitNpc",
+                  { npc: npcs.indexOf(npc), kind: "punch" });
+                if (npc.hp <= 0) {
+                  showGuide("😵 " + npc.name +
+                    " è SVENUTO a terra dopo i pugni! Tra pochi secondi arriva l'ambulanza a soccorrerlo 🚑", 8200);
+                }
+              }
+            } else if (officer) {
+              showNpcBubble(target, "Agente, io sono innocente! 😱", 5200);
+              showGuide("🚓 Sei un poliziotto: non picchiare i cittadini innocenti! Niente stelle, ma i ladri sì: pugno e manette ⛓️", 6200);
+            } else {
+              showNpcBubble(target, "Ahi! Che pugno! 😵", 5200);
+              addStars(1, "Hai picchiato " + npc.name + "!");
+              sendGuestAction("hitNpc",
+                { npc: npcs.indexOf(npc), kind: "punch" });
+            }
+          } else if (npc === life.thiefNpc && (life.thiefNpcEvent || officer)) {
             if (life.thiefTransport) {
               showGuide("⛓️ Il ladro è già ammanettato: portalo alla macchina e poi in prigione!", 5400);
             } else if (officer) {
@@ -20165,8 +20988,11 @@
               showNpcBubble(target, "Ehi collega! Niente pugni tra agenti 🚓", 5200);
               showGuide("🚓 Era un tuo collega: niente stelle, agente. I pugni usali sui ladri per ammanettarli!", 5800);
             } else {
-              npc.downUntil = nowSec() + 7;
-              showNpcBubble(target, "Ahi! Hai picchiato un agente: 3 stelle! 🚓⭐⭐⭐", 6500);
+              var punchRes = damageOfficer(npc, 16, "punch");
+              showNpcBubble(target, punchRes.fainted
+                ? "😵 Sono svenuto… ambulanza… 🚑"
+                : "Ahi! Hai picchiato un agente: 3 stelle! Vita " +
+                  punchRes.hp + "/" + npc.maxHp + " ❤️", 6500);
               addStars(3, "Hai picchiato un poliziotto!");
             }
           } else if (officer) {
@@ -20183,46 +21009,68 @@
       function updateSwat(dt, t) {
         var sw = life.swat;
         if (!sw || !player.pos) return;
-        var inMain = regionAt(player.pos.x, player.pos.z) === "citta" ||
-          regionAt(player.pos.x, player.pos.z) === "aeroporto";
-        if (!sw.active && life.stars >= 4 && inMain && !life.prisonUntil && !life.deadUntil) {
+        /* bersaglio SWAT: io a 4+ stelle, oppure (da host) un
+           ospite online a 4+ stelle: stessa SWAT per tutti */
+        var swTarget = null;
+        if (life.stars >= 4 && !life.prisonUntil && !life.deadUntil) {
+          swTarget = { x: player.pos.x, z: player.pos.z,
+            y: player.groundY, stars: life.stars, name: null };
+        } else if (worldAuthority()) {
+          Object.keys(online.players).forEach(function (id) {
+            var r = online.players[id];
+            if (!swTarget && r.stars >= 4) {
+              swTarget = { x: r.group.position.x, z: r.group.position.z,
+                y: r.group.position.y, stars: r.stars, name: r.name };
+            }
+          });
+        }
+        var inMain = swTarget &&
+          (regionAt(swTarget.x, swTarget.z) === "citta" ||
+           regionAt(swTarget.x, swTarget.z) === "aeroporto");
+        if (!sw.active && swTarget && inMain) {
           sw.active = true; sw.stage = "drive"; sw.shootAt = 0;
           sw.van.visible = true;
           sw.van.position.set(-19.5, 0, -18.9);
           sw.van.rotation.y = Math.PI / 2;
-          var meet = navRoadSnap(player.pos.x, player.pos.z);
+          var meet = navRoadSnap(swTarget.x, swTarget.z);
           sw.route = navRouteBetween(-19.5, -18.9, meet.x, meet.z);
           sw.seg = 1;
           sw.agents.forEach(function (a) { a.hidden = true; a.group.visible = false; });
-          showGuide("🚨 4 STELLE! Sta arrivando la SWAT col furgone blindato: scappa o ti arrestano!", 8200);
-          setObjective("🚨 SWAT in arrivo: perdi le stelle nascondendoti o scappa lontano!");
+          showGuide(swTarget.name
+            ? "🚨 4 STELLE per " + swTarget.name + "! Sta arrivando la SWAT col furgone blindato!"
+            : "🚨 4 STELLE! Sta arrivando la SWAT col furgone blindato: scappa o ti arrestano!", 8200);
+          if (!swTarget.name) {
+            setObjective("🚨 SWAT in arrivo: perdi le stelle nascondendoti o scappa lontano!");
+          }
           beep3d(988, 659, 0.3);
           setTimeout(function () { beep3d(988, 659, 0.3); }, 350);
         }
         if (!sw.active) return;
-        if (life.stars < 4 || life.prisonUntil || !inMain) {
+        if (!swTarget || !inMain) {
           sw.active = false; sw.stage = "idle";
           sw.van.visible = false;
           if (sw.van.userData.collider) sw.van.userData.collider.disabled = true;
           sw.agents.forEach(function (a) { a.hidden = true; a.group.visible = false; });
-          if (life.stars < 4 && !life.prisonUntil) {
-            showGuide("🚨 La SWAT se n'è andata: stelle scese sotto 4. La polizia normale ti cerca ancora!", 6200);
+          if (!life.prisonUntil) {
+            showGuide("🚨 La SWAT se n'è andata: stelle scese sotto 4. La polizia normale cerca ancora il ricercato!", 6200);
           }
           return;
         }
         if (sw.stage === "drive") {
           var route = sw.route || [];
-          var distPlayer = Math.hypot(sw.van.position.x - player.pos.x,
-            sw.van.position.z - player.pos.z);
+          var distPlayer = Math.hypot(sw.van.position.x - swTarget.x,
+            sw.van.position.z - swTarget.z);
           if (distPlayer < 15 || sw.seg >= route.length) {
             sw.stage = "chase";
             sw.agents.forEach(function (a, i) {
               a.hidden = false; a.group.visible = true;
               a.group.position.set(sw.van.position.x + (i - 1) * 1.6, 0,
                 sw.van.position.z + 2.2);
-              a.downUntil = 0; a.wounded = false;
+              a.downUntil = 0; a.wounded = false; a.hp = a.maxHp;
             });
-            showGuide("🚨 La SWAT è scesa dal furgone: agenti armati ti inseguono!", 6800);
+            showGuide(swTarget.name
+              ? "🚨 La SWAT è scesa dal furgone: agenti armati inseguono " + swTarget.name + "!"
+              : "🚨 La SWAT è scesa dal furgone: agenti armati ti inseguono!", 6800);
             beep3d(784, 1175, 0.22);
           } else {
             var target = route[sw.seg];
@@ -20248,12 +21096,22 @@
           if (a.downUntil && nowSec() < a.downUntil) return;
           anyUp = true;
           var g = a.group;
-          var dx = player.pos.x - g.position.x, dz = player.pos.z - g.position.z;
+          var dx = swTarget.x - g.position.x, dz = swTarget.z - g.position.z;
           var d = Math.hypot(dx, dz);
           a.yaw = angleLerp(a.yaw, Math.atan2(dx, dz), dt * 8);
           if (d < 1.3 && !life.deadUntil &&
-              !segmentBlocked(g.position.x, g.position.z, player.pos.x, player.pos.z)) {
-            sendToPrison(20, "La SWAT ti ha arrestato con " + life.stars + " stelle ⭐.");
+              !segmentBlocked(g.position.x, g.position.z, swTarget.x, swTarget.z)) {
+            if (swTarget.name) {
+              if (nowSec() >= (sw.arrestSentAt || 0)) {
+                sw.arrestSentAt = nowSec() + 5;
+                sendOnlineEvent({ ev: "arrest", to: swTarget.name,
+                  from: "La SWAT" });
+                showGuide("🚨 La SWAT ha arrestato " + swTarget.name +
+                  " con " + swTarget.stars + " stelle ⭐!", 6800);
+              }
+            } else {
+              sendToPrison(20, "La SWAT ti ha arrestato con " + life.stars + " stelle ⭐.");
+            }
             return;
           }
           if (d > 1.15) {
@@ -20264,19 +21122,47 @@
         });
         if (anyUp && nowSec() >= sw.shootAt) {
           var shooter = sw.agents.filter(function (a) {
-            var d = Math.hypot(player.pos.x - a.group.position.x,
-              player.pos.z - a.group.position.z);
+            var d = Math.hypot(swTarget.x - a.group.position.x,
+              swTarget.z - a.group.position.z);
             return !(a.downUntil && nowSec() < a.downUntil) && d > 5 && d < 16 &&
               !segmentBlocked(a.group.position.x, a.group.position.z,
-                player.pos.x, player.pos.z, 0.02);
+                swTarget.x, swTarget.z, 0.02);
           })[0];
           if (shooter) {
-            sw.shootAt = nowSec() + 2.4;
+            sw.shootAt = nowSec() + 2.2;
+            var swDist = Math.hypot(swTarget.x - shooter.group.position.x,
+              swTarget.z - shooter.group.position.z);
+            var swHit = Math.random() <
+              Math.max(0.4, Math.min(0.9, 0.88 - swDist * 0.014));
+            var swAimX = swTarget.x + (swHit ? 0 : (Math.random() - 0.5) * 2.2);
+            var swAimZ = swTarget.z + (swHit ? 0 : (Math.random() - 0.5) * 2.2);
             tracerFx(new THREE.Vector3(shooter.group.position.x, 1.35, shooter.group.position.z),
-              new THREE.Vector3(player.pos.x, player.groundY + 1.15, player.pos.z), 0xff5a4e);
+              new THREE.Vector3(swAimX, (swTarget.y || 0) + 1.15, swAimZ), 0xff5a4e);
             beep3d(160, 70, 0.15);
-            damageHealth(5, "La SWAT ti ha colpito con un proiettile di gomma!");
-            showGuide("🚨 La SWAT spara proiettili di gomma: vita -5! Scappa o arrenditi!", 4200);
+            if (online.connected) {
+              sendOnlineEvent({ ev: "fx", fromName: online.name,
+                from: "La SWAT",
+                missTo: (!swHit && swTarget.name) ? swTarget.name : "",
+                a: [r1(shooter.group.position.x), 1.35, r1(shooter.group.position.z)],
+                b: [r1(swAimX), r1((swTarget.y || 0) + 1.15), r1(swAimZ)],
+                color: 0xff5a4e });
+            }
+            if (swHit) {
+              if (swTarget.name) {
+                sendOnlineEvent({ ev: "hurt", to: swTarget.name,
+                  amount: 12, kind: "shot", from: "La SWAT",
+                  text: "La SWAT ti ha sparato e ucciso! 🚨🔫" });
+              } else {
+                damageHealth(12, "La SWAT ti ha sparato e ucciso! 🚨🔫");
+                if (!life.deadUntil) {
+                  showGuide("🚨🔫 La SWAT ti ha sparato: vita -12! ❤️" +
+                    Math.round(game.health) +
+                    " — scappa o arrenditi, possono ucciderti!", 4600);
+                }
+              }
+            } else if (!swTarget.name) {
+              showGuide("🚨🔫 La SWAT ti ha sparato e ti ha MANCATO di poco! Scappa!", 4200);
+            }
           }
         }
       }
@@ -20302,35 +21188,118 @@
             (REDUCED3D ? 0 : Math.sin(t * 2.2) * 0.006);
           life.gunView.rotation.x = life.gunRecoil * 0.35;
         }
-        updateSwat(dt, t);
+        if (!worldFollowing()) updateSwat(dt, t);
         if (typeof updateFlight === "function") updateFlight(dt, t);
-        if (life.pendingAmbulance && !life.serviceCall) {
-          var pending = life.pendingAmbulance;
-          life.pendingAmbulance = null;
-          dispatchAmbulanceFor(pending);
-        }
+        processAmbulanceQueue();
         life.socialTimer -= dt;
         if (life.socialTimer > 0) return;
         life.socialTimer = 0.35;
         updateWeaponUI();
-        /* polizia armata: a 3+ stelle spara proiettili di gomma da lontano */
-        if (life.stars >= 3 && !life.prisonUntil && !life.deadUntil && !life.flight) {
+        /* polizia armata vera: a 3+ stelle (o a 2 con pistola in
+           mano / durante una rapina) spara proiettili veri: toglie
+           vita e può ucciderti, finisci in ospedale. Da ospite
+           non sparano a me in locale: lo decide l'host, che vede
+           le mie stelle e mi manda colpo o mancato. */
+        var policeMayShootMe = life.stars >= 3 ||
+          (life.stars >= 2 && ((life.weapon && life.weapon.has &&
+            !life.weapon.holstered) || nowSec() < life.robberyUntil));
+        if (!worldFollowing() && policeMayShootMe &&
+            !life.prisonUntil && !life.deadUntil && !life.flight) {
           var cop = npcByKind("polizia").filter(function (n) {
             var d = Math.hypot(player.pos.x - n.group.position.x,
               player.pos.z - n.group.position.z);
             return !n.hidden && !(n.downUntil && nowSec() < n.downUntil) &&
-              d > 6 && d < 15 && nowSec() >= (n.shootAt || 0) &&
+              d > 5 && d < 17 && nowSec() >= (n.shootAt || 0) &&
               !segmentBlocked(n.group.position.x, n.group.position.z,
                 player.pos.x, player.pos.z, 0.02);
           })[0];
           if (cop) {
-            cop.shootAt = nowSec() + 3.2;
+            cop.shootAt = nowSec() + 2.6;
+            var copDist = Math.hypot(player.pos.x - cop.group.position.x,
+              player.pos.z - cop.group.position.z);
+            var hitChance = 0.78 - copDist * 0.014 -
+              ((life.drivingOwn || life.drivingPolice) ? 0.28 : 0) -
+              (keys.shift ? 0.1 : 0);
+            hitChance = Math.max(0.32, Math.min(0.86, hitChance));
+            var hit = Math.random() < hitChance;
+            var aimX = player.pos.x + (hit ? 0 : (Math.random() - 0.5) * 2.4);
+            var aimZ = player.pos.z + (hit ? 0 : (Math.random() - 0.5) * 2.4);
             tracerFx(new THREE.Vector3(cop.group.position.x, 1.3, cop.group.position.z),
-              new THREE.Vector3(player.pos.x, player.groundY + 1.1, player.pos.z), 0x7fd4ff);
+              new THREE.Vector3(aimX, player.groundY + 1.1, aimZ), 0xffd94d);
             beep3d(170, 80, 0.14);
-            damageHealth(4, cop.name + " ti ha colpito con un proiettile di gomma!");
-            showGuide("🚓 " + cop.name + " spara proiettili di gomma: vita -4! Fermati o scappa!", 4200);
+            if (online.connected) {
+              sendOnlineEvent({ ev: "fx", fromName: online.name,
+                from: cop.name,
+                a: [r1(cop.group.position.x), 1.3, r1(cop.group.position.z)],
+                b: [r1(aimX), r1(player.groundY + 1.1), r1(aimZ)],
+                color: 0xffd94d });
+            }
+            if (hit) {
+              var dmg = life.stars >= 5 ? 12 : life.stars >= 4 ? 10 : 8;
+              damageHealth(dmg, cop.name +
+                " ti ha sparato e ucciso! 🚓🔫");
+              if (!life.deadUntil) {
+                showGuide("🚓🔫 " + cop.name + " ti ha sparato: vita -" +
+                  dmg + "! ❤️" + Math.round(game.health) +
+                  " — scappa o arrenditi, possono ucciderti!", 4600);
+              }
+            } else {
+              showGuide("🚓🔫 " + cop.name +
+                " ti ha sparato e ti ha MANCATO di poco! Scappa!", 4200);
+            }
           }
+        }
+        /* host: la polizia spara anche all'ospite ricercato */
+        if (worldAuthority()) {
+          Object.keys(online.players).forEach(function (id) {
+            var r = online.players[id];
+            if (!r.stars || r.stars < 3) return;
+            var copR = npcByKind("polizia").filter(function (n) {
+              var d = Math.hypot(r.group.position.x - n.group.position.x,
+                r.group.position.z - n.group.position.z);
+              return !n.hidden &&
+                !(n.downUntil && nowSec() < n.downUntil) &&
+                d > 5 && d < 17 && nowSec() >= (n.shootAt || 0) &&
+                !segmentBlocked(n.group.position.x, n.group.position.z,
+                  r.group.position.x, r.group.position.z, 0.02);
+            })[0];
+            if (copR) {
+              copR.shootAt = nowSec() + 2.6;
+              var distR = Math.hypot(r.group.position.x - copR.group.position.x,
+                r.group.position.z - copR.group.position.z);
+              var nowMs = performance.now();
+              var speedR = 0;
+              if (r._lx != null && nowMs > r._lt) {
+                speedR = Math.hypot(r.group.position.x - r._lx,
+                  r.group.position.z - r._lz) / ((nowMs - r._lt) / 1000);
+              }
+              r._lx = r.group.position.x; r._lz = r.group.position.z;
+              r._lt = nowMs;
+              var chanceR = Math.max(0.3, Math.min(0.86,
+                0.78 - distR * 0.014 - Math.min(0.3, speedR * 0.03)));
+              var hitR = Math.random() < chanceR;
+              var aimXR = r.group.position.x +
+                (hitR ? 0 : (Math.random() - 0.5) * 2.4);
+              var aimZR = r.group.position.z +
+                (hitR ? 0 : (Math.random() - 0.5) * 2.4);
+              tracerFx(new THREE.Vector3(copR.group.position.x, 1.3,
+                  copR.group.position.z),
+                new THREE.Vector3(aimXR, r.group.position.y + 1.1, aimZR),
+                0xffd94d);
+              beep3d(170, 80, 0.14);
+              sendOnlineEvent({ ev: "fx", fromName: online.name,
+                from: copR.name, missTo: hitR ? "" : r.name,
+                a: [r1(copR.group.position.x), 1.3, r1(copR.group.position.z)],
+                b: [r1(aimXR), r1(r.group.position.y + 1.1), r1(aimZR)],
+                color: 0xffd94d });
+              if (hitR) {
+                sendOnlineEvent({ ev: "hurt", to: r.name,
+                  amount: r.stars >= 5 ? 12 : r.stars >= 4 ? 10 : 8,
+                  kind: "shot", from: copR.name,
+                  text: copR.name + " ti ha sparato e ucciso! 🚓🔫" });
+              }
+            }
+          });
         }
         /* reazione stile GTA quando ti avvicini a un Muse */
         if (modalPanelOpen() || life.drivingOwn || life.drivingPolice ||
@@ -21110,6 +22079,9 @@
           if (!life.secretDoorOpen && !ensureThiefRole()) return;
           life.secretDoorOpen = !life.secretDoorOpen;
           if (life.secretDoorCollider) life.secretDoorCollider.disabled = life.secretDoorOpen;
+          if (worldFollowing()) {
+            sendGuestAction("secretDoor", { open: life.secretDoorOpen ? 1 : 0 });
+          }
           showGuide(life.secretDoorOpen
             ? "💰 Porta segreta aperta: ecco il CAVEAU DEI LADRI, con armi e deposito di soldi!"
             : "🚪 Porta segreta chiusa. Shhh!", 6800);
@@ -21145,6 +22117,7 @@
           var loot = 220 + Math.floor(Math.random() * 110);
           game.money += loot;
           life.vaultMoneyUntil = nowSec() + 600;
+          if (worldFollowing()) sendGuestAction("vaultLoot", {});
           life.robberyUntil = nowSec() + 90;
           addStars(2, "Hai svuotato il deposito del caveau: +" + moneyText(loot) + " 💰");
           showGuide("💰 Deposito svuotato: +" + moneyText(loot) +
@@ -21154,84 +22127,414 @@
         }
       };
 
-      /* ---------- auto sincronizzate online ----------
-         Nella stanza online tutti vedono le STESSE auto nello stesso
-         momento: l'host simula traffico e flotta taxi e manda uno
-         snapshot leggero ogni 160 ms; gli ospiti non simulano quelle
-         auto, le muovono dolcemente verso le posizioni dell'host
-         (con estrapolazione, niente salti). Se l'host esce, un
-         ospite diventa "host di riserva" e continua a mandare gli
-         snapshot. Auto personali, taxi chiamato, auto della polizia
-         e mezzi di servizio viaggiano nello stato di ogni giocatore:
-         modello, colore e posizione uguali per tutti. Offline e in
-         singolo non cambia niente. */
+      /* ============================================================
+         MONDO ONLINE VERAMENTE CONDIVISO (host autoritativo)
+         Chi ospita (o l'host di riserva se l'host esce) simula il
+         mondo e manda uno snapshot ogni 200 ms: TUTTI i Muse
+         cittadini (posizione, stato, lavoro), il Muse originale,
+         il ladro e la rapina in corso (chi sta rapinando chi e
+         dove), polizia, SWAT, ambulanze e mezzi di servizio,
+         taxi e traffico, porte, porta segreta, caveau, cantieri,
+         barche, aerei, codici gate, notizie TV e ora del giorno.
+         Gli ospiti NON simulano il mondo per conto loro: seguono
+         lo snapshot con interpolazione ed estrapolazione (niente
+         salti), così ogni Muse sta nello stesso posto per tutti
+         e un ladro che rapina Muse lo sta rapinando per tutti.
+         Le azioni dell'ospite sul mondo (aiutare Muse, arrestare
+         il ladro, chiamare un servizio, servire un cliente...)
+         vengono mandate all'host ("act"), che le applica una
+         volta sola per tutti. Offline e in singolo: invariato.
+         ============================================================ */
+      function r1(v) { return Math.round(v * 10) / 10; }
       function r2(v) { return Math.round(v * 100) / 100; }
       function r3(v) { return Math.round(v * 1000) / 1000; }
+      function worldFollowing() {
+        return !!(online.connected && !online.isHost && !carSync.acting &&
+          carSync.wTargets && performance.now() - carSync.wLastAt < 3500);
+      }
+      function worldAuthority() {
+        /* true se sono io a simulare il mondo per la stanza */
+        return !!(online.connected && (online.isHost || carSync.acting));
+      }
       function carSyncFollowing() {
         return !!(online.connected && carSync.targets && !carSync.acting &&
           performance.now() - carSync.lastAt < 3500);
       }
       function packSyncedCars(list) {
         return (list || []).map(function (c) {
-          return [r2(c.g.position.x), r2(c.g.position.z),
-            r3(c.g.rotation.y), r2(c.cur || 0)];
+          return [r1(c.g.position.x), r1(c.g.position.z),
+            r2(c.g.rotation.y), r1(c.cur || 0)];
         });
       }
-      function broadcastCars(pri) {
+      function packNpc(npc) {
+        var g = npc.group;
+        var flags = (npc.hidden ? 1 : 0) | (npc.cuffed ? 2 : 0) |
+          (npc.seatedCar ? 4 : 0) |
+          ((npc.downUntil && nowSec() < npc.downUntil) ? 8 : 0) |
+          (npc.wounded ? 16 : 0) | (npc.ambientTaxi ? 32 : 0);
+        var out = [r1(g.position.x), r1(g.position.z),
+          r2(g.rotation.y), flags];
+        var hp = npc.hp == null ? npc.maxHp : npc.hp;
+        if (Math.abs(g.position.y) > 0.01 || hp < npc.maxHp) {
+          out.push(r2(g.position.y));
+          if (hp < npc.maxHp) out.push(Math.max(0, Math.round(hp)));
+        }
+        return out;
+      }
+      function packServiceCalls() {
+        var out = [], seen = {};
+        function addCall(call, caller) {
+          if (!call || !call.id) return;
+          var car = life.serviceVehicles && life.serviceVehicles[call.id];
+          seen[call.id] = true;
+          out.push({
+            id: call.id, st: call.stage,
+            x: car ? r1(car.position.x) : 0,
+            z: car ? r1(car.position.z) : 0,
+            ry: car ? r2(car.rotation.y) : 0,
+            vis: car && car.visible ? 1 : 0,
+            meet: call.meet ? [r1(call.meet.x), r1(call.meet.z)] : null,
+            dest: call.dest ? String(call.dest.label || "").slice(0, 60) : "",
+            caller: caller || "",
+            rescue: call.rescueNpc ? npcs.indexOf(call.rescueNpc) : -1
+          });
+        }
+        addCall(life.serviceCall, "");
+        (life.remoteServiceCalls || []).forEach(function (call) {
+          addCall(call, call.remoteCaller || "");
+        });
+        Object.keys(life.serviceVehicles || {}).forEach(function (id) {
+          var car = life.serviceVehicles[id];
+          if (!seen[id] && car && car.visible) {
+            out.push({ id: id, st: "parked", x: r1(car.position.x),
+              z: r1(car.position.z), ry: r2(car.rotation.y), vis: 1,
+              meet: null, dest: "", caller: "", rescue: -1 });
+          }
+        });
+        return out;
+      }
+      function broadcastWorld(pri) {
         if (typeof life === "undefined" || !life.traffic) return;
-        sendOnlineEvent({ ev: "cars", pri: pri, tok: carSync.tok,
+        var nowS = nowSec();
+        var ev = life.thiefNpcEvent, tr = life.thiefTransport;
+        var construction = {};
+        Object.keys(life.construction || {}).forEach(function (lot) {
+          construction[lot] = Math.max(0,
+            Math.round(life.construction[lot].until - nowS));
+        });
+        Object.keys(life.remoteConstruction || {}).forEach(function (lot) {
+          if (construction[lot] == null) {
+            construction[lot] = Math.max(0,
+              Math.round(life.remoteConstruction[lot].until - nowS));
+          }
+        });
+        var gates = [], planes = [];
+        ["citta", "museIsland", "newMuseCity"].forEach(function (id) {
+          var ap = AIRPORTS[id];
+          if (!ap) return;
+          ap.gates.forEach(function (gate) {
+            gates.push([gate.code, gate.open ? 1 : 0]);
+          });
+          planes.push(ap.plane ? [r1(ap.plane.position.x),
+            r1(ap.plane.position.y), r1(ap.plane.position.z),
+            r2(ap.plane.rotation.y), ap.plane.visible ? 1 : 0] : null);
+        });
+        sendOnlineEvent({
+          ev: "world", pri: pri, tok: carSync.tok, seq: ++carSync.wSeq,
+          ht: Math.round(performance.now() / 100) / 10,
           tr: packSyncedCars(life.traffic),
-          tx: packSyncedCars(life.ambientTaxis) });
+          tx: packSyncedCars(life.ambientTaxis),
+          np: npcs.map(packNpc),
+          mu: muse ? [r1(muse.position.x), r1(muse.position.y),
+            r1(muse.position.z),
+            r2(museState ? museState.yaw : muse.rotation.y),
+            musePose || "", (museState && museState.wave > 0) ? 1 : 0,
+            life.museState2 || "home",
+            (museState && museState.eat > 0) ? 1 : 0] : null,
+          th: ev && ev.spot ? {
+            id: Math.round(ev.since || nowS), k: ev.spot.kind || "shop",
+            n: String(ev.spot.name || "").slice(0, 70),
+            p: String(ev.spot.placeName || "").slice(0, 50),
+            x: r1(ev.spot.x), z: r1(ev.spot.z), loot: ev.spot.loot || 0,
+            pc: ev.policeCalled ? 1 : 0, helped: ev.helped ? 1 : 0,
+            rob: ev.robUntil ? Math.max(0, r1(ev.robUntil - nowS)) : 0
+          } : null,
+          tt: tr ? { s: tr.stage, by: tr.byPlayer ? 1 : 0,
+            left: tr.until ? Math.max(0, Math.round(tr.until - nowS)) : 0 } : null,
+          svc: packServiceCalls(),
+          sw: life.swat ? { a: life.swat.active ? 1 : 0,
+            s: life.swat.stage || "idle",
+            x: life.swat.van ? r1(life.swat.van.position.x) : 0,
+            z: life.swat.van ? r1(life.swat.van.position.z) : 0,
+            ry: life.swat.van ? r2(life.swat.van.rotation.y) : 0,
+            vis: life.swat.van && life.swat.van.visible ? 1 : 0 } : null,
+          hr: Math.round(gameHour * 1000) / 1000,
+          dr: Object.keys(cityDoors).filter(function (id) {
+            return cityDoors[id].open;
+          }),
+          al: Math.max(0, Math.round((life.alarmUntil || 0) - nowS)),
+          news: newsIndex, sd: life.secretDoorOpen ? 1 : 0,
+          vm: Math.max(0, Math.round((life.vaultMoneyUntil || 0) - nowS)),
+          bars: life.prisonBarsCollider &&
+            life.prisonBarsCollider.disabled ? 1 : 0,
+          swm: life.swimmer ? 1 : 0,
+          bt: (life.boats || []).map(function (b) {
+            return [r1(b.g.position.x), r1(b.g.position.z),
+              r2(b.g.rotation.y), b.dir];
+          }),
+          cn: construction, gt: gates, pl: planes,
+          tv: [tvOn ? 1 : 0, tvChannel], fire: fireOn ? 1 : 0,
+          fridge: fridgeOpen ? 1 : 0
+        });
       }
       function carSyncTick(dt) {
         if (!online.connected) { carSync.acting = false; return; }
         var now = performance.now();
-        if (!online.isHost && !carSync.acting && now - carSync.lastAt > 3500) {
-          /* nessuno manda gli snapshot (host uscito): divento io
-             l'host di riserva, ripartendo dalle posizioni attuali */
+        /* pulizia pezzi evento rimasti a metà */
+        if (!carSync._chunkCleanAt || now - carSync._chunkCleanAt > 8000) {
+          carSync._chunkCleanAt = now;
+          Object.keys(online.evChunks).forEach(function (k) {
+            if (now - online.evChunks[k].at > 10000) delete online.evChunks[k];
+          });
+        }
+        if (!online.isHost && !carSync.acting &&
+            now - carSync.wLastAt > 3500 && now - carSync.carPri2At > 3500) {
+          /* nessuno manda lo snapshot del mondo (host uscito):
+             divento io l'host di riserva e continuo il mondo
+             esattamente da dove si trovava per tutti */
           carSync.acting = true;
           carSync.targets = null;
-          resyncLocalCarRoutes();
+          carSync.wTargets = null;
+          onBecomeWorldAuthority();
+          showGuide("🌐 L'host è uscito: sei tu il nuovo host, la città continua uguale per tutti!", 7200);
+          addOnlineChat("", "🌐 Sei diventato l'host di riserva: il mondo continua da te.", true);
         }
         var pri = online.isHost ? 2 : (carSync.acting ? 1 : 0);
-        if (pri && now - carSync.lastSent >= 160) {
+        if (pri && now - carSync.lastSent >= 200) {
           carSync.lastSent = now;
-          broadcastCars(pri);
+          broadcastWorld(pri);
+        }
+        /* chiamata servizio da ospite senza risposta dell'host
+           (host con versione vecchia): parto in locale, come prima */
+        var call = life && life.serviceCall;
+        if (call && call.remote && !call.remoteAck && call.remoteWaitUntil &&
+            nowSec() > call.remoteWaitUntil && call.stage === "coming") {
+          call.remote = false;
+          call.remoteWaitUntil = 0;
+          departServiceCallLocal(call);
         }
       }
-      function receiveCarSnapshot(ev, msg) {
+      function onBecomeWorldAuthority() {
+        resyncLocalCarRoutes();
+        if (typeof life === "undefined") return;
+        /* cittadini: ripartono da dove sono, con nuove mete */
+        npcs.forEach(function (npc) {
+          npc.path = [];
+          npc.pause = Math.random() * 2;
+          if (npc.ambientTaxi && !npc.seatedCar) {
+            npc.ambientTaxi = null;
+          }
+          if (npc.seatedCar && npc !== life.thiefNpc) {
+            npc.seatedCar = false;
+            npc.group.position.y = 0;
+          }
+        });
+        /* Muse: continua lavoro/appuntamento o torna a casa */
+        museGoal = null;
+        if (life.museState2 === "working") {
+          musePose = "work";
+          life.museWorkTimer = 45;
+        } else if (life.museState2 === "meet" || life.museState2 === "toWork") {
+          life.museWorkTimer = 60;
+          if (life.museState2 === "toWork") museGoWork();
+        } else if (muse && (muse.position.x < -7 || muse.position.x > 7 ||
+            muse.position.z < -5 || muse.position.z > 5)) {
+          museGoHome();
+        } else {
+          life.museState2 = "home";
+          life.museWorkTimer = 90;
+        }
+        /* rapina/trasporto in corso: continuano da qui */
+        if (life.thiefNpcEvent) {
+          var ev = life.thiefNpcEvent;
+          ev._mirrored = false;
+          if (!ev.robUntil && life.thiefNpc && !life.thiefNpc.hidden &&
+              (!life.thiefNpc.path || !life.thiefNpc.path.length)) {
+            npcGoTo(life.thiefNpc, -58.5, -2.4, 2.95);
+          }
+        } else if (!life.thiefTransport) {
+          life.thiefEventTimer = Math.max(life.thiefEventTimer || 0, 45);
+        }
+        if (life.thiefTransport) {
+          var tr = life.thiefTransport;
+          tr._mirrored = false;
+          if (tr.stage === "npcEscort" || tr.stage === "toCell") {
+            tr.stage = "npcEscort";
+            tr.byPlayer = false;
+            if (life.thiefNpc) {
+              life.thiefNpc.path = cityPath(life.thiefNpc.group.position.x,
+                life.thiefNpc.group.position.z, PRISON_FRONT.x,
+                PRISON_FRONT.z).concat(cellWaypoints());
+              if (life.prisonBarsCollider) {
+                life.prisonBarsCollider.disabled = true;
+              }
+              if (cityDoors.polizia) toggleDoor("polizia", true, true);
+            }
+          } else if (tr.stage === "escort" || tr.stage === "loaded") {
+            /* l'ufficiale era l'host uscito: scorta NPC */
+            tr.stage = "npcEscort";
+            tr.byPlayer = false;
+            if (life.thiefNpc) {
+              life.thiefNpc.seatedCar = false;
+              life.thiefNpc.group.position.y = 0;
+              life.thiefNpc.path = cityPath(life.thiefNpc.group.position.x,
+                life.thiefNpc.group.position.z, PRISON_FRONT.x,
+                PRISON_FRONT.z).concat(cellWaypoints());
+              if (life.prisonBarsCollider) {
+                life.prisonBarsCollider.disabled = true;
+              }
+              if (cityDoors.polizia) toggleDoor("polizia", true, true);
+            }
+          }
+        }
+        /* servizi in strada: riprendono la rotta verso la meta */
+        life.remoteServiceCalls = [];
+        (carSync.svcInfo || []).forEach(function (info) {
+          if (!info || info.st === "parked" || info.st === "leaving" ||
+              !info.meet) return;
+          var svc = serviceById(info.id);
+          var car = life.serviceVehicles[info.id];
+          if (!svc || !car) return;
+          var resumed = {
+            id: info.id, stage: info.st === "arrived" ? "arrived" : "coming",
+            token: Math.random(), remoteCaller: info.caller || "",
+            dest: { x: info.meet[0], z: info.meet[1],
+              label: info.dest || "la meta", fromText: true },
+            meet: { x: info.meet[0], z: info.meet[1] },
+            route: navRouteBetween(car.position.x, car.position.z,
+              info.meet[0], info.meet[1]),
+            seg: 1, speed: 0,
+            leaveAt: nowSec() + 12,
+            rescueNpc: info.rescue >= 0 ? npcs[info.rescue] : null
+          };
+          if (info.caller) life.remoteServiceCalls.push(resumed);
+          else if (!life.serviceCall) life.serviceCall = resumed;
+          else life.remoteServiceCalls.push(resumed);
+        });
+        /* cantieri degli altri: finiscono anche senza il padrone */
+        Object.keys(life.remoteConstruction || {}).forEach(function (lot) {
+          if (!life.construction[lot]) {
+            life.construction[lot] = life.remoteConstruction[lot];
+          }
+        });
+        life.remoteConstruction = {};
+        /* SWAT: se il ricercato sono io, continua a cercarmi */
+        if (life.swat && life.swat.active && life.stars < 4) {
+          life.swat.active = false;
+          life.swat.stage = "idle";
+          if (life.swat.van) life.swat.van.visible = false;
+          (life.swat.agents || []).forEach(function (a) {
+            a.hidden = true; a.group.visible = false;
+          });
+        }
+      }
+      function prepSyncedList(list, prevList, prevAt, now, maxSpeed) {
+        return (list || []).map(function (a, i) {
+          var vx = 0, vz = 0, p = prevList && prevList[i];
+          if (p && prevAt) {
+            var dtS = (now - prevAt) / 1000;
+            if (dtS > 0.04 && dtS < 1) {
+              vx = (a[0] - p[0]) / dtS; vz = (a[1] - p[1]) / dtS;
+              var sp = Math.hypot(vx, vz);
+              if (sp > maxSpeed) { vx *= maxSpeed / sp; vz *= maxSpeed / sp; }
+            }
+          }
+          return { a: a, vx: vx, vz: vz };
+        });
+      }
+      function acceptSnapshotAuthority(pri, fromId) {
+        /* true se questo snapshot è quello da seguire */
+        var now = performance.now();
+        if (online.isHost) return false; /* l'host è la fonte di verità */
+        if (carSync.acting) {
+          if (pri > 1 || !carSync.myId || fromId < carSync.myId) {
+            carSync.acting = false; /* cedo il posto: seguo lui */
+            showGuide("🌐 L'host è tornato: segui di nuovo il suo mondo, uguale per tutti.", 5200);
+          } else return false;
+        }
+        var fresh = now - carSync.wLastAt <= 3500 && carSync.wTargets;
+        if (fresh && carSync.authId && fromId !== carSync.authId &&
+            pri <= carSync.authPri) return false;
+        return true;
+      }
+      function receiveWorldSnapshot(ev, msg) {
         var now = performance.now();
         if (ev.tok === carSync.tok) {
           if (msg && msg.id) carSync.myId = String(msg.id);
           return;
         }
-        if (online.isHost) return; /* l'host è la fonte di verità */
         var pri = Number(ev.pri) || 1;
         var fromId = msg && msg.id ? String(msg.id) : "?";
-        if (carSync.acting) {
-          if (pri > 1 || !carSync.myId || fromId < carSync.myId) {
-            carSync.acting = false; /* cedo il posto: seguo lui */
-          } else return;
+        if (!acceptSnapshotAuthority(pri, fromId)) return;
+        var wasFollowing = worldFollowing();
+        var prev = carSync.wTargets;
+        var prevAt = prev ? prev._at : 0;
+        ev._at = now;
+        ev._cars = prepSyncedList(ev.tr, prev && prev.tr, prevAt, now, 16)
+          .map(function (e) {
+            return [e.a[0], e.a[1], e.a[2], e.a[3], e.vx, e.vz];
+          });
+        ev._taxis = prepSyncedList(ev.tx, prev && prev.tx, prevAt, now, 16)
+          .map(function (e) {
+            return [e.a[0], e.a[1], e.a[2], e.a[3], e.vx, e.vz];
+          });
+        ev._npcVel = prepSyncedList(ev.np, prev && prev.np, prevAt, now, 5);
+        ev._museVel = ev.mu && prev && prev.mu
+          ? prepSyncedList([[ev.mu[0], ev.mu[2]]],
+              [[prev.mu[0], prev.mu[2]]], prevAt, now, 4)[0]
+          : { vx: 0, vz: 0 };
+        carSync.wTargets = ev;
+        carSync.wLastAt = now;
+        carSync.authId = fromId;
+        carSync.authPri = pri;
+        carSync.targets = { tr: ev._cars, tx: ev._taxis, at: now };
+        carSync.lastAt = now;
+        if (!wasFollowing) {
+          snapSyncedWorld();
+          releaseAmbientPassengersForSync();
+          if (!carSync.announcedSync) {
+            carSync.announcedSync = true;
+            showGuide("🌐 Mondo sincronizzato con l'host: ogni Muse, il ladro, la polizia e le auto stanno nello stesso posto per tutti!", 7600);
+          }
         }
-        var fresh = now - carSync.lastAt > 3500;
-        if (!fresh && carSync.authId && fromId !== carSync.authId &&
+        applyWorldDiscrete(ev);
+      }
+      function receiveCarSnapshot(ev, msg) {
+        /* compatibilità con host di versione vecchia (solo auto) */
+        var now = performance.now();
+        if (ev.tok === carSync.tok) {
+          if (msg && msg.id) carSync.myId = String(msg.id);
+          return;
+        }
+        if (online.isHost) return;
+        var pri = Number(ev.pri) || 1;
+        if (pri > 1) carSync.carPri2At = now;
+        var fromId = msg && msg.id ? String(msg.id) : "?";
+        if (carSync.acting) {
+          if (pri > 1) carSync.acting = false;
+          else return;
+        }
+        if (worldFollowing()) return; /* lo snapshot mondo comanda */
+        var fresh = now - carSync.lastAt <= 3500 && carSync.targets;
+        if (fresh && carSync.authId && fromId !== carSync.authId &&
             pri <= carSync.authPri) return;
         var wasFollowing = carSyncFollowing();
         var prev = carSync.targets;
         function prep(list, prevList) {
-          return (list || []).map(function (a, i) {
-            var vx = 0, vz = 0, p = prevList && prevList[i];
-            if (p && prev) {
-              var dtS = (now - prev.at) / 1000;
-              if (dtS > 0.04 && dtS < 1) {
-                vx = (a[0] - p[0]) / dtS; vz = (a[1] - p[1]) / dtS;
-                var sp = Math.hypot(vx, vz);
-                if (sp > 16) { vx *= 16 / sp; vz *= 16 / sp; }
-              }
-            }
-            return [Number(a[0]) || 0, Number(a[1]) || 0,
-              Number(a[2]) || 0, Number(a[3]) || 0, vx, vz];
-          });
+          return prepSyncedList(list, prevList, prev && prev.at, now, 16)
+            .map(function (e) {
+              return [e.a[0], e.a[1], e.a[2], e.a[3], e.vx, e.vz];
+            });
         }
         carSync.targets = { tr: prep(ev.tr, prev && prev.tr),
           tx: prep(ev.tx, prev && prev.tx), at: now };
@@ -21242,6 +22545,643 @@
           snapSyncedCars();
           releaseAmbientPassengersForSync();
         }
+      }
+      function snapSyncedWorld() {
+        snapSyncedCars();
+        var ev = carSync.wTargets;
+        if (!ev) return;
+        (ev.np || []).forEach(function (a, i) {
+          var npc = npcs[i];
+          if (!npc || !a) return;
+          npc.group.position.set(a[0], a[4] || 0, a[1]);
+          npc.yaw = a[2];
+          npc.group.rotation.y = a[2];
+        });
+        if (ev.mu && muse) {
+          muse.position.set(ev.mu[0], ev.mu[1], ev.mu[2]);
+          if (museState) museState.yaw = ev.mu[3];
+          muse.rotation.y = ev.mu[3];
+        }
+      }
+      function applyWorldDiscrete(ev) {
+        var nowS = nowSec();
+        /* ora del giorno uguale per tutti */
+        if (typeof ev.hr === "number") {
+          var diff = Math.abs(ev.hr - gameHour);
+          if (diff > 12) diff = 24 - diff;
+          if (diff > 0.004) {
+            gameHour = ev.hr;
+            if (diff > 0.2) applyTimeOfDay();
+          }
+        }
+        if (typeof ev.news === "number" && ev.news !== newsIndex) {
+          newsIndex = ev.news;
+          if (tvPanel.classList.contains("open") && tvChannel === "news") {
+            renderNews();
+          }
+        }
+        /* porte: stato dell'host, corretto a ogni snapshot */
+        if (ev.dr) {
+          Object.keys(cityDoors).forEach(function (id) {
+            var want = ev.dr.indexOf(id) >= 0;
+            if (cityDoors[id].open !== want) toggleDoor(id, want, true);
+          });
+        }
+        life.secretDoorOpen = !!ev.sd;
+        if (life.secretDoorCollider) {
+          life.secretDoorCollider.disabled = life.secretDoorOpen;
+        }
+        life.vaultMoneyUntil = ev.vm > 0 ? nowS + ev.vm : 0;
+        if (life.prisonBarsCollider) {
+          life.prisonBarsCollider.disabled = !!ev.bars;
+        }
+        life.alarmUntil = ev.al > 0 ? nowS + ev.al : 0;
+        /* nuotatore in difficoltà */
+        if (ev.swm && !life.swimmer) life.swimmer = { since: nowS };
+        if (!ev.swm && life.swimmer) life.swimmer = null;
+        /* codici gate e porte aeroporto */
+        if (ev.gt) {
+          var gi = 0;
+          ["citta", "museIsland", "newMuseCity"].forEach(function (id) {
+            var ap = AIRPORTS[id];
+            if (!ap) return;
+            ap.gates.forEach(function (gate) {
+              var g = ev.gt[gi++];
+              if (!g) return;
+              gate.code = String(g[0]);
+              gate.open = !!g[1];
+              if (gate.collider) gate.collider.disabled = gate.open;
+            });
+          });
+        }
+        /* cantieri degli altri giocatori */
+        if (ev.cn) {
+          life.remoteConstruction = life.remoteConstruction || {};
+          Object.keys(ev.cn).forEach(function (lot) {
+            if (life.construction[lot] || life.ownedHouses[lot]) return;
+            life.remoteConstruction[lot] = { until: nowS + ev.cn[lot] };
+            var entry = lotGroups[lot];
+            if (entry && !entry.house.visible) {
+              entry.site.visible = true;
+              entry.sign.visible = false;
+            }
+          });
+          Object.keys(life.remoteConstruction).forEach(function (lot) {
+            if (ev.cn[lot] == null) {
+              delete life.remoteConstruction[lot];
+              var entry = lotGroups[lot];
+              if (entry && entry.house.visible) entry.site.visible = false;
+            }
+          });
+        }
+        /* servizi: veicoli e stato per tutti */
+        carSync.svcInfo = ev.svc || [];
+        var myCall = life.serviceCall;
+        if (myCall && myCall.remote) {
+          var mine = carSync.svcInfo.filter(function (info) {
+            return info.caller === (online.name || game.playerName) &&
+              info.id === myCall.id;
+          })[0];
+          if (mine && myCall.stage === "coming" && mine.st === "arrived") {
+            myCall.stage = "arrived";
+            myCall.leaveAt = nowS + 14;
+          }
+        }
+        /* SWAT */
+        if (ev.sw && life.swat) {
+          var wasActive = life.swat.active;
+          life.swat.active = !!ev.sw.a;
+          life.swat.stage = ev.sw.s || "idle";
+          if (life.swat.active && !wasActive) {
+            showGuide(life.stars >= 4
+              ? "🚨 4 STELLE! Sta arrivando la SWAT col furgone blindato: scappa o ti arrestano!"
+              : "🚨 La SWAT è arrivata in città per un ricercato a 4 stelle!", 8200);
+            beep3d(988, 659, 0.3);
+          }
+          if (!life.swat.active && wasActive && life.stars >= 4) {
+            showGuide("🚨 La SWAT se n'è andata.", 5200);
+          }
+        }
+        /* oggetti di casa Muse: TV, camino, frigo */
+        if (ev.tv) {
+          tvOn = !!ev.tv[0];
+          if (ev.tv[1]) tvChannel = String(ev.tv[1]);
+        }
+        if (typeof ev.fire === "number") fireOn = !!ev.fire;
+        if (typeof ev.fridge === "number") fridgeOpen = !!ev.fridge;
+        /* Muse: stato lavoro/appuntamento */
+        if (ev.mu) {
+          life.museState2 = ev.mu[6] || "home";
+          life.museOut = life.museState2 === "working" ||
+            life.museState2 === "toWork" || life.museState2 === "meet";
+        }
+        applyThiefMirror(ev, nowS);
+        /* trasporto ladro ammanettato */
+        if (ev.tt) {
+          life.thiefTransport = {
+            stage: ev.tt.s, byPlayer: !!ev.tt.by, officer: null,
+            until: ev.tt.left ? nowS + ev.tt.left : 0,
+            rewarded: true, _mirrored: true
+          };
+        } else if (life.thiefTransport && life.thiefTransport._mirrored) {
+          life.thiefTransport = null;
+        }
+      }
+      function applyThiefMirror(ev, nowS) {
+        var prev = life.thiefNpcEvent;
+        if (ev.th) {
+          var key = ev.th.id + ":" + ev.th.k + ":" + ev.th.n;
+          if (!prev || prev._syncKey !== key) {
+            life.thiefNpcEvent = {
+              spot: { kind: ev.th.k, name: ev.th.n, placeName: ev.th.p,
+                x: ev.th.x, z: ev.th.z, loot: ev.th.loot },
+              since: nowS, policeCalled: !!ev.th.pc,
+              helped: !!ev.th.helped,
+              robUntil: ev.th.rob > 0 ? nowS + ev.th.rob : 0,
+              _syncKey: key, _mirrored: true,
+              _robbing: ev.th.rob > 0
+            };
+            spawnClues(ev.th.x, ev.th.z);
+            beep3d(988, 659, 0.28);
+            setTimeout(function () { beep3d(988, 659, 0.28); }, 340);
+            if (ev.th.k === "muse") {
+              if (museState) museState.wave = 3.2;
+              say3d("AIUTO! 🚨 Mi stanno rapinando! Chiama la polizia con MuseCalls, presto!", 7600);
+              setObjective("🚨 STANNO RAPINANDO MUSE a " + (ev.th.p || "città") +
+                "! Corri da lui e premi «Aiuta Muse», oppure chiama la Polizia con ☎️ MuseCalls e scrivi dove siete!");
+              showGuide("🚨 STANNO RAPINANDO MUSE! Un ladro gli sta rubando " +
+                ev.th.loot + " € a " + (ev.th.p || "città") +
+                "! Segui il segnale 🆘 sulla minimappa: " +
+                (life.role === "polizia"
+                  ? "arrestalo tu, agente! 🚓"
+                  : "avvicinati e premi «Aiuta Muse», oppure chiama la Polizia con ☎️ MuseCalls!"), 9500);
+              cityGuideTarget = { x: ev.th.x, z: ev.th.z, emoji: "🆘",
+                label: "Rapinano Muse!" };
+            } else {
+              showGuide("🚨 RAPINA a " + ev.th.n + "! Il ladro è lì adesso: " +
+                (life.role === "polizia" ? "arrestalo tu, agente! 🚓" :
+                 life.role === "detective" ? "segui gli indizi gialli 🕵️" :
+                 "chiama la Polizia con ☎️ MuseCalls!"), 9000);
+              cityGuideTarget = { x: ev.th.x, z: ev.th.z, emoji: "🥷",
+                label: "Rapina a " + ev.th.n };
+            }
+          } else {
+            prev.spot.x = ev.th.x;
+            prev.spot.z = ev.th.z;
+            if (ev.th.p) prev.spot.placeName = ev.th.p;
+            prev.policeCalled = !!ev.th.pc;
+            prev.helped = !!ev.th.helped;
+            var wasRobbing = prev._robbing;
+            prev._robbing = ev.th.rob > 0;
+            prev.robUntil = ev.th.rob > 0 ? nowS + ev.th.rob : 0;
+            if (wasRobbing && !prev._robbing) {
+              showGuide(prev.spot.kind === "muse"
+                ? "🥷 Il ladro ha finito di rapinare Muse e scappa verso il covo! " +
+                  (life.role === "polizia" ? "Arrestalo, agente! 🚓" :
+                   "Chiama la Polizia con ☎️ MuseCalls e scrivi dove lo hai visto!")
+                : "🥷 Il ladro ha finito di rubare a " + prev.spot.name +
+                  " e scappa verso il covo!", 6800);
+              if (prev.spot.kind === "muse") {
+                say3d("È scappato coi miei soldi! 🥷 Fermalo o chiama la polizia!", 5600);
+                setObjective("🥷 Il ladro ha rapinato Muse e scappa verso il covo dietro la banca!");
+              }
+            }
+          }
+        } else if (prev && prev._mirrored) {
+          var kind = prev.spot && prev.spot.kind;
+          var spotName = prev.spot && prev.spot.name;
+          life.thiefNpcEvent = null;
+          if (ev.tt) {
+            showGuide(kind === "muse"
+              ? "🚓 Ladro preso mentre rapinava Muse! Muse è salvo ❤️"
+              : "🚓 Ladro preso a " + spotName + "! Lo portano in prigione.", 7200);
+            if (kind === "muse") {
+              say3d("Grazieee! ❤️ Il ladro è preso e i miei soldi sono salvi!", 6400);
+            }
+          } else {
+            showGuide(kind === "muse"
+              ? "🥷 Il ladro è scappato dopo aver rapinato Muse… Povero Muse!"
+              : "🥷 Il ladro è scappato nel covo… stavolta.", 7000);
+            if (kind === "muse") {
+              say3d("Oh no… mi ha rubato i soldi 😢 La prossima volta chiama subito la polizia!", 6400);
+            }
+          }
+          if (!life.shift) setObjective("");
+          if (cityGuideTarget && (cityGuideTarget.emoji === "🥷" ||
+              cityGuideTarget.emoji === "🆘")) cityGuideTarget = null;
+        }
+      }
+      function applySyncedWorld(dt, t) {
+        if (!worldFollowing()) return;
+        var ev = carSync.wTargets;
+        var age = Math.min((performance.now() - ev._at) / 1000, 0.4);
+        var k = Math.min(dt * 8, 1);
+        /* cittadini, polizia, SWAT, ladro: stessi posti per tutti */
+        (ev.np || []).forEach(function (a, i) {
+          var npc = npcs[i];
+          if (!npc || !a) return;
+          var g = npc.group, vel = ev._npcVel[i] || { vx: 0, vz: 0 };
+          var tx = a[0] + vel.vx * age, tz = a[1] + vel.vz * age;
+          var ty = a[4] || 0;
+          var bx = g.position.x, bz = g.position.z;
+          if (Math.hypot(tx - bx, tz - bz) > 25) {
+            g.position.set(tx, ty, tz);
+          } else {
+            g.position.x += (tx - bx) * k;
+            g.position.z += (tz - bz) * k;
+            g.position.y += (ty - g.position.y) * Math.min(dt * 10, 1);
+          }
+          var flags = a[3] || 0;
+          npc.hidden = !!(flags & 1);
+          npc.seatedCar = !!(flags & 4);
+          npc.wounded = !!(flags & 16);
+          npc.ambientTaxi = (flags & 32) ? (npc.ambientTaxi || true) : null;
+          if (npc === life.thiefNpc) setThiefCuffed(!!(flags & 2));
+          else npc.cuffed = !!(flags & 2);
+          var down = !!(flags & 8);
+          npc.downUntil = down ? nowSec() + 2 : 0;
+          npc.hp = a[5] != null ? Number(a[5]) : npc.maxHp;
+          npc.yaw = angleLerp(npc.yaw, a[2], Math.min(dt * 9, 1));
+          var speed = dt > 0
+            ? Math.hypot(g.position.x - bx, g.position.z - bz) / dt : 0;
+          npc._syncSpeed = speed;
+          /* residenti: visibili solo vicino al loro palazzo/piano */
+          var show = !npc.hidden;
+          if (show && npc.resident && npc.homeTower && player.pos) {
+            show = npc.atHome
+              ? (life.floorTower === npc.homeTower && life.floorY > 1.1)
+              : Math.hypot(player.pos.x - npc.homeTower.cx,
+                  player.pos.z - npc.homeTower.cz) < 42;
+          }
+          g.visible = show;
+          if (!show) return;
+          updateNpcAnim(npc, dt, t, speed > 0.25 && !down, speed);
+          if (down) {
+            npc.parts.body.rotation.x +=
+              (-1.25 - npc.parts.body.rotation.x) * Math.min(dt * 6, 1);
+            npc.parts.body.position.y = 0.12;
+          } else if (npc.parts.body.rotation.x) {
+            npc.parts.body.rotation.x *= Math.max(0, 1 - dt * 8);
+            if (Math.abs(npc.parts.body.rotation.x) < 0.01) {
+              npc.parts.body.rotation.x = 0;
+            }
+          }
+          if (npc === life.swimmerNpc && life.swimmer) {
+            npc.parts.armL.rotation.z = 2.6 + Math.sin(t * 7) * 0.5;
+            npc.parts.armR.rotation.z = -2.6 - Math.sin(t * 7 + 1) * 0.5;
+          }
+        });
+        /* mezzi di servizio dell'host: ambulanza, pattuglia... */
+        (carSync.svcInfo || []).forEach(function (info) {
+          var car = life.serviceVehicles && life.serviceVehicles[info.id];
+          if (!car) return;
+          if (life.serviceCall && life.serviceCall.id === info.id &&
+              !life.serviceCall.remote) return; /* la guido io in locale */
+          if (!info.vis) {
+            car.visible = false;
+            if (car.userData.collider) car.userData.collider.disabled = true;
+            return;
+          }
+          if (!car.visible) {
+            car.position.set(info.x, 0, info.z);
+            car.rotation.y = info.ry;
+            car.visible = true;
+          }
+          moveRemoteVehicle(car,
+            { x: info.x, z: info.z, ry: info.ry }, dt);
+        });
+        /* furgone SWAT */
+        if (ev.sw && life.swat && life.swat.van) {
+          var van = life.swat.van;
+          if (!ev.sw.vis) {
+            van.visible = false;
+            if (van.userData.collider) van.userData.collider.disabled = true;
+          } else {
+            if (!van.visible) {
+              van.position.set(ev.sw.x, 0, ev.sw.z);
+              van.rotation.y = ev.sw.ry;
+              van.visible = true;
+            }
+            moveRemoteVehicle(van,
+              { x: ev.sw.x, z: ev.sw.z, ry: ev.sw.ry }, dt);
+          }
+        }
+        /* barche sul mare */
+        (ev.bt || []).forEach(function (b, i) {
+          var boat = life.boats && life.boats[i];
+          if (!boat || !b) return;
+          boat.dir = b[3] || boat.dir;
+          boat.g.position.x += (b[0] - boat.g.position.x) * k;
+          boat.g.position.z += (b[1] - boat.g.position.z) * k;
+          boat.g.rotation.y = angleLerp(boat.g.rotation.y, b[2], k);
+          boat.g.position.y = -0.05 + Math.sin(t * 0.9 + boat.phase) * 0.09;
+          boat.g.rotation.z = Math.sin(t * 0.7 + boat.phase) * 0.045;
+        });
+        /* aerei negli aeroporti (tranne quello che piloto io) */
+        if (ev.pl) {
+          var ids = ["citta", "museIsland", "newMuseCity"];
+          ev.pl.forEach(function (pl, i) {
+            var ap = AIRPORTS[ids[i]];
+            if (!ap || !ap.plane || !pl) return;
+            if (life.flight && life.flight.plane === ap.plane) return;
+            ap.plane.visible = !!pl[4];
+            if (!pl[4]) return;
+            if (Math.hypot(pl[0] - ap.plane.position.x,
+                pl[2] - ap.plane.position.z) > 40) {
+              ap.plane.position.set(pl[0], pl[1], pl[2]);
+              ap.plane.rotation.y = pl[3];
+            } else {
+              ap.plane.position.x += (pl[0] - ap.plane.position.x) * k;
+              ap.plane.position.y += (pl[1] - ap.plane.position.y) * k;
+              ap.plane.position.z += (pl[2] - ap.plane.position.z) * k;
+              ap.plane.rotation.y =
+                angleLerp(ap.plane.rotation.y, pl[3], k);
+            }
+          });
+        }
+        /* gru dei cantieri degli altri */
+        Object.keys(life.remoteConstruction || {}).forEach(function (lot) {
+          var crane = life["crane_" + lot];
+          if (crane) crane.rotation.y = Math.sin(t * 0.55) * 0.5;
+        });
+      }
+      /* ---------- azioni dell'ospite applicate dall'host ---------- */
+      function syncHouseObj() {
+        if (worldFollowing()) {
+          sendGuestAction("houseObj", { tv: tvOn ? 1 : 0,
+            channel: tvChannel, fire: fireOn ? 1 : 0,
+            fridge: fridgeOpen ? 1 : 0 });
+        }
+      }
+      function sendGuestAction(act, data) {
+        var obj = { ev: "act", act: act,
+          from: online.name || game.playerName };
+        Object.keys(data || {}).forEach(function (k) { obj[k] = data[k]; });
+        return sendOnlineEvent(obj);
+      }
+      function handleGuestAction(ev, msg) {
+        if (!worldAuthority()) return; /* solo chi simula il mondo */
+        if (ev.from === (online.name || game.playerName)) return;
+        var from = String(ev.from || "Un amico").slice(0, 24);
+        if (ev.act === "helpMuse") {
+          if (life.thiefNpcEvent && life.thiefNpcEvent.spot &&
+              life.thiefNpcEvent.spot.kind === "muse" &&
+              !life.thiefNpcEvent.helped) {
+            helpMuseFromThief(from);
+            sendOnlineEvent({ ev: "reward", to: from, money: 25,
+              reason: "aiuto a Muse",
+              text: "🆘 Hai aiutato Muse! Il ladro ha mollato il bottino e scappa: la polizia lo insegue. Muse ti ringrazia: +25 € ❤️" });
+          }
+        } else if (ev.act === "arrestThief") {
+          if (life.thiefNpc && !life.thiefNpc.hidden && !life.thiefTransport) {
+            if (life.thiefNpcEvent) {
+              endThiefEvent(true, false, npcByKind("polizia")[0]);
+            } else {
+              startThiefTransport(false, npcByKind("polizia")[0]);
+            }
+            showGuide("🚓 " + from + " ha arrestato il ladro: ammanettato, la polizia lo porta in prigione!", 7200);
+            sendOnlineEvent({ ev: "reward", to: from, money: 35,
+              reason: "arresto del ladro",
+              text: "⛓️ Ladro arrestato e ammanettato, agente! La polizia lo scorta in prigione: +35 € di bonus 🚓" });
+          }
+        } else if (ev.act === "hitNpc") {
+          var npc = npcs[Number(ev.npc)];
+          if (!npc || npc.hidden) return;
+          npc.path = [];
+          if (npc === life.thiefNpc && life.thiefNpcEvent) {
+            if (ev.kind === "shot" || life.thiefNpcEvent.spot.kind !== "muse") {
+              endThiefEvent(true, false, npcByKind("polizia")[0]);
+              sendOnlineEvent({ ev: "reward", to: from, money: 20,
+                reason: "ladro fermato",
+                text: "🥷 Hai fermato il ladro! La polizia lo ammanetta e lo porta in prigione: +20 €" });
+            } else {
+              helpMuseFromThief(from);
+              sendOnlineEvent({ ev: "reward", to: from, money: 25,
+                reason: "aiuto a Muse",
+                text: "👊 Pugno al ladro! Ha mollato tutto e scappa: Muse è salvo, +25 € ❤️" });
+            }
+          } else if (npc.kind === "polizia" || npc.kind === "swat") {
+            var hitRes = damageOfficer(npc,
+              ev.kind === "shot" ? 32 : 16, ev.kind, from);
+            if (!hitRes.fainted) {
+              showGuide((ev.kind === "shot" ? "🔫 " : "👊 ") + from +
+                " ha colpito " + npc.name + ": vita " + hitRes.hp +
+                "/" + npc.maxHp + " ❤️", 6200);
+            }
+          } else {
+            npc.downUntil = nowSec() + (ev.kind === "shot" ? 12 : 9);
+          }
+        } else if (ev.act === "svc") {
+          startRemoteServiceCall(ev, from);
+        } else if (ev.act === "svcCancel") {
+          cancelRemoteServiceCall(ev.id, from);
+        } else if (ev.act === "customerReq") {
+          var cust = life.customerNpc;
+          if (cust) {
+            cust.group.position.set(Number(ev.x) || 47, 0,
+              (Number(ev.z) || 8.5) + 2.2);
+            cust.group.visible = true;
+            cust.hidden = false;
+            npcGoTo(cust, Number(ev.x) || 47, Number(ev.z) || 8.5, 1.5);
+            showGuide("🧾 Un cliente è in cassa da " +
+              String(ev.shop || "un negozio") + " per " + from + "!", 5200);
+          }
+        } else if (ev.act === "customerServed") {
+          if (life.customerNpc) {
+            life.customerNpc.group.visible = false;
+            life.customerNpc.hidden = true;
+          }
+        } else if (ev.act === "swimmerRescue") {
+          if (life.swimmerNpc) {
+            life.swimmerNpc.group.visible = false;
+            life.swimmerNpc.hidden = true;
+          }
+          life.swimmer = null;
+          showGuide("🛟 " + from + " ha salvato il nuotatore in difficoltà!", 5600);
+        } else if (ev.act === "construction") {
+          life.remoteConstruction = life.remoteConstruction || {};
+          if (ev.lot && lotGroups[ev.lot]) {
+            life.remoteConstruction[ev.lot] =
+              { until: nowSec() + (Number(ev.left) || 15) };
+            var entry = lotGroups[ev.lot];
+            if (!entry.house.visible) {
+              entry.site.visible = true;
+              entry.sign.visible = false;
+            }
+            showGuide("🏗️ " + from + " sta costruendo una casa sul lungomare!", 5600);
+          }
+        } else if (ev.act === "vaultLoot") {
+          life.vaultMoneyUntil = nowSec() + 600;
+          life.alarmUntil = nowSec() + 25;
+          showGuide("💰 " + from + " ha svuotato il deposito del caveau dei ladri: allarme partito!", 7200);
+        } else if (ev.act === "secretDoor") {
+          life.secretDoorOpen = !!ev.open;
+          if (life.secretDoorCollider) {
+            life.secretDoorCollider.disabled = life.secretDoorOpen;
+          }
+        } else if (ev.act === "museTrip") {
+          life.museState2 = ev.state2 || "meet";
+          museTripTo(Number(ev.x) || 0, Number(ev.z) || 0,
+            ev.pose || "stand", function () {
+              if (museState) museState.wave = 2.6;
+              life.museWorkTimer = 150;
+            }, 1.9);
+          showGuide("🏃 Muse sta andando da " + from + "!", 5600);
+        } else if (ev.act === "museGo") {
+          var path = (ev.path || []).map(function (pt) {
+            return [Number(pt[0]) || 0, Number(pt[1]) || 0];
+          });
+          if (path.length) museGoTo(path, Number(ev.yaw) || 0,
+            ev.pose || "stand");
+        } else if (ev.act === "museEat") {
+          if (museState) { museState.eat = 2.1; museState.wave = 0; }
+        } else if (ev.act === "museWave") {
+          if (museState) museState.wave = Math.max(museState.wave, 1.8);
+        } else if (ev.act === "news") {
+          newsIndex = Number(ev.index) || 0;
+          newsTimer = 11;
+          if (tvPanel.classList.contains("open") && tvChannel === "news") {
+            renderNews();
+          }
+        } else if (ev.act === "houseObj") {
+          if (typeof ev.tv === "number") tvOn = !!ev.tv;
+          if (ev.channel) tvChannel = String(ev.channel);
+          if (typeof ev.fire === "number") fireOn = !!ev.fire;
+          if (typeof ev.fridge === "number") fridgeOpen = !!ev.fridge;
+        } else if (ev.act === "robbery") {
+          life.alarmUntil = nowSec() + 25;
+          spawnClues(Number(ev.x) || 0, Number(ev.z) || 0);
+        }
+      }
+      function startRemoteServiceCall(ev, from) {
+        var svc = serviceById(ev.id);
+        if (!svc || !svc.base) return;
+        life.remoteServiceCalls = life.remoteServiceCalls || [];
+        var busySame = (life.serviceCall && life.serviceCall.id === ev.id) ||
+          life.remoteServiceCalls.some(function (c) { return c.id === ev.id; });
+        var call = {
+          id: ev.id, stage: "coming", token: Math.random(),
+          remoteCaller: from,
+          userText: String(ev.text || "").slice(0, 200),
+          dest: { x: Number(ev.x) || 0, z: Number(ev.z) || 0,
+            label: String(ev.dest || "la meta").slice(0, 60),
+            fromText: true },
+          rescueNpc: null
+        };
+        if (ev.id === "polizia" && life.thiefNpcEvent) {
+          life.thiefNpcEvent.policeCalled = true;
+        }
+        if (busySame) {
+          (life.queuedServiceCalls = life.queuedServiceCalls || []).push(call);
+          sendOnlineEvent({ ev: "svcAck", to: from, id: ev.id, queued: 1 });
+          showGuide(svc.emoji + " " + from + " ha chiamato " + svc.name +
+            ": il mezzo è impegnato e parte appena si libera.", 6200);
+          return;
+        }
+        departRemoteServiceCall(call);
+        sendOnlineEvent({ ev: "svcAck", to: from, id: ev.id, queued: 0 });
+        showGuide(svc.emoji + " " + from + " ha chiamato " + svc.name +
+          ": il mezzo parte verso " + call.dest.label + "!", 6200);
+      }
+      function departRemoteServiceCall(call) {
+        var svc = serviceById(call.id);
+        var car = life.serviceVehicles[call.id];
+        if (!svc || !car) return;
+        var meet = navRoadSnap(call.dest.x, call.dest.z);
+        var route = navRouteBetween(svc.base[0], svc.base[1], meet.x, meet.z);
+        car.position.set(route[0].x, 0, route[0].z);
+        car.visible = true;
+        if (car.userData.collider) car.userData.collider.disabled = false;
+        syncCarCollider(car);
+        call.stage = "coming";
+        call.route = route;
+        call.seg = 1;
+        call.speed = 0;
+        call.meet = meet;
+        life.remoteServiceCalls = life.remoteServiceCalls || [];
+        if (life.remoteServiceCalls.indexOf(call) < 0) {
+          life.remoteServiceCalls.push(call);
+        }
+      }
+      function cancelRemoteServiceCall(id, from) {
+        life.remoteServiceCalls = (life.remoteServiceCalls || [])
+          .filter(function (call) {
+            if (call.id === id && call.remoteCaller === from) {
+              var car = life.serviceVehicles[call.id];
+              if (car) {
+                car.visible = false;
+                if (car.userData.collider) {
+                  car.userData.collider.disabled = true;
+                }
+              }
+              if (call.rescueNpc) {
+                reviveOfficer(call.rescueNpc);
+                call.rescueNpc = null;
+              }
+              return false;
+            }
+            return true;
+          });
+        life.queuedServiceCalls = (life.queuedServiceCalls || [])
+          .filter(function (call) {
+            return !(call.id === id && call.remoteCaller === from);
+          });
+      }
+      function applyRemoteServiceArrival(ev) {
+        var call = life.serviceCall;
+        if (!call || call.id !== ev.id) return;
+        var svc = serviceById(call.id);
+        var meet = call.meet || { x: player.pos.x, z: player.pos.z };
+        var destLabel = call.dest ? call.dest.label : "dove sei tu";
+        var playerNear = Math.hypot(player.pos.x - meet.x,
+          player.pos.z - meet.z) < 21;
+        call.stage = "arrived";
+        call.leaveAt = nowSec() + 14;
+        call.status = svc.emoji + " Arrivati a " + destLabel + "! " +
+          svc.name + " è qui.";
+        cityGuideTarget = null;
+        if (call.id === "ambulanza" && playerNear && !ev.rescue) {
+          game.health = 100;
+          game.energy = Math.min(100, game.energy + 25);
+          game.stamina = 100;
+          life.staminaExhausted = false;
+          burst3d(new THREE.Vector3(player.pos.x,
+            player.groundY + 1.8, player.pos.z), "heart", 12);
+          showGuide("🚑 Ambulanza arrivata a " + destLabel +
+            ": il medico ti ha curato, vita ❤️100, +25 energia e stamina piena!", 7200);
+        } else if (call.id === "pizzeria" && playerNear) {
+          if (game.money >= 14) {
+            game.money -= 14;
+            game.inventory.pizza = (game.inventory.pizza || 0) + 1;
+            game.hunger = Math.max(0, game.hunger - 5);
+            showGuide("🍕 Pizza consegnata a " + destLabel +
+              "! -14 €, la trovi nell'inventario.", 7200);
+          } else {
+            showGuide("🍕 Il fattorino: «Servono 14 € e tu ne hai " +
+              Math.round(game.money) + "… torna quando puoi pagarla!»", 7200);
+          }
+        } else if (call.id === "meccanico" && life.ownCar &&
+            life.ownCarModel) {
+          var snap = navRoadSnap(meet.x + 4, meet.z);
+          life.ownCar.position.set(snap.x, 0, snap.z);
+          life.ownCar.rotation.y = Math.PI / 2;
+          life.ownCar.visible = true;
+          syncOwnCarCollider();
+          cityGuideTarget = { x: snap.x, z: snap.z, emoji: "🚗",
+            label: "La tua auto" };
+          showGuide("🔧 Ecco la tua auto, riparata e parcheggiata a " +
+            destLabel + "!", 7200);
+          queueAutosave();
+        } else if (ev.text) {
+          showGuide(ev.text, 7600);
+        } else {
+          showGuide(svc.emoji + " " + svc.name + " è arrivata a " +
+            destLabel + "!", 6800);
+        }
+        beep3d(784, 1175, 0.2);
+        updateHUD(); queueAutosave();
+        if (phoneWrap.classList.contains("open") &&
+            phoneView === "musecalls") renderMuseCalls();
       }
       function placeSyncedCar(car, a, dt, t, snap) {
         var g = car.g, pos = g.position;
@@ -21332,10 +23272,48 @@
         });
       }
       function resetCarSync() {
-        var wasFollowing = carSyncFollowing();
+        var wasFollowing = carSyncFollowing() || worldFollowing();
         carSync.authId = null; carSync.authPri = 0;
         carSync.targets = null; carSync.acting = false;
+        carSync.wTargets = null; carSync.svcInfo = [];
         carSync.polTarget = null; carSync.svcTarget = null;
+        /* torno a simulare il mondo io: niente stati "specchio" */
+        if (typeof life !== "undefined") {
+          if (life.thiefNpcEvent && life.thiefNpcEvent._mirrored) {
+            life.thiefNpcEvent = null;
+            life.thiefEventTimer = Math.max(life.thiefEventTimer || 0, 60);
+            if (life.thiefNpc && !life.thiefTransport) {
+              life.thiefNpc.hidden = true;
+              life.thiefNpc.group.visible = false;
+            }
+          }
+          if (life.thiefTransport && life.thiefTransport._mirrored) {
+            life.thiefTransport = null;
+            if (life.thiefNpc) {
+              life.thiefNpc.hidden = true;
+              life.thiefNpc.group.visible = false;
+              setThiefCuffed(false);
+            }
+          }
+          life.remoteServiceCalls = [];
+          life.queuedServiceCalls = [];
+          if (life.serviceCall && life.serviceCall.remote) {
+            life.serviceCall.remote = false;
+          }
+          npcs.forEach(function (npc) {
+            npc.path = [];
+            npc.pause = Math.random() * 2;
+            if (npc.ambientTaxi && !npc.seatedCar) npc.ambientTaxi = null;
+          });
+          if (life.museState2 === "working") {
+            musePose = "work";
+            life.museWorkTimer = 45;
+          } else if (muse && (muse.position.x < -7 || muse.position.x > 7 ||
+              muse.position.z < -5 || muse.position.z > 5) &&
+              life.museState2 !== "meet") {
+            museGoHome();
+          }
+        }
         if (carSync.svcShownId && typeof life !== "undefined" &&
             life.serviceVehicles && life.serviceVehicles[carSync.svcShownId] &&
             !(life.serviceCall && life.serviceCall.id === carSync.svcShownId)) {
@@ -21348,7 +23326,7 @@
       }
       /* veicoli del giocatore mandati agli amici nello stato online */
       function ownVehiclesForOnline() {
-        var out = { car: null, taxi: null, pol: null, svc: null };
+        var out = { car: null, taxi: null, pol: null, svc: null, plane: null };
         if (typeof life === "undefined") return out;
         if (life.ownCar && life.ownCarModel && life.ownCar.visible) {
           out.car = { m: life.ownCarModel, c: life.ownCarColor,
@@ -21370,12 +23348,33 @@
           out.svc = { id: life.serviceCall.id,
             x: r2(sv.position.x), z: r2(sv.position.z), ry: r3(sv.rotation.y) };
         }
+        if (life.flight && life.flight.plane) {
+          var pl = life.flight.plane;
+          out.plane = { from: life.flight.from, dest: life.flight.dest,
+            x: r1(pl.position.x), y: r1(pl.position.y),
+            z: r1(pl.position.z), ry: r2(pl.rotation.y) };
+        }
         return out;
       }
       function applyRemoteVehicles(remote, msg) {
-        remote.veh = { car: msg.car || null, taxi: msg.taxi || null };
+        /* i veicoli viaggiano in look.veh (il Worker scarta il resto) */
+        var veh = (msg.look && msg.look.veh) || msg;
+        msg = { car: veh.car || null, taxi: veh.taxi || null,
+          pol: veh.pol || null, svc: veh.svc || null,
+          plane: veh.plane || null };
+        remote.veh = { car: msg.car, taxi: msg.taxi };
         remote.inCar = !!((msg.car && msg.car.d) || (msg.taxi && msg.taxi.r) ||
-          (msg.pol && msg.pol.d));
+          (msg.pol && msg.pol.d) || msg.plane);
+        if (msg.plane && AIRPORTS[msg.plane.from] &&
+            AIRPORTS[msg.plane.from].plane &&
+            !(life.flight &&
+              life.flight.plane === AIRPORTS[msg.plane.from].plane)) {
+          var rplane = AIRPORTS[msg.plane.from].plane;
+          rplane.visible = true;
+          rplane.position.set(Number(msg.plane.x) || 0,
+            Number(msg.plane.y) || 0, Number(msg.plane.z) || 0);
+          rplane.rotation.y = Number(msg.plane.ry) || 0;
+        }
         if (msg.car && carModelById(msg.car.m)) {
           if (!remote.carG) {
             remote.carG = makeCar(Number(msg.car.x) || 0, Number(msg.car.z) || 0,
@@ -21451,7 +23450,10 @@
             now - carSync.polTarget.at < 2000) {
           moveRemoteVehicle(life.policeCar, carSync.polTarget, dt);
         }
-        /* mezzo di servizio chiamato da un amico (ambulanza, pizza...) */
+        /* mezzo di servizio chiamato da un amico: con lo snapshot
+           del mondo lo muove applySyncedWorld, qui resta il
+           percorso per host di versione vecchia */
+        if (worldFollowing()) return;
         var svcT = carSync.svcTarget;
         if (svcT && life.serviceVehicles && life.serviceVehicles[svcT.id] &&
             !(life.serviceCall && life.serviceCall.id === svcT.id)) {
@@ -24423,7 +26425,8 @@
           if (fireLight) fireLight.intensity = fireOn ? 13 + (REDUCED3D ? 0 : Math.sin(t * 13) * 2.4 + Math.sin(t * 29) * 1.4) : 0;
           /* TV animata: telegiornale che scorre, Pong in diretta, Muse TV */
           if (tvOn) {
-            if (tvChannel === "news") {
+            if (tvChannel === "news" &&
+                !(typeof worldFollowing === "function" && worldFollowing())) {
               newsTimer -= dt;
               if (newsTimer <= 0) {
                 newsTimer = 11; newsIndex++;
@@ -24499,6 +26502,7 @@
         if (!greeted) {
           greeted = true;
           museState.wave = 2.2;
+          if (typeof checkNoUpdRejoin === "function") checkNoUpdRejoin();
           inviteTimer = 16;
           setTimeout(function () {
             say3d("Ciao! Sei dentro casa mia, in 3D vero! Ora puoi anche aprire la porta verde e uscire in città: casa tua, negozio, lavoro, telefono nell'inventario e amici online col codice 🏙️❤️", 7000);
