@@ -6028,11 +6028,16 @@
             phase: bi * 0.83, speed: 0.045 + (bi % 3) * 0.012
           });
         }
-        /* colline e quartiere lontano: la città non finisce nel vuoto */
+        /* colline e quartiere lontano: la città non finisce nel vuoto.
+           Lo sfondo deve restare FUORI dalla città grande (edifici fino
+           a x ±56, fila nord a z -32, mare a sud): prima colline, case
+           lontane e alberi di sfondo finivano dentro gli edifici del
+           nord — un albero enorme cresceva nella stazione di polizia
+           e la nascondeva. */
         var hillMats = [texMat("grass", 0x8fc7a8, 1, 16, 6), texMat("grass", 0x76b394, 1, 16, 6),
           texMat("grass", 0xa8d4b8, 1, 16, 6)];
-        [[-62, -38, 34, 13], [-18, -56, 42, 16], [34, -52, 38, 14], [78, -24, 32, 12],
-         [82, 26, 36, 13], [-84, 30, 38, 13], [-82, -6, 34, 12], [70, -52, 36, 13]
+        [[-78, -58, 36, 14], [-24, -72, 44, 17], [30, -70, 40, 15], [88, -42, 34, 13],
+         [96, 24, 38, 14], [-98, 28, 40, 14], [-96, -14, 36, 13], [78, -66, 38, 14]
         ].forEach(function (p, i) {
           var hill = ball(scene, 1, p[0], -p[3] * 0.32, p[1], hillMats[i % 3], p[2], p[3], p[2] * 0.72);
           hill.castShadow = false; hill.receiveShadow = false;
@@ -6060,13 +6065,18 @@
         }
         for (var fz = -18; fz <= 34; fz += 12) {
           farHouse(-72 - farRnd() * 6, fz, Math.PI / 2);
-          farHouse(46 + farRnd() * 6, fz + 4, -Math.PI / 2);
+          farHouse(72 + farRnd() * 6, fz + 4, -Math.PI / 2);
         }
-        for (var ti = 0; ti < 46; ti++) {
-          var ta = farRnd() * Math.PI * 2, tr = 38 + farRnd() * 30;
-          var tx = Math.cos(ta) * tr, tz = 10 + Math.sin(ta) * tr * 0.78;
+        /* alberi di sfondo: anello largo intorno alla città, con
+           scarto di chi cadrebbe dentro la zona giocabile */
+        for (var ti = 0, tGuard = 0; ti < 46 && tGuard < 600; tGuard++) {
+          var ta = farRnd() * Math.PI * 2, tr = 54 + farRnd() * 26;
+          var tx = Math.cos(ta) * tr * 1.3, tz = 6 + Math.sin(ta) * tr;
+          if (tx > -70 && tx < 70 && tz > -40 && tz < 56) continue;
+          if (Math.abs(tx) > 92 || tz < -60 || tz > 84) continue;
+          ti++;
           var tg = new THREE.Group(); tg.position.set(tx, 0, tz);
-          tg.scale.setScalar(1.1 + farRnd() * 1.3); scene.add(tg);
+          tg.scale.setScalar(1.4 + farRnd() * 1.4); scene.add(tg);
           cyl(tg, 0.16, 0.26, 1.9, 0, 0.95, 0, texMat("bark", 0xffffff, 1, 1.4, 2), 8).castShadow = false;
           if (farRnd() > 0.55) {
             var pine = new THREE.Mesh(new THREE.ConeGeometry(1.25, 3.6, 12), leafMat(0xc4ecd0));
@@ -11539,8 +11549,8 @@
         bench(-8, -13.2, Math.PI); bench(10, -13.2, Math.PI); bench(0, 36.9, Math.PI);
         bench(-16, 36.9, Math.PI); bench(16, 36.9, Math.PI); bench(31.2, 20, -Math.PI / 2);
         bench(-31.2, -2, Math.PI / 2);
-        [[-40, -12, 1.1], [40, -12, 1.05], [-40, 30, 1.1], [40, 30, 1.0], [-30, -20.5, 0.95],
-         [30, -20.5, 0.95], [-58, 10, 1.15], [58, 10, 1.1], [-58, -25, 1.0], [58, -25, 1.05],
+        [[-40, -12, 1.1], [40, -12, 1.05], [-40, 30, 1.1], [40, 30, 1.0], [-30, -36.5, 0.95],
+         [30, -36.5, 0.95], [-58, 10, 1.15], [58, 10, 1.1], [-58, -25, 1.0], [58, -25, 1.05],
          [-14, 36.8, 0.9], [14, 36.8, 0.9], [-30, 36.8, 0.95], [30, 36.8, 0.95]
         ].forEach(function (t, i) { tree(t[0], t[1], t[2], i % 4 === 0 ? "pine" : (i % 4 === 2 ? "fruit" : null)); });
         makeCar(-44, 11.28, Math.PI, 0x315c9e); makeCar(44, 9.12, 0, 0xf0ad3c);
