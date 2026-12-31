@@ -1027,14 +1027,22 @@
       .h3d-invite-row button { flex: 1 1 150px; border: 0; border-radius: 999px; font-weight: 800; padding: 11px 14px; min-height: 2.9rem; }
       .h3d-invite-yes { background: var(--coral); color: #fff; }
       .h3d-invite-no { background: #f3e9d2; color: #6b4d12; }
-      .h3d-guide {
+      /* obiettivo (lavoro/missione) e notizie/eventi stanno in una pila
+         verticale sotto le pillole HUD: non si coprono mai, anche con
+         nomi di lavoro lunghi e notizie lunghe che vanno a capo */
+      .h3d-topstack {
         position: absolute; left: 50%; z-index: 6; pointer-events: none;
-        top: calc(96px + env(safe-area-inset-top, 0px));
+        top: calc(204px + env(safe-area-inset-top, 0px));
         transform: translateX(-50%);
+        width: min(640px, calc(100vw - 24px));
+        display: flex; flex-direction: column; align-items: center; gap: 8px;
+      }
+      .h3d-guide {
         display: none; background: rgba(12,33,38,0.82); color: #fff;
-        border: 2px solid rgba(255,255,255,0.65); border-radius: 999px;
+        border: 2px solid rgba(255,255,255,0.65); border-radius: 22px;
         padding: 9px 17px; font-weight: 800; font-size: 0.95rem; text-align: center;
-        box-shadow: 0 10px 24px rgba(0,0,0,0.4); max-width: calc(100vw - 24px);
+        box-shadow: 0 10px 24px rgba(0,0,0,0.4); max-width: 100%;
+        line-height: 1.35; overflow-wrap: anywhere;
       }
       .h3d-guide.show { display: block; }
 
@@ -1246,13 +1254,19 @@
       }
       .city-pill.money { background: rgba(255,243,214,0.96); color: #6b4d12; border-color: #fff; }
       .city-objective {
-        position: absolute; z-index: 6; left: 50%; transform: translateX(-50%);
-        top: calc(112px + env(safe-area-inset-top, 0px));
-        display: none; max-width: min(620px, calc(100vw - 28px));
+        display: none; max-width: 100%;
         background: rgba(255,246,223,0.97); color: #4a3410; border: 3px solid #fff;
-        border-radius: 999px; padding: 9px 17px; font-weight: 800; text-align: center;
+        border-radius: 22px; padding: 9px 17px; font-weight: 800; text-align: center;
         box-shadow: 0 14px 30px rgba(0,0,0,0.38); line-height: 1.35;
+        overflow-wrap: anywhere;
       }
+      .city-pill.cooldown { background: rgba(90,52,16,0.88); color: #ffe3ae; border-color: #f0ad3c; }
+      .city-pill.air { background: rgba(10,70,120,0.85); letter-spacing: 1px; }
+      .sea-overlay {
+        position: absolute; inset: 0; z-index: 3; pointer-events: none; display: none;
+        background: linear-gradient(180deg, rgba(16,110,180,0.42), rgba(6,60,120,0.58));
+      }
+      .sea-overlay.show { display: block; }
       .city-objective.show { display: block; }
       .city-dock {
         position: absolute; z-index: 8; right: 14px;
@@ -1270,14 +1284,43 @@
       .dock-online { background: #1d7a72; color: #fff; }
       .dock-online.live { background: #28c840; color: #07330f; }
       .house3d:not(.touch) .h3d-hint { bottom: calc(190px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
-      .city-panel, .phone-wrap {
+      .city-panel {
         position: absolute; inset: 0; z-index: 25; display: none;
         align-items: center; justify-content: center;
         padding: calc(14px + env(safe-area-inset-top, 0px)) 14px calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         background: rgba(8,24,28,0.58); backdrop-filter: blur(4px);
       }
-      .city-panel.open, .phone-wrap.open { display: flex; }
-      .phone-wrap { z-index: 30; }
+      .city-panel.open { display: flex; }
+      /* telefono stile GTA: piccolo in basso a destra, il personaggio
+         continua a muoversi col joystick/tasti mentre lo usi.
+         Col pulsante ⛶ si espande a tutto schermo. */
+      .phone-wrap {
+        position: absolute; z-index: 30; display: none;
+        right: 12px;
+        bottom: calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        width: min(330px, 76vw); height: min(540px, 68vh);
+        pointer-events: none;
+      }
+      .phone-wrap.open { display: block; animation: phonein 0.28s cubic-bezier(0.2,1.4,0.4,1); }
+      @keyframes phonein {
+        from { transform: translateY(46px) scale(0.92); opacity: 0; }
+        to { transform: translateY(0) scale(1); opacity: 1; }
+      }
+      .phone-wrap.expanded {
+        inset: 0; right: auto; bottom: auto; width: auto; height: auto;
+        display: none; align-items: center; justify-content: center;
+        padding: calc(14px + env(safe-area-inset-top, 0px)) 14px calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        background: rgba(8,24,28,0.58); pointer-events: auto;
+      }
+      .phone-wrap.expanded.open { display: flex; }
+      .phone-wrap .phone-device { pointer-events: auto; }
+      .phone-wrap.expanded .phone-device {
+        width: min(430px, 100%); height: min(860px, 100%);
+      }
+      .phone-status-btn {
+        flex: none; border: 0; border-radius: 999px; min-width: 2.2rem; min-height: 2rem;
+        background: #26343a; color: #fff; font-weight: 800; font-size: 0.95rem; padding: 3px 9px;
+      }
       /* sul telefono il blur CSS sopra il canvas 3D obbliga la GPU a
          rileggere e sfocare la scena a ogni fotogramma: via, resta il
          fondo scuro semitrasparente e si guadagnano FPS veri */
@@ -1361,7 +1404,7 @@
 
       /* telefono nell'inventario */
       .phone-device {
-        width: min(430px, 100%); height: min(860px, 100%); max-height: 100%;
+        width: 100%; height: 100%; max-height: 100%;
         background: #101c22; border: 5px solid #26343a; border-radius: 42px;
         box-shadow: 0 34px 80px rgba(0,0,0,0.65), inset 0 0 0 2px rgba(255,255,255,0.16);
         overflow: hidden; display: flex; flex-direction: column; color: #173f3a;
@@ -1484,14 +1527,15 @@
       }
       .settings-note { font-weight: 700; line-height: 1.55; color: #3d6058; }
       @media (max-width: 700px) {
-        .city-hud { top: calc(86px + env(safe-area-inset-top, 0px)); max-width: 178px; }
+        .city-hud { top: calc(86px + env(safe-area-inset-top, 0px)); max-width: calc(100vw - 28px); }
         .h3d-action {
           bottom: calc(196px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
           white-space: normal; text-align: center; line-height: 1.25;
         }
         .h3d-invite { bottom: calc(292px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
         .city-pill { font-size: 0.8rem; padding: 6px 10px; }
-        .city-objective { top: calc(148px + env(safe-area-inset-top, 0px)); font-size: 0.9rem; }
+        .city-objective { font-size: 0.9rem; }
+        .h3d-guide { font-size: 0.88rem; }
         .city-dock { right: 10px; bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
         .city-dock button { min-height: 2.9rem; padding: 8px 12px; font-size: 0.9rem; }
         .city-card { padding: 18px 15px; border-radius: 24px; }
@@ -1800,6 +1844,7 @@
           <button type="button" class="h3d-exit" id="exit3dBtn">✕ Esci dalla casa 3D</button>
         </div>
       </div>
+      <div class="sea-overlay" id="seaOverlay" aria-hidden="true"></div>
       <div class="h3d-cross" aria-hidden="true"></div>
       <div class="h3d-bubble" id="h3dBubble" aria-live="polite"></div>
       <div class="h3d-quest" id="h3dQuest" role="group" aria-label="Ricetta che stai preparando per Muse">
@@ -1819,7 +1864,10 @@
         <div class="h3d-food-row" id="h3dFoodRow"></div>
       </div>
       <button type="button" class="h3d-action" id="h3dAction"></button>
-      <div class="h3d-guide" id="h3dGuide" aria-live="polite"></div>
+      <div class="h3d-topstack">
+        <div class="city-objective" id="cityObjective" aria-live="polite"></div>
+        <div class="h3d-guide" id="h3dGuide" aria-live="polite"></div>
+      </div>
       <div class="h3d-invite" id="h3dInvite" role="group" aria-label="Invito di Muse">
         <strong id="h3dInviteTitle"></strong>
         <p id="h3dInviteText"></p>
@@ -1946,8 +1994,9 @@
         <span class="city-pill" id="hudClock">🕰️ --:--</span>
         <span class="city-pill wanted" id="hudWanted" hidden>⭐ Ricercato</span>
         <span class="city-pill role" id="hudRole" hidden></span>
+        <span class="city-pill cooldown" id="hudCooldown" hidden></span>
+        <span class="city-pill air" id="hudAir" hidden aria-label="Bollicine d'aria sott'acqua"></span>
       </div>
-      <div class="city-objective" id="cityObjective" aria-live="polite"></div>
       <div class="city-dock" aria-label="Inventario, telefono e città online">
         <button type="button" class="dock-phone" id="dockPhone">📱 Telefono</button>
         <button type="button" class="dock-bag" id="dockBag">🎒 Inventario</button>
@@ -1967,9 +2016,9 @@
         </div>
       </div>
 
-      <div class="phone-wrap" id="phoneWrap" role="dialog" aria-modal="true" aria-label="Telefono nel tuo inventario">
+      <div class="phone-wrap" id="phoneWrap" role="dialog" aria-label="Telefono nel tuo inventario: puoi muoverti mentre lo usi">
         <div class="phone-device">
-          <div class="phone-status"><span id="phoneClock">--:--</span><span class="notch" aria-hidden="true"></span><span>📶 🔋</span></div>
+          <div class="phone-status"><span id="phoneClock">--:--</span><span class="notch" aria-hidden="true"></span><span>📶 🔋</span><button type="button" class="phone-status-btn" id="phoneExpand" aria-label="Espandi o riduci il telefono">⛶</button><button type="button" class="phone-status-btn" id="phoneCloseTop" aria-label="Chiudi il telefono">✕</button></div>
           <div class="phone-screen">
             <section class="phone-view on" id="phoneHomeView" aria-label="Schermata principale del telefono">
               <div class="phone-home">
@@ -1984,6 +2033,7 @@
                   <button type="button" class="phone-app" data-phone-view="map"><span class="app-ico">🗺️</span>Mappa<small>tutta la città</small></button>
                   <button type="button" class="phone-app" id="phoneOnlineApp"><span class="app-ico">🌐</span>Online<small>host e codice</small></button>
                   <button type="button" class="phone-app" data-phone-view="musonia"><span class="app-ico">📦</span>Musonia<small>ordina e fatti consegnare</small></button>
+                  <button type="button" class="phone-app" data-phone-view="taxi"><span class="app-ico">🚕</span>Taxi<small>chiama e vai dove vuoi</small></button>
                   <button type="button" class="phone-app" data-phone-view="settings"><span class="app-ico">⚙️</span>Impostazioni<small>pulsanti, ottimizzazione, Gemini</small></button>
                   <button type="button" class="phone-app" id="phoneShopApp"><span class="app-ico">🛒</span>Negozio<small>cibo e upgrade</small></button>
                   <button type="button" class="phone-app" id="phoneCloseApp"><span class="app-ico">🏠</span>Torna in città<small>chiudi telefono</small></button>
@@ -2099,6 +2149,15 @@
                 <button type="button" class="phone-close" data-phone-close>✕</button>
               </div>
               <div class="phone-body" id="musoniaBody"></div>
+            </section>
+
+            <section class="phone-view" id="phoneTaxiView" aria-label="Taxi: chiama un taxi e vai dove vuoi">
+              <div class="phone-head">
+                <button type="button" class="phone-back" data-phone-home>← App</button>
+                <strong>🚕 Taxi<small>dimmi dove vuoi andare, ti porto io</small></strong>
+                <button type="button" class="phone-close" data-phone-close>✕</button>
+              </div>
+              <div class="phone-body" id="taxiBody"></div>
             </section>
 
             <section class="phone-view" id="phoneSettingsView" aria-label="Collegamento Gemini">
@@ -5701,8 +5760,10 @@
         });
         cyl(g, 0.045, 0.045, 0.24, -1.9, 0.24, -0.55, mat(0x9aa4aa, 0.3, 0.9), 10).rotation.z = Math.PI / 2;
         var alongX = Math.abs(Math.cos(ry)) > 0.6;
-        if (alongX) collide(x - 1.95, x + 1.95, z - 0.88, z + 0.88, 2, 0.04);
-        else collide(x - 0.88, x + 0.88, z - 1.95, z + 1.95, 2, 0.04);
+        g.userData.collider = alongX
+          ? collide(x - 1.95, x + 1.95, z - 0.88, z + 0.88, 2, 0.04)
+          : collide(x - 0.88, x + 0.88, z - 1.95, z + 1.95, 2, 0.04);
+        g.userData.collider.dynamic = true; /* segue l'auto: fuori dalla griglia fissa */
         return g;
       }
       function makeBike(x, z, ry, color) {
@@ -6509,7 +6570,7 @@
         trashBin(5.65, 7.62, 0x2c5a52);
         trashBin(21.65, 12.72, 0x2c5a52);
         makeCar(19.7, 11.18, Math.PI, 0x1d7a72);
-        makeCar(-20.8, 9.22, 0, 0xf0ad3c);
+        makeCar(-20.8, 12.95, 0, 0xf0ad3c);
         yield;
         /* alberi e verde in più, anche dietro le case */
         tree(-24.6, 6.3, 1.15, "pine"); tree(25.6, 6.4, 1.05);
@@ -6692,8 +6753,8 @@
         [-0.78, 0.78].forEach(function (dx2) { box(tvStand, 1.32, 0.34, 0.03, dx2, 0.3, 0.255, woodMat(0x315c9e, 1.2, 0.4)); ball(tvStand, 0.035, dx2 + (dx2 < 0 ? 0.52 : -0.52), 0.3, 0.29, mat(0xd8b25a, 0.35, 0.8)); });
         box(tvStand, 1.55, 0.9, 0.09, 0, 1.28, -0.08, mat(0x26343a, 0.45));
         var smallScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.76),
-          new THREE.MeshBasicMaterial({ map: baseTexture("screen") }));
-        smallScreen.position.set(0, 1.28, -0.025); smallScreen.rotation.y = Math.PI; tvStand.add(smallScreen);
+          new THREE.MeshBasicMaterial({ map: tvTexture || baseTexture("screen") }));
+        smallScreen.position.set(0, 1.28, -0.02); tvStand.add(smallScreen);
         baseHomeGroups.tv = tvStand; markInteract(tvStand, "tvTua");
         var bigTv = new THREE.Group(); bigTv.position.set(-14.8, 0, 14.92); scene.add(bigTv);
         box(bigTv, 3.35, 1.92, 0.12, 0, 1.72, 0, mat(0x101c22, 0.4));
@@ -6706,7 +6767,7 @@
           g.font = "800 34px 'Baloo 2', sans-serif"; g.fillText("casa tua, regole tue", w / 2, h / 2 + 48);
         });
         var bigScreen = new THREE.Mesh(new THREE.PlaneGeometry(3.16, 1.74),
-          new THREE.MeshBasicMaterial({ map: bigTex }));
+          new THREE.MeshBasicMaterial({ map: tvTexture || bigTex }));
         bigScreen.position.set(0, 1.72, 0.075); bigTv.add(bigScreen);
         upgradeGroups.tv = bigTv; markInteract(bigTv, "tvTua");
         var consoleG = new THREE.Group(); consoleG.position.set(-14.8, 0, 15.45); scene.add(consoleG);
@@ -7238,8 +7299,17 @@
             } else {
               moving = true; goalMoving = true;
               var gsp = museGoal.speed || 1.18;
-              p.x += (gdx / gdist) * gsp * dt;
-              p.z += (gdz / gdist) * gsp * dt;
+              var outsideHouse = p.x < -7 || p.x > 7 || p.z < -5 || p.z > 5;
+              if (outsideHouse) {
+                var mMoved = slideMove(muse, (gdx / gdist) * gsp * dt, (gdz / gdist) * gsp * dt);
+                if (mMoved < gsp * dt * 0.25) {
+                  museGoal.stuckT = (museGoal.stuckT || 0) + dt;
+                  if (museGoal.stuckT > 1.6) { museGoal.stuckT = 0; museGoal.path.shift(); }
+                } else museGoal.stuckT = 0;
+              } else {
+                p.x += (gdx / gdist) * gsp * dt;
+                p.z += (gdz / gdist) * gsp * dt;
+              }
               st.yaw = angleLerp(st.yaw, Math.atan2(gdx, gdz), dt * 6);
               st.phase += dt * 8.6;
             }
@@ -8102,13 +8172,24 @@
       });
       pcScreenEl.addEventListener("pointerleave", function () { pcCursor.style.opacity = "1"; });
       function panelOpen() { return pcPanel.classList.contains("open") || tvPanel.classList.contains("open") || lookModal.classList.contains("open") || cityPanel.classList.contains("open") || phoneWrap.classList.contains("open"); }
-      function openPc() {
+      /* pannelli che bloccano davvero il personaggio: il telefono no,
+         si usa camminando (stile GTA), salvo quando è espanso */
+      function modalPanelOpen() {
+        return pcPanel.classList.contains("open") || tvPanel.classList.contains("open") ||
+          lookModal.classList.contains("open") || cityPanel.classList.contains("open") ||
+          (phoneWrap.classList.contains("open") && phoneWrap.classList.contains("expanded"));
+      }
+      function openPc(seat) {
         pcOn = true;
         if (pcScreenMat) pcScreenMat.color.set(0xffffff);
-        if (player.seated !== "sedia") {
-          player.seated = "sedia";
-          player.pos.set(-0.4, LOFT_Y + 1.18, -3.85);
-          player.groundY = LOFT_Y; player.yaw = 0; player.pitch = -0.1;
+        /* ci si siede alla scrivania di QUESTA casa: mai teletrasporti */
+        var info = seat || { id: "sedia", x: -0.4, y: LOFT_Y + 1.18, z: -3.85,
+          groundY: LOFT_Y, yaw: 0, stand: [-0.4, LOFT_Y + 1.6, -3.05, LOFT_Y] };
+        if (player.seated !== info.id) {
+          player.seated = info.id;
+          player.seatInfo = info;
+          player.pos.set(info.x, info.y, info.z);
+          player.groundY = info.groundY; player.yaw = info.yaw; player.pitch = -0.1;
         }
         keys = {};
         actionBtn.classList.remove("show");
@@ -8118,11 +8199,13 @@
         say3d("Ecco MuseWeb Incognito! È sempre attivo e non si può togliere 🕶️🔒 Muovi il mouse, clicca un'app o cerca sul web!", 5200);
       }
       function closePc() {
+        var wasOpen = pcPanel.classList.contains("open");
         pcPanel.classList.remove("open");
         pcResetSession();
         closeCityPanel();
         if (callActive) endCall();
         closePhone();
+        if (wasOpen && player.seated && player.seatInfo) standUp();
         say3d("Sessione incognito chiusa e dimenticata 🕶️ Quando vuoi, torni a navigare da capo!", 3400);
       }
       document.getElementById("pcClose").addEventListener("click", closePc);
@@ -8188,13 +8271,13 @@
       });
       document.getElementById("tvNewsNext").addEventListener("click", function () { newsIndex++; newsTimer = 11; renderNews(); });
       document.getElementById("tvNewsPrev").addEventListener("click", function () { newsIndex = (newsIndex + NEWS3D.length - 1) % NEWS3D.length; newsTimer = 11; renderNews(); });
-      function openTv(channel) {
+      function openTv(channel, atYourHome) {
         tvOn = true; keys = {};
         actionBtn.classList.remove("show");
         tvPanel.classList.add("open");
         setTvChannel(channel || tvChannel || "muse");
         beep3d(880, 1320, 0.14);
-        if (!together && !cook) museJoinSofa();
+        if (!atYourHome && !together && !cook) museJoinSofa();
       }
       function closeTv() {
         tvPanel.classList.remove("open");
@@ -8519,7 +8602,8 @@
         clearTimeout(guideTimer);
         guideTimer = setTimeout(function () { if (!together) guideEl.classList.remove("show"); }, dur || 3600);
       }
-      function setObjective(text) {
+      function setObjective(text, keepCooldown) {
+        if (!keepCooldown && life) life.objectiveCooldownRole = "";
         if (!text) { objectiveEl.classList.remove("show"); objectiveEl.textContent = ""; return; }
         objectiveEl.textContent = text;
         objectiveEl.classList.add("show");
@@ -8963,7 +9047,7 @@
             palestra: ["🏋️ Palestra", "Allenati: energia e vita ringraziano."],
             musoniaDepot: ["📦 Magazzino Musonia", "Da qui i consegnatori prendono i pacchi ordinati sul telefono."],
             spiaggia: ["🏖️ Spiaggia", "Sabbia, ombrelloni e il bagnino sulla torretta. Il mare è davanti a te!"],
-            mare: ["🌊 Mare", "Nuota pure, ma non andare troppo al largo: la vita scende!"],
+            mare: ["🌊 Mare", "Nuota pure in superficie senza danno! Guardando in basso ti immergi: hai 10 bollicine d'aria, circa 20 secondi, poi risali!"],
             city: ["🏙️ Città di Muse", "Esplora pure: apri la mappa sul telefono se ti perdi."]
           };
           var tt = titles[place.id] || titles.city;
@@ -9006,7 +9090,14 @@
         }
       }
       document.getElementById("dockBag").addEventListener("click", function () { openCityPanel("inventory"); });
-      document.getElementById("dockPhone").addEventListener("click", function () { openPhone("home"); });
+      document.getElementById("dockPhone").addEventListener("click", function () {
+        if (phoneWrap.classList.contains("open")) closePhone(); else openPhone("home");
+      });
+      document.getElementById("phoneExpand").addEventListener("click", function () {
+        phoneWrap.classList.toggle("expanded");
+        beep3d(660, 990, 0.1);
+      });
+      document.getElementById("phoneCloseTop").addEventListener("click", closePhone);
       document.getElementById("dockOnline").addEventListener("click", function () { openCityPanel("online"); });
 
       /* ---------- Telefono: MuseMessages, chiamata Gemini, giochi ---------- */
@@ -9039,7 +9130,8 @@
       function setPhoneView(view) {
         phoneView = view;
         var map = { home: "phoneHomeView", messages: "phoneMessagesView", call: "phoneCallView",
-          games: "phoneGamesView", map: "phoneMapView", settings: "phoneSettingsView", musonia: "phoneMusoniaView" };
+          games: "phoneGamesView", map: "phoneMapView", settings: "phoneSettingsView", musonia: "phoneMusoniaView",
+          taxi: "phoneTaxiView" };
         Object.keys(map).forEach(function (k) {
           document.getElementById(map[k]).classList.toggle("on", k === view);
         });
@@ -9049,12 +9141,13 @@
           log.scrollTop = log.scrollHeight;
         }
         if (view === "musonia" && typeof renderMusonia === "function") renderMusonia();
+        if (view === "taxi" && typeof renderTaxi === "function") renderTaxi();
         if (view === "settings" && typeof updatePerfStats === "function") updatePerfStats();
         if (view === "games") drawSnake();
       }
       function openPhone(view) {
-        keys = {}; joy.x = 0; joy.y = 0;
-        actionBtn.classList.remove("show");
+        /* niente blocco dei controlli: col telefono piccolo in basso
+           a destra continui a camminare mentre lo usi */
         updatePhoneClock();
         updateAiStatusUI();
         phoneWrap.classList.add("open");
@@ -9063,6 +9156,7 @@
       }
       function closePhone() {
         phoneWrap.classList.remove("open");
+        phoneWrap.classList.remove("expanded");
         stopListening();
         if (window.speechSynthesis) window.speechSynthesis.cancel();
         snake.playing = false;
@@ -9273,7 +9367,7 @@
           return "In città ora ci sono polizia 🚓, detective 🕵️ e ladro 🥷: il ladro guadagna stelle e viene cercato; se lo arrestano, 20 secondi di prigione. Se fai il poliziotto e arresti un innocente, licenziato per 1 minuto!";
         }
         if (/mare|spiaggia|nuot/.test(text)) {
-          return "Il mare è a sud, oltre il lungomare 🌊 Spiaggia, ombrelloni, molo e bagnino. Nuota pure, ma non troppo al largo: la barra della vita scende!";
+          return "Il mare è a sud, oltre il lungomare 🌊 Spiaggia, ombrelloni, molo e bagnino. In superficie nuoti senza danno; guardando in basso ti immergi con 10 bollicine d'aria per circa 20 secondi, poi devi risalire!";
         }
         if (/musonia|ordin|pacco a casa|consegn.*casa/.test(text)) {
           return "Sul telefono trovi Musonia 📦 Ordini cibo o mobili e il pacco arriva a casa tua: se c'è un consegnatore online, lo porta lui su tua richiesta!";
@@ -9883,6 +9977,12 @@
           var r = online.players[id];
           var bx = r.group.position.x, by = r.group.position.y, bz = r.group.position.z;
           r.group.position.lerp(r.target, Math.min(dt * 9, 1));
+          if (r.target.y < 0.6 && npcCollidesAt(r.group.position.x, r.group.position.z) &&
+              !npcCollidesAt(bx, bz)) {
+            if (!npcCollidesAt(r.group.position.x, bz)) r.group.position.z = bz;
+            else if (!npcCollidesAt(bx, r.group.position.z)) r.group.position.x = bx;
+            else { r.group.position.x = bx; r.group.position.z = bz; }
+          }
           r.group.rotation.y = angleLerp(r.group.rotation.y, r.targetYaw + Math.PI, dt * 9);
           var speed = dt > 0 ? Math.hypot(r.group.position.x - bx, r.group.position.y - by, r.group.position.z - bz) / dt : 0;
           if (!r.group.visible) return; /* nascosto dall'ottimizzazione: si muove, ma senza animazione */
@@ -10413,18 +10513,19 @@
           }
         },
         tvTua: {
-          label: function () { return game.upgrades.console ? "🎮 Gioca con la tua console" : "📺 Guarda la tua TV"; },
+          label: function () { return game.upgrades.console ? "📺 Accendi la tua TV (canali e Pong)" : "📺 Accendi la tua TV"; },
           run: function () {
-            if (game.upgrades.console) { openPhone("games"); showGuide("🎮 Console accesa: Snake e Memory sul telefono!", 3600); }
-            else if (game.upgrades.tv) showGuide("📺 Che schermo enorme! Con la console del negozio diventa una vera postazione da gioco.", 4600);
-            else showGuide("📺 La tua TV funziona, ma al negozio c'è quella gaming gigante… e anche la console!", 4600);
-            beep3d(760, 1100, 0.14);
+            openTv(tvChannel, true);
+            showGuide(game.upgrades.tv
+              ? "📺 TV gaming gigante accesa: Muse TV, telegiornale o Pong, come a casa di Muse!"
+              : "📺 TV accesa: Muse TV, telegiornale o Pong. Al negozio c'è anche quella gaming gigante!", 4600);
           }
         },
         scrivaniaTua: {
           label: function () { return game.upgrades.pc ? "💻 Usa il tuo PC gaming RGB (browser vero)" : "💻 Usa il PC di casa tua (browser vero)"; },
           run: function () {
-            openPc();
+            openPc({ id: "sediaTua", x: -8.95, y: 1.18, z: 17.3, groundY: 0, yaw: 0,
+              stand: [-8.95, 1.6, 18.35, 0] });
             showGuide(game.upgrades.pc ?
               "💻 PC gaming RGB acceso: MuseWeb Incognito col mouse, come a casa di Muse." :
               "💻 Ecco il PC di casa tua: si apre il computer vero, non il telefono. Al negozio Tech & Giochi vendono quello gaming RGB.", 5200);
@@ -10474,7 +10575,8 @@
       function nowSec() { return performance.now() / 1000; }
       var life = {
         role: "", stars: 0, wantedSince: 0, lastSeenByPolice: 0,
-        prisonUntil: 0, thiefBanUntil: 0, firedUntil: 0, salaryTimer: 0,
+        prisonUntil: 0, thiefBanUntil: 0, firedUntil: 0,
+        shift: null, jobCooldowns: {}, robCooldownUntil: 0, objectiveCooldownRole: "",
         deadUntil: 0, sleep: null, eat: null, cart: null, dynCtx: null,
         robCooldown: {}, clues: [], detectiveCase: null, checkoutPending: null,
         musoniaCart: {}, musoniaOrders: [], deliveryJob: null, npcRequests: [],
@@ -10484,29 +10586,30 @@
         customerTimer: 18, patientTimer: 10, orderTimer: 12, bookTimer: 8,
         flowerTimer: 8, npcOrderTimer: 55, hudTimer: 0, skyTimer: 0,
         parcels: [], ownedHouses: {}, construction: {}, remoteHouses: {},
+        air: 20, underwater: false, airWarned: false,
         alarmUntil: 0, rescueTarget: null, servedCount: 0
       };
       var ROLES = {
-        polizia: { emoji: "🚓", name: "Poliziotto", place: "polizia", salary: 18,
-          desc: "Arresta il ladro ricercato (stelle ⭐). Se arresti un innocente, licenziato per 1 minuto!" },
-        detective: { emoji: "🕵️", name: "Detective", place: "detective", salary: 17,
-          desc: "Segui gli indizi dopo le rapine e trova il ladro o gli oggetti perduti." },
-        ladro: { emoji: "🥷", name: "Ladro", place: "banca", salary: 0,
-          desc: "Rapina banca e negozi: soldi e stelle ⭐, ma la polizia ti cerca. Arrestato = 20 secondi di prigione." },
-        cassiere: { emoji: "🧾", name: "Cassiere", place: "alimentari", salary: 14,
-          desc: "Stai in cassa: servi i clienti e fai pagare i giocatori col carrello." },
-        consegnatore: { emoji: "📦", name: "Consegnatore Musonia", place: "musonia", salary: 12,
-          desc: "Consegna i pacchi Musonia alle case di chi li ha ordinati." },
-        medico: { emoji: "🏥", name: "Medico", place: "ospedale", salary: 18,
-          desc: "Cura i pazienti in ospedale e rimetti in piedi la città." },
-        bagnino: { emoji: "🛟", name: "Bagnino", place: "mare", salary: 15,
-          desc: "Sorveglia la spiaggia e salva chi nuota troppo al largo." },
-        bibliotecario: { emoji: "📚", name: "Bibliotecario", place: "biblioteca", salary: 14,
-          desc: "Riordina i libri sugli scaffali, come fa Muse." },
-        cuoco: { emoji: "👨‍🍳", name: "Cuoco del caffè", place: "caffe", salary: 15,
-          desc: "Prepara le ordinazioni dei clienti del caffè." },
-        giardiniere: { emoji: "🌿", name: "Giardiniere", place: "lotti", salary: 13,
-          desc: "Annaffia le aiuole e tieni bella la città." }
+        polizia: { emoji: "🚓", name: "Poliziotto", place: "polizia", shiftPay: 58,
+          desc: "Turno di pattuglia in 4 punti della città. Arresta il ladro ricercato per un bonus (stelle ⭐); se arresti un innocente, licenziato per 1 minuto!" },
+        detective: { emoji: "🕵️", name: "Detective", place: "detective", shiftPay: 55,
+          desc: "Risolvi il caso: segui gli indizi dopo le rapine o ritrova la borsa perduta seguendo il segnale." },
+        ladro: { emoji: "🥷", name: "Ladro", place: "banca", shiftPay: 0,
+          desc: "Rapina banca e negozi: soldi e stelle ⭐, ma la polizia ti cerca. Dopo una rapina devi aspettare 5 minuti per la prossima. Arrestato = 20 secondi di prigione." },
+        cassiere: { emoji: "🧾", name: "Cassiere", place: "alimentari", shiftPay: 52,
+          desc: "Turno in cassa: servi 3 clienti in 3 negozi diversi, seguendo il segnale. Puoi anche far pagare i giocatori col carrello." },
+        consegnatore: { emoji: "📦", name: "Consegnatore Musonia", place: "musonia", shiftPay: 44,
+          desc: "Accetta una richiesta, ritira il pacco al magazzino Musonia e consegnalo a chi lo ha ordinato." },
+        medico: { emoji: "🏥", name: "Medico", place: "ospedale", shiftPay: 60,
+          desc: "Turno in ospedale: cura 3 pazienti nei letti indicati, nell'ordine giusto (visita, medicina, fasciatura, controllo). Sbagliare riduce la paga!" },
+        bagnino: { emoji: "🛟", name: "Bagnino", place: "mare", shiftPay: 54,
+          desc: "Turno di sorveglianza: pattuglia torretta, molo e ombrelloni indicati. Se qualcuno è in difficoltà in mare, salvalo per un bonus!" },
+        bibliotecario: { emoji: "📚", name: "Bibliotecario", place: "biblioteca", shiftPay: 52,
+          desc: "Prendi i libri al banco e mettili sugli scaffali giusti indicati dal segnale, uno alla volta. Scaffale sbagliato = niente progresso e paga ridotta!" },
+        cuoco: { emoji: "👨‍🍳", name: "Cuoco del caffè", place: "caffe", shiftPay: 54,
+          desc: "Prepara le ordinazioni giuste in cucina e servile ai tavoli indicati. Sbagliare piatto riduce la paga!" },
+        giardiniere: { emoji: "🌿", name: "Giardiniere", place: "lotti", shiftPay: 50,
+          desc: "Annaffia le 5 aiuole indicate dal segnale, in giro per la città. Aiuola sbagliata = niente progresso e paga ridotta!" }
       };
       var PRODUCT_CAT = {
         mela: "cibo", succo: "cibo", panino: "cibo", gelato: "cibo", pizza: "cibo", torta: "cibo",
@@ -10613,6 +10716,28 @@
           role.hidden = !life.role;
           role.textContent = life.role ? ROLES[life.role].emoji + " " + ROLES[life.role].name : "";
         }
+        var air = document.getElementById("hudAir");
+        if (air) {
+          var inSeaHud = player.pos && player.pos.z > 46.5 && Math.abs(player.pos.x) < 39;
+          air.hidden = !(inSeaHud || life.air < 19.5);
+          if (!air.hidden) {
+            var bubbles = Math.ceil(life.air / 2);
+            air.textContent = "🫧".repeat(bubbles) + "⚪".repeat(10 - bubbles);
+          }
+        }
+        var cd = document.getElementById("hudCooldown");
+        if (cd) {
+          var soonest = null, soonestLeft = Infinity;
+          Object.keys(life.jobCooldowns).forEach(function (id) {
+            var left = jobCooldownLeft(id);
+            if (left > 0 && left < soonestLeft) { soonestLeft = left; soonest = id; }
+          });
+          cd.hidden = !soonest;
+          if (soonest) {
+            cd.textContent = "⏳ " + ROLES[soonest].emoji + " " + ROLES[soonest].name +
+              " tra " + fmtWait(soonestLeft);
+          }
+        }
       }
       /* dispositivo PC/telefono + dimensione pulsanti */
       var isPhoneDevice = window.matchMedia("(pointer: coarse)").matches ||
@@ -10674,9 +10799,9 @@
           for (var i = 0; i < PATH_COLS.length - 1; i++) link([PATH_COLS[i], z], [PATH_COLS[i + 1], z]);
         });
         var verticals = {
-          "-19.8,-13.9": PATH_COLS, "7.7,12.7": PATH_COLS, "31.9,36.1": PATH_COLS,
+          "-19.8,-13.9": PATH_COLS, "7.7,12.7": PATH_COLS, "31.9,36.1": [-34, -20, -13, 0, 15, 27, 34],
           "36.1,43": [-34, -20, -8, 0, 8, 20.5, 34],
-          "-13.9,7.7": [-34, 34], "12.7,31.9": [-34, -20, -8.5, 8.5, 15, 34]
+          "-13.9,7.7": [-34, 34], "12.7,31.9": [-34, -20, 8.5, 15, 34]
         };
         Object.keys(verticals).forEach(function (pair) {
           var zs = pair.split(",").map(Number);
@@ -10842,8 +10967,76 @@
       }
       function npcGoTo(npc, x, z, speed) {
         npc.path = cityPath(npc.group.position.x, npc.group.position.z, x, z);
+        npc.finalTarget = [x, z];
+        npc.stuckT = 0;
         if (speed) npc.speed = speed;
         npc.pause = 0;
+      }
+      /* collisione a terra per personaggi non giocanti: muri, case,
+         mobili e oggetti solidi bloccano; le porte si possono aprire
+         e attraversare dal varco, i piani alti non contano */
+      var doorColliderCache = null, doorColliderCount = -1;
+      var colliderGrid = null, colliderGridCount = -1, dynamicColliders = [];
+      function npcCollidesAt(x, z) {
+        if (x < -63.6 || x > 63.6 || z < -35.6 || z > 61.6) return true;
+        var nDoors = Object.keys(cityDoors).length;
+        if (!doorColliderCache || doorColliderCount !== nDoors) {
+          doorColliderCache = new Set();
+          Object.keys(cityDoors).forEach(function (id) {
+            if (cityDoors[id].collider) doorColliderCache.add(cityDoors[id].collider);
+          });
+          doorColliderCount = nDoors;
+        }
+        /* griglia spaziale: i personaggi controllano solo i collisori
+           vicini, così la fisica resta leggera anche sul telefono */
+        if (!colliderGrid || colliderGridCount !== colliders.length) {
+          colliderGrid = {}; dynamicColliders = [];
+          colliders.forEach(function (c) {
+            if (c.kind === 1 || c.kind === 3) return;
+            if (c.dynamic) { dynamicColliders.push(c); return; }
+            var gx1 = Math.floor((c.x1 - 0.4) / 8), gx2 = Math.floor((c.x2 + 0.4) / 8);
+            var gz1 = Math.floor((c.z1 - 0.4) / 8), gz2 = Math.floor((c.z2 + 0.4) / 8);
+            for (var gx = gx1; gx <= gx2; gx++) for (var gz = gz1; gz <= gz2; gz++) {
+              var k = gx + "," + gz;
+              (colliderGrid[k] || (colliderGrid[k] = [])).push(c);
+            }
+          });
+          colliderGridCount = colliders.length;
+        }
+        var cell = colliderGrid[Math.floor(x / 8) + "," + Math.floor(z / 8)] || [];
+        for (var i = 0; i < cell.length; i++) {
+          var c = cell[i];
+          if (c.disabled || doorColliderCache.has(c)) continue;
+          var cr = c.r == null ? 0.3 : c.r;
+          if (x > c.x1 - cr && x < c.x2 + cr && z > c.z1 - cr && z < c.z2 + cr) return true;
+        }
+        for (var j = 0; j < dynamicColliders.length; j++) {
+          var d = dynamicColliders[j];
+          if (d.disabled) continue;
+          var dr = d.r == null ? 0.3 : d.r;
+          if (x > d.x1 - dr && x < d.x2 + dr && z > d.z1 - dr && z < d.z2 + dr) return true;
+        }
+        return false;
+      }
+      /* true se tra due punti c'è un muro: niente arresti attraverso le pareti */
+      function segmentBlocked(x1, z1, x2, z2) {
+        var steps = Math.max(2, Math.ceil(Math.hypot(x2 - x1, z2 - z1) / 0.18));
+        for (var i = 1; i < steps; i++) {
+          var k = i / steps;
+          if (npcCollidesAt(x1 + (x2 - x1) * k, z1 + (z2 - z1) * k)) return true;
+        }
+        return false;
+      }
+      /* muove un personaggio con collisioni: scivola lungo i muri
+         invece di attraversarli; ritorna quanto si è mosso davvero */
+      function slideMove(g, dx, dz) {
+        var moved = 0, steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.16));
+        for (var i = 0; i < steps; i++) {
+          var sx = dx / steps, sz = dz / steps;
+          if (!npcCollidesAt(g.position.x + sx, g.position.z)) { g.position.x += sx; moved += Math.abs(sx); }
+          if (!npcCollidesAt(g.position.x, g.position.z + sz)) { g.position.z += sz; moved += Math.abs(sz); }
+        }
+        return moved;
       }
       function updateNpcAnim(npc, dt, t, moving, speedNow) {
         if (!npc.group.visible) return; /* nascosto dall'ottimizzazione: niente animazione */
@@ -10944,7 +11137,8 @@
             stdMat({ map: signTexture(label, "#8a5a12", "#ffffff"), roughness: 0.8 }));
           lab.position.set(0, 2.1, -0.2); lab.rotation.y = Math.PI; g.add(lab);
         }
-        collide(x - 2.4, x + 2.4, z - 0.55, z + 0.55, 0, 0.05);
+        if (Math.abs(Math.sin(ry || 0)) > 0.5) collide(x - 0.55, x + 0.55, z - 2.4, z + 2.4, 0, 0.05);
+        else collide(x - 2.4, x + 2.4, z - 0.55, z + 0.55, 0, 0.05);
         return g;
       }
       function selfCheckoutMesh(x, z, ry) {
@@ -11012,6 +11206,96 @@
           else flat(3.5, 0.44, x, z + i * 0.64, texMat("paint", 0xffffff, 0.9, 1, 1), 0.052).castShadow = false;
         }
       }
+      /* ---------- traffico vero: auto che circolano sulle strade ----------
+         Due anelli a senso unico sulle corsie giuste (guida a destra):
+         anello esterno e anello interno che confluisce. Le auto
+         frenano se il giocatore è davanti o se c'è un'auto davanti,
+         e il loro collisore si muove con loro: non ci passi attraverso
+         e non ti investono. Poche auto, aggiornamento economico. */
+      function buildTraffic() {
+        var outer = [[-32.95, 35.05], [32.95, 35.05], [35.05, 32.95], [35.05, -14.95],
+          [32.95, -17.05], [-32.95, -17.05], [-35.05, -14.95], [-35.05, 32.95]];
+        var inner = [[32.95, 9.15], [-32.95, 9.15], [-35.05, 11.25], [-35.05, 32.95],
+          [-32.95, 35.05], [32.95, 35.05], [35.05, 32.95], [35.05, 11.25]];
+        life.traffic = [];
+        var defs = [
+          { route: outer, seg: 0, t: 0.15, speed: 6.4, color: 0xd94a35 },
+          { route: outer, seg: 0, t: 0.72, speed: 5.8, color: 0x315c9e },
+          { route: outer, seg: 3, t: 0.4, speed: 6.1, color: 0xf0ad3c },
+          { route: outer, seg: 5, t: 0.55, speed: 5.6, color: 0x1d7a72 },
+          { route: inner, seg: 0, t: 0.35, speed: 5.4, color: 0x7a4fd0 },
+          { route: inner, seg: 4, t: 0.6, speed: 6.0, color: 0xe8eef2 }
+        ];
+        defs.forEach(function (d) {
+          var a = d.route[d.seg], b = d.route[(d.seg + 1) % d.route.length];
+          var x = a[0] + (b[0] - a[0]) * d.t, z = a[1] + (b[1] - a[1]) * d.t;
+          var g = makeCar(x, z, Math.atan2(-(b[1] - a[1]), b[0] - a[0]), d.color);
+          life.traffic.push({ g: g, route: d.route, seg: d.seg, speed: d.speed,
+            cur: d.speed, honkAt: 0, blockedFor: 0 });
+        });
+      }
+      function updateTraffic(dt, t) {
+        if (!life.traffic) return;
+        life.traffic.forEach(function (car) {
+          var g = car.g, pos = g.position;
+          var target = car.route[(car.seg + 1) % car.route.length];
+          var dx = target[0] - pos.x, dz = target[1] - pos.z;
+          var dist = Math.hypot(dx, dz);
+          if (dist < 0.6) {
+            car.seg = (car.seg + 1) % car.route.length;
+            target = car.route[(car.seg + 1) % car.route.length];
+            dx = target[0] - pos.x; dz = target[1] - pos.z;
+            dist = Math.hypot(dx, dz) || 1;
+          }
+          var fx = dx / dist, fz = dz / dist;
+          /* frenata: giocatore davanti o auto davanti */
+          var want = car.speed;
+          var pdx = player.pos.x - pos.x, pdz = player.pos.z - pos.z;
+          var pDist = Math.hypot(pdx, pdz);
+          var playerAhead = pDist < 6.5 && (pdx * fx + pdz * fz) > pDist * 0.55 &&
+            Math.abs(pdx * fz - pdz * fx) < 1.6 && player.groundY < 0.6;
+          if (playerAhead) want = pDist < 3.4 ? 0 : car.speed * 0.35;
+          life.traffic.forEach(function (other) {
+            if (other === car) return;
+            var odx = other.g.position.x - pos.x, odz = other.g.position.z - pos.z;
+            var oDist = Math.hypot(odx, odz);
+            if (oDist < 7 && (odx * fx + odz * fz) > oDist * 0.8) {
+              want = Math.min(want, oDist < 5 ? 0 : other.cur);
+            }
+          });
+          npcs.forEach(function (npc) {
+            if (npc.hidden) return;
+            var ndx = npc.group.position.x - pos.x, ndz = npc.group.position.z - pos.z;
+            var nDist = Math.hypot(ndx, ndz);
+            if (nDist < 5.5 && (ndx * fx + ndz * fz) > nDist * 0.55 &&
+                Math.abs(ndx * fz - ndz * fx) < 1.6) {
+              want = Math.min(want, nDist < 3.2 ? 0 : car.speed * 0.35);
+            }
+          });
+          car.cur += (want - car.cur) * Math.min(dt * (want < car.cur ? 3.2 : 1.4), 1);
+          if (playerAhead && car.cur < 0.4) {
+            car.blockedFor += dt;
+            if (car.blockedFor > 1.4 && t > car.honkAt) {
+              car.honkAt = t + 4;
+              beep3d(392, 392, 0.16);
+              showGuide("🚗 Bip bip! L'auto aspetta che attraversi la strada.", 3200);
+            }
+          } else car.blockedFor = 0;
+          pos.x += fx * car.cur * dt;
+          pos.z += fz * car.cur * dt;
+          var targetYaw = Math.atan2(-fz, fx);
+          g.rotation.y = angleLerp(g.rotation.y, targetYaw, Math.min(dt * 3.5, 1));
+          g.position.y = REDUCED3D ? 0 : Math.abs(Math.sin(t * 9 + pos.x)) * 0.012 * (car.cur / car.speed);
+          /* collisore che segue l'auto, orientato come l'auto */
+          var col = g.userData.collider;
+          if (col) {
+            var alongX = Math.abs(fx) > Math.abs(fz);
+            var hx = alongX ? 1.95 : 0.92, hz = alongX ? 0.92 : 1.95;
+            col.x1 = pos.x - hx; col.x2 = pos.x + hx;
+            col.z1 = pos.z - hz; col.z2 = pos.z + hz;
+          }
+        });
+      }
       function* buildExpansionGen() {
         var preExisting = new Set();
         scene.traverse(function (o) { preExisting.add(o); });
@@ -11021,7 +11305,9 @@
         roadStrip(128, 4.3, 0, 34);
         roadStrip(4.3, 54.5, -34, 9);
         roadStrip(4.3, 54.5, 34, 9);
-        [7.72, 12.68, -18.48, -13.52, 31.52, 36.48].forEach(function (z) { walkStrip(128, 1.05, 0, z); });
+        [7.72, 12.68, -18.48, -13.52, 31.52].forEach(function (z) { walkStrip(128, 1.05, 0, z); });
+        walkStrip(77.6, 1.05, 0, 36.48);
+        walkStrip(8.8, 1.05, -59.6, 36.48); walkStrip(8.8, 1.05, 59.6, 36.48);
         [-36.48, -31.52, 31.52, 36.48].forEach(function (x) { walkStrip(1.05, 54.5, x, 9); });
         var paintMat = texMat("paint", 0xffffff, 0.9, 1.4, 1.4);
         [-16, 34].forEach(function (rz) {
@@ -11042,7 +11328,8 @@
         [-24, 0, 24, 47].forEach(function (x) { crosswalk(x, 34, true); });
         for (var lx = -60; lx <= 60; lx += 15) {
           streetLamp(lx, -13.4); streetLamp(lx + 7, -18.6);
-          streetLamp(lx, 31.4); streetLamp(lx + 7, 36.6);
+          streetLamp(lx, 31.4);
+          if (Math.abs(lx + 7) < 38) streetLamp(lx + 7, 36.6);
           if (Math.abs(lx) > 28) streetLamp(lx, 7.65);
         }
         [-24, -12, 12, 24].forEach(function (z) { streetLamp(-31.4, z); streetLamp(31.4, z); });
@@ -11054,9 +11341,10 @@
          [-14, 36.8, 0.9], [14, 36.8, 0.9], [-30, 36.8, 0.95], [30, 36.8, 0.95]
         ].forEach(function (t, i) { tree(t[0], t[1], t[2], i % 4 === 0 ? "pine" : (i % 4 === 2 ? "fruit" : null)); });
         makeCar(-44, 11.28, Math.PI, 0x315c9e); makeCar(44, 9.12, 0, 0xf0ad3c);
-        makeCar(-20, -14.9, 0, 0x1d7a72); makeCar(22, -17.1, Math.PI, 0xd94a35);
+        makeCar(-20, -14.9, 0, 0x1d7a72); makeCar(22, -18.9, Math.PI, 0xd94a35);
         makeCar(-32.9, 22, Math.PI / 2, 0x7a4fd0); makeCar(35.1, -6, -Math.PI / 2, 0x8a939a);
         makeBike(-6, -13.1, 0.1, 0x1d7a72); makeBike(28, 36.8, -0.1, 0xd94a35);
+        buildTraffic();
         roadSign(-31.2, -12.6, 0, "🚓", "#1c3f7c"); roadSign(31.2, 31.2, Math.PI, "🌊", "#2a8fc7");
         roadSign(-31.2, 31.2, 0, "🏗️", "#8a5a12");
 
@@ -11346,12 +11634,14 @@
         /* ----- MAGAZZINO MUSONIA ----- */
         shell2(47, 40, 16, 10, 4.4, 0xffe3ae, 0xf39c2c, "north", 47, "tile",
           "📦 MUSONIA", "#b96a00", 0xf39c2c, "musoniaDepot", "Magazzino Musonia");
-        counterMesh(47, 36.8, 0, "📦 RITIRO PACCHI");
-        roleDesks.push({ role: "consegnatore", x: 47, z: 35.8, label: "📦 Diventa consegnatore Musonia" });
-        [42, 47, 52].forEach(function (sx) {
-          shelfMesh(sx, 43.2, Math.PI, "📦 PACCHI", [0xc98a4b, 0xa9743f, 0xd9b98a, 0x8a6a48]);
-        });
-        [[41, 38.5], [53, 38.5], [44, 41], [50, 41]].forEach(function (pp) {
+        /* bancone lungo la parete ovest: dalla porta si entra liberi,
+           il centro del magazzino resta sgombro */
+        counterMesh(40.6, 40, -Math.PI / 2, "📦 RITIRO PACCHI");
+        roleDesks.push({ role: "consegnatore", x: 42.4, z: 38.2, label: "📦 Diventa consegnatore Musonia" });
+        shelfMesh(53.4, 40, -Math.PI / 2, "📦 PACCHI", [0xc98a4b, 0xa9743f, 0xd9b98a, 0x8a6a48]);
+        shelfMesh(42, 43.9, Math.PI, "📦 PACCHI", [0xc98a4b, 0xa9743f, 0xd9b98a, 0x8a6a48]);
+        shelfMesh(47, 43.9, Math.PI, "📦 PACCHI", [0xc98a4b, 0xa9743f, 0xd9b98a, 0x8a6a48]);
+        [[52.8, 36.9], [44.5, 41.8], [50.5, 41.8], [52.8, 43.6]].forEach(function (pp) {
           box(scene, 0.95, 0.7, 0.8, pp[0], 0.35, pp[1], texMat("plaster", 0xc98a4b, 0.98, 1.2, 0.9));
           box(scene, 0.97, 0.08, 0.18, pp[0], 0.72, pp[1], mat(0xa9743f, 0.9)).castShadow = false;
           collide(pp[0] - 0.52, pp[0] + 0.52, pp[1] - 0.45, pp[1] + 0.45, 0, 0.04);
@@ -11364,15 +11654,15 @@
         /* ----- VIVAIO ----- */
         shell2(-47, 40, 16, 10, 4.0, 0xcdeeda, 0x1d7a72, "north", -47, "wood",
           "🌿 VIVAIO", "#1d7a72", 0x1d7a72, "vivaio", "Vivaio");
-        counterMesh(-47, 36.8, 0, "🌿 VIVAIO");
-        roleDesks.push({ role: "giardiniere", x: -47, z: 35.8, label: "🌿 Diventa giardiniere" });
-        [-52, -47, -42].forEach(function (sx) {
-          shelfMesh(sx, 43.2, Math.PI, "🪴 PIANTE", [0x3aa655, 0x5da84e, 0xff7fa5, 0xf0ad3c]);
-        });
-        [[-52, 38.5], [-42, 38.5], [-49, 41], [-45, 41]].forEach(function (pp) {
+        counterMesh(-40.6, 40, Math.PI / 2, "🌿 VIVAIO");
+        roleDesks.push({ role: "giardiniere", x: -42.4, z: 38.2, label: "🌿 Diventa giardiniere" });
+        shelfMesh(-53.4, 40, Math.PI / 2, "🪴 PIANTE", [0x3aa655, 0x5da84e, 0xff7fa5, 0xf0ad3c]);
+        shelfMesh(-42, 43.9, Math.PI, "🪴 PIANTE", [0x3aa655, 0x5da84e, 0xff7fa5, 0xf0ad3c]);
+        shelfMesh(-47, 43.9, Math.PI, "🪴 PIANTE", [0x3aa655, 0x5da84e, 0xff7fa5, 0xf0ad3c]);
+        [[-52.8, 36.9], [-44.5, 41.8], [-50.5, 41.8], [-52.8, 43.6]].forEach(function (pp) {
           plantPot(scene, pp[0], 0, pp[1], 1.35);
         });
-        flowerBed(-38, 36.9, 3.4, 0.7); flowerBed(38, 36.9, 3.4, 0.7);
+        flowerBed(-37.2, 36.9, 3.4, 0.7); flowerBed(37.2, 36.9, 3.4, 0.7);
         flowerPoints.push([-38, 36.2], [38, 36.2], [-16, 36.2], [16, 36.2], [0, 36.2]);
       }
       function buildBeachSea() {
@@ -11394,7 +11684,7 @@
         /* mare vero con onde animate */
         var seaTex = canvasTexture(512, 512, function (g, w, h) {
           var grad = g.createLinearGradient(0, 0, 0, h);
-          grad.addColorStop(0, "#35b6e8"); grad.addColorStop(1, "#1668a8");
+          grad.addColorStop(0, "#1e8fd6"); grad.addColorStop(0.55, "#1173b8"); grad.addColorStop(1, "#0a4f8a");
           g.fillStyle = grad; g.fillRect(0, 0, w, h);
           var rnd = seededRand(7);
           g.strokeStyle = "rgba(255,255,255,0.5)"; g.lineWidth = 3;
@@ -11407,8 +11697,9 @@
         seaTex.wrapS = seaTex.wrapT = THREE.RepeatWrapping;
         seaTex.repeat.set(10, 3); seaTex.anisotropy = maxAniso;
         var sea = new THREE.Mesh(new THREE.PlaneGeometry(150, 30),
-          stdMat({ map: seaTex, roughness: 0.18, metalness: 0.25,
-            transparent: true, opacity: 0.94 }));
+          stdMat({ map: seaTex, roughness: 0.32, metalness: 0,
+            emissive: 0x0a3d66, emissiveIntensity: 0.38,
+            transparent: true, opacity: 0.96 }));
         sea.rotation.x = -Math.PI / 2; sea.position.set(0, -0.14, 62);
         sea.receiveShadow = true; scene.add(sea);
         cityAnim.waters.push(seaTex);
@@ -11468,7 +11759,8 @@
         roleDesks.push({ role: "bagnino", x: 6, z: 45.2, label: "🛟 Diventa bagnino" });
         /* barche che dondolano + boe */
         life.boats = [];
-        [[-16, 56, 0xd94a35], [18, 58, 0x315c9e], [-28, 60, 0xf0ad3c]].forEach(function (b) {
+        [[-16, 55, 0xd94a35, -33, -7, 1.7], [18, 57, 0x315c9e, 8, 33, 2.0],
+         [-20, 62.5, 0xf0ad3c, -31, 31, 2.4]].forEach(function (b) {
           var bg = new THREE.Group(); bg.position.set(b[0], -0.05, b[1]); bg.rotation.y = b[0] * 0.05; scene.add(bg);
           box(bg, 3.4, 0.7, 1.5, 0, 0.35, 0, woodMat(b[2], 2.4, 0.7));
           box(bg, 3.7, 0.18, 1.7, 0, 0.74, 0, woodMat(0xf3ecdc, 2.4, 0.4));
@@ -11480,7 +11772,8 @@
             [0.72, 3.2, 0, 0.72, 1.0, 0, 2.15, 1.05, 0], 3));
           sail.geometry.computeVertexNormals();
           sail.castShadow = true; bg.add(sail);
-          life.boats.push({ g: bg, phase: b[0] });
+          life.boats.push({ g: bg, phase: b[0], x1: b[3], x2: b[4], speed: b[5],
+            dir: b[0] < 0 ? 1 : -1, z: b[1] });
         });
         [[-10, 52], [12, 53], [0, 60], [-22, 55]].forEach(function (buoy) {
           ball(scene, 0.34, buoy[0], -0.02, buoy[1], mat(0xd94a35, 0.6), 1, 0.85, 1);
@@ -11662,6 +11955,184 @@
       }
 
       /* ---------- ruoli, stelle, prigione ---------- */
+      /* ---------- turni di lavoro veri (niente spam) ----------
+         Ogni lavoro è un turno con passi veri sul posto, in punti
+         diversi indicati dal segnale: scaffali giusti, aiuole giuste,
+         letti giusti, clienti in negozi diversi, pattuglie...
+         Sbagliare bersaglio non fa avanzare e riduce la paga.
+         La paga arriva solo a fine turno; poi quel lavoro riposa
+         5 minuti (conto alla rovescia visibile) prima di rifarlo. */
+      var JOB_WAIT = 300; /* 5 minuti tra un turno e l'altro dello stesso lavoro */
+      function fmtWait(sec) {
+        sec = Math.max(0, Math.ceil(sec));
+        return Math.floor(sec / 60) + ":" + ("0" + (sec % 60)).slice(-2);
+      }
+      function jobCooldownLeft(roleId) {
+        return Math.max(0, (life.jobCooldowns[roleId] || 0) - nowSec());
+      }
+      function shuffled(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function shiftStepsFor(roleId) {
+        if (roleId === "bibliotecario") {
+          var shelves = shuffled(bookShelves.map(function (pt, i) { return i; })).slice(0, 4);
+          return [{ kind: "punto", x: -8, z: -21.6, emoji: "📚",
+              text: "Prendi i libri da riordinare al banco prestiti",
+              action: "📚 Prendi i libri dal banco" }]
+            .concat(shelves.map(function (idx) {
+              return { kind: "scaffale", index: idx, x: bookShelves[idx][0], z: bookShelves[idx][1],
+                emoji: "📚", text: "Metti i libri sullo scaffale giusto, quello indicato dal segnale" };
+            }));
+        }
+        if (roleId === "giardiniere") {
+          return shuffled(flowerPoints.map(function (pt, i) { return i; })).slice(0, 5)
+            .map(function (idx) {
+              return { kind: "aiuola", index: idx, x: flowerPoints[idx][0], z: flowerPoints[idx][1],
+                emoji: "🌿", text: "Annaffia l'aiuola giusta, quella indicata dal segnale" };
+            });
+        }
+        if (roleId === "medico") {
+          return shuffled(healBeds.map(function (pt, i) { return i; })).slice(0, 3)
+            .map(function (idx) {
+              return { kind: "letto", index: idx, x: healBeds[idx][0], z: healBeds[idx][1],
+                emoji: "🏥", text: "Cura il paziente nel letto indicato dal segnale" };
+            });
+        }
+        if (roleId === "cuoco") {
+          return [
+            { kind: "cucina", x: cafeCounter[0], z: cafeCounter[1], emoji: "👨‍🍳",
+              text: "Prepara le ordinazioni giuste in cucina" },
+            { kind: "punto", x: 17.2, z: 12.7, emoji: "🍽️",
+              text: "Servi i piatti al tavolo ovest del caffè", action: "🍽️ Servi al tavolo ovest" },
+            { kind: "cucina", x: cafeCounter[0], z: cafeCounter[1], emoji: "👨‍🍳",
+              text: "Torna in cucina: nuove ordinazioni da preparare" },
+            { kind: "punto", x: 23.8, z: 12.7, emoji: "🍽️",
+              text: "Servi i piatti al tavolo est del caffè", action: "🍽️ Servi al tavolo est" }
+          ];
+        }
+        if (roleId === "cassiere") {
+          var shops = shuffled([
+            { x: 47, z: 13.8, name: "Mobili & Casa" },
+            { x: 47, z: -18.8, name: "Tech & Giochi" }
+          ]);
+          return [{ x: 47, z: 6.6, name: "Alimentari Gigante" }].concat(shops)
+            .map(function (s) {
+              return { kind: "cliente", x: s.x, z: s.z, shop: s.name, emoji: "🧾",
+                text: "Vai in cassa da " + s.name + " e servi il cliente" };
+            });
+        }
+        if (roleId === "bagnino") {
+          return [
+            { kind: "punto", x: 6, z: 45.2, emoji: "🛟", text: "Pattuglia: controlla dalla torretta del bagnino", action: "🛟 Controlla dalla torretta" },
+            { kind: "punto", x: 0, z: 56.5, emoji: "🛟", text: "Pattuglia: vai in fondo al molo e guarda il mare", action: "🛟 Guarda il mare dal molo" },
+            { kind: "punto", x: -14, z: 44.8, emoji: "🛟", text: "Pattuglia: controlla gli ombrelloni a ovest", action: "🛟 Controlla gli ombrelloni ovest" },
+            { kind: "punto", x: 15, z: 44.6, emoji: "🛟", text: "Pattuglia: controlla gli ombrelloni a est", action: "🛟 Controlla gli ombrelloni est" }
+          ];
+        }
+        if (roleId === "polizia") {
+          return [
+            { kind: "punto", x: -47, z: 8.6, emoji: "🚓", text: "Pattuglia: controlla davanti alla banca", action: "🚓 Controlla la banca" },
+            { kind: "punto", x: 47, z: 8.6, emoji: "🚓", text: "Pattuglia: controlla davanti all'Alimentari Gigante", action: "🚓 Controlla l'Alimentari" },
+            { kind: "punto", x: -8, z: -19.8, emoji: "🚓", text: "Pattuglia: controlla davanti alla biblioteca", action: "🚓 Controlla la biblioteca" },
+            { kind: "punto", x: -24.5, z: -22.2, emoji: "🚓", text: "Pattuglia finita: torna in stazione a fare rapporto", action: "🚓 Fai rapporto in stazione" }
+          ];
+        }
+        if (roleId === "detective") {
+          return [{ kind: "caso", emoji: "🕵️", text: "Risolvi il caso: segui il segnale e cerca gli indizi o la borsa perduta" }];
+        }
+        if (roleId === "consegnatore") {
+          return [{ kind: "consegna", emoji: "📦",
+            text: "Accetta una richiesta Musonia (app sul telefono), ritira il pacco al magazzino e consegnalo" }];
+        }
+        return [];
+      }
+      function currentStep() {
+        return life.shift ? life.shift.steps[life.shift.step] : null;
+      }
+      function updateShiftObjective() {
+        var sh = life.shift, step = currentStep();
+        if (!sh || !step) return;
+        var r = ROLES[sh.role];
+        setObjective(r.emoji + " Turno " + r.name + " " + (sh.step + 1) + "/" + sh.steps.length +
+          ": " + step.text + " · paga " + moneyText(sh.pay) + " a fine turno" +
+          (sh.mistakes ? " · errori " + sh.mistakes : ""));
+        if (step.x != null && step.kind !== "cliente") {
+          cityGuideTarget = { x: step.x, z: step.z, emoji: step.emoji, label: r.name };
+        }
+      }
+      function startShift(roleId) {
+        var steps = shiftStepsFor(roleId);
+        life.shift = { role: roleId, step: 0, steps: steps, mistakes: 0, bonus: 0,
+          pay: ROLES[roleId].shiftPay || 0 };
+        if (roleId === "cassiere") life.customerTimer = 5;
+        if (roleId === "consegnatore") life.npcOrderTimer = Math.min(life.npcOrderTimer, 7);
+        updateShiftObjective();
+      }
+      function mistakeShift(msg) {
+        if (!life.shift) return;
+        life.shift.mistakes++;
+        beep3d(240, 160, 0.16);
+        showGuide("❌ " + msg + " Errori: " + life.shift.mistakes +
+          " (paga a fine turno -4 € ciascuno). Segui il segnale!", 4800);
+        updateShiftObjective();
+      }
+      function shiftBonus(amount, reason) {
+        if (!life.shift) return false;
+        life.shift.bonus += amount;
+        showGuide("⭐ Bonus +" + moneyText(amount) + " a fine turno: " + reason, 5200);
+        return true;
+      }
+      function advanceShift(doneMsg) {
+        var sh = life.shift;
+        if (!sh) return;
+        sh.step++;
+        beep3d(760, 1180, 0.14);
+        burst3d(new THREE.Vector3(player.pos.x, 1.7, player.pos.z), "spark", 8);
+        if (sh.step >= sh.steps.length) { completeShift(); return; }
+        if (doneMsg) showGuide(doneMsg, 4200);
+        if (sh.role === "cassiere") life.customerTimer = 5;
+        updateShiftObjective();
+      }
+      function completeShift(payOverride) {
+        var sh = life.shift;
+        if (!sh) return;
+        var roleId = sh.role, r = ROLES[roleId];
+        var base = payOverride != null ? payOverride : sh.pay;
+        var pay = Math.max(Math.ceil(base / 2), base + sh.bonus - sh.mistakes * 4);
+        life.shift = null;
+        life.jobCooldowns[roleId] = nowSec() + JOB_WAIT;
+        life.role = "";
+        cityGuideTarget = null;
+        earnMoney(pay, "turno da " + r.name + " completato" +
+          (sh.mistakes ? " (" + sh.mistakes + " errori)" : " senza errori"));
+        showGuide(r.emoji + " Turno da " + r.name + " finito: +" + moneyText(pay) +
+          "! Ora questo lavoro riposa 5 minuti: prova un altro lavoro intanto.", 7600);
+        beep3d(660, 1320, 0.22);
+        life.objectiveCooldownRole = roleId;
+        updateCooldownObjective(true);
+        updateHUD(); sendOnlineState(true);
+      }
+      function updateCooldownObjective(force) {
+        var roleId = life.objectiveCooldownRole;
+        if (!roleId) return;
+        var left = jobCooldownLeft(roleId);
+        if (left <= 0) {
+          life.objectiveCooldownRole = "";
+          setObjective("");
+          showGuide(ROLES[roleId].emoji + " Puoi rifare il turno da " + ROLES[roleId].name + "!", 5200);
+          return;
+        }
+        var sec = Math.ceil(left);
+        if (force || life._cdShownSec !== sec) {
+          life._cdShownSec = sec;
+          setObjective("⏳ " + ROLES[roleId].emoji + " " + ROLES[roleId].name +
+            ": nuovo turno tra " + fmtWait(left) + " · intanto prova un altro lavoro", true);
+        }
+      }
       function setRole(roleId) {
         var now = nowSec();
         if (roleId === "ladro" && now < life.thiefBanUntil) {
@@ -11672,20 +12143,36 @@
           showGuide("🚓 Sei stato licenziato per aver arrestato un innocente: riprova tra " + Math.ceil(life.firedUntil - now) + " secondi.", 5200);
           beep3d(240, 160, 0.18); return false;
         }
+        var wait = jobCooldownLeft(roleId);
+        if (wait > 0) {
+          showGuide("⏳ Hai appena finito il turno da " + ROLES[roleId].name +
+            ": puoi rifarlo tra " + fmtWait(wait) + ". Intanto prova un altro lavoro!", 6200);
+          beep3d(240, 160, 0.18); return false;
+        }
         life.role = roleId;
-        life.salaryTimer = 45;
-        updateHUD(); sendOnlineState(true);
+        life.objectiveCooldownRole = "";
         var r = ROLES[roleId];
-        showGuide(r.emoji + " Ora sei: " + r.name + "! " + r.desc, 6800);
-        setObjective(r.emoji + " Lavoro: " + r.name + (r.salary ? " · stipendio " + moneyText(r.salary) + " ogni 45 secondi" : ""));
+        showGuide(r.emoji + " Ora sei: " + r.name + "! " + r.desc, 7600);
         beep3d(660, 1180, 0.18);
-        if (roleId === "detective" && !life.detectiveCase) startDetectiveCase();
+        if (roleId === "ladro") {
+          life.shift = null;
+          setObjective("🥷 Ladro: rapina banca o negozi (stelle ⭐), poi scappa dalla polizia!" +
+            (now < life.robCooldownUntil
+              ? " Prossima rapina tra " + fmtWait(life.robCooldownUntil - now) : ""));
+        } else {
+          startShift(roleId);
+          if (roleId === "detective" && !life.detectiveCase) startDetectiveCase();
+        }
+        updateHUD(); sendOnlineState(true);
         return true;
       }
       function quitRole() {
         if (!life.role) return;
-        showGuide("🏙️ Hai lasciato il lavoro di " + ROLES[life.role].name + ". Sei di nuovo un cittadino.", 4200);
+        showGuide("🏙️ Hai lasciato il lavoro di " + ROLES[life.role].name +
+          (life.shift ? " a metà turno: niente paga, ma puoi riprenderlo quando vuoi." : ". Sei di nuovo un cittadino."), 4600);
         life.role = "";
+        life.shift = null;
+        cityGuideTarget = null;
         setObjective("");
         updateHUD(); sendOnlineState(true);
       }
@@ -11737,12 +12224,12 @@
           showGuide("🥷 Per rapinare devi prima diventare ladro: il covo è dietro la banca (shhh!).", 5200);
           return;
         }
-        if (now < (life.robCooldown[point.id] || 0)) {
-          showGuide("🥷 Qui hai già rapinato da poco: la cassaforte è vuota. Torna tra " +
-            Math.ceil(life.robCooldown[point.id] - now) + " secondi.", 4600);
+        if (now < life.robCooldownUntil) {
+          showGuide("🥷 Hai già rapinato da poco: le casseforti sono vuote e la polizia è allerta. " +
+            "Prossima rapina tra " + fmtWait(life.robCooldownUntil - now) + ".", 5600);
           return;
         }
-        life.robCooldown[point.id] = now + 90;
+        life.robCooldownUntil = now + JOB_WAIT;
         var loot = point.money + Math.floor(Math.random() * 40);
         game.money += loot;
         spawnClues(point.x, point.z);
@@ -11813,6 +12300,8 @@
       function die(reason) {
         life.deadUntil = nowSec() + 15;
         life.stars = 0;
+        if (life.taxiRide) cancelTaxi();
+        life.air = 20; life.underwater = false; life.airWarned = false;
         cancelSleep();
         closeCityPanel(); closePhone();
         var overlayEl = document.getElementById("deathOverlay");
@@ -11827,6 +12316,7 @@
         life.deadUntil = 0;
         document.getElementById("deathOverlay").hidden = true;
         game.health = 70; game.hunger = Math.max(game.hunger, 50); game.energy = Math.max(game.energy, 60);
+        life.air = 20; life.underwater = false;
         player.seated = null;
         player.pos.set(10, 1.6, -20.2);
         player.groundY = 0; player.yaw = Math.PI; player.pitch = -0.04;
@@ -12072,8 +12562,20 @@
           return false;
         }
         var sp = npc.speed;
-        g.position.x += (dx / dist) * sp * dt;
-        g.position.z += (dz / dist) * sp * dt;
+        var moved = slideMove(g, (dx / dist) * sp * dt, (dz / dist) * sp * dt);
+        if (moved < sp * dt * 0.25) {
+          /* incastrato contro un muro: riprova aggirando, poi salta il punto */
+          npc.stuckT = (npc.stuckT || 0) + dt;
+          if (npc.stuckT > 1.4) {
+            npc.stuckT = 0;
+            if (npc.finalTarget && npc.path.length > 1) {
+              npc.path = cityPath(g.position.x, g.position.z, npc.finalTarget[0], npc.finalTarget[1]);
+            } else {
+              npc.path.shift();
+              if (!npc.path.length) npc.pause = 1.5 + Math.random() * 3.5;
+            }
+          }
+        } else npc.stuckT = 0;
         npc.yaw = angleLerp(npc.yaw, Math.atan2(dx, dz), dt * 6);
         updateNpcAnim(npc, dt, t, true, sp);
         return true;
@@ -12111,9 +12613,10 @@
         if (thief) { thief.group.visible = false; thief.hidden = true; thief.path = []; }
         if (caught) {
           showGuide(byPlayer
-            ? "🚓 Arrestato! Il ladro va in prigione per 20 secondi. Ricompensa: " + moneyText(60) + " 🪙"
+            ? "🚓 Arrestato! Il ladro va in prigione per 20 secondi."
             : "🚓 La polizia ha arrestato il ladro! La città è di nuovo tranquilla.", 6200);
-          if (byPlayer) earnMoney(60, "arresto del ladro");
+          if (byPlayer && !shiftBonus(35, "arresto del ladro")) earnMoney(35, "arresto del ladro");
+          if (byPlayer && life.shift) updateShiftObjective();
           beep3d(760, 1320, 0.22);
         } else {
           showGuide("🥷 Il ladro è scappato nel covo… stavolta. Il detective può seguire gli indizi gialli!", 5600);
@@ -12176,14 +12679,9 @@
           banner.textContent = "⛓️ PRIGIONE · esci tra " + Math.max(pLeft, 0) + " secondi";
           if (now >= life.prisonUntil) releaseFromPrison();
         }
-        /* stipendio dei lavori */
-        if (life.role && ROLES[life.role].salary) {
-          life.salaryTimer -= dt;
-          if (life.salaryTimer <= 0) {
-            life.salaryTimer = 45;
-            earnMoney(ROLES[life.role].salary, "stipendio da " + ROLES[life.role].name);
-          }
-        }
+        /* niente stipendio passivo: si guadagna solo finendo il turno.
+           Qui aggiorniamo il conto alla rovescia dei lavori in attesa */
+        if (life.objectiveCooldownRole) updateCooldownObjective(false);
         /* stelle che calano se la polizia non ti vede */
         if (life.stars > 0 && now - life.lastSeenByPolice > 42) {
           life.stars--;
@@ -12216,27 +12714,72 @@
           player.groundY += (0.48 - player.groundY) * Math.min(dt * 10, 1);
           player.pos.y += (player.groundY + 1.6 - player.pos.y) * Math.min(dt * 10, 1);
         } else if (inSea) {
-          player.groundY += (-0.88 - player.groundY) * Math.min(dt * 6, 1);
+          /* nuoto in superficie: nessun danno, anche al largo.
+             Guardando in basso e nuotando avanti ci si immerge:
+             sott'acqua hai 10 bollicine d'aria (circa 20 secondi);
+             solo quando finiscono inizia il danno da apnea.
+             In superficie le bollicine si ricaricano. */
+          var wantDive = player.pitch < -0.38 &&
+            (keys.w || keys.arrowup || joy.y > 0.35);
+          var targetGround = wantDive ? -2.35 : -0.88;
+          player.groundY += (targetGround - player.groundY) * Math.min(dt * 3.2, 1);
           player.pos.y += (player.groundY + 1.6 + Math.sin(t * 2.2) * 0.07 - player.pos.y) * Math.min(dt * 8, 1);
           player.vel.x *= (1 - dt * 1.6); player.vel.z *= (1 - dt * 1.6);
-          game.energy = Math.max(0, game.energy - dt * 0.55);
-          if (Math.random() < dt * 2.2) {
-            burst3d(new THREE.Vector3(player.pos.x, 0.15, player.pos.z), "spark", 3);
+          game.energy = Math.max(0, game.energy - dt * 0.4);
+          life.underwater = player.pos.y < 0.08;
+          if (life.underwater) {
+            life.air = Math.max(0, life.air - dt);
+            if (life.air <= 6 && life.air > 0 && !life.airWarned) {
+              life.airWarned = true;
+              showGuide("🫧 Aria quasi finita! Guarda in alto e torna in superficie!", 4200);
+              beep3d(880, 660, 0.18);
+            }
+            if (life.air <= 0) {
+              damageHealth(dt * 3.2, "Sei svenuto in apnea sott'acqua!");
+              if (Math.random() < dt * 0.35) {
+                showGuide("🫧 Bollicine finite! Torna subito in superficie, stai prendendo danno!", 3600);
+              }
+            }
+            if (Math.random() < dt * 3) {
+              burst3d(new THREE.Vector3(player.pos.x, player.pos.y + 0.3, player.pos.z), "spark", 2);
+            }
+          } else {
+            life.air = Math.min(20, life.air + dt * 6);
+            if (life.air >= 19.5) life.airWarned = false;
+            if (Math.random() < dt * 2.2) {
+              burst3d(new THREE.Vector3(player.pos.x, 0.15, player.pos.z), "spark", 3);
+            }
+            if (player.pos.z > 58 && Math.random() < dt * 0.12) {
+              showGuide("🌊 Sei molto al largo! In superficie stai bene, ma la spiaggia è lontana: torna indietro quando vuoi.", 4200);
+            }
           }
-          if (player.pos.z > 56) {
-            damageHealth(dt * 2.4, "Troppo al largo: sei svenuto in mare!");
-            if (Math.random() < dt * 0.3) showGuide("🌊 Troppo al largo! La vita scende: torna verso la spiaggia!", 3600);
-          }
+        } else {
+          life.underwater = false;
+          life.air = Math.min(20, life.air + dt * 6);
+          if (life.air >= 19.5) life.airWarned = false;
         }
+        var seaOv = document.getElementById("seaOverlay");
+        if (seaOv) seaOv.classList.toggle("show", !!life.underwater);
         /* mare, barche, lampeggianti */
         if (life.foam) life.foam.forEach(function (f) {
           f.mesh.position.z = f.baseZ + Math.sin(t * 0.7 + f.phase) * 0.55;
           f.mesh.material.opacity = 0.34 + Math.sin(t * 0.7 + f.phase) * 0.18;
         });
         if (life.boats) life.boats.forEach(function (b) {
+          /* navigano davvero: avanti e indietro sul mare, virando
+             piano alle estremità della rotta (mai sul molo) */
+          b.g.position.x += b.dir * b.speed * dt;
+          if (b.g.position.x > b.x2) b.dir = -1;
+          if (b.g.position.x < b.x1) b.dir = 1;
+          b.g.position.z = b.z + Math.sin(t * 0.22 + b.phase) * 0.8;
           b.g.position.y = -0.05 + Math.sin(t * 0.9 + b.phase) * 0.09;
+          var boatYaw = b.dir > 0 ? 0 : Math.PI;
+          b.g.rotation.y = angleLerp(b.g.rotation.y, boatYaw, Math.min(dt * 0.55, 1));
           b.g.rotation.z = Math.sin(t * 0.7 + b.phase) * 0.045;
+          b.g.rotation.x = Math.sin(t * 0.55 + b.phase * 1.7) * 0.03;
         });
+        updateTraffic(dt, t);
+        updateTaxi(dt, t);
         var flash = (Math.sin(t * (life.alarmUntil > now || life.stars ? 11 : 2.2)) > 0);
         if (life.policeLights) {
           life.policeLights[0].material.color.set(flash ? 0xff3b30 : 0x5d1410);
@@ -12297,17 +12840,17 @@
             addNpcDeliveryRequest();
           }
         }
-        /* cliente per il cassiere */
-        if (life.role === "cassiere") {
+        /* cliente per il cassiere: uno per passo del turno, in negozi diversi */
+        if (life.role === "cassiere" && currentStep() && currentStep().kind === "cliente") {
           life.customerTimer -= dt;
           if (life.customerTimer <= 0 && life.customerNpc && life.customerNpc.hidden) {
-            life.customerTimer = 34 + Math.random() * 22;
-            var cust = life.customerNpc;
-            cust.group.position.set(47, 0, 8.6);
+            life.customerTimer = 20;
+            var cust = life.customerNpc, cStep = currentStep();
+            cust.group.position.set(cStep.x, 0, cStep.z + 2.2);
             cust.group.visible = true; cust.hidden = false;
-            npcGoTo(cust, 47, 6.6, 1.5);
-            showGuide("🧾 Un cliente è in cassa all'Alimentari Gigante: vai al bancone e servilo!", 5600);
-            cityGuideTarget = { x: 47, z: 6.6, emoji: "🧾", label: "Cliente in cassa" };
+            npcGoTo(cust, cStep.x, cStep.z, 1.5);
+            showGuide("🧾 Un cliente è in cassa da " + cStep.shop + ": vai al bancone e servilo!", 5600);
+            cityGuideTarget = { x: cStep.x, z: cStep.z, emoji: "🧾", label: "Cliente · " + cStep.shop };
           }
         }
         /* nuotatore da salvare */
@@ -12374,11 +12917,13 @@
                 npc.speed = 3.15;
               }
               if (chaseTarget.player && dTarget < 9) life.lastSeenByPolice = now;
-              if (chaseTarget.player && dTarget < 1.15 && !life.deadUntil) {
+              if (chaseTarget.player && dTarget < 1.15 && !life.deadUntil &&
+                  !segmentBlocked(g.position.x, g.position.z, chaseTarget.x, chaseTarget.z)) {
                 sendToPrison(20, npc.name + " ti ha preso con " + life.stars + " stelle ⭐.");
                 return;
               }
-              if (chaseTarget.thief && dTarget < 1.15) { endThiefEvent(true, false); return; }
+              if (chaseTarget.thief && dTarget < 1.15 &&
+                  !segmentBlocked(g.position.x, g.position.z, chaseTarget.x, chaseTarget.z)) { endThiefEvent(true, false); return; }
               moveNpc(npc, dt, t);
               return;
             }
@@ -12503,21 +13048,32 @@
         if (life.role === "bagnino" && life.swimmer && life.swimmerNpc && !life.swimmerNpc.hidden) {
           add("salvataggio", life.swimmerNpc.group.position.x, life.swimmerNpc.group.position.z, 2.6, {}, 1.4);
         }
-        if (life.role === "cassiere" && life.customerNpc && !life.customerNpc.hidden) {
+        if (life.role === "cassiere" && life.customerNpc && !life.customerNpc.hidden &&
+            currentStep() && currentStep().kind === "cliente") {
           add("serviCliente", life.customerNpc.group.position.x, life.customerNpc.group.position.z, 2.6, {}, 1.0);
+        }
+        if (life.taxiRide && life.taxiRide.stage === "waiting" && life.taxi) {
+          add("saliTaxi", life.taxi.g.position.x, life.taxi.g.position.z, 3.0, {}, 1.3);
+        }
+        /* punto del turno da raggiungere (pattuglie, banco libri, tavoli) */
+        var stepNow = currentStep();
+        if (stepNow && stepNow.kind === "punto") {
+          add("turnoPunto", stepNow.x, stepNow.z, 2.6, {}, 0.65);
         }
         life.parcels.forEach(function (parcel, i) {
           add("ritiraPacco", parcel.x, parcel.z, 2.3, { index: i }, 0.9);
         });
         if (life.deliveryJob) {
-          if (life.deliveryJob.stage === "pickup") add("consegnaMusonia", 47, 36.8, 2.8, {}, 1.1);
+          if (life.deliveryJob.stage === "pickup") add("consegnaMusonia", 42.2, 40, 2.8, {}, 1.1);
           else add("consegnaMusonia", life.deliveryJob.x, life.deliveryJob.z, 2.8, {}, 1.1);
         }
         roleDesks.forEach(function (desk) {
           if (desk.role === "cuoco" && life.role === "cuoco") return;
           add("ruoloDesk", desk.x, desk.z, 2.5, { desk: desk }, 0.25);
         });
-        if (life.role === "cuoco") add("ordiniCaffe", cafeCounter[0], cafeCounter[1], 2.7, {}, 0.7);
+        if (life.role === "cuoco" && currentStep() && currentStep().kind === "cucina") {
+          add("ordiniCaffe", cafeCounter[0], cafeCounter[1], 2.7, {}, 0.7);
+        }
         robPoints.forEach(function (point) {
           add("rapina", point.x, point.z, 2.6, { point: point }, life.role === "ladro" ? 0.7 : -0.3);
         });
@@ -12549,7 +13105,7 @@
         });
         gymPoints.forEach(function (pt) { add("allenati", pt[0], pt[1], 2.3, {}, 0.1); });
         if (life.role === "bibliotecario") {
-          bookShelves.forEach(function (pt) { add("riordinaLibri", pt[0], pt[1], 2.4, {}, 0.3); });
+          bookShelves.forEach(function (pt, i) { add("riordinaLibri", pt[0], pt[1], 2.4, { index: i }, 0.3); });
         }
         if (life.role === "giardiniere") {
           flowerPoints.forEach(function (pt, i) { add("annaffia", pt[0], pt[1], 2.5, { index: i }, 0.3); });
@@ -12711,7 +13267,7 @@
       }
       function rolesPanelHtml() {
         var html = '<h3 style="font-family:\'Baloo 2\',sans-serif;margin:22px 0 6px">🏙️ Lavori veri in città</h3>' +
-          '<p class="settings-note">Vai sul posto di lavoro e tocca il bancone per prendere il ruolo. Stipendio ogni 45 secondi più ricompense per le missioni.</p>';
+          '<p class="settings-note">Vai sul posto di lavoro e tocca il bancone per iniziare il <strong>turno</strong>: passi veri sul posto, indicati dal segnale (scaffali giusti, clienti, pattuglie…). La paga arriva <strong>solo a fine turno</strong>, gli errori la riducono, e dopo un turno quel lavoro riposa <strong>5 minuti</strong> prima di poterlo rifare.</p>';
         if (life.role) {
           html += '<p class="city-note">Ora sei: <strong>' + ROLES[life.role].emoji + " " + ROLES[life.role].name +
             '</strong> <button type="button" class="city-btn secondary" id="quitRoleBtn" style="margin-left:8px">Lascia il lavoro</button></p>';
@@ -12720,7 +13276,8 @@
           var r = ROLES[id];
           return '<article class="city-item"><span class="ico">' + r.emoji + '</span><strong>' + r.name + '</strong>' +
             '<p>' + r.desc + '</p><span class="price">' +
-            (r.salary ? "Stipendio " + moneyText(r.salary) + "/45s" : "Guadagni rapinando 💰") + '</span>' +
+            (r.shiftPay ? "Paga a fine turno " + moneyText(r.shiftPay) : "Guadagni rapinando 💰") +
+            (jobCooldownLeft(id) > 0 ? " · ⏳ nuovo turno tra " + fmtWait(jobCooldownLeft(id)) : "") + '</span>' +
             '<button type="button" class="city-btn teal" data-role-guide="' + id + '">Guidami lì ' + r.emoji + '</button></article>';
         }).join("") + '</div>';
         return html;
@@ -12763,14 +13320,32 @@
         ruoloDesk: {
           label: function () {
             var desk = life.dynCtx.desk;
-            return life.role === desk.role
-              ? "🏙️ Lascia il lavoro di " + ROLES[desk.role].name
-              : desk.label;
+            if (life.role === desk.role) return "🏙️ Lascia il lavoro di " + ROLES[desk.role].name;
+            var wait = jobCooldownLeft(desk.role);
+            if (wait > 0) return "⏳ " + ROLES[desk.role].name + ": nuovo turno tra " + fmtWait(wait);
+            return desk.label + " · turno " + moneyText(ROLES[desk.role].shiftPay || 0);
           },
           run: function () {
             var desk = life.dynCtx.desk;
             if (life.role === desk.role) quitRole();
             else setRole(desk.role);
+          }
+        },
+        saliTaxi: {
+          label: function () {
+            var ride = life.taxiRide;
+            return "🚕 Sali sul taxi per " + ride.destName + " · " + moneyText(ride.fare);
+          },
+          run: function () { boardTaxi(); }
+        },
+        turnoPunto: {
+          label: function () {
+            var step = currentStep();
+            return step && step.action ? step.action : "✅ Fatto";
+          },
+          run: function () {
+            var step = currentStep();
+            advanceShift(step && step.emoji ? step.emoji + " Fatto! Prossimo passo del turno…" : "");
           }
         },
         rapina: {
@@ -12797,12 +13372,14 @@
             if (ctx.kind === "remote" && ctx.stars > 0) {
               sendOnlineEvent({ ev: "arrest", to: ctx.name, from: online.name || game.playerName });
               showGuide("🚓 Hai arrestato " + ctx.name + "! Va in prigione per 20 secondi.", 5600);
-              earnMoney(50, "arresto di un ricercato");
+              if (!shiftBonus(30, "arresto di un ricercato")) earnMoney(30, "arresto di un ricercato");
               beep3d(760, 1320, 0.2);
               return;
             }
-            /* innocente: licenziato per 1 minuto */
+            /* innocente: licenziato per 1 minuto, turno perso */
             life.role = "";
+            life.shift = null;
+            setObjective("");
             life.firedUntil = nowSec() + 60;
             updateHUD(); sendOnlineState(true);
             showGuide("🚓 Oh no! " + ctx.name + " era innocente: sei LICENZIATO dalla polizia per 1 minuto!", 7200);
@@ -12822,10 +13399,15 @@
             var found = life.clues.filter(function (c) { return c.found; }).length;
             beep3d(880, 1320, 0.15);
             if (found >= life.clues.length) {
-              showGuide("🕵️ Tutti gli indizi trovati: le tracce portano al covo dietro la banca! Ricompensa " + moneyText(45) + ".", 6800);
-              earnMoney(45, "indagine completata");
-              cityGuideTarget = { x: -58.5, z: -2.4, emoji: "🥷", label: "Covo del ladro" };
               clearClues();
+              if (life.shift && life.shift.role === "detective") {
+                showGuide("🕵️ Tutti gli indizi trovati: le tracce portano al covo dietro la banca!", 5600);
+                completeShift();
+              } else {
+                earnMoney(45, "indagine completata");
+                showGuide("🕵️ Tutti gli indizi trovati: le tracce portano al covo dietro la banca!", 5600);
+              }
+              cityGuideTarget = { x: -58.5, z: -2.4, emoji: "🥷", label: "Covo del ladro" };
             } else {
               showGuide("🔍 Indizio " + found + "/" + life.clues.length + ": " +
                 ["impronte fresche!", "un guanto del ladro!", "una moneta caduta dal bottino!"][found - 1], 4600);
@@ -12838,9 +13420,9 @@
             if (!life.detectiveCase) return;
             life.detectiveCase = null;
             cityGuideTarget = null;
-            earnMoney(40, "borsa ritrovata da detective");
             showGuide("🕵️ Borsa ritrovata e restituita! Caso chiuso, detective.", 5600);
-            setTimeout(function () { if (life.role === "detective") startDetectiveCase(); }, 4000);
+            if (life.shift && life.shift.role === "detective") completeShift();
+            else earnMoney(40, "borsa ritrovata da detective");
           }
         },
         salvataggio: {
@@ -12850,8 +13432,9 @@
             life.swimmerNpc.hidden = true;
             life.swimmer = null;
             cityGuideTarget = null;
-            earnMoney(45, "salvataggio in mare");
             showGuide("🛟 Salvato! Lo hai riportato a riva: sei un grande bagnino.", 5600);
+            if (!shiftBonus(25, "salvataggio in mare")) earnMoney(25, "salvataggio in mare");
+            else updateShiftObjective();
             burst3d(new THREE.Vector3(player.pos.x, 1.4, player.pos.z), "heart", 12);
           }
         },
@@ -12862,8 +13445,7 @@
             cust.group.visible = false; cust.hidden = true;
             life.servedCount++;
             cityGuideTarget = null;
-            earnMoney(16 + Math.floor(Math.random() * 12), "cliente servito in cassa");
-            showGuide("🧾 Cliente servito e contento! Clienti totali: " + life.servedCount, 4600);
+            advanceShift("🧾 Cliente servito e contento! Clienti totali: " + life.servedCount);
           }
         },
         ritiraPacco: {
@@ -12904,7 +13486,11 @@
         },
         pcCasa: {
           label: function () { return "💻 Usa il PC di questa casa"; },
-          run: function () { openPc(); }
+          run: function () {
+            var lot = life.dynCtx.lot;
+            openPc({ id: "pcCasa", x: lot.cx + 3.4, y: 1.18, z: lot.cz - 1.55, groundY: 0, yaw: 0,
+              stand: [lot.cx + 3.4, 1.6, lot.cz - 0.45, 0] });
+          }
         },
         cura: {
           label: function () { return "🏥 Accettazione: curati (30 €) o informazioni"; },
@@ -12919,7 +13505,13 @@
               showGuide("🏥 Se la barra della vita arriva a zero, dopo 15 secondi rinasci qui in ospedale.", 5200);
               return;
             }
-            openPatientPanel();
+            var step = currentStep();
+            if (!step || step.kind !== "letto") return;
+            if (life.dynCtx.index !== step.index) {
+              mistakeShift("Letto sbagliato: il paziente da curare è in quello indicato dal segnale!");
+              return;
+            }
+            openPatientPanel(function () { advanceShift("🏥 Paziente guarito!"); });
           }
         },
         allenati: {
@@ -12936,38 +13528,39 @@
           }
         },
         riordinaLibri: {
-          label: function () { return "📚 Riordina i libri su questo scaffale"; },
+          label: function () { return "📚 Metti i libri su questo scaffale"; },
           run: function () {
-            life.booksDone = (life.booksDone || 0) + 1;
-            beep3d(700, 1050, 0.13);
-            burst3d(new THREE.Vector3(player.pos.x, 1.7, player.pos.z), "spark", 7);
-            if (life.booksDone >= 3) {
-              life.booksDone = 0;
-              earnMoney(34, "scaffali della biblioteca riordinati");
-              showGuide("📚 Biblioteca in ordine perfetto, come piace a Muse!", 5200);
-            } else {
-              showGuide("📚 Scaffale riordinato (" + life.booksDone + "/3): vai al prossimo!", 4000);
+            var step = currentStep();
+            if (!step || step.kind !== "scaffale") {
+              showGuide("📚 Prima prendi i libri al banco prestiti, poi segui il segnale fino allo scaffale giusto!", 4600);
+              return;
             }
+            if (life.dynCtx.index !== step.index) {
+              mistakeShift("Scaffale sbagliato: questi libri vanno in quello indicato dal segnale!");
+              return;
+            }
+            advanceShift("📚 Libri al posto giusto! Vai al prossimo scaffale indicato.");
           }
         },
         annaffia: {
           label: function () { return "🌿 Annaffia questa aiuola"; },
           run: function () {
-            var idx = life.dynCtx.index;
-            life.flowersDone = life.flowersDone || {};
-            if (life.flowersDone[idx] && nowSec() - life.flowersDone[idx] < 70) {
-              showGuide("🌿 Questa aiuola è già annaffiata: le piante sono felici!", 3800);
+            var step = currentStep();
+            if (!step || step.kind !== "aiuola") return;
+            if (life.dynCtx.index !== step.index) {
+              mistakeShift("Aiuola sbagliata: quella da annaffiare è indicata dal segnale!");
               return;
             }
-            life.flowersDone[idx] = nowSec();
-            earnMoney(9, "aiuola annaffiata");
-            burst3d(new THREE.Vector3(player.pos.x, 1.2, player.pos.z), "spark", 9);
-            showGuide("🌿 Aiuola annaffiata: fiori contenti e città più bella!", 4200);
+            advanceShift("🌿 Aiuola annaffiata: fiori contenti! Vai alla prossima indicata.");
           }
         },
         ordiniCaffe: {
           label: function () { return "👨‍🍳 Prepara le ordinazioni del caffè"; },
-          run: function () { openCafePanel(); }
+          run: function () {
+            openCafePanel(function () {
+              advanceShift("👨‍🍳 Ordinazioni pronte: servile al tavolo indicato!");
+            });
+          }
         }
       });
       Object.keys(sleepPoints).forEach(function (key) {
@@ -13041,14 +13634,15 @@
           });
         });
       }
-      function openPatientPanel() {
+      function openPatientPanel(onDone) {
         var steps = ["🩺 Visita", "💊 Medicina", "🩹 Fasciatura", "❤️ Controllo"];
         var order = steps.slice().sort(function () { return Math.random() - 0.5; });
         var done = 0;
         function render() {
           var html = '<div class="work-stage"><div class="work-target">🏥</div>' +
             '<strong style="font-family:\'Baloo 2\',sans-serif;font-size:1.25rem">Cura il paziente nell\'ordine giusto</strong>' +
-            '<p class="settings-note">Passo ' + (done + 1) + ' di ' + steps.length + ': tocca <strong>' + steps[done] + '</strong></p>' +
+            '<p class="settings-note">Passo ' + (done + 1) + ' di ' + steps.length + ': tocca <strong>' + steps[done] + '</strong>' +
+            (life.shift && life.shift.mistakes ? ' · ❌ errori ' + life.shift.mistakes + ' (paga -4 € ciascuno)' : '') + '</p>' +
             '<div class="work-choices">' + order.map(function (st) {
               return '<button type="button" data-step="' + st + '">' + st.split(" ")[0] + '<small>' + st.split(" ")[1] + '</small></button>';
             }).join("") + '</div></div>';
@@ -13059,17 +13653,21 @@
                   done++; beep3d(760, 1180, 0.11);
                   if (done >= steps.length) {
                     closeCityPanel();
-                    earnMoney(38, "paziente curato in ospedale");
-                    showGuide("🏥 Paziente guarito! Grazie, dottore.", 5200);
+                    if (onDone) onDone();
+                    else { earnMoney(38, "paziente curato in ospedale"); showGuide("🏥 Paziente guarito! Grazie, dottore.", 5200); }
                   } else render();
-                } else beep3d(240, 160, 0.14);
+                } else {
+                  if (life.shift) life.shift.mistakes++;
+                  beep3d(240, 160, 0.14);
+                  render();
+                }
               });
             });
           });
         }
         render();
       }
-      function openCafePanel() {
+      function openCafePanel(onDone) {
         var menu = [["☕", "Caffè"], ["🥐", "Cornetto"], ["🧃", "Succo"], ["🍰", "Torta"], ["🍦", "Gelato"]];
         var done = 0, total = 4, target = null;
         function render() {
@@ -13082,6 +13680,7 @@
           choices.sort(function () { return Math.random() - 0.5; });
           var html = '<div class="work-stage"><div class="work-target">' + target[0] + '</div>' +
             '<strong style="font-family:\'Baloo 2\',sans-serif;font-size:1.25rem">Ordinazione ' + (done + 1) + '/' + total + ': ' + target[1] + '</strong>' +
+            (life.shift && life.shift.mistakes ? '<p class="settings-note">❌ Errori: ' + life.shift.mistakes + ' (paga -4 € ciascuno)</p>' : '') +
             '<div class="work-choices">' + choices.map(function (c) {
               return '<button type="button" data-dish="' + c[1] + '">' + c[0] + '<small>' + c[1] + '</small></button>';
             }).join("") + '</div></div>';
@@ -13092,10 +13691,14 @@
                   done++; beep3d(760, 1180, 0.11);
                   if (done >= total) {
                     closeCityPanel();
-                    earnMoney(36, "ordinazioni del caffè preparate");
-                    showGuide("👨‍🍳 Tutti i clienti serviti: che profumino al caffè!", 5200);
+                    if (onDone) onDone();
+                    else { earnMoney(36, "ordinazioni del caffè preparate"); showGuide("👨‍🍳 Tutti i clienti serviti: che profumino al caffè!", 5200); }
                   } else render();
-                } else beep3d(240, 160, 0.14);
+                } else {
+                  if (life.shift) life.shift.mistakes++;
+                  beep3d(240, 160, 0.14);
+                  render();
+                }
               });
             });
           });
@@ -13296,16 +13899,330 @@
         life.deliveryJob = null;
         life.npcRequests = life.npcRequests.filter(function (r) { return r.id !== jobId; });
         if (carrying && carrying.type === "pacco") { carrying = null; buildCarriedVisual(); renderQuest(); }
-        setObjective("");
         cityGuideTarget = null;
-        earnMoney(reward, "consegna Musonia a " + job.destName);
         showGuide("📦 Pacco consegnato a " + job.destName + "! " +
           (wasNpc ? from + " ti ringrazia tanto." : from + " ha ricevuto il suo ordine."), 6200);
+        if (life.shift && life.shift.role === "consegnatore") completeShift(reward + 18);
+        else { setObjective(""); earnMoney(reward, "consegna Musonia a " + job.destName); }
         if (!wasNpc) {
           sendOnlineEvent({ ev: "musoniaDelivered", to: from, id: jobId, from: online.name || game.playerName });
         }
         burst3d(new THREE.Vector3(player.pos.x, 1.7, player.pos.z), "spark", 12);
       }
+      /* ---------- Taxi: chiama, sali, ti porta per le strade ----------
+         Scegli la destinazione nell'app: il tassista arriva guidando
+         fino alla strada più vicina a te, sali, e guida pian piano
+         sulle strade (corsia giusta, frena per auto e pedoni) fino
+         alla destinazione. Tariffa mostrata prima, annulla possibile. */
+      var TAXI_H_ROADS = [-16, 10.2, 34], TAXI_V_ROADS = [-34, 34];
+      function roadSnap(x, z) {
+        var best = null;
+        TAXI_H_ROADS.forEach(function (rz) {
+          var px = Math.max(-34, Math.min(34, x));
+          var d = Math.hypot(x - px, z - rz);
+          if (!best || d < best.d) best = { x: px, z: rz, d: d };
+        });
+        TAXI_V_ROADS.forEach(function (rx) {
+          var pz = Math.max(-16, Math.min(34, z));
+          var d = Math.hypot(x - rx, z - pz);
+          if (!best || d < best.d) best = { x: rx, z: pz, d: d };
+        });
+        return best;
+      }
+      function taxiRoute(from, to) {
+        var nodes = [{ x: from.x, z: from.z }, { x: to.x, z: to.z }];
+        TAXI_V_ROADS.forEach(function (rx) {
+          TAXI_H_ROADS.forEach(function (rz) { nodes.push({ x: rx, z: rz }); });
+        });
+        function linked(a, b) {
+          if (Math.abs(a.z - b.z) < 0.01 && TAXI_H_ROADS.indexOf(a.z) >= 0) return true;
+          if (Math.abs(a.x - b.x) < 0.01 && TAXI_V_ROADS.indexOf(a.x) >= 0) return true;
+          return false;
+        }
+        var dist = nodes.map(function () { return Infinity; });
+        var prev = nodes.map(function () { return -1; });
+        var done = nodes.map(function () { return false; });
+        dist[0] = 0;
+        for (var iter = 0; iter < nodes.length; iter++) {
+          var u = -1, bestD = Infinity;
+          nodes.forEach(function (n, i) { if (!done[i] && dist[i] < bestD) { bestD = dist[i]; u = i; } });
+          if (u < 0) break;
+          done[u] = true;
+          nodes.forEach(function (n, i) {
+            if (i === u || done[i] || !linked(nodes[u], n)) return;
+            var w = Math.hypot(nodes[u].x - n.x, nodes[u].z - n.z);
+            if (dist[u] + w < dist[i]) { dist[i] = dist[u] + w; prev[i] = u; }
+          });
+        }
+        var path = [], cur = 1;
+        while (cur >= 0) { path.unshift(nodes[cur]); cur = prev[cur]; }
+        if (path.length < 2) path = [nodes[0], nodes[1]];
+        /* via i punti quasi uguali */
+        return path.filter(function (p, i) {
+          return i === 0 || Math.hypot(p.x - path[i - 1].x, p.z - path[i - 1].z) > 0.4;
+        });
+      }
+      function taxiFare(dest) {
+        var route = taxiRoute(roadSnap(player.pos.x, player.pos.z), roadSnap(dest.x, dest.z));
+        var len = 0;
+        for (var i = 1; i < route.length; i++) {
+          len += Math.hypot(route[i].x - route[i - 1].x, route[i].z - route[i - 1].z);
+        }
+        return { fare: 6 + Math.round(len * 0.32), len: Math.round(len) };
+      }
+      function ensureTaxi() {
+        if (life.taxi) return life.taxi;
+        var g = makeCar(35.05, -14.95, Math.PI / 2, 0xf7c948);
+        var sign = box(g, 0.95, 0.34, 0.5, -0.12, 1.72, 0, mat(0x22262c, 0.5));
+        sign.castShadow = false;
+        [-0.26, 0.26].forEach(function (pz) {
+          var lab = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 0.26),
+            stdMat({ map: signTexture("🚕 TAXI", "#22262c", "#ffd94d"), roughness: 0.6 }));
+          lab.position.set(-0.12, 1.72, pz);
+          if (pz < 0) lab.rotation.y = Math.PI;
+          g.add(lab);
+        });
+        /* il tassista al volante */
+        ball(g, 0.21, 0.32, 1.18, -0.34, mat(0xf2c49b, 0.8));
+        cyl(g, 0.23, 0.24, 0.12, 0.32, 1.36, -0.34, mat(0x22262c, 0.7), 14);
+        box(g, 0.34, 0.42, 0.4, 0.28, 0.82, -0.34, mat(0x315c9e, 0.85));
+        g.visible = false;
+        if (g.userData.collider) g.userData.collider.disabled = true;
+        life.taxi = { g: g, route: [], seg: 0, cur: 0, speed: 7.4 };
+        return life.taxi;
+      }
+      function taxiDriveTo(points) {
+        var taxi = ensureTaxi();
+        taxi.route = points;
+        taxi.seg = 0;
+      }
+      function callTaxi(destId) {
+        var dest = PLACES[destId];
+        if (!dest || life.taxiRide) return;
+        var info = taxiFare(dest);
+        if (game.money < info.fare) {
+          showGuide("🚕 Il taxi per " + dest.name + " costa " + moneyText(info.fare) +
+            " e hai " + moneyText(game.money) + ": fai un turno di lavoro e richiama!", 6200);
+          beep3d(240, 160, 0.18);
+          return;
+        }
+        var taxi = ensureTaxi();
+        var pickup = roadSnap(player.pos.x, player.pos.z);
+        /* parte dall'incrocio più lontano, così lo vedi arrivare */
+        var spawns = [];
+        TAXI_V_ROADS.forEach(function (rx) {
+          TAXI_H_ROADS.forEach(function (rz) { spawns.push({ x: rx, z: rz }); });
+        });
+        spawns.sort(function (a, b) {
+          return Math.hypot(b.x - pickup.x, b.z - pickup.z) -
+            Math.hypot(a.x - pickup.x, a.z - pickup.z);
+        });
+        taxi.g.position.set(spawns[0].x, 0, spawns[0].z);
+        taxi.g.visible = true;
+        if (taxi.g.userData.collider) taxi.g.userData.collider.disabled = false;
+        taxi.cur = 0;
+        life.taxiRide = { stage: "arriving", destId: destId, destName: dest.name,
+          dest: dest, fare: info.fare, pickup: pickup };
+        taxiDriveTo(taxiRoute(spawns[0], pickup));
+        setObjective("🚕 Taxi in arrivo per " + dest.name + " · tariffa " + moneyText(info.fare) +
+          ": aspettalo alla strada più vicina");
+        cityGuideTarget = { x: pickup.x, z: pickup.z, emoji: "🚕", label: "Punto taxi" };
+        showGuide("🚕 Taxi chiamato! Arriva alla strada più vicina a te e ti porta a " +
+          dest.name + " per " + moneyText(info.fare) + ".", 6800);
+        beep3d(740, 1180, 0.16);
+        renderTaxi();
+      }
+      function boardTaxi() {
+        var ride = life.taxiRide;
+        if (!ride || ride.stage !== "waiting") return;
+        if (game.money < ride.fare) {
+          showGuide("🚕 Non hai abbastanza soldi per la corsa (" + moneyText(ride.fare) + ")!", 5200);
+          return;
+        }
+        game.money -= ride.fare;
+        updateHUD();
+        ride.stage = "riding";
+        life.taxiRiding = true;
+        player.seated = "taxi";
+        var drop = roadSnap(ride.dest.x, ride.dest.z);
+        ride.drop = drop;
+        taxiDriveTo(taxiRoute(
+          roadSnap(life.taxi.g.position.x, life.taxi.g.position.z), drop));
+        setObjective("🚕 In taxi verso " + ride.destName + " · tariffa pagata " + moneyText(ride.fare));
+        cityGuideTarget = { x: ride.dest.x, z: ride.dest.z, emoji: "🚕", label: ride.destName };
+        showGuide("🚕 «A " + ride.destName + ", grazie!» Il tassista parte pian piano…", 5600);
+        beep3d(660, 990, 0.15);
+        renderTaxi();
+      }
+      function alightTaxi(arrived) {
+        var ride = life.taxiRide, taxi = life.taxi;
+        var pos = taxi.g.position;
+        var yaw = taxi.g.rotation.y;
+        /* scendi sul marciapiede, a destra dell'auto */
+        var rx = Math.sin(yaw), rz = Math.cos(yaw);
+        player.pos.set(pos.x + rx * 1.7, 1.6, pos.z + rz * 1.7);
+        player.groundY = 0;
+        player.seated = null;
+        life.taxiRiding = false;
+        if (arrived) {
+          showGuide("🚕 Arrivati a " + ride.destName + "! Il tassista ti saluta: «Buona giornata!»", 6800);
+          beep3d(760, 1320, 0.2);
+          setObjective("");
+        }
+        /* il taxi riparte e sparisce al primo incrocio */
+        ride.stage = "leaving";
+        var away = roadSnap(pos.x + Math.cos(yaw) * 30, pos.z - Math.sin(yaw) * 30);
+        taxiDriveTo(taxiRoute(roadSnap(pos.x, pos.z), away));
+        cityGuideTarget = null;
+        renderTaxi();
+      }
+      function cancelTaxi() {
+        var ride = life.taxiRide;
+        if (!ride) return;
+        if (ride.stage === "riding") {
+          var half = Math.ceil(ride.fare / 2);
+          game.money = Math.max(0, game.money + ride.fare - half);
+          updateHUD();
+          showGuide("🚕 Corsa annullata: scendi qui e paghi solo metà tariffa (" + moneyText(half) + ").", 6200);
+          alightTaxi(false);
+          setObjective("");
+          return;
+        }
+        showGuide("🚕 Taxi annullato: il tassista se ne va. Nessun costo!", 5200);
+        ride.stage = "leaving";
+        var pos = life.taxi.g.position;
+        taxiDriveTo(taxiRoute(roadSnap(pos.x, pos.z),
+          roadSnap(pos.x + 40, pos.z + 40)));
+        setObjective("");
+        cityGuideTarget = null;
+        renderTaxi();
+      }
+      function updateTaxi(dt, t) {
+        var taxi = life.taxi, ride = life.taxiRide;
+        if (!taxi || !taxi.g.visible) return;
+        var g = taxi.g, pos = g.position;
+        if (!ride || ride.stage === "waiting") {
+          taxi.cur += (0 - taxi.cur) * Math.min(dt * 3, 1);
+        } else if (taxi.route && taxi.seg < taxi.route.length) {
+          var target = taxi.route[taxi.seg];
+          var dx = target.x - pos.x, dz = target.z - pos.z;
+          var dist = Math.hypot(dx, dz);
+          var isLast = taxi.seg === taxi.route.length - 1;
+          if (dist < (isLast ? 0.55 : 1.5)) {
+            taxi.seg++;
+            if (taxi.seg >= taxi.route.length) {
+              taxi.cur = 0;
+              if (ride.stage === "arriving") {
+                ride.stage = "waiting";
+                setObjective("🚕 Il taxi è arrivato! Vai da lui e sali: destinazione " +
+                  ride.destName + " · " + moneyText(ride.fare));
+                cityGuideTarget = { x: pos.x, z: pos.z, emoji: "🚕", label: "Taxi" };
+                showGuide("🚕 Il taxi è qui! «Salve! Andiamo a " + ride.destName + "?» Tocca il pulsante per salire.", 6800);
+                beep3d(392, 392, 0.16);
+                renderTaxi();
+              } else if (ride.stage === "riding") {
+                alightTaxi(true);
+              } else if (ride.stage === "leaving") {
+                g.visible = false;
+                if (g.userData.collider) g.userData.collider.disabled = true;
+                life.taxiRide = null;
+                renderTaxi();
+              }
+              return;
+            }
+            target = taxi.route[taxi.seg];
+            dx = target.x - pos.x; dz = target.z - pos.z;
+            dist = Math.hypot(dx, dz) || 1;
+          }
+          var fx = dx / dist, fz = dz / dist;
+          /* corsia giusta: obiettivo spostato a destra di 1,05 m */
+          var tx = target.x + fz * 1.05, tz = target.z - fx * 1.05;
+          var tdx = tx - pos.x, tdz = tz - pos.z;
+          var tDist = Math.hypot(tdx, tdz) || 1;
+          fx = tdx / tDist; fz = tdz / tDist;
+          var want = taxi.speed;
+          if (isLast && dist < 7) want = Math.max(1.1, taxi.speed * dist / 7);
+          /* frena per traffico, cittadini e (se non sei a bordo) per te */
+          (life.traffic || []).forEach(function (other) {
+            var odx = other.g.position.x - pos.x, odz = other.g.position.z - pos.z;
+            var oDist = Math.hypot(odx, odz);
+            if (oDist < 7 && (odx * fx + odz * fz) > oDist * 0.8) {
+              want = Math.min(want, oDist < 5 ? 0 : other.cur);
+            }
+          });
+          npcs.forEach(function (npc) {
+            if (npc.hidden) return;
+            var ndx = npc.group.position.x - pos.x, ndz = npc.group.position.z - pos.z;
+            var nDist = Math.hypot(ndx, ndz);
+            if (nDist < 5.5 && (ndx * fx + ndz * fz) > nDist * 0.55 &&
+                Math.abs(ndx * fz - ndz * fx) < 1.6) {
+              want = Math.min(want, nDist < 3.2 ? 0 : taxi.speed * 0.35);
+            }
+          });
+          if (!life.taxiRiding) {
+            var pdx = player.pos.x - pos.x, pdz = player.pos.z - pos.z;
+            var pDist = Math.hypot(pdx, pdz);
+            if (pDist < 6 && (pdx * fx + pdz * fz) > pDist * 0.55 &&
+                Math.abs(pdx * fz - pdz * fx) < 1.6 && player.groundY < 0.6) {
+              want = Math.min(want, pDist < 3.4 ? 0 : taxi.speed * 0.35);
+            }
+          }
+          taxi.cur += (want - taxi.cur) * Math.min(dt * (want < taxi.cur ? 3.2 : 1.3), 1);
+          pos.x += fx * taxi.cur * dt;
+          pos.z += fz * taxi.cur * dt;
+          g.rotation.y = angleLerp(g.rotation.y, Math.atan2(-fz, fx), Math.min(dt * 3.2, 1));
+        }
+        g.position.y = REDUCED3D ? 0 : Math.abs(Math.sin(t * 9 + pos.x)) * 0.012 * (taxi.cur / taxi.speed);
+        var col = g.userData.collider;
+        if (col && !col.disabled) {
+          var alongX = Math.abs(Math.cos(g.rotation.y)) > 0.6;
+          var hx = alongX ? 1.95 : 0.92, hz = alongX ? 0.92 : 1.95;
+          col.x1 = pos.x - hx; col.x2 = pos.x + hx;
+          col.z1 = pos.z - hz; col.z2 = pos.z + hz;
+        }
+        if (life.taxiRiding) {
+          player.pos.set(pos.x, 1.38, pos.z);
+          player.groundY = 0;
+          player.yaw = angleLerp(player.yaw, g.rotation.y - Math.PI / 2, Math.min(dt * 2.2, 1));
+        }
+      }
+      function renderTaxi() {
+        var body = document.getElementById("taxiBody");
+        if (!body) return;
+        var ride = life.taxiRide;
+        var status = !ride ? "Nessuna corsa attiva. Dove vuoi andare?"
+          : ride.stage === "arriving" ? "🚕 Il taxi sta arrivando da te… destinazione: " + ride.destName
+          : ride.stage === "waiting" ? "🚕 Il taxi ti aspetta alla strada più vicina: sali col pulsante in città!"
+          : ride.stage === "riding" ? "🚕 Sei in taxi verso " + ride.destName + ": goditi la corsa!"
+          : "🚕 Il taxi se ne sta andando…";
+        var html = '<p class="settings-note" id="taxiStatus">' + escHtml(status) + '</p>' +
+          '<p class="settings-note">Hai <strong>' + moneyText(game.money) + '</strong>. ' +
+          'La tariffa si paga quando sali; se annulli a metà corsa paghi solo metà.</p>';
+        if (ride && ride.stage !== "leaving") {
+          html += '<div class="city-row" style="margin:12px 0">' +
+            '<button type="button" class="city-btn" id="taxiCancel">❌ Annulla corsa' +
+            (ride.stage === "riding" ? " (paghi metà: " + moneyText(Math.ceil(ride.fare / 2)) + ")" : " (gratis)") +
+            '</button></div>';
+        }
+        html += '<div class="musonia-grid" style="margin-top:10px">' +
+          Object.keys(PLACES).map(function (id) {
+            var p = PLACES[id], info = taxiFare(p);
+            var near = Math.hypot(player.pos.x - p.x, player.pos.z - p.z) < 6;
+            return '<article class="musonia-item"><span class="ico">' + p.emoji + '</span>' +
+              '<strong>' + escHtml(p.name) + '</strong>' +
+              '<p>' + (near ? "Sei già qui vicino!" : "Circa " + info.len + " m di strada") + '</p>' +
+              '<span class="price">🚕 ' + moneyText(info.fare) + '</span>' +
+              '<button type="button" class="city-btn" data-taxi-dest="' + id + '"' +
+              (ride || near || game.money < info.fare ? " disabled" : "") + '>Chiama taxi</button></article>';
+          }).join("") + '</div>';
+        body.innerHTML = html;
+        body.querySelectorAll("[data-taxi-dest]").forEach(function (b) {
+          b.addEventListener("click", function () { callTaxi(b.getAttribute("data-taxi-dest")); });
+        });
+        var cancel = document.getElementById("taxiCancel");
+        if (cancel) cancel.addEventListener("click", cancelTaxi);
+      }
+
       /* ---------- MuseMessages: contatti player ---------- */
       function renderContacts() {
         var bar = document.getElementById("contactsBar");
@@ -13467,7 +14384,11 @@
 
       function standUp() {
         var wasSeated = player.seated;
-        if (player.seated === "divano") { player.pos.set(-1.65, 1.6, 0.55); player.groundY = 0; }
+        if (player.seatInfo && player.seatInfo.id === player.seated && player.seatInfo.stand) {
+          var st = player.seatInfo.stand;
+          player.pos.set(st[0], st[1], st[2]); player.groundY = st[3] || 0;
+        }
+        else if (player.seated === "divano") { player.pos.set(-1.65, 1.6, 0.55); player.groundY = 0; }
         else if (player.seated === "tavolo") { player.pos.set(3.9, 1.6, 3.85); player.groundY = 0; }
         else if (player.seated === "letto") { player.pos.set(-3.95, LOFT_Y + 1.6, -3.45); player.groundY = LOFT_Y; }
         else if (player.seated === "sedia") { player.pos.set(-0.4, LOFT_Y + 1.6, -3.05); player.groundY = LOFT_Y; }
@@ -13479,7 +14400,7 @@
           player.pos.set(sp[0], sp[1], sp[2]); player.groundY = sp[3] || 0;
         }
         if (typeof cancelSleep === "function") cancelSleep();
-        player.seated = null;
+        player.seated = null; player.seatInfo = null;
         if (together && ((together.kind === "eat" && wasSeated === "tavolo") ||
             ((together.kind === "sofa" || together.kind === "pong") && wasSeated === "divano"))) {
           endTogether(false);
@@ -13517,6 +14438,14 @@
       }
       var bobPhase = 0;
       function updatePlayer(dt) {
+        if (life.taxiRiding) {
+          camera.position.set(player.pos.x, player.pos.y, player.pos.z);
+          camera.rotation.order = "YXZ";
+          camera.rotation.y = player.yaw;
+          camera.rotation.x = player.pitch;
+          camera.rotation.z = 0;
+          return;
+        }
         var fwd = 0, strafe = 0;
         if (keys.w || keys.arrowup) fwd += 1;
         if (keys.s || keys.arrowdown) fwd -= 1;
@@ -14139,6 +15068,9 @@
           if (e.house) ex.add(e.house);
         });
         npcs.forEach(function (n) { ex.add(n.group); });
+        (life.boats || []).forEach(function (b) { ex.add(b.g); });
+        (life.traffic || []).forEach(function (c) { ex.add(c.g); });
+        if (life.taxi) ex.add(life.taxi.g);
         Object.keys(online.players).forEach(function (id) { ex.add(online.players[id].group); });
         cityAnim.clouds.forEach(function (c) { ex.add(c.g); });
         cityAnim.birds.forEach(function (b) { ex.add(b.g); });
@@ -14300,6 +15232,7 @@
         cityAnim.clouds.forEach(function (c) { movingRoots.add(c.g); });
         cityAnim.birds.forEach(function (b) { movingRoots.add(b.g); });
         (life.boats || []).forEach(function (b) { movingRoots.add(b.g); });
+        (life.traffic || []).forEach(function (c) { movingRoots.add(c.g); });
         var gameVisRoots = new Set();
         Object.keys(upgradeGroups).forEach(function (id) { gameVisRoots.add(upgradeGroups[id]); });
         Object.keys(baseHomeGroups).forEach(function (id) { gameVisRoots.add(baseHomeGroups[id]); });
@@ -14400,6 +15333,7 @@
         cityAnim.clouds.forEach(function (c) { dynamic.add(c.g); });
         cityAnim.birds.forEach(function (b) { dynamic.add(b.g); dynamic.add(b.wl); dynamic.add(b.wr); });
         (life.boats || []).forEach(function (b) { dynamic.add(b.g); });
+        (life.traffic || []).forEach(function (c) { dynamic.add(c.g); });
         Object.keys(life).forEach(function (k) {
           if (k.indexOf("crane_") === 0) dynamic.add(life[k]);
         });
@@ -14637,7 +15571,7 @@
          sotto i 25 FPS sale di livello, 25-29 rifinisce la risoluzione,
          sopra i 48 la rialza e solo sopra i 52 a lungo torna più bello */
       function updateAdaptiveQuality(rawDt) {
-        if (!renderer || panelOpen() || !buildState.done) return;
+        if (!renderer || modalPanelOpen() || !buildState.done) return;
         if (!(rawDt > 0)) return;
         var ms = Math.min(rawDt, 0.2) * 1000;
         perfQuality.emaMs += (ms - perfQuality.emaMs) * 0.08;
@@ -14771,7 +15705,7 @@
         lastT = now;
         var t = now / 1000;
         try {
-          if (!panelOpen()) updatePlayer(dt);
+          if (!modalPanelOpen()) updatePlayer(dt);
           else { camera.position.copy(player.pos); camera.rotation.order = "YXZ"; camera.rotation.y = player.yaw; camera.rotation.x = player.pitch; }
           updateMuse(dt, t);
           updateInvite(Math.min(rawDt, 2));
@@ -14828,7 +15762,7 @@
           interactTimer3d -= dt;
           if (interactTimer3d <= 0) { interactTimer3d = perfQuality.interactEvery; updateInteract(); }
           /* con telefono/pannelli aperti la città resta viva ma si disegna meno spesso */
-          if (!panelOpen() || frameCount3d % 4 === 0) {
+          if (!modalPanelOpen() || frameCount3d % 4 === 0) {
             renderer.render(scene, camera);
             perfQuality.calls = renderer.info.render.calls;
             perfQuality.tris = renderer.info.render.triangles;
@@ -15477,7 +16411,7 @@
         if (!isOpen) return;
         var k = e.key.toLowerCase();
         var tag = e.target && e.target.tagName;
-        if (panelOpen()) {
+        if (modalPanelOpen()) {
           if (k === "escape") {
             if (lookModal.classList.contains("open")) closeLookModal();
             else if (phoneWrap.classList.contains("open")) closePhone();
@@ -15485,7 +16419,7 @@
             else if (pcPanel.classList.contains("open")) closePc(); else closeTv();
             return;
           }
-          if (tag === "INPUT" || tag === "TEXTAREA") return;
+          if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
           if (phoneWrap.classList.contains("open") && phoneView === "games") {
             var snakeKeys = { w: "up", arrowup: "up", s: "down", arrowdown: "down",
               a: "left", arrowleft: "left", d: "right", arrowright: "right" };
@@ -15499,12 +16433,26 @@
           }
           return;
         }
-        if (tag === "INPUT" || tag === "TEXTAREA") return;
-        if (k === "escape") { close3d(); return; }
+        /* telefono piccolo aperto: si cammina e si usa insieme.
+           Mentre scrivi in una chat i tasti restano alla chat;
+           mentre giochi a Snake i tasti comandano Snake. */
+        if (k === "escape") {
+          if (phoneWrap.classList.contains("open")) closePhone(); else close3d();
+          return;
+        }
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        if (phoneWrap.classList.contains("open") && phoneView === "games" && snake.playing) {
+          var snakeKeys2 = { w: "up", arrowup: "up", s: "down", arrowdown: "down",
+            a: "left", arrowleft: "left", d: "right", arrowright: "right" };
+          if (snakeKeys2[k]) { e.preventDefault(); setSnakeDir(snakeKeys2[k]); return; }
+        }
         if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].indexOf(k) >= 0) e.preventDefault();
         if (k === "e" || k === "enter") { runCurrentAction(); return; }
         if (k === "i") { openCityPanel("inventory"); return; }
-        if (k === "t" || k === "p") { openPhone("home"); return; }
+        if (k === "t" || k === "p") {
+          if (phoneWrap.classList.contains("open")) closePhone(); else openPhone("home");
+          return;
+        }
         if (k === "o") { openCityPanel("online"); return; }
         if (k === "m") { openPhone("map"); return; }
         keys[k] = true;
