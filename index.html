@@ -1526,10 +1526,6 @@
         background: #d94a35; border: 4px solid #fff; box-shadow: 0 6px 14px rgba(0,0,0,0.35); z-index: 3;
       }
       .settings-note { font-weight: 700; line-height: 1.55; color: #3d6058; }
-      .save-code-input { width: 100%; box-sizing: border-box; min-height: 48px; padding: 10px 14px;
-        border: 2px solid #b9d8cf; border-radius: 14px; font: inherit; font-weight: 800;
-        color: #173f36; background: #f4fbf8; margin: 6px 0 10px; }
-      .save-code-input:focus { outline: 3px solid #ffd94d; border-color: #1d7a72; }
       @media (max-width: 700px) {
         .city-hud { top: calc(86px + env(safe-area-inset-top, 0px)); max-width: calc(100vw - 28px); }
         .h3d-action {
@@ -2171,20 +2167,15 @@
                 <button type="button" class="phone-close" data-phone-close>✕</button>
               </div>
               <div class="phone-body">
-                <p class="settings-note" style="margin:0 0 8px"><strong>💾 Salvataggio sul server</strong></p>
-                <p class="settings-note">Scegli un <strong>codice personale</strong> (almeno 6 caratteri, per esempio il tuo nome + un numero segreto) e <strong>ricordalo bene: il codice è la chiave del salvataggio</strong>. Con lo stesso codice ritrovi posizione, soldi, inventario, vita, lavoro, casa, upgrade e impostazioni, anche da un altro dispositivo. Chi conosce il codice può caricare il tuo salvataggio: non condividerlo!</p>
-                <label class="settings-note" for="saveCodeInput"><strong>Il tuo codice personale</strong></label>
-                <input class="save-code-input" id="saveCodeInput" type="text" minlength="6" maxlength="64"
-                  autocomplete="off" autocapitalize="none" spellcheck="false"
-                  placeholder="es. nintendo-7392" aria-label="Codice personale di salvataggio" />
+                <p class="settings-note" style="margin:0 0 8px"><strong>💾 Salvataggio su questo dispositivo</strong></p>
+                <p class="settings-note">Il gioco si salva <strong>da solo, in locale su questo dispositivo, senza nessun codice</strong>: posizione, soldi, inventario, vita, lavoro, casa, upgrade e impostazioni. Quando chiudi e riapri su questo stesso browser ritrovi tutto com'era. Se cancelli i dati del browser, anche il salvataggio sparisce.</p>
                 <div class="city-row" style="margin:0 0 8px">
                   <button type="button" class="city-btn teal" id="saveNowBtn">💾 Salva ora</button>
-                  <button type="button" class="city-btn gold" id="saveLoadBtn">📂 Carica</button>
                 </div>
                 <div class="city-row" style="margin:0 0 8px">
-                  <button type="button" class="city-btn secondary" id="saveDeleteBtn">🗑️ Cancella salvataggio</button>
+                  <button type="button" class="city-btn secondary" id="saveDeleteBtn">🗑️ Azzera salvataggio e ricomincia</button>
                 </div>
-                <p class="settings-note" id="saveStatus" aria-live="polite">La prima volta premi <strong>Salva ora</strong>: da lì in poi il gioco si salva da solo ogni 20 secondi e quando chiudi o nascondi la pagina. Quando riapri, scrivi il codice e premi <strong>Carica</strong>.</p>
+                <p class="settings-note" id="saveStatus" aria-live="polite">Si salva da solo ogni 20 secondi e quando chiudi o nascondi la pagina. Nessun codice da ricordare!</p>
                 <p class="settings-note" style="margin:18px 0 8px"><strong>🚀 Ottimizzazione anti-lag</strong></p>
                 <label class="settings-note" style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px" for="perfMode30">
                   <input type="checkbox" id="perfMode30" checked style="width:26px;height:26px;flex:none;margin-top:2px" />
@@ -15696,8 +15687,9 @@
         perfQuality.emaMs = 33.3; perfQuality.timer = 0; perfQuality.cooldown = 0;
         applyPerfCulling();
         updatePerfStats();
-        if (typeof applyPendingSave === "function") applyPendingSave();
-        if (isOpen && buildState.enterable) {
+        var restoredSave = (typeof applyPendingSave === "function") &&
+          applyPendingSave();
+        if (isOpen && buildState.enterable && !restoredSave) {
           showGuide("🏙️ Città pronta: negozi, lavori, mare e cittadini ti aspettano!", 4200);
         }
       }
@@ -16580,34 +16572,53 @@
         });
       })();
 
-      /* ---------- salvataggio sul server (codice personale) ----------
-         Endpoint già attivo sul proxy Cloudflare del sito:
-         POST /save?code=CODICE {data:{...}} salva, GET restituisce
-         {ok,save:{data,updatedAt}}, DELETE cancella. Il codice (minimo
-         6 caratteri) è la chiave: sta solo nella memoria di questa
-         sessione, mai salvato sul dispositivo. Dopo il primo Salva o
-         Carica, il gioco si salva da solo ogni 20 secondi, quando la
-         pagina si nasconde/chiude e poco dopo i guadagni importanti. */
-      var SAVE_ENDPOINT = "https://muse-gemini-proxy.nintendo-vittorio15.workers.dev/save?code=";
-      var saveCodeSession = "";
-      var saveBusy = false;
+      /* ---------- salvataggio locale sul dispositivo (senza codice) ----------
+         Il salvataggio sta nella memoria locale del browser su questo
+         dispositivo (localStorage): nessun codice da ricordare e nessun
+         server. All'avvio, se c'è un salvataggio, viene ricaricato da
+         solo appena la città finisce di costruirsi; poi il gioco si
+         salva da solo ogni 20 secondi, quando la pagina si nasconde o
+         si chiude e poco dopo i guadagni importanti. Finché il vecchio
+         salvataggio non è stato riapplicato non si salva mai sopra,
+         così chiudere durante la costruzione non lo cancella. */
+      var SAVE_LOCAL_KEY = "la-casa-di-muse:salvataggio-locale:v1";
       var saveLastAutoAt = 0;
       var saveQueueTimer = 0;
       var pendingSaveData = null;
       var saveDeleteArmedUntil = 0;
+      var saveResetting = false;
+      var saveStorageOk = true;
       function setSaveStatus(msg) {
         var el = document.getElementById("saveStatus");
         if (el) el.innerHTML = msg;
       }
-      function readSaveCode() {
-        var input = document.getElementById("saveCodeInput");
-        var code = input ? input.value.trim() : "";
-        if (code.length < 6) {
-          setSaveStatus("⚠️ Il codice deve avere almeno <strong>6 caratteri</strong>: per esempio il tuo nome + un numero segreto. Ricordalo: è la chiave del salvataggio!");
-          if (input) input.focus();
-          return "";
+      function localSaveRead() {
+        var raw = null;
+        try {
+          raw = window.localStorage.getItem(SAVE_LOCAL_KEY);
+        } catch (e) { saveStorageOk = false; return null; }
+        if (!raw) return null;
+        var data = null;
+        try { data = JSON.parse(raw); } catch (e) { data = null; }
+        if (!data || typeof data !== "object" ||
+            !data.game || typeof data.game !== "object") {
+          localSaveRemove();
+          return null;
         }
-        return code.slice(0, 64);
+        return data;
+      }
+      function localSaveWrite(data) {
+        try {
+          window.localStorage.setItem(SAVE_LOCAL_KEY, JSON.stringify(data));
+          saveStorageOk = true;
+          return true;
+        } catch (e) { saveStorageOk = false; return false; }
+      }
+      function localSaveRemove() {
+        try {
+          window.localStorage.removeItem(SAVE_LOCAL_KEY);
+          return true;
+        } catch (e) { saveStorageOk = false; return false; }
       }
       function saveClockText(ts) {
         try {
@@ -16711,145 +16722,100 @@
           progress: { gameHour: Math.round(gameHour * 100) / 100 }
         };
       }
-      function saveFetch(code, method, data, keepalive) {
-        var opts = { method: method };
-        if (data) {
-          opts.headers = { "Content-Type": "application/json" };
-          opts.body = JSON.stringify({ data: data });
-        }
-        if (keepalive) opts.keepalive = true;
-        var ctrl = null, timer = 0;
-        if (!keepalive && window.AbortController) {
-          ctrl = new AbortController();
-          opts.signal = ctrl.signal;
-          timer = setTimeout(function () { ctrl.abort(); }, 9000);
-        }
-        return fetch(SAVE_ENDPOINT + encodeURIComponent(code), opts)
-          .then(function (res) {
-            if (timer) clearTimeout(timer);
-            return res.json().catch(function () { return {}; })
-              .then(function (json) { return { status: res.status, ok: res.ok, json: json }; });
-          })
-          .catch(function (err) {
-            if (timer) clearTimeout(timer);
-            throw err;
-          });
-      }
       function saveGameNow(manual, keepalive) {
-        var code = manual ? readSaveCode() : saveCodeSession;
-        if (!code || !player.pos || !buildState.enterable) return Promise.resolve(false);
-        if (saveBusy && !keepalive) return Promise.resolve(false);
-        saveBusy = true;
-        if (manual) setSaveStatus("💾 Salvataggio in corso sul server…");
-        return saveFetch(code, "POST", collectSaveData(), keepalive)
-          .then(function (r) {
-            saveBusy = false;
-            if (r.ok && r.json && r.json.ok !== false) {
-              saveCodeSession = code;
-              saveLastAutoAt = Date.now();
-              setSaveStatus("✅ Salvato sul server alle <strong>" +
-                saveClockText(Date.now()) + "</strong> col tuo codice. Da ora si salva da solo ogni 20 secondi e quando chiudi la pagina: quando riapri, scrivi il codice e premi <strong>Carica</strong>.");
-              if (manual) {
-                showGuide("💾 Gioco salvato sul server col tuo codice personale!", 4600);
-                beep3d(880, 1320, 0.16);
-              }
-              return true;
-            }
-            setSaveStatus("⚠️ Il server non ha accettato il salvataggio (codice " +
-              r.status + "). Controlla il codice e riprova.");
-            return false;
-          })
-          .catch(function () {
-            saveBusy = false;
-            if (manual) {
-              setSaveStatus("⚠️ Non riesco a raggiungere il server dei salvataggi: controlla la connessione e riprova. Il gioco continua normalmente.");
-              showGuide("💾 Salvataggio non riuscito: server non raggiungibile. Riprova tra poco.", 5200);
-            }
-            return false;
-          });
+        if (saveResetting || pendingSaveData || !player.pos ||
+            !buildState.enterable) {
+          if (manual) {
+            setSaveStatus(pendingSaveData
+              ? "📂 Sto ancora ricaricando il salvataggio di questo dispositivo: aspetta che la città sia pronta, poi si salva da solo."
+              : "⏳ Entra prima in città: da lì il gioco si salva da solo su questo dispositivo, senza codice.");
+          }
+          return Promise.resolve(false);
+        }
+        var ok = localSaveWrite(collectSaveData());
+        if (ok) {
+          saveLastAutoAt = Date.now();
+          setSaveStatus("✅ Salvato su questo dispositivo alle <strong>" +
+            saveClockText(Date.now()) + "</strong>. Si salva da solo ogni " +
+            "20 secondi e quando chiudi o nascondi la pagina: quando " +
+            "riapri ritrovi tutto da solo, senza codice.");
+          if (manual) {
+            showGuide("💾 Gioco salvato su questo dispositivo!", 4600);
+            beep3d(880, 1320, 0.16);
+          }
+        } else if (manual) {
+          setSaveStatus("⚠️ Questo browser non mi lascia salvare sul " +
+            "dispositivo (memoria locale bloccata o piena). Il gioco " +
+            "continua normalmente, ma chiudendo potresti perdere i progressi.");
+          showGuide("💾 Salvataggio locale non riuscito: memoria del browser bloccata o piena.", 5200);
+        }
+        return Promise.resolve(ok);
       }
       function saveGameAuto(keepalive) {
-        if (!saveCodeSession || !isOpen && !keepalive) return;
+        if (saveResetting || pendingSaveData) return;
+        if (!isOpen && !keepalive) return;
         if (!keepalive && Date.now() - saveLastAutoAt < 8000) return;
         saveGameNow(false, !!keepalive);
       }
       function queueAutosave() {
-        if (!saveCodeSession) return;
+        if (saveResetting) return;
         clearTimeout(saveQueueTimer);
         saveQueueTimer = setTimeout(function () { saveGameAuto(false); }, 3500);
       }
-      function loadGameNow() {
-        var code = readSaveCode();
-        if (!code || saveBusy) return;
-        saveBusy = true;
-        setSaveStatus("📂 Cerco il salvataggio col tuo codice sul server…");
-        saveFetch(code, "GET", null, false)
-          .then(function (r) {
-            saveBusy = false;
-            var save = r.json && r.json.save;
-            if (!r.ok || !save || !save.data) {
-              setSaveStatus("📭 Nessun salvataggio trovato per questo codice. Se è la prima volta, premi <strong>Salva ora</strong>; altrimenti controlla di aver scritto il codice giusto: è la chiave del salvataggio!");
-              showGuide("📭 Nessun salvataggio per questo codice: controllalo o premi Salva ora.", 5600);
-              return;
-            }
-            saveCodeSession = code;
-            if (!buildState.done) {
-              pendingSaveData = save.data;
-              setSaveStatus("📂 Salvataggio trovato! Lo carico appena la città finisce di costruirsi…");
-              showGuide("📂 Salvataggio trovato: lo carico appena la città è pronta!", 5600);
-              return;
-            }
-            applySaveData(save.data);
-            var when = save.updatedAt ? saveClockText(save.updatedAt) : "";
-            setSaveStatus("✅ Salvataggio caricato" + (when ? " (ultimo salvataggio alle <strong>" + when + "</strong>)" : "") +
-              ": posizione, soldi, inventario, casa e progressi ripristinati. Da ora si salva da solo col tuo codice.");
-          })
-          .catch(function () {
-            saveBusy = false;
-            setSaveStatus("⚠️ Non riesco a raggiungere il server dei salvataggi: controlla la connessione e riprova.");
-          });
-      }
       function deleteSaveNow() {
-        var code = readSaveCode();
-        if (!code || saveBusy) return;
         var btn = document.getElementById("saveDeleteBtn");
         if (Date.now() > saveDeleteArmedUntil) {
           saveDeleteArmedUntil = Date.now() + 5000;
-          if (btn) btn.textContent = "🗑️ Tocca di nuovo per cancellare davvero";
-          setSaveStatus("⚠️ Vuoi cancellare il salvataggio di questo codice dal server? Tocca di nuovo <strong>Cancella</strong> entro 5 secondi per confermare. Il gioco di adesso non cambia.");
+          if (btn) btn.textContent = "🗑️ Tocca di nuovo: azzero tutto e ricomincio";
+          setSaveStatus("⚠️ Vuoi azzerare il salvataggio su questo " +
+            "dispositivo e ricominciare da capo (posizione, soldi, casa " +
+            "e progressi)? Tocca di nuovo <strong>Azzera</strong> entro " +
+            "5 secondi per confermare.");
           setTimeout(function () {
-            if (btn && Date.now() > saveDeleteArmedUntil) {
-              btn.textContent = "🗑️ Cancella salvataggio";
+            if (btn && Date.now() > saveDeleteArmedUntil && !saveResetting) {
+              btn.textContent = "🗑️ Azzera salvataggio e ricomincia";
             }
           }, 5200);
           return;
         }
         saveDeleteArmedUntil = 0;
-        if (btn) btn.textContent = "🗑️ Cancella salvataggio";
-        saveBusy = true;
-        setSaveStatus("🗑️ Cancello il salvataggio dal server…");
-        saveFetch(code, "DELETE", null, false)
-          .then(function (r) {
-            saveBusy = false;
-            if (r.ok && r.json && r.json.ok !== false) {
-              if (saveCodeSession === code) saveCodeSession = "";
-              setSaveStatus("🗑️ Salvataggio cancellato dal server. Il gioco di adesso continua: premi <strong>Salva ora</strong> se vuoi crearne uno nuovo col tuo codice.");
-              showGuide("🗑️ Salvataggio cancellato dal server.", 4600);
-            } else {
-              setSaveStatus("⚠️ Cancellazione non riuscita (codice " + r.status + "): riprova tra poco.");
-            }
-          })
-          .catch(function () {
-            saveBusy = false;
-            setSaveStatus("⚠️ Non riesco a raggiungere il server dei salvataggi: controlla la connessione e riprova.");
-          });
+        saveResetting = true;
+        clearTimeout(saveQueueTimer);
+        pendingSaveData = null;
+        if (!localSaveRemove()) {
+          saveResetting = false;
+          if (btn) btn.textContent = "🗑️ Azzera salvataggio e ricomincia";
+          setSaveStatus("⚠️ Questo browser non mi lascia cancellare il " +
+            "salvataggio locale (memoria bloccata). Il gioco continua " +
+            "com'era, senza azzerare niente.");
+          return;
+        }
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = "🗑️ Salvataggio azzerato…";
+        }
+        setSaveStatus("🗑️ Salvataggio azzerato su questo dispositivo: " +
+          "ricarico il gioco da capo…");
+        showGuide("🗑️ Salvataggio azzerato: ricomincio da capo!", 3600);
+        setTimeout(function () { window.location.reload(); }, 650);
       }
       function applyPendingSave() {
-        if (!pendingSaveData) return;
+        if (!pendingSaveData || !buildState.done) return false;
         var data = pendingSaveData;
         pendingSaveData = null;
-        applySaveData(data);
-        setSaveStatus("✅ Salvataggio caricato: posizione, soldi, inventario, casa e progressi ripristinati. Da ora si salva da solo col tuo codice.");
+        try {
+          applySaveData(data);
+          setSaveStatus("✅ Salvataggio di questo dispositivo caricato " +
+            "da solo: posizione, soldi, inventario, casa e progressi " +
+            "ripristinati. Da ora si salva da solo ogni 20 secondi e " +
+            "alla chiusura, senza codice.");
+        } catch (e) {
+          try { console.warn("[salvataggio locale] ripristino", e); } catch (e2) {}
+          setSaveStatus("⚠️ Il vecchio salvataggio su questo dispositivo " +
+            "non si è caricato bene: continuo da qui e da ora si salva " +
+            "da solo, senza codice.");
+        }
+        return true;
       }
       function safeRestorePosition(pos) {
         var x = Math.max(-62, Math.min(62, Number(pos.x) || 0));
@@ -17016,7 +16982,7 @@
         updateHUD(); sendOnlineState(true);
         var place = placeAt(player.pos.x, player.pos.z, player.groundY);
         showGuide("📂 Bentornato! Sei a " + place.name + " con " + moneyText(game.money) +
-          ". Posizione, inventario, casa e progressi ripristinati dal tuo codice 💾", 7600);
+          ". Posizione, inventario, casa e progressi ripristinati da questo dispositivo 💾", 7600);
         beep3d(660, 1180, 0.2);
       }
       function restoreThiefTransport(saved) {
@@ -17066,24 +17032,40 @@
       }
       (function setupSaveUi() {
         var saveBtn = document.getElementById("saveNowBtn");
-        var loadBtn = document.getElementById("saveLoadBtn");
         var delBtn = document.getElementById("saveDeleteBtn");
-        var input = document.getElementById("saveCodeInput");
         if (saveBtn) saveBtn.addEventListener("click", function () { saveGameNow(true, false); });
-        if (loadBtn) loadBtn.addEventListener("click", loadGameNow);
         if (delBtn) delBtn.addEventListener("click", deleteSaveNow);
-        if (input) input.addEventListener("keydown", function (e) {
-          if (e.key === "Enter") { e.preventDefault(); loadGameNow(); }
-        });
+        /* ripristino automatico all'avvio, senza nessun codice: il
+           salvataggio locale viene riapplicato appena la città è pronta */
+        var existing = localSaveRead();
+        if (existing) {
+          pendingSaveData = existing;
+          var when = existing.savedAt ? saveClockText(existing.savedAt) : "";
+          setSaveStatus("📂 Salvataggio trovato su questo dispositivo" +
+            (when ? " (ultimo salvataggio alle <strong>" + when + "</strong>)" : "") +
+            ": lo ricarico da solo appena la città è pronta, senza codice.");
+          if (buildState.done) applyPendingSave();
+        } else if (!saveStorageOk) {
+          setSaveStatus("⚠️ Questo browser blocca la memoria locale: " +
+            "qui non posso salvare sul dispositivo. Aprendo il gioco " +
+            "nel browser normale, il salvataggio automatico senza " +
+            "codice funziona.");
+        } else {
+          setSaveStatus("💾 Ancora nessun salvataggio su questo " +
+            "dispositivo: entra in città e il gioco si salverà da solo " +
+            "ogni 20 secondi e quando chiudi la pagina. Quando riapri " +
+            "ritrovi tutto, senza codice.");
+        }
         /* salvataggio automatico periodico + quando la pagina si
-           nasconde o si chiude (solo col codice già usato in sessione) */
+           nasconde o si chiude */
         setInterval(function () {
-          if (saveCodeSession && isOpen && buildState.enterable) saveGameAuto(false);
+          if (isOpen && buildState.enterable) saveGameAuto(false);
         }, 20000);
         document.addEventListener("visibilitychange", function () {
           if (document.visibilityState === "hidden") saveGameAuto(true);
         });
         window.addEventListener("pagehide", function () { saveGameAuto(true); });
+        window.addEventListener("beforeunload", function () { saveGameAuto(true); });
       })();
 
       /* ---------- stabilità città: watchdog, errori isolati, riparo ----------
@@ -17317,9 +17299,7 @@
         if (txt && msg) txt.textContent = msg;
         var reloadBtn = document.getElementById("recoveryReloadBtn");
         if (reloadBtn) {
-          reloadBtn.textContent = saveCodeSession
-            ? "💾 Salva e ricarica"
-            : "↻ Ricarica (prima salva col codice!)";
+          reloadBtn.textContent = "💾 Salva e ricarica";
         }
         ov.hidden = false;
         healthLog("Mostrata la schermata di recupero città.");
@@ -17350,20 +17330,18 @@
           if (isOpen) rafId = requestAnimationFrame(frame3d);
         });
         if (reloadBtn) reloadBtn.addEventListener("click", function () {
-          if (!saveCodeSession && Date.now() > frameHealth.reloadArmedUntil) {
+          if (!saveStorageOk && Date.now() > frameHealth.reloadArmedUntil) {
             frameHealth.reloadArmedUntil = Date.now() + 5000;
             reloadBtn.textContent = "↻ Tocca di nuovo: ricarico senza salvataggio";
             var txt = document.getElementById("recoveryText");
-            if (txt) txt.textContent = "Non hai ancora usato un codice di salvataggio in questa sessione: ricaricando perdi i progressi non salvati. Prima prova «Ripara la città», oppure tocca di nuovo per ricaricare lo stesso.";
+            if (txt) txt.textContent = "Questo browser blocca il salvataggio locale sul dispositivo: ricaricando perdi i progressi di adesso. Prima prova «Ripara la città», oppure tocca di nuovo per ricaricare lo stesso.";
             return;
           }
           reloadBtn.disabled = true;
           reloadBtn.textContent = "💾 Salvataggio in corso…";
           var done = function () { window.location.reload(); };
-          if (saveCodeSession) {
-            saveGameNow(false, true).then(done, done);
-            setTimeout(done, 3500);
-          } else done();
+          saveGameNow(false, true).then(done, done);
+          setTimeout(done, 3500);
         });
         document.addEventListener("visibilitychange", function () {
           if (document.visibilityState === "visible") {
@@ -17406,7 +17384,7 @@
             if (frameHealth.recoveries >= 3 && stale > 7000) {
               showRecovery("La città 3D si è fermata più volte mentre il resto " +
                 "funziona. Posso ripararla senza chiudere il gioco, oppure " +
-                "salvare col tuo codice e ricaricare la pagina.");
+                "salvare su questo dispositivo e ricaricare la pagina.");
             } else {
               showGuide("🔧 La città si era impallata: ho riavviato il rendering senza perdere niente.", 5600);
             }
