@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="game-version" content="2027.01.01.4" />
+    <meta name="game-version" content="2027.01.01.5" />
     <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <link rel="icon" href="data:," />
@@ -3155,16 +3155,14 @@
                   </div>
                 </div>
                 <div class="mtransfer-box" id="noupdChangelogBox">
-                  <h3>🆕 Changelog dell'update <span id="noupdChangelogVersion">2027.01.01.4</span></h3>
+                  <h3>🆕 Changelog dell'update <span id="noupdChangelogVersion">2027.01.01.5</span></h3>
                   <p class="settings-note">Lo vedi prima di aggiornare e resta qui anche dopo l'aggiornamento.</p>
                   <div id="noupdChangelogBody">
                     <ul class="settings-note" style="margin:8px 0 0;padding-left:20px;line-height:1.55">
-                      <li>⛓️ Vero giocatore ladro arrestato: resta ammanettato e va portato fisicamente in prigione, a piedi o dietro nell'auto della polizia se è vicina. Bonus e 20 secondi in cella solo quando entra in cella.</li>
-                      <li>🥷 Ladro Muse NPC: se la prigione è vicina puoi scortarlo e metterlo in cella direttamente a piedi, senza caricarlo per forza in auto.</li>
-                      <li>🏎️ Prestazioni anche su PC: obiettivo 30 FPS stabili, con ottimizzazioni più forti a distanza e risoluzione/ombre adattive. Controlla con /perf o in Impostazioni.</li>
-                      <li>🌍 Richieste città pubblica più affidabili: stati chiari, annulla richiesta, coda host che non si perde chiudendo il pannello, ritentativi automatici e codice stanza mai mostrato prima dell'accettazione.</li>
-                      <li>🛡️ Nuovi comandi solo admin completo: /checkjob nome, /jobs, /setjob, /where, /checkmoney e /perf. L'admin completo si attiva anche da ospite in città create da altri.</li>
-                      <li>🌟 Admin abuse: banconote d'oro al 20% (prima 1%), sempre 100 money.</li>
+                      <li>🦸 Admin abuse con trasformazione: prima della festa il Muse originale arriva davanti a te, si mette un mantello viola e oro, fa la posa da eroe e dopo un po' si teletrasporta (tippa!) diventando lui il DIO MUSE gigante col mantello, al lato della città.</li>
+                      <li>🎧 Musica admin abuse davvero gasata, generata nel gioco senza file esterni: riser che sale mentre Muse si mette il mantello, drop fortissimo al teletrasporto e poi cassa, basso, piatti e melodia dance sincronizzati con la festa e i Muse che ballano.</li>
+                      <li>👑 Durante la festa il Muse originale non c'è più in giro: è lui il Dio Muse. Con /stopadminabuse la musica si spegne, il Dio sparisce e Muse torna normale al suo posto, senza mantello.</li>
+                      <li>💸 Resta tutto il resto: soldi giganti +70, banconote d'oro al 20% = +100, palla da discoteca, città arcobaleno, niente ladri e niente rapine durante l'abuse.</li>
                     </ul>
                   </div>
                 </div>
@@ -14169,8 +14167,8 @@
         }
         if (/admin ?abuse/.test(text)) {
           return (typeof life !== "undefined" && life.adminAbuse)
-            ? "Sì, l'admin abuse è ATTIVO su tutti i server 👑 Il DIO MUSE gigante al lato della città lancia soldi enormi: chi viene colpito riceve 70 money, e con il 20% di probabilità la banconota è d'oro e vale 100 🌟 C'è la palla da discoteca, tutto è arcobaleno e tutti i Muse ballano felici 🪩🌈 Durante la festa nessuno può essere ladro e nessuno può essere derubato. Lo ferma solo l'admin completo con /stopadminabuse."
-            : "L'admin abuse è una festa speciale che solo l'admin completo può avviare con /startadminabuse 2027newyear, su tutti i server anche privati 👑 Appare il DIO MUSE gigante al lato della città (se ne vede solo metà) che lancia banconote giganti: colpito = 70 money, banconota d'oro con il 20% di probabilità = 100 money 🌟 Palla da discoteca in alto, tutto arcobaleno, tutti i Muse ballano felici; niente ladri e niente rapine; si ferma con /stopadminabuse.";
+            ? "Sì, l'admin abuse è ATTIVO su tutti i server 👑 È iniziato con il Muse originale che si è messo un mantello davanti a te, ha fatto la posa da eroe e si è teletrasportato diventando lui il DIO MUSE gigante col mantello al lato della città, con musica dance gasata generata nel gioco (riser sul mantello, drop al teletrasporto) 🎧 Lancia soldi enormi: chi viene colpito riceve 70 money, e con il 20% di probabilità la banconota è d'oro e vale 100 🌟 C'è la palla da discoteca, tutto è arcobaleno e tutti i Muse ballano felici 🪩🌈 Durante la festa nessuno può essere ladro e nessuno può essere derubato. Lo ferma solo l'admin completo con /stopadminabuse."
+            : "L'admin abuse è una festa speciale che solo l'admin completo può avviare con /startadminabuse 2027newyear, su tutti i server anche privati 👑 Prima della festa si vede il Muse originale che si mette un mantello viola e oro, fa la posa da eroe e dopo un po' si teletrasporta diventando lui il DIO MUSE gigante col mantello al lato della città (se ne vede solo metà), con musica gasata generata nel gioco sincronizzata con la trasformazione 🎧 Lancia banconote giganti: colpito = 70 money, banconota d'oro con il 20% di probabilità = 100 money 🌟 Palla da discoteca in alto, tutto arcobaleno, tutti i Muse ballano felici; niente ladri e niente rapine; si ferma con /stopadminabuse.";
         }
         if (/admin|comandi|espell|teletrasport/.test(text)) {
           return "Console admin 🛡️ stile Minecraft: l'admin normale ce l'ha solo chi ha creato la città online. Preme / (o il pulsante Console sul telefono) e scrive i comandi: /tp nome per andare da un player, /tphere nome per farlo arrivare da lui, /fps nome per vedere i suoi FPS, /wantedstars nome per vedere le sue stelle. Senza permessi è bloccata, e niente TP a edifici! L'admin completo ha anche /removestars (senza numero toglie tutte le stelle), /addstars, /setstars, /heal, /revive, /release, /setmoney, /spawn, /sendplace, /tpall, /players, /info, /checkjob nome per vedere il lavoro di qualcuno, /jobs, /setjob nome lavoro, /where nome, /checkmoney nome, /perf, /say, /money, /kick, /ban e la festa admin abuse su tutti i server: /startadminabuse 2027newyear fa apparire il Dio Muse gigante che lancia soldi enormi (colpito = 70 money, oro 20% = 100), palla da discoteca, tutto arcobaleno e tutti i Muse ballano; /stopadminabuse la ferma (durante l'abuse niente ladri e niente rapine).";
@@ -18865,7 +18863,9 @@
         }
         /* musica del palco mentre balli / durante l'abuse vicino alla piazza */
         var dancing = nowSec() < F.danceUntil;
-        if (dancing || abuse) {
+        /* durante l'admin abuse suona la traccia gasata dedicata:
+           la musichetta del palco resta muta per non stonare */
+        if (dancing && !abuse) {
           F.musicTimer -= dt;
           if (F.musicTimer <= 0) {
             F.musicTimer = 0.27;
@@ -24249,6 +24249,347 @@
           });
         });
       }
+      /* --- IL MANTELLO da Dio Muse (lo indossa il Muse originale
+         nella scenetta iniziale e poi il Dio Muse gigante) --- */
+      function makeGodCape(big) {
+        var cape = new THREE.Group();
+        var clothTex = canvasTexture(256, 320, function (g, w, h) {
+          var grad = g.createLinearGradient(0, 0, 0, h);
+          grad.addColorStop(0, "#7a2fd0"); grad.addColorStop(0.55, "#5b21b6");
+          grad.addColorStop(1, "#3b1478");
+          g.fillStyle = grad; g.fillRect(0, 0, w, h);
+          g.fillStyle = "rgba(255,217,77,0.9)";
+          for (var i = 0; i < 26; i++) {
+            var sx = (i * 67) % w, sy = (i * 97) % h;
+            g.beginPath(); g.arc(sx, sy, 2.6, 0, Math.PI * 2); g.fill();
+          }
+          /* stemma: stella d'oro grande al centro */
+          g.save(); g.translate(w / 2, h * 0.42);
+          g.fillStyle = "#ffd94d"; g.strokeStyle = "#b8860b"; g.lineWidth = 4;
+          g.beginPath();
+          for (var k = 0; k < 10; k++) {
+            var ang = -Math.PI / 2 + k * Math.PI / 5;
+            var rad = k % 2 ? 24 : 56;
+            var px = Math.cos(ang) * rad, py = Math.sin(ang) * rad;
+            if (k === 0) g.moveTo(px, py); else g.lineTo(px, py);
+          }
+          g.closePath(); g.fill(); g.stroke(); g.restore();
+          g.fillStyle = "#f7c948"; g.fillRect(0, h - 16, w, 16);
+          g.fillRect(0, 0, w, 10);
+        });
+        var clothMat = stdMat({ map: clothTex, roughness: 0.85,
+          side: THREE.DoubleSide, emissive: 0x2a0a55, emissiveIntensity: 0.55 });
+        clothMat.fog = false;
+        var geo = new THREE.PlaneGeometry(1.02, 1.34, 12, 12);
+        var posA = geo.attributes.position;
+        for (var vi = 0; vi < posA.count; vi++) {
+          var vx = posA.getX(vi), vy = posA.getY(vi);
+          var down = 0.5 - vy / 1.34; /* 0 in alto, 1 in basso */
+          posA.setX(vi, vx * (0.62 + down * 0.75));
+          posA.setZ(vi, -Math.pow(Math.abs(vx), 2) * 0.55 - down * down * 0.34);
+        }
+        geo.computeVertexNormals();
+        var cloth = new THREE.Mesh(geo, clothMat);
+        cloth.position.y = -0.62;
+        cloth.frustumCulled = false;
+        cape.add(cloth);
+        cape.userData.cloth = cloth;
+        /* colletto alto e fermagli d'oro sul petto */
+        var collarMat = stdMat({ color: 0x5b21b6, roughness: 0.8,
+          emissive: 0x2a0a55, emissiveIntensity: 0.5 });
+        collarMat.fog = false;
+        var collar = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.34, 0.42, 0.3, 20, 1, true,
+            Math.PI * 0.72, Math.PI * 1.56), collarMat);
+        collar.position.set(0, 0.12, -0.02);
+        collar.material.side = THREE.DoubleSide;
+        collar.frustumCulled = false;
+        cape.add(collar);
+        var claspMat = stdMat({ color: 0xf7c948, roughness: 0.25,
+          metalness: 0.85, emissive: 0x8a5a00, emissiveIntensity: 0.6 });
+        claspMat.fog = false;
+        [-0.3, 0.3].forEach(function (cx) {
+          var clasp = ball(cape, 0.075, cx, -0.04, 0.34, claspMat);
+          clasp.frustumCulled = false;
+        });
+        var chain = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.02, 8, 24,
+          Math.PI), claspMat);
+        chain.position.set(0, -0.04, 0.36);
+        chain.rotation.z = Math.PI;
+        chain.frustumCulled = false;
+        cape.add(chain);
+        if (big) cape.scale.setScalar(1.18);
+        return cape;
+      }
+
+      /* ============================================================
+         MUSICA ADMIN ABUSE GASATA (generata nel gioco, WebAudio,
+         nessun file esterno): riser che sale mentre il Muse
+         originale si mette il mantello, DROP al teletrasporto e
+         poi traccia dance a 132 BPM (cassa in 4, piatti, clap,
+         basso che pompa, accordi e melodia) sincronizzata con
+         la trasformazione e con la festa.
+         ============================================================ */
+      var adminMusic = { mode: "off", step: 0, nextTime: 0, timer: null,
+        master: null, noiseBuf: null, delaySend: null };
+      function ensureAdminAudio() {
+        try {
+          if (!audioCtx) {
+            audioCtx = new (window.AudioContext ||
+              window.webkitAudioContext)();
+          }
+          if (audioCtx.state === "suspended") {
+            var rp = audioCtx.resume();
+            if (rp && rp.catch) rp.catch(function () {});
+          }
+          if (!adminMusic.master) {
+            var comp = audioCtx.createDynamicsCompressor();
+            comp.threshold.value = -14; comp.ratio.value = 8;
+            comp.connect(audioCtx.destination);
+            adminMusic.master = audioCtx.createGain();
+            adminMusic.master.gain.value = 0.85;
+            adminMusic.master.connect(comp);
+            /* eco ritmica per la melodia (3/8 di battuta a 132 BPM) */
+            var delay = audioCtx.createDelay(1);
+            delay.delayTime.value = 60 / 132 * 0.75;
+            var fb = audioCtx.createGain(); fb.gain.value = 0.34;
+            var wet = audioCtx.createGain(); wet.gain.value = 0.32;
+            delay.connect(fb); fb.connect(delay);
+            delay.connect(wet); wet.connect(adminMusic.master);
+            adminMusic.delaySend = delay;
+            var len = audioCtx.sampleRate;
+            adminMusic.noiseBuf = audioCtx.createBuffer(1, len,
+              audioCtx.sampleRate);
+            var data = adminMusic.noiseBuf.getChannelData(0);
+            for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+          }
+          return true;
+        } catch (e) { return false; }
+      }
+      function amEnv(gain, t, peak, dur) {
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(peak, t + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      }
+      function amTone(type, freq, t, dur, peak, dest, slideTo) {
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type; o.frequency.setValueAtTime(freq, t);
+        if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+        amEnv(g, t, peak, dur);
+        o.connect(g); g.connect(dest || adminMusic.master);
+        o.start(t); o.stop(t + dur + 0.05);
+        return o;
+      }
+      function amNoise(t, dur, peak, filterType, freq, q) {
+        var src = audioCtx.createBufferSource();
+        src.buffer = adminMusic.noiseBuf;
+        src.loop = true;
+        var f = audioCtx.createBiquadFilter();
+        f.type = filterType; f.frequency.value = freq; f.Q.value = q || 0.8;
+        var g = audioCtx.createGain();
+        amEnv(g, t, peak, dur);
+        src.connect(f); f.connect(g); g.connect(adminMusic.master);
+        src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
+      }
+      function amKick(t, peak) {
+        amTone("sine", 155, t, 0.24, peak || 0.85, null, 44);
+        amNoise(t, 0.03, 0.12, "highpass", 3000);
+      }
+      function amBass(freq, t, dur) {
+        var o = audioCtx.createOscillator(), o2 = audioCtx.createOscillator();
+        var f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+        o.type = "sawtooth"; o.frequency.value = freq;
+        o2.type = "square"; o2.frequency.value = freq / 2;
+        f.type = "lowpass"; f.Q.value = 6;
+        f.frequency.setValueAtTime(900, t);
+        f.frequency.exponentialRampToValueAtTime(220, t + dur);
+        amEnv(g, t, 0.34, dur);
+        o.connect(f); o2.connect(f); f.connect(g);
+        g.connect(adminMusic.master);
+        o.start(t); o.stop(t + dur + 0.05);
+        o2.start(t); o2.stop(t + dur + 0.05);
+      }
+      function amStab(freqs, t, dur, peak) {
+        freqs.forEach(function (fr) {
+          [-7, 7].forEach(function (det) {
+            var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            var f = audioCtx.createBiquadFilter();
+            o.type = "sawtooth"; o.frequency.value = fr;
+            o.detune.value = det;
+            f.type = "lowpass"; f.frequency.value = 3400;
+            amEnv(g, t, peak, dur);
+            o.connect(f); f.connect(g); g.connect(adminMusic.master);
+            o.start(t); o.stop(t + dur + 0.05);
+          });
+        });
+      }
+      function amLead(freq, t, dur) {
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "square"; o.frequency.value = freq;
+        amEnv(g, t, 0.11, dur);
+        o.connect(g); g.connect(adminMusic.master);
+        if (adminMusic.delaySend) g.connect(adminMusic.delaySend);
+        o.start(t); o.stop(t + dur + 0.05);
+      }
+      /* progressione gasata: La- Fa Do Sol (vi-IV-I-V) */
+      var AM_CHORDS = [
+        { root: 55.00, triad: [220.00, 261.63, 329.63],
+          arp: [440.00, 523.25, 659.25, 880.00] },
+        { root: 43.65, triad: [174.61, 220.00, 261.63],
+          arp: [349.23, 440.00, 523.25, 698.46] },
+        { root: 65.41, triad: [261.63, 329.63, 392.00],
+          arp: [523.25, 659.25, 783.99, 1046.50] },
+        { root: 49.00, triad: [196.00, 246.94, 293.66],
+          arp: [392.00, 493.88, 587.33, 783.99] }
+      ];
+      var AM_LEAD = [0, -1, 2, -1, 3, -1, 2, 1, 0, -1, 2, -1, 3, 2, 1, -1];
+      function amScheduleStep(step, t) {
+        var bar = Math.floor(step / 16), s16 = step % 16;
+        var chord = AM_CHORDS[bar % 4];
+        var stepDur = 60 / 132 / 4;
+        if (adminMusic.mode === "intro") {
+          /* costruzione: cassa che entra, arpeggio che sale,
+             rullata di clap verso il teletrasporto */
+          if (s16 % 4 === 0) amKick(t, 0.45 + bar * 0.18);
+          if (bar >= 1 && s16 % 2 === 0) {
+            amNoise(t, 0.05, 0.05 + s16 * 0.008, "highpass", 7000);
+          }
+          var riseNotes = [220, 261.63, 329.63, 440, 523.25, 659.25,
+            880, 1046.5, 1318.5, 1568, 1760, 2093, 2637, 3136, 3520, 4186];
+          if (s16 % 2 === 0 || bar >= 1) {
+            amLead(riseNotes[Math.min(step >> 1, 15)] *
+              (bar >= 2 ? 1 : 0.5), t, stepDur * 1.8);
+          }
+          if (bar >= 1 && s16 >= 8) {
+            amNoise(t, 0.07, 0.04 + (s16 - 8) * 0.02, "bandpass", 1800, 1.2);
+          }
+          if (s16 === 0) amBass(chord.root * 2, t, stepDur * 6);
+          return;
+        }
+        /* DROP / festa: cassa in quattro, piatti, clap, basso */
+        if (s16 % 4 === 0) amKick(t, 0.9);
+        if (s16 % 4 === 2) amNoise(t, 0.16, 0.16, "highpass", 7500);
+        else if (s16 % 2 === 0) amNoise(t, 0.04, 0.05, "highpass", 8500);
+        if (s16 === 4 || s16 === 12) {
+          amNoise(t, 0.14, 0.3, "bandpass", 1700, 1.1);
+          amNoise(t + 0.012, 0.1, 0.18, "bandpass", 2400, 1.4);
+        }
+        if (s16 % 2 === 0) {
+          amBass(chord.root * (s16 % 8 === 6 ? 4 : 2), t, stepDur * 1.9);
+        }
+        if (s16 === 0 || s16 === 7 || s16 === 10) {
+          amStab(chord.triad, t, stepDur * 2.6, 0.05);
+        }
+        var leadIdx = AM_LEAD[s16];
+        if (leadIdx >= 0) {
+          amLead(chord.arp[leadIdx] * (bar % 8 >= 6 ? 2 : 1), t,
+            stepDur * 1.7);
+        }
+        if (bar % 4 === 0 && s16 === 0) {
+          amNoise(t, 0.9, 0.14, "highpass", 6000); /* crash */
+        }
+        if (bar % 4 === 3 && s16 >= 12) {
+          amNoise(t, 0.06, 0.05 + (s16 - 12) * 0.025, "bandpass", 1900, 1.2);
+        }
+      }
+      function amSchedulerTick() {
+        if (adminMusic.mode === "off" || !audioCtx) return;
+        if (audioCtx.state === "suspended") {
+          var rp2 = audioCtx.resume();
+          if (rp2 && rp2.catch) rp2.catch(function () {});
+          return;
+        }
+        var stepDur = 60 / 132 / 4;
+        if (adminMusic.nextTime < audioCtx.currentTime - 0.25) {
+          adminMusic.nextTime = audioCtx.currentTime + 0.05;
+        }
+        while (adminMusic.nextTime < audioCtx.currentTime + 0.14) {
+          amScheduleStep(adminMusic.step, adminMusic.nextTime);
+          adminMusic.step++;
+          adminMusic.nextTime += stepDur;
+        }
+      }
+      function startAdminMusicIntro() {
+        if (!ensureAdminAudio()) return;
+        adminMusic.mode = "intro";
+        adminMusic.step = 0;
+        adminMusic.nextTime = audioCtx.currentTime + 0.07;
+        adminMusic.master.gain.cancelScheduledValues(audioCtx.currentTime);
+        adminMusic.master.gain.setValueAtTime(0.85, audioCtx.currentTime);
+        /* riser lungo quanto la scenetta del mantello (~3,6 s) */
+        var t = audioCtx.currentTime;
+        var src = audioCtx.createBufferSource();
+        src.buffer = adminMusic.noiseBuf; src.loop = true;
+        var f = audioCtx.createBiquadFilter();
+        f.type = "bandpass"; f.Q.value = 2.2;
+        f.frequency.setValueAtTime(320, t);
+        f.frequency.exponentialRampToValueAtTime(5200, t + 3.55);
+        var g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.16, t + 3.5);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 3.68);
+        src.connect(f); f.connect(g); g.connect(adminMusic.master);
+        src.start(t); src.stop(t + 3.75);
+        adminMusic.riserGain = g;
+        amTone("sawtooth", 110, t, 3.6, 0.045, null, 1760);
+        if (!adminMusic.timer) {
+          adminMusic.timer = setInterval(amSchedulerTick, 27);
+        }
+        amSchedulerTick();
+      }
+      function adminMusicDrop() {
+        if (!ensureAdminAudio()) return;
+        var t = audioCtx.currentTime;
+        adminMusic.master.gain.cancelScheduledValues(t);
+        adminMusic.master.gain.setValueAtTime(0.85, t);
+        if (adminMusic.riserGain) {
+          try {
+            adminMusic.riserGain.gain.cancelScheduledValues(t);
+            adminMusic.riserGain.gain.setValueAtTime(0.0001, t);
+          } catch (e) {}
+          adminMusic.riserGain = null;
+        }
+        if (audioCtx.state !== "running") {
+          /* audio ancora bloccato dal browser: la traccia partirà
+             pulita dal drop appena l'utente tocca lo schermo */
+          adminMusic.mode = "party";
+          adminMusic.step = 0;
+          adminMusic.nextTime = t + 0.04;
+          if (!adminMusic.timer) {
+            adminMusic.timer = setInterval(amSchedulerTick, 27);
+          }
+          return;
+        }
+        /* impatto del teletrasporto: boom + accordo enorme */
+        amTone("sine", 190, t, 0.65, 0.95, null, 38);
+        amNoise(t, 0.7, 0.22, "highpass", 5000);
+        amStab([220, 261.63, 329.63, 440, 523.25, 659.25], t, 0.55, 0.07);
+        amLead(880, t, 0.4); amLead(1318.5, t + 0.09, 0.4);
+        /* la traccia riparte dal drop, a tempo col Dio che emerge */
+        adminMusic.mode = "party";
+        adminMusic.step = 0;
+        adminMusic.nextTime = t + 0.04;
+        if (!adminMusic.timer) {
+          adminMusic.timer = setInterval(amSchedulerTick, 27);
+        }
+        amSchedulerTick();
+      }
+      function stopAdminMusic() {
+        adminMusic.mode = "off";
+        if (adminMusic.timer) {
+          clearInterval(adminMusic.timer);
+          adminMusic.timer = null;
+        }
+        if (audioCtx && adminMusic.master) {
+          var t = audioCtx.currentTime;
+          adminMusic.master.gain.cancelScheduledValues(t);
+          adminMusic.master.gain.setValueAtTime(
+            adminMusic.master.gain.value, t);
+          adminMusic.master.gain.exponentialRampToValueAtTime(0.0001,
+            t + 0.45);
+        }
+      }
+
       function buildAdminParty() {
         if (adminParty || !scene) return adminParty;
         var root = new THREE.Group();
@@ -24287,6 +24628,12 @@
         var halo = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.045, 12, 48), haloMat);
         halo.position.set(0, 2.02, 0); halo.rotation.x = Math.PI / 2 - 0.35;
         godParts.body.add(halo);
+        /* il mantello: è lo stesso che il Muse originale si mette
+           nella scenetta iniziale, prima di teletrasportarsi */
+        var godCape = makeGodCape(true);
+        godCape.position.set(0, 1.34, -0.3);
+        godCape.rotation.x = 0.16;
+        godParts.body.add(godCape);
         /* banconota gigante in mano, pronta da lanciare */
         var greenBillMat = new THREE.MeshBasicMaterial({
           map: partyBillTexture(false), side: THREE.DoubleSide, fog: false });
@@ -24381,29 +24728,238 @@
             from: new THREE.Vector3(), to: new THREE.Vector3(), arc: 14,
             spin: 5 + Math.random() * 4, phase: Math.random() * 6 });
         }
+        /* anello luminoso del teletrasporto (sta in scena, non
+           nel root della festa: serve già nella scenetta) */
+        var tpRingMat = new THREE.MeshBasicMaterial({ color: 0xffd94d,
+          fog: false, transparent: true, opacity: 0, depthWrite: false,
+          blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+        var tpRing = new THREE.Mesh(
+          new THREE.TorusGeometry(0.85, 0.06, 10, 48), tpRingMat);
+        tpRing.rotation.x = Math.PI / 2;
+        tpRing.visible = false;
+        tpRing.frustumCulled = false;
+        scene.add(tpRing);
         adminParty = { root: root, god: god, godParts: godParts,
           godLabel: godLabel, haloMat: haloMat, rings: rings,
+          godCape: godCape, tpRing: tpRing, tpRingMat: tpRingMat,
           disco: disco, discoBall: discoBall, beams: beams, bills: bills,
           greenBillMat: greenBillMat, goldBillMat: goldBillMat,
-          rise: 0, throwTimer: 0.3, armSwing: 0, heartTimer: 1.5 };
+          rise: 0, throwTimer: 0.3, armSwing: 0, heartTimer: 1.5,
+          phase: "off", introT: 0, introCape: null, museSaved: null,
+          capeBurstDone: false, heroBurstDone: false };
         return adminParty;
       }
+      /* SCENETTA INIZIALE: prima che la festa inizi si vede il
+         Muse ORIGINALE che arriva davanti al giocatore, si mette
+         il mantello, fa la posa da eroe e dopo un po' si tippa
+         (teletrasporto) e diventa lui il DIO MUSE gigante.
+         La musica sale col mantello e fa il drop al tip. */
       function startAdminParty() {
         var P = buildAdminParty();
-        if (!P) return;
-        P.root.visible = true;
+        if (!P || P.phase !== "off") return;
         P.rise = 0;
         P.throwTimer = 0.9;
         P.heartTimer = 1.2;
+        P.root.visible = false; /* il Dio arriva solo dopo il tip */
+        P.introT = 0;
+        P.capeBurstDone = false;
+        P.heroBurstDone = false;
+        if (muse && museParts.body && player.pos) {
+          P.phase = "cape";
+          P.museSaved = { x: muse.position.x, y: muse.position.y,
+            z: muse.position.z, rotY: muse.rotation.y };
+          /* Muse si tippa davanti a te per farsi vedere */
+          var fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+          var dist = (life.drivingOwn || life.drivingPolice ||
+            life.taxiRiding) ? 7.5 : 3.4;
+          muse.visible = true;
+          muse.scale.setScalar(1);
+          muse.position.set(player.pos.x + fx * dist,
+            player.groundY || 0, player.pos.z + fz * dist);
+          muse.rotation.y = Math.atan2(player.pos.x - muse.position.x,
+            player.pos.z - muse.position.z);
+          P.introPos = { x: muse.position.x, y: muse.position.y,
+            z: muse.position.z };
+          if (!P.introCape) {
+            P.introCape = makeGodCape(false);
+            museParts.body.add(P.introCape);
+          }
+          P.introCape.visible = true;
+          P.introCape.position.set(1.15, 1.85, 0.55);
+          P.introCape.rotation.set(-0.7, -0.9, 0.8);
+          P.introCape.scale.setScalar(0.55);
+          P.tpRing.visible = true;
+          P.tpRing.position.set(muse.position.x,
+            muse.position.y + 0.12, muse.position.z);
+          P.tpRing.scale.setScalar(0.4);
+          P.tpRingMat.opacity = 0;
+          burst3d(new THREE.Vector3(muse.position.x,
+            muse.position.y + 1.2, muse.position.z), "spark", 14);
+          showGuide("🦸 Aspetta… è il Muse ORIGINALE! Si sta " +
+            "mettendo un mantello… che sta per succedere? 👀", 5200);
+          setObjective("🦸 Guarda Muse: mantello, posa da eroe… e poi?");
+          startAdminMusicIntro();
+        } else {
+          /* Muse non ancora in scena: si parte col drop diretto */
+          P.phase = "party";
+          P.root.visible = true;
+          adminMusicDrop();
+        }
       }
       function stopAdminParty() {
+        stopAdminMusic();
         if (adminParty) {
-          adminParty.root.visible = false;
-          adminParty.bills.forEach(function (b) {
+          var P = adminParty;
+          P.phase = "off";
+          P.root.visible = false;
+          P.tpRing.visible = false;
+          P.bills.forEach(function (b) {
             b.active = false; b.mesh.visible = false;
           });
+          if (P.introCape) P.introCape.visible = false;
+          /* Muse torna normale: ricompare dov'era, senza mantello */
+          if (muse && P.museSaved) {
+            muse.visible = true;
+            muse.scale.setScalar(1);
+            muse.position.set(P.museSaved.x, P.museSaved.y,
+              P.museSaved.z);
+            muse.rotation.y = P.museSaved.rotY;
+            burst3d(new THREE.Vector3(muse.position.x,
+              muse.position.y + 1.2, muse.position.z), "spark", 12);
+            P.museSaved = null;
+          } else if (muse) {
+            muse.visible = true;
+            muse.scale.setScalar(1);
+          }
+          if (museParts.body) {
+            museParts.body.position.y = 0;
+            museParts.body.rotation.z = 0;
+          }
         }
         if (scene && typeof applyTimeOfDay === "function") applyTimeOfDay();
+      }
+      /* animazione della scenetta: mantello -> posa -> tip */
+      function updateAdminIntro(dt, t) {
+        var P = adminParty;
+        if (!P || !muse || !museParts.body) return;
+        P.introT += dt;
+        var T = P.introT;
+        /* fermo lì: la sua IA non deve portarlo via a metà scenetta */
+        if (P.introPos && T < 3.3) {
+          muse.position.set(P.introPos.x, P.introPos.y, P.introPos.z);
+        }
+        var cape = P.introCape;
+        var mp = museParts;
+        /* Muse resta davanti al giocatore e lo guarda */
+        if (player.pos && P.phase !== "tp") {
+          var wantYaw = Math.atan2(player.pos.x - muse.position.x,
+            player.pos.z - muse.position.z);
+          muse.rotation.y = angleLerp(muse.rotation.y, wantYaw, dt * 5);
+        }
+        P.tpRing.position.x = muse.position.x;
+        P.tpRing.position.z = muse.position.z;
+        P.tpRing.position.y = muse.position.y + 0.12 +
+          Math.sin(t * 4) * 0.03;
+        if (T < 1.55) {
+          /* il mantello vola sulle spalle di Muse */
+          P.phase = "cape";
+          var k = Math.min(T / 1.55, 1);
+          var e = 1 - Math.pow(1 - k, 3);
+          if (cape) {
+            cape.position.set(
+              1.15 + (0 - 1.15) * e,
+              1.85 + (1.34 - 1.85) * e + Math.sin(k * Math.PI) * 0.35,
+              0.55 + (-0.3 - 0.55) * e);
+            cape.rotation.set(-0.7 + 0.86 * e, -0.9 + 0.9 * e,
+              0.8 - 0.8 * e + Math.sin(t * 9) * 0.08 * (1 - k));
+            cape.scale.setScalar(0.55 + 0.45 * e);
+          }
+          /* braccia in alto, a prendere il mantello */
+          mp.armL.rotation.z = 2.5 + Math.sin(t * 7) * 0.25;
+          mp.armR.rotation.z = -2.5 - Math.cos(t * 7) * 0.25;
+          mp.armL.rotation.x = -0.4; mp.armR.rotation.x = -0.4;
+          mp.legL.rotation.x = 0; mp.legR.rotation.x = 0;
+          mp.body.position.y = Math.abs(Math.sin(t * 5.5)) * 0.07;
+          mp.body.rotation.z = Math.sin(t * 5.5) * 0.05;
+          P.tpRingMat.opacity = k * 0.55;
+          P.tpRing.scale.setScalar(0.4 + k * 0.6);
+          P.tpRingMat.color.setHSL((t * 0.25) % 1, 0.95, 0.65);
+          if (k >= 1 && !P.capeBurstDone) {
+            P.capeBurstDone = true;
+            burst3d(new THREE.Vector3(muse.position.x,
+              muse.position.y + 1.5, muse.position.z), "spark", 16);
+            showGuide("🦸 Mantello messo! Muse fa la posa da eroe… " +
+              "la musica sta salendo! 🎧", 4200);
+          }
+        } else if (T < 3.3) {
+          /* posa da eroe col mantello che sventola, levita un po' */
+          P.phase = "hero";
+          var hk = Math.min((T - 1.55) / 0.45, 1);
+          mp.armL.rotation.z = 2.5 - hk * 0.55 + Math.sin(t * 3.2) * 0.1;
+          mp.armR.rotation.z = -2.5 + hk * 0.55 - Math.cos(t * 3.2) * 0.1;
+          mp.armL.rotation.x = -0.25; mp.armR.rotation.x = -0.25;
+          mp.legL.rotation.x = Math.sin(t * 3.2) * 0.14;
+          mp.legR.rotation.x = -Math.sin(t * 3.2) * 0.14;
+          mp.body.position.y = 0.16 + Math.sin(t * 2.6) * 0.05;
+          mp.body.rotation.z = Math.sin(t * 2.6) * 0.04;
+          if (cape) {
+            cape.rotation.x = 0.16 + Math.sin(t * 5.2) * 0.13;
+            cape.rotation.z = Math.sin(t * 4.1) * 0.07;
+          }
+          var ringK = (T - 1.55) / 1.75;
+          P.tpRingMat.opacity = 0.55 + ringK * 0.4;
+          P.tpRing.scale.setScalar(1 + ringK * 0.55 +
+            Math.sin(t * 8) * 0.05);
+          P.tpRingMat.color.setHSL((t * 0.4) % 1, 0.95, 0.66);
+          if (!P.heroBurstDone && T > 2.5) {
+            P.heroBurstDone = true;
+            burst3d(new THREE.Vector3(muse.position.x,
+              muse.position.y + 1.4, muse.position.z), "heart", 10);
+          }
+        } else if (T < 3.72) {
+          /* IL TIP: gira velocissimo, si stringe e sparisce */
+          P.phase = "tp";
+          var tk = (T - 3.3) / 0.42;
+          muse.rotation.y += dt * (10 + tk * 42);
+          muse.scale.setScalar(Math.max(0.02, 1 - tk * tk));
+          if (P.introPos) {
+            muse.position.set(P.introPos.x,
+              P.introPos.y + tk * 0.75, P.introPos.z);
+          }
+          mp.armL.rotation.z = 2.9; mp.armR.rotation.z = -2.9;
+          P.tpRingMat.opacity = 1 - tk * 0.4;
+          P.tpRing.scale.setScalar(1.55 + tk * 2.6);
+          P.tpRingMat.color.setHSL((t * 1.4) % 1, 1, 0.7);
+          if (Math.random() < dt * 26) {
+            burst3d(new THREE.Vector3(muse.position.x,
+              muse.position.y + 1.0, muse.position.z), "spark", 5);
+          }
+        } else {
+          /* sparito: ora è LUI il Dio Muse gigante */
+          P.phase = "party";
+          muse.visible = false;
+          muse.scale.setScalar(1);
+          if (cape) cape.visible = false;
+          P.tpRing.visible = false;
+          P.root.visible = true;
+          P.rise = 0;
+          P.throwTimer = 1.15;
+          burst3d(new THREE.Vector3(muse.position.x,
+            muse.position.y + 1.2, muse.position.z), "spark", 18);
+          adminMusicDrop();
+          launchFireworkShow(6);
+          showGuide("✨💥 MUSE SI È TIPPATO ED È DIVENTATO IL " +
+            "DIO MUSE GIGANTE col mantello, al lato della città! " +
+            "Lancia soldi enormi: colpito = +70 money " +
+            "(20% d'oro = +100 🌟)! 🪩🌈", 12000);
+          setObjective("👑 Dio Muse: fatti colpire dai soldi giganti (+70, oro 20% = +100) e balla! 🪩");
+          if (online.connected) {
+            addOnlineChat("", "👑✨ Muse originale si è messo il " +
+              "mantello, si è teletrasportato ed È LUI il DIO MUSE " +
+              "gigante! Soldi enormi su tutti i server: colpito = " +
+              "+70, oro (20%) = +100. Tutti a ballare! 🪩🌈", true);
+          }
+        }
       }
       function throwPartyBill() {
         var P = adminParty;
@@ -24413,7 +24969,7 @@
           if (!P.bills[i].active) { bill = P.bills[i]; break; }
         }
         if (!bill) return;
-        /* 1% di probabilità: banconota d'ORO da 100 invece di 70 */
+        /* 20% di probabilità: banconota d'ORO da 100 invece di 70 */
         bill.gold = Math.random() < 0.20; /* 20% banconote d'oro: 100 money */
         var tx, tz, r = Math.random();
         if (player.pos && r < 0.52) {
@@ -24458,7 +25014,7 @@
             "heart", bill.gold ? 16 : 10);
           showGuide(bill.gold
             ? "🌟 SOLDI D'ORO! Il Dio Muse ti ha colpito con la banconota " +
-              "rara (1%): +100 money! Sei ricco e felice! 👑💸"
+              "d'oro (20%): +100 money! Sei ricco e felice! 👑💸"
             : "💸 Colpito dai soldi giganti del Dio Muse! +70 money! " +
               "Continua a ballare sotto la pioggia di banconote! 🎉", 5600);
           beep3d(784, 1175, 0.2);
@@ -24491,7 +25047,9 @@
         if (!life.adminAbuse || !scene || !player.pos) return;
         var P = buildAdminParty();
         if (!P) return;
-        if (!P.root.visible) startAdminParty();
+        if (P.phase === "off") startAdminParty();
+        if (P.phase !== "party") { updateAdminIntro(dt, t); return; }
+        if (!P.root.visible) P.root.visible = true;
         /* il Dio emerge: alla fine se ne vede solo la metà superiore */
         P.rise = Math.min(1, P.rise + dt / 2.6);
         var ease = 1 - Math.pow(1 - P.rise, 3);
@@ -24551,9 +25109,14 @@
           hemiLight.groundColor.setHSL((hue + 0.83) % 1, 0.7, 0.5);
           hemiLight.intensity = Math.max(hemiLight.intensity, 1.05);
         }
-        /* pioggia di banconote giganti */
+        /* il mantello del Dio sventola a tempo di musica */
+        if (P.godCape) {
+          P.godCape.rotation.x = 0.16 + Math.sin(t * 4.4) * 0.09;
+          P.godCape.rotation.z = Math.sin(t * 3.1) * 0.05;
+        }
+        /* pioggia di banconote giganti (solo col Dio emerso) */
         P.throwTimer -= dt;
-        if (P.throwTimer <= 0) {
+        if (P.throwTimer <= 0 && P.rise > 0.45) {
           throwPartyBill();
           P.throwTimer = (perfQuality.tier >= 3 ? 1.7
             : perfQuality.tier >= 2 ? 1.4
@@ -24574,18 +25137,9 @@
             landPartyBill(bill);
           }
         });
-        /* anche il Muse originale balla felice */
-        if (museParts.armL && museParts.body) {
-          var beatM = t * 6.2;
-          museParts.armL.rotation.z = 2.35 + Math.sin(beatM) * 0.42;
-          museParts.armR.rotation.z = -2.35 - Math.cos(beatM) * 0.42;
-          museParts.armL.rotation.x = Math.sin(beatM * 0.5) * 0.45;
-          museParts.armR.rotation.x = -Math.sin(beatM * 0.5) * 0.45;
-          museParts.legL.rotation.x = Math.sin(beatM) * 0.45;
-          museParts.legR.rotation.x = -Math.sin(beatM) * 0.45;
-          museParts.body.position.y = Math.abs(Math.sin(beatM)) * 0.17;
-          museParts.body.rotation.z = Math.sin(beatM) * 0.13;
-        }
+        /* il Muse originale non balla in città: è lui il Dio
+           Muse gigante (resta nascosto finché dura la festa) */
+        if (muse && muse.visible) muse.visible = false;
         /* cuoricini di felicità dai Muse vicini */
         P.heartTimer -= dt;
         if (P.heartTimer <= 0) {
@@ -24689,27 +25243,32 @@
           life.robberyUntil = 0;
           endThiefEventForAbuse();
           updateHUD();
+          /* scenetta: Muse originale si mette il mantello, posa,
+             si tippa e diventa il Dio Muse; la musica gasata
+             sale col mantello e fa il drop al teletrasporto */
           startAdminParty();
-          launchFireworkShow(8);
           if (life.festa) life.festa.fireTimer = 0.4;
-          if (museState) museState.wave = 2.4;
-          showGuide("👑 ADMIN ABUSE! Al lato della città è apparso il " +
-            "DIO MUSE gigante: lancia soldi enormi, chi viene colpito " +
-            "riceve 70 money (20% d'oro = 100 🌟)! Palla da discoteca, " +
-            "tutto arcobaleno, tutti i Muse ballano felici! 🪩🌈", 12000);
-          setObjective("👑 Dio Muse: fatti colpire dai soldi giganti (+70, oro 20% = +100) e balla! 🪩");
-          if (online.connected) {
-            addOnlineChat("", "👑 ADMIN ABUSE: il DIO MUSE gigante lancia " +
-              "soldi enormi su tutti i server! Colpito = +70 money, " +
-              "banconota d'oro (20%) = +100. Tutti a ballare! 🪩🌈", true);
+          if (adminParty && adminParty.phase === "party") {
+            launchFireworkShow(8);
+            showGuide("👑 ADMIN ABUSE! Al lato della città è apparso il " +
+              "DIO MUSE gigante col mantello: lancia soldi enormi, chi " +
+              "viene colpito riceve 70 money (20% d'oro = 100 🌟)! " +
+              "Palla da discoteca, tutto arcobaleno, musica gasata e " +
+              "tutti i Muse ballano felici! 🪩🌈", 12000);
+            setObjective("👑 Dio Muse: fatti colpire dai soldi giganti (+70, oro 20% = +100) e balla! 🪩");
+            if (online.connected) {
+              addOnlineChat("", "👑 ADMIN ABUSE: il DIO MUSE gigante " +
+                "lancia soldi enormi su tutti i server! Colpito = +70 " +
+                "money, banconota d'oro (20%) = +100. Tutti a " +
+                "ballare! 🪩🌈", true);
+            }
           }
-          beep3d(523, 784, 0.22);
-          setTimeout(function () { beep3d(659, 988, 0.22); }, 200);
-          setTimeout(function () { beep3d(784, 1319, 0.3); }, 400);
         } else {
           stopAdminParty();
-          showGuide("🎆 Admin abuse finito: il Dio Muse sparisce e la festa si chiude. " +
-            "La città torna normale (ladri e rapine di nuovo possibili).", 8200);
+          showGuide("🎆 Admin abuse finito: musica spenta, il Dio Muse " +
+            "sparisce e il Muse originale torna normale al suo posto, " +
+            "senza mantello. La città torna normale (ladri e rapine " +
+            "di nuovo possibili).", 8200);
           if (online.connected) {
             addOnlineChat("", "🎆 Admin abuse finito su tutti i server: " +
               "la città torna normale.", true);
@@ -27946,7 +28505,7 @@
         { cmd: "clear", usage: "/clear",
           desc: "pulisci il log di questa console" },
         { cmd: "startadminabuse", usage: "/startadminabuse 2027newyear",
-          desc: "🎆 admin abuse Festa 2027 su TUTTI i server (anche privati): fuochi, neve e musica ovunque; durante la festa niente ladri e niente rapine" },
+          desc: "🎆 admin abuse Festa 2027 su TUTTI i server (anche privati): Muse originale si mette il mantello, si tippa e diventa il Dio Muse gigante; musica gasata sincronizzata, fuochi e neve ovunque; durante la festa niente ladri e niente rapine" },
         { cmd: "stopadminabuse", usage: "/stopadminabuse",
           desc: "🎆 ferma l'admin abuse attivo su tutti i server" }
       ];
