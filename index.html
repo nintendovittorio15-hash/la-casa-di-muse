@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="game-version" content="2027.01.01.13" />
+    <meta name="game-version" content="2027.01.01.14" />
     <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <link rel="icon" href="data:," />
@@ -1938,6 +1938,17 @@
       .work-choices button small { display: block; font-size: 0.78rem; color: #3d6058; margin-top: 3px; }
       .work-bar { height: 14px; background: #e4efe7; border-radius: 999px; overflow: hidden; margin: 12px 0; }
       .work-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #1d7a72, #f0ad3c); border-radius: 999px; transition: width 0.25s ease; }
+      /* MuseTech [Seller edition]: l'app da lavoro sui PC dell'ufficio */
+      .seller-head { background: linear-gradient(120deg, #14555a, #1d7a72); color: #fff; border-radius: 1.1rem; padding: 0.9rem 1rem; margin-bottom: 0.9rem; }
+      .seller-head h3 { color: #fff; margin: 0 0 0.25rem; }
+      .seller-head p { color: #dff4e8; margin: 0; }
+      .seller-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0 0 0.9rem; }
+      .seller-chips span { background: #eef7f1; border: 2px solid #cfe3d4; color: #14555a; border-radius: 999px; padding: 0.32rem 0.7rem; font-weight: 800; font-size: 0.9rem; }
+      .seller-catalog { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 0.6rem; margin: 0.6rem 0 1rem; }
+      .seller-item { background: #fff; border: 2px solid #d8e8dc; border-radius: 1rem; padding: 0.65rem 0.75rem; font-weight: 800; color: #173f3a; }
+      .seller-item .ico { font-size: 1.5rem; display: block; }
+      .seller-item small { display: block; color: #3d6058; font-weight: 700; margin-top: 0.15rem; }
+      .seller-warn { background: #ffe9e4; border: 2px solid #f2b8a8; color: #7a2d1a; border-radius: 1rem; padding: 0.7rem 0.9rem; font-weight: 800; margin: 0 0 0.9rem; }
 
       /* telefono nell'inventario */
       .phone-device {
@@ -3042,6 +3053,7 @@
                 <p>🕶️ <strong>Chuse</strong> è il browser e resta <strong>sempre in incognito</strong>: non si può togliere, e chiudendolo dimentica tutto.</p>
                 <p>💻 Sul desktop trovi anche <strong>le app in versione PC</strong>: MuseMessages, Giochi, Mappa, Musonia, Taxi e le altre si aprono in finestre larghe qui sul computer, mai sul telefono, con gli stessi dati.</p>
                 <p>🛍️ Dal <strong>MuseStore</strong> scarichi app nuove: <strong>VoiceMuse</strong> 📹 per videochiamare Muse o i player online con la faccia del tuo Muse, e <strong>SkinChanger</strong> 🎨 per personalizzare il tuo Muse così gli altri player ti vedono diverso.</p>
+                <p>💼 I <strong>PC da lavoro</strong> dell'ufficio Tech &amp; Giochi hanno questo stesso desktop MuseOS, ma <strong>senza MuseLock</strong> e con l'app <strong>🏷️ MuseTech [Seller edition]</strong> per vendere prodotti Muse online. MuseLock resta solo sui PC di casa.</p>
                 <p>⏻ Dal menu <strong>MuseOS</strong> puoi <strong>riavviare</strong> o <strong>spegnere il PC</strong>: se lo spegni ti alzi dalla sedia, e quando torni al computer MuseOS si riavvia da solo.</p>
                 <button type="button" class="os-body-btn" id="aboutOpenChuse">Apri Chuse 🕶️</button>
               </div>
@@ -3097,6 +3109,19 @@
                 </span>
               </div>
               <div class="os-win-body" id="lockBody"></div>
+            </section>
+
+            <section class="os-win os-win-app" id="osWinSeller" aria-label="MuseTech Seller edition: vendi prodotti Muse online dal PC dell'ufficio">
+              <div class="os-titlebar" data-os-drag="seller">
+                <span class="os-win-ico" aria-hidden="true">🏷️</span>
+                <strong>MuseTech [Seller edition]</strong>
+                <span class="os-win-btns">
+                  <button type="button" data-os-min="seller" aria-label="Riduci MuseTech Seller edition a icona">—</button>
+                  <button type="button" data-os-max="seller" aria-label="Ingrandisci o ripristina MuseTech Seller edition">⛶</button>
+                  <button type="button" class="os-win-close" data-os-close="seller" aria-label="Chiudi MuseTech Seller edition">✕</button>
+                </span>
+              </div>
+              <div class="os-win-body" id="sellerBody"></div>
             </section>
 
             <div class="os-startmenu" id="osStartMenu" aria-label="Menu Start di MuseOS">
@@ -3458,10 +3483,11 @@
                   </div>
                 </div>
                 <div class="mtransfer-box" id="noupdChangelogBox">
-                  <h3>🆕 Changelog dell'update <span id="noupdChangelogVersion">2027.01.01.13</span></h3>
+                  <h3>🆕 Changelog dell'update <span id="noupdChangelogVersion">2027.01.01.14</span></h3>
                   <p class="settings-note">Lo vedi prima di aggiornare e resta qui anche dopo l'aggiornamento.</p>
                   <div id="noupdChangelogBody">
                     <ul class="settings-note" style="margin:8px 0 0;padding-left:20px;line-height:1.55">
+                      <li>💻🏷️ <strong>I PC dell'ufficio Tech &amp; Giochi ora sono come quello che hai a casa:</strong> quando ti siedi al tuo posto ⭐ (o a un altro PC libero dell'ufficio) si apre lo <strong>stesso desktop MuseOS di casa</strong>, con Cestino, Chuse sempre in incognito, MuseStore e tutte le app in versione PC nelle finestre. Cambiano solo due cose: in ufficio <strong>non c'è MuseLock</strong> (quello resta solo sul PC di casa, quindi se ti rubano il telefono devi bloccarlo da casa) e c'è l'app <strong>🏷️ MuseTech [Seller edition]</strong>: è lì dentro che, durante il lavoro da venditore online, arrivano gli ordini e vendi i prodotti Muse. Niente più pannello generico fuori dal PC! E corretto il bug delle vendite: la <strong>TV MuseVision 55"</strong> faceva risultare sbagliato anche il clic giusto (il simbolo " nel nome rompeva il pulsante); ora il controllo usa il codice del prodotto e, se sbagli davvero, ti dice <strong>cosa hai scelto e cosa richiedeva l'ordine</strong>.</li>
                       <li>📱💻 <strong>A Tech &amp; Giochi la sezione cellulari/PC è vera:</strong> niente più solo TV e un PC a caso! In esposizione ci sono <strong>due tavoli veri</strong> coi cartellini <strong>modello + prezzo</strong>: <strong>MusePhone Mini 199 €, MusePhone 299 €, MusePhone Pro 499 €</strong> e <strong>MuseBook 799 €, MuseBook Pro 1.099 €, PC Gaming RGB 1.199 €</strong>. Ogni scaffale mostra i suoi prodotti (cellulari, PC, console &amp; TV, giochi, audio) e gli stessi modelli/prezzi valgono nel <strong>lavoro da venditore online</strong>. Al bancone c'è la scatola del <strong>MusePhone sostitutivo gratuito con gli stessi dati</strong> (listino 299 €) per quando il tuo è rotto o rubato e bloccato con MuseLock; e se compri un cellulare nuovo con telefono rotto/bloccato, torna subito in funzione coi tuoi dati.</li>
                       <li>📱 <strong>Dal telefono i pulsanti non sono più impallati uno sopra l'altro!</strong> <strong>Telefono / Inventario / Online / Console</strong> stanno in colonna in basso a destra e <strong>Parla / Pugno / Salta</strong> stanno sopra di loro con spazio vero in mezzo; guidando, <strong>🛣️ Torna sulla strada</strong> e <strong>🚀 Salta in auto</strong> si mettono in fila nella stessa colonna invece di coprire minimappa e dock. Il <strong>pulsante azione</strong> (apri, prendi, rapina…) sta a sinistra sopra minimappa e joystick, le pillole in alto non coprono più «Il tuo Muse» ed «Esci», e quando apri il <strong>telefono o un pannello</strong> i pulsanti dietro spariscono invece di restare sotto. Vale in verticale, in orizzontale e a ogni grandezza della schermata.</li>
                       <li>💻🛍️ <strong>Il lavoro da Tech &amp; Giochi è più vero: c'è un vero ufficio vendite online</strong> dietro gli scaffali, con vetrata, <strong>10 postazioni PC</strong>, colleghi Muse seduti a lavorare, lavagna delle vendite, stampante e pacchi da spedire. Quando prendi il lavoro hai <strong>il tuo posto</strong>: la scrivania centrale con la scritta «⭐ IL TUO POSTO», sedia dorata e <strong>doppio monitor</strong>. Ti siedi al tuo PC e <strong>vendi prodotti Muse online</strong> (ordini veri con cliente, prodotto e prezzo: MusePhone, MuseBook, PC gaming, console…), poi stampi le etichette, prepari i pacchi, torni al PC per altre vendite e consegni i pacchi al bancone per il corriere. Paga <strong>58 €</strong> a fine turno, errori -4 €.</li>
@@ -10342,9 +10368,13 @@
         osResetDesktop();
         drawPc();
         beep3d(980, 1470, 0.13);
-        say3d(restarted
-          ? "PC riavviato! 🔄 MuseOS è ripartito pulito: desktop nuovo, Chuse incognito dimenticata e app in versione PC nelle finestre."
-          : "Ecco MuseOS! Desktop con Cestino, Chuse sempre in incognito (non si può togliere 🕶️🔒), le app in versione PC e il MuseStore 🛍️: scarica VoiceMuse 📹 per le videochiamate con la faccia del tuo Muse e SkinChanger 🎨 per personalizzarlo. Dal menu MuseOS puoi spegnere o riavviare il PC!",
+        say3d(pcMode === "office"
+          ? (restarted
+            ? "PC dell'ufficio riavviato! 🔄 Stesso MuseOS di casa, desktop pulito: niente MuseLock qui, ma c'è 🏷️ MuseTech [Seller edition] per vendere online!"
+            : "Ecco il PC dell'ufficio! 💻 Stesso MuseOS di casa: Cestino, Chuse sempre in incognito e le app in versione PC, ma NIENTE MuseLock (quello sta sul PC di casa) e con 🏷️ MuseTech [Seller edition] per vendere prodotti Muse online!")
+          : (restarted
+            ? "PC riavviato! 🔄 MuseOS è ripartito pulito: desktop nuovo, Chuse incognito dimenticata e app in versione PC nelle finestre."
+            : "Ecco MuseOS! Desktop con Cestino, Chuse sempre in incognito (non si può togliere 🕶️🔒), le app in versione PC e il MuseStore 🛍️: scarica VoiceMuse 📹 per le videochiamate con la faccia del tuo Muse e SkinChanger 🎨 per personalizzarlo. Dal menu MuseOS puoi spegnere o riavviare il PC!"),
           6200);
       }
       function pcBoot(restarted) {
@@ -10391,10 +10421,21 @@
         beep3d(740, 440, 0.14);
         pcPowerTimer = setTimeout(function () { pcBoot(true); }, 1300);
       }
+      /* quale PC stai usando: "home" (casa di Muse / casa tua, con
+         MuseLock) oppure "office" (ufficio Tech & Giochi: stesso
+         MuseOS di casa, ma SENZA MuseLock e con l'app
+         MuseTech [Seller edition]). pcAutoApp = finestra da aprire
+         subito sul desktop (es. MuseTech durante il turno). */
+      var pcMode = "home", pcAutoApp = "";
       function openPc(seat) {
-        /* ci si siede alla scrivania di QUESTA casa: mai teletrasporti */
+        /* ci si siede alla scrivania di QUESTO PC: mai teletrasporti */
         var info = seat || { id: "sedia", x: -0.4, y: LOFT_Y + 1.18, z: -3.85,
           groundY: LOFT_Y, yaw: 0, stand: [-0.4, LOFT_Y + 1.6, -3.05, LOFT_Y] };
+        pcMode = info.mode === "office" ? "office" : "home";
+        pcAutoApp = info.autoApp || "";
+        pcPanel.setAttribute("aria-label", pcMode === "office"
+          ? "PC dell'ufficio Tech & Giochi con MuseOS, come quello di casa ma senza MuseLock e con MuseTech Seller edition"
+          : "Computer con il sistema operativo MuseOS: desktop con Cestino, Chuse sempre in incognito, MuseLock e le app in versione PC");
         if (player.seated !== info.id) {
           player.seated = info.id;
           player.seatInfo = info;
@@ -10421,7 +10462,9 @@
         pcResetSession();
         osResetDesktop();
         beep3d(980, 1470, 0.13);
-        say3d("Ecco MuseOS! Desktop con Cestino, Chuse sempre in incognito (non si può togliere 🕶️🔒), le app in versione PC e il MuseStore 🛍️: scarica VoiceMuse 📹 per le videochiamate con la faccia del tuo Muse e SkinChanger 🎨 per personalizzarlo. Dal menu MuseOS puoi spegnere o riavviare il PC!", 6200);
+        say3d(pcMode === "office"
+          ? "Ecco il PC dell'ufficio! 💻 Stesso MuseOS di casa: Cestino, Chuse sempre in incognito e le app in versione PC, ma NIENTE MuseLock (quello sta sul PC di casa) e con 🏷️ MuseTech [Seller edition] per vendere prodotti Muse online!"
+          : "Ecco MuseOS! Desktop con Cestino, Chuse sempre in incognito (non si può togliere 🕶️🔒), le app in versione PC e il MuseStore 🛍️: scarica VoiceMuse 📹 per le videochiamate con la faccia del tuo Muse e SkinChanger 🎨 per personalizzarlo. Dal menu MuseOS puoi spegnere o riavviare il PC!", 6200);
       }
       function closePc() {
         var wasOpen = pcPanel.classList.contains("open");
@@ -10462,7 +10505,8 @@
         { id: "trash", ico: "🗑️", name: "Cestino", win: "trash" },
         { id: "chuse", ico: "", name: "Chuse", win: "chuse", chuse: true },
         { id: "musestore", ico: "🛍️", name: "MuseStore", win: "store" },
-        { id: "muselock", ico: "🔐", name: "MuseLock", win: "lock" },
+        { id: "muselock", ico: "🔐", name: "MuseLock", win: "lock", homeOnly: true },
+        { id: "musetech", ico: "🏷️", name: "MuseTech [Seller edition]", win: "seller", officeOnly: true },
         { id: "voicemuse", ico: "📹", name: "VoiceMuse", win: "voice", storeApp: "voice" },
         { id: "skinchanger", ico: "🎨", name: "SkinChanger", win: "skin", storeApp: "skin" },
         { id: "messages", ico: "💬", name: "MuseMessages", view: "messages" },
@@ -10487,6 +10531,7 @@
         trash: { el: "osWinTrash", ico: "🗑️", name: "Cestino" },
         store: { el: "osWinStore", ico: "🛍️", name: "MuseStore" },
         lock: { el: "osWinLock", ico: "🔐", name: "MuseLock" },
+        seller: { el: "osWinSeller", ico: "🏷️", name: "MuseTech [Seller edition]" },
         voice: { el: "osWinVoice", ico: "📹", name: "VoiceMuse" },
         skin: { el: "osWinSkin", ico: "🎨", name: "SkinChanger" },
         about: { el: "osWinAbout", ico: "🏠", name: "MuseOS" }
@@ -10512,6 +10557,8 @@
         var tasks = document.getElementById("osTasks");
         tasks.innerHTML = "";
         Object.keys(OS_WINDOWS).forEach(function (id) {
+          if (id === "lock" && pcMode === "office") return;
+          if (id === "seller" && pcMode !== "office") return;
           var el = osWinEl(id);
           if (!el.classList.contains("open") && !el.dataset.minimized) return;
           var b = document.createElement("button");
@@ -10551,6 +10598,16 @@
         osRenderTasks();
       }
       function osOpenWindow(id) {
+        /* MuseLock esiste solo sui PC di casa; MuseTech [Seller
+           edition] solo sui PC dell'ufficio Tech & Giochi */
+        if (id === "lock" && pcMode === "office") {
+          say3d("🔐 Su questo PC da lavoro MuseLock non c'è: sta solo sul PC di casa!", 4200);
+          return;
+        }
+        if (id === "seller" && pcMode !== "office") {
+          say3d("🏷️ MuseTech [Seller edition] sta solo sui PC dell'ufficio Tech & Giochi!", 4200);
+          return;
+        }
         var el = osWinEl(id);
         var wasOpen = el.classList.contains("open");
         el.classList.add("open");
@@ -10568,6 +10625,7 @@
         beep3d(700, 1050, 0.08);
         if (id === "store") renderMuseStore();
         if (id === "lock" && typeof renderMuseLock === "function") renderMuseLock();
+        if (id === "seller" && typeof renderMuseTechSeller === "function") renderMuseTechSeller();
         if (id === "voice") renderVoiceMuse();
         if (id === "skin") renderSkinChanger();
       }
@@ -10816,6 +10874,10 @@
           /* le app scaricate dal MuseStore compaiono sul desktop
              (e nel menu Start) solo dopo l'installazione */
           if (app.storeApp && !storeInstalled[app.storeApp]) return;
+          /* stesso desktop di casa, ma: in ufficio niente MuseLock
+             e con MuseTech [Seller edition]; a casa il contrario */
+          if (app.homeOnly && pcMode === "office") return;
+          if (app.officeOnly && pcMode !== "office") return;
           icons.appendChild(osIconButton(app));
           startApps.appendChild(osIconButton(app));
         });
@@ -10880,6 +10942,9 @@
         osBuildIcons();
         if (wide) osFocus("chuse");
         else { osFocused = ""; osRenderTasks(); }
+        /* es. sedendoti al tuo posto durante il turno si apre
+           subito MuseTech [Seller edition] sul desktop */
+        if (pcAutoApp && OS_WINDOWS[pcAutoApp]) osOpenWindow(pcAutoApp);
       }
       function osBindDrag(bar, id) {
         bar.addEventListener("pointerdown", function (e) {
@@ -14016,7 +14081,7 @@
           if (life.phoneState === "broken") {
             showGuide("📱💥 Il telefono è ROTTO: non si accende! Vai dal venditore di cellulari e PC a Tech & Giochi e prendine uno nuovo con gli stessi dati 🆕", 7600);
           } else if (life.phoneState === "stolen") {
-            showGuide("🥷📱 Il telefono te l'hanno RUBATO! Corri su un PC, apri 🔐 MuseLock su MuseOS e bloccalo prima che il ladro ti rubi i dati e 100 €!", 8200);
+            showGuide("🥷📱 Il telefono te l'hanno RUBATO! Corri sul PC DI CASA (in ufficio MuseLock non c'è!), apri 🔐 MuseLock su MuseOS e bloccalo prima che il ladro ti rubi i dati e 100 €!", 8200);
           } else {
             showGuide("🔐 Telefono rubato ma BLOCCATO con MuseLock: vai dal venditore di cellulari e PC a Tech & Giochi e prendi il telefono nuovo con gli stessi dati 🆕", 7600);
           }
@@ -14376,7 +14441,7 @@
             : "; non ha ancora un'auto personale") +
           (online.connected ? "; città online attiva, altri giocatori visibili: " + Object.keys(online.players).length : "; non è in una stanza online") +
           "; ora reale " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) +
-          ". Luoghi della città grande: Casa di Muse, casa tua azzurra e gialla, negozio, lavoro, stazione di polizia (puoi diventare poliziotto; arrestare un innocente = licenziato 1 minuto), agenzia del detective, ladro con stelle ricercato dalla polizia (prigione 20 secondi), biblioteca (Muse ci lavora come bibliotecario), kebabberia a fianco del caffè (lavoro da kebabbaro: componi i kebab con gli ingredienti nell'ordine giusto e servili ai tavoli, paga 56 euro), venditore online da Tech & Giochi (dietro gli scaffali c'è un ufficio con 10 postazioni PC e colleghi Muse al lavoro; quando prendi il lavoro hai il tuo posto, la scrivania centrale ⭐ IL TUO POSTO con doppio monitor: ti siedi e vendi prodotti Muse online dal PC, poi stampi etichette, prepari i pacchi e li consegni al bancone per il corriere, paga 58 euro; al bancone prendi anche il telefono nuovo con gli stessi dati se il tuo è rotto o rubato e bloccato). Camminando puoi inciampare e cadere (0,01% a ogni passo) e cadendo il telefono si rompe nel 10% dei casi. I ladri possono rubare il telefono: bisogna bloccarlo entro 90 secondi da un PC con MuseLock su MuseOS, altrimenti rubano dati e 100 euro. Se l'energia del giocatore arriva a 0, cade a terra e si addormenta: dopo 10 secondi si risveglia nel tuo letto nella camera delle stelle, tu noti che si è svegliato e lo aiuti ad alzarsi (energia 65). Sul telefono c'è FindMyFriends: aggiungi i veri player della stessa città online e li vedi sulla mappa in rosa, ospedale (rinasci lì se muori), banca, farmacia, palestra, Alimentari Gigante, Mobili & Casa (letti veri), Tech & Giochi, magazzino Musonia, terreni in vendita sul lungomare (casa costruita in 15 secondi), concessionaria Muse Motors sul lungomare est oltre l'Hotel Muse (prima utilitaria GRATIS una volta sola, poi 300 euro; Berlina 600, SUV 1000, Sportiva 1800; auto personale guidabile e salvata), spiaggia e mare a sud. A nord c'è il nuovo Quartiere Festa in Via Capodanno: Cinema Muse (biglietto, poltrona, film sullo schermo grande), Centro Commerciale Muse (negozi, food court, fontana) e Piazza della Festa 2027 (palco con musica, lucine, neve leggera, fuochi d'artificio di notte); missione Festa 2027: film + acquisto al centro commerciale + ballo o fuochi in piazza = premio 120 euro. La mappa sul telefono è aggiornata con tutta la città lunga e, scegliendo una destinazione o facendo un lavoro, frecce gialle sulla strada guidano fino al luogo. La città è lunghissima: a est e ovest ci sono i quartieri delle Torri con palazzi alti e l'Hotel Muse sul lungomare est (camera 30 € per dormire). Le auto del traffico hanno un Muse al volante: sorpassano chi è fermo in strada, fanno retromarcia se bloccate, si spostano quando le sorpassi, mantengono la distanza, se si incastrano tra loro si sbuggano da sole (una fa retromarcia e si accosta, l'altra passa piano) e se un'auto guidata dall'AI finisce per sbaglio fuori strada o dentro una casa viene rimessa automaticamente sulla corsia giusta più vicina; mentre guidi la tua auto o quella della polizia c'è il pulsante Torna sulla strada che la raddrizza sulla corsia più vicina e premendo R (o il pulsante Salta) l'auto salta in alto di un bel po' e atterra in sicurezza; anche il tassista è un Muse e sa sorpassare; in città girano più taxi gialli con tassisti Muse che vanno a prendere gli altri Muse cittadini, li caricano e li portano a destinazione. Nei negozi si prende il carrello, si prendono i prodotti dagli scaffali e si paga in cassa automatica o da un giocatore cassiere. Sul telefono c'è Musonia per ordinare pacchi a casa. " +
+          ". Luoghi della città grande: Casa di Muse, casa tua azzurra e gialla, negozio, lavoro, stazione di polizia (puoi diventare poliziotto; arrestare un innocente = licenziato 1 minuto), agenzia del detective, ladro con stelle ricercato dalla polizia (prigione 20 secondi), biblioteca (Muse ci lavora come bibliotecario), kebabberia a fianco del caffè (lavoro da kebabbaro: componi i kebab con gli ingredienti nell'ordine giusto e servili ai tavoli, paga 56 euro), venditore online da Tech & Giochi (dietro gli scaffali c'è un ufficio con 10 postazioni PC e colleghi Muse al lavoro; quando prendi il lavoro hai il tuo posto, la scrivania centrale ⭐ IL TUO POSTO con doppio monitor: il PC è come quello di casa (stesso MuseOS e desktop) soltanto senza MuseLock e con l'app MuseTech [Seller edition]: ti siedi, la apri e vendi prodotti Muse online da lì (anche gli altri PC liberi dell'ufficio si possono usare così), poi stampi etichette, prepari i pacchi e li consegni al bancone per il corriere, paga 58 euro; al bancone prendi anche il telefono nuovo con gli stessi dati se il tuo è rotto o rubato e bloccato). Camminando puoi inciampare e cadere (0,01% a ogni passo) e cadendo il telefono si rompe nel 10% dei casi. I ladri possono rubare il telefono: bisogna bloccarlo entro 90 secondi dal PC di casa con MuseLock su MuseOS (sui PC dell'ufficio Tech & Giochi MuseLock non c'è: lì c'è MuseTech [Seller edition]), altrimenti rubano dati e 100 euro. Se l'energia del giocatore arriva a 0, cade a terra e si addormenta: dopo 10 secondi si risveglia nel tuo letto nella camera delle stelle, tu noti che si è svegliato e lo aiuti ad alzarsi (energia 65). Sul telefono c'è FindMyFriends: aggiungi i veri player della stessa città online e li vedi sulla mappa in rosa, ospedale (rinasci lì se muori), banca, farmacia, palestra, Alimentari Gigante, Mobili & Casa (letti veri), Tech & Giochi, magazzino Musonia, terreni in vendita sul lungomare (casa costruita in 15 secondi), concessionaria Muse Motors sul lungomare est oltre l'Hotel Muse (prima utilitaria GRATIS una volta sola, poi 300 euro; Berlina 600, SUV 1000, Sportiva 1800; auto personale guidabile e salvata), spiaggia e mare a sud. A nord c'è il nuovo Quartiere Festa in Via Capodanno: Cinema Muse (biglietto, poltrona, film sullo schermo grande), Centro Commerciale Muse (negozi, food court, fontana) e Piazza della Festa 2027 (palco con musica, lucine, neve leggera, fuochi d'artificio di notte); missione Festa 2027: film + acquisto al centro commerciale + ballo o fuochi in piazza = premio 120 euro. La mappa sul telefono è aggiornata con tutta la città lunga e, scegliendo una destinazione o facendo un lavoro, frecce gialle sulla strada guidano fino al luogo. La città è lunghissima: a est e ovest ci sono i quartieri delle Torri con palazzi alti e l'Hotel Muse sul lungomare est (camera 30 € per dormire). Le auto del traffico hanno un Muse al volante: sorpassano chi è fermo in strada, fanno retromarcia se bloccate, si spostano quando le sorpassi, mantengono la distanza, se si incastrano tra loro si sbuggano da sole (una fa retromarcia e si accosta, l'altra passa piano) e se un'auto guidata dall'AI finisce per sbaglio fuori strada o dentro una casa viene rimessa automaticamente sulla corsia giusta più vicina; mentre guidi la tua auto o quella della polizia c'è il pulsante Torna sulla strada che la raddrizza sulla corsia più vicina e premendo R (o il pulsante Salta) l'auto salta in alto di un bel po' e atterra in sicurezza; anche il tassista è un Muse e sa sorpassare; in città girano più taxi gialli con tassisti Muse che vanno a prendere gli altri Muse cittadini, li caricano e li portano a destinazione. Nei negozi si prende il carrello, si prendono i prodotti dagli scaffali e si paga in cassa automatica o da un giocatore cassiere. Sul telefono c'è Musonia per ordinare pacchi a casa. " +
           "Novità: avvicinandosi a ogni Muse, quello reagisce con una frase (Gemini) anche in base al lavoro del giocatore; con F (o pulsante Parla) il giocatore scrive qualcosa al Muse più vicino e lui risponde con Gemini; parolaccia a un poliziotto = 1 stella, pugno a un poliziotto = 3 stelle, a 4 stelle arriva la SWAT; premendo Rapina si diventa ladro automaticamente; la polizia ha le pistole e sparando a un poliziotto durante una rapina arriva l'ambulanza a soccorrerlo; dietro il covo c'è una botola con tunnel segreto, porta segreta e caveau dei ladri con armi e deposito di soldi; a est c'è l'Aeroporto Muse con check-in automatico o da un giocatore online, porta col codice giusto del biglietto e voli di 1 minuto per MuseIsland (isola con palme) e NewMuse City (grattacieli stile New York), con ritorno allo stesso modo; online ci sono le città pubbliche in lista: chi preme Unisciti manda una richiesta all'host e, se accettato, sceglie il nome e spawna nell'ultimo posto in cui si trovava. Online il mondo è veramente condiviso e uguale per tutti: l'host simula cittadini, Muse originale, ladro e rapine, polizia, SWAT, ambulanze, taxi, traffico, porte e ora del giorno, e gli ospiti vedono lo stesso mondo in tempo reale; se l'host esce, un ospite diventa host di riserva. I poliziotti hanno la vita: dopo alcuni pugni o colpi svengono a terra e dopo pochi secondi arriva l'ambulanza a soccorrerli. Ovviamente anche polizia e SWAT possono sparare al giocatore ricercato con proiettili veri: tolgono vita, possono mancare se scappi o guidi, e se la vita arriva a zero muori per 30 secondi restando a terra nel posto esatto in cui sei morto: altri Muse (un cittadino corre da te) o altri player possono rianimarti lì con vita 45; se muori da ladro nessun Muse normale prova a risvegliarti, solo ladri e player ladri possono farlo, e dopo i 30 secondi ti risvegli nel covo dei ladri (invece che in ospedale). Il covo dietro la banca è un vero nascondiglio di legno con tavolo e mappa, casse, barili, sacchi di soldi, lingotti, cassaforte, branda e lanterna. Ai confini della città, dell'aeroporto, di MuseIsland e di NewMuse City c'è una barriera trasparente con pali e scritta CONFINE: non si può andare oltre dove non c'è più nulla, ma il passaggio città-aeroporto resta aperto. Alle 22:00 nel gioco tutti i Muse vanno a dormire (tu nel tuo letto nella camera delle stelle), tranne i ladri e la polizia che restano svegli tutta la notte; alle 7:00 ci si risveglia. Se tutti i player dormono in un letto per 10 secondi, si salta la notte fino alle 7:00. Sul telefono c'è l'app No-Upd che controlla gli aggiornamenti e li applica senza ricaricare la pagina a mano, salvando posizione e rientrando nella stanza online. Le auto hanno interni veri (sedili, cruscotto con strumenti e schermo, volante che gira, console, portiere) e guidando o a piedi, guardando giù, il giocatore si vede gambe e parte del busto; lo sprint con Shift è molto veloce e consuma la stamina blu; il giocatore può anche SALTARE a piedi: tasto Spazio su PC o pulsante «Salta» sul telefono, con atterraggio normale (in auto il salto resta col tasto R). Il PC ha il sistema operativo MuseOS: desktop con Cestino, il browser Chuse sempre in incognito (non si può togliere) e le app in versione PC (Musonia, MuseMessages, Giochi, Mappa, Taxi, MuseCalls, MTransfer, No-Upd, Impostazioni, Inventario, Online, Negozio e Console si aprono in finestre larghe sul desktop del PC, mai sul telefono, con gli stessi dati), finestre trascinabili, menu Start e barra delle applicazioni. Sul desktop MuseOS c'è anche il MuseStore dove scaricare app nuove: VoiceMuse (videochiamate con la faccia del proprio Muse: chiama Muse o i player online, niente telecamera vera, la voce diventa parole lette a voce dall'altra parte con la bocca che si muove) e SkinChanger (personalizza pelliccia, viso, guance, accessori come corona e cuffie, fantasie, occhi e forma del proprio Muse; la skin si salva sul dispositivo e gli altri player online ti vedono subito diverso). Le app scaricate compaiono sul desktop e si possono disinstallare dal MuseStore. Il mouse del PC sta sempre sopra tutte le schermate. Dal menu MuseOS ci sono i pulsanti Riavvia il PC e Spegni il PC che funzionano davvero: spegnendo il PC il giocatore si alza dalla sedia e il monitor si spegne, e quando torna al computer MuseOS si riavvia da solo con la schermata di avvio; riavviando resta seduto e il desktop riparte pulito. La mappa è aggiornata ovunque: minimappa GTA con covo, tunnel, caveau, aeroporti, servizi, SWAT, traffico e indicatori al bordo, e mappa sul telefono a regioni (Città, Aeroporto, MuseIsland, NewMuse City, Tunnel/Caveau) con giocatori online, Muse, ladro e polizia in tempo reale. Console admin stile Minecraft: l'admin normale ce l'ha SOLO chi ha creato la città online (chi entra col codice o diventa host di riserva no) e la apre col tasto / o col pulsante Console sul telefono/dock e SCRIVE i comandi: /tp nome (va da quel player), /tphere nome (quel player arriva da lui), /fps nome (vede i suoi FPS veri), /wantedstars nome (vede le sue stelle da ricercato), /help. Senza permessi admin la console è bloccata. Niente teletrasporti a edifici o luoghi e niente altri comandi per l'admin normale: niente dare stelle, spawn, tempo o espulsioni. Solo l'admin completo (sbloccato con un comando nascosto) ha in più /money nome importo per dare soldi a un player o a sé e /moneyremove nome importo per toglierli (mai sotto 0), sincronizzati e salvati sul suo dispositivo, /place tp nome posto per teletrasportarsi a un luogo (banca, negozio, aeroporto, MuseIsland, NewMuse City, covo, caveau...; /place tp lista mostra i posti) e /canceljob [nome] per annullare il lavoro suo (senza nome o /canceljob io) o di un altro player online: niente paga, turno e consegne in corso cancellati, torna cittadino, /kick nome [motivo] per espellere un player dalla città online (può rientrare), /ban nome [tempo] [motivo] per bannarlo SOLO da quella città (senza tempo = permanente; tempo tipo 10m, 2h, 7g oppure 10 minuti), /unban nome per sbannarlo e /banlist per vedere i bannati di quella città. /removestars [nome] [numero] toglie le stelle da ricercato (senza numero le toglie tutte, senza nome le toglie a sé), /addstars [nome] [numero] le aggiunge, /setstars [nome] numero le imposta, /heal [nome] rimette vita/fame/energia/stamina al massimo, /revive [nome] rianima, /release [nome] libera dalla prigione, /setmoney nome importo imposta i soldi esatti, /spawn [nome] riporta allo spawn davanti a casa di Muse, /sendplace nome posto teletrasporta quel player a un posto, /tpall porta tutti i player online dall'admin, /players elenca i player online con lavoro/stelle/FPS, /info [nome] mostra lavoro/stelle/FPS/posizione, /checkjob nome vede il lavoro di qualcuno, /jobs elenca lavori e chi li fa, /setjob nome lavoro dà un lavoro a un player (o nessuno), /where nome dice dove si trova, /checkmoney nome vede i suoi soldi, /perf [nome] mostra FPS e prestazioni, /say messaggio è un annuncio a tutti, /version e /clear pulisce la console. Solo admin completo anche /startadminabuse 2027newyear: festa admin abuse di Capodanno su TUTTI i server anche privati e offline: al lato della città appare il DIO MUSE gigante (se ne vede solo la metà superiore) con corona e aureola che lancia banconote giganti: chi viene colpito riceve 70 money, con il 20% di probabilità la banconota è d'oro e vale 100 money; in alto c'è una palla da discoteca con fasci di luce, cielo e luci diventano arcobaleno, tutti i Muse ballano felici con cuoricini, fuochi, neve e musica ovunque; durante l'abuse nessuno può essere ladro e nessuno può essere derubato; /stopadminabuse lo ferma ovunque e il Dio Muse sparisce. Tutti questi comandi extra, kick e ban compresi, sono solo dell'admin completo, mai dell'admin normale. " +
           "Se il giocatore è poliziotto, picchiare o sparare NON gli dà stelle: un pugno a un ladro lo ammanetta e lo arresta, e può sempre ammanettare i ladri. La pistola si ripone col pulsante Riponi pistola o tasto H (poi Tira fuori pistola per riprenderla) e si butta via col pulsante Butta via pistola o tasto X. Le chiamate MuseCalls si chiudono sempre col pulsante Chiudi chiamata, anche mentre il mezzo sta arrivando. " +
           "Se il giocatore ti chiede di incontrarvi in un luogo (es. 'incontriamoci al mare'), accetta con entusiasmo e nomina chiaramente il luogo: il gioco ti farà camminare davvero fin lì. " +
@@ -16784,7 +16849,7 @@
         kebabbaro: { emoji: "🥙", name: "Kebabbaro", place: "kebabberia", shiftPay: 56,
           desc: "Alla Kebabberia a fianco del Caffè: componi i kebab mettendo gli ingredienti nell'ordine giusto (completo, piccante o vegetariano) e servili ai tavoli indicati. Ingrediente sbagliato = paga ridotta!" },
         venditoreTech: { emoji: "💻", name: "Venditore online Tech & Giochi", place: "tech", shiftPay: 58,
-          desc: "Dietro gli scaffali di Tech & Giochi c'è l'ufficio vendite online, con tanti PC e i colleghi al lavoro: il TUO posto è la scrivania centrale con la scritta ⭐ IL TUO POSTO e il doppio monitor. Siediti lì e vendi prodotti Muse online (MusePhone, MuseBook, PC gaming, console e altro), stampa le etichette, prepara i pacchi e consegnali al bancone per il corriere. Al bancone del negozio si prende anche il telefono nuovo con gli stessi dati se il vecchio è rotto o rubato e bloccato con MuseLock!" },
+          desc: "Dietro gli scaffali di Tech & Giochi c'è l'ufficio vendite online, con tanti PC e i colleghi al lavoro: il TUO posto è la scrivania centrale con la scritta ⭐ IL TUO POSTO e il doppio monitor. Il PC è come quello che hai a casa (stesso MuseOS e stesso desktop), soltanto senza MuseLock e con l'app 🏷️ MuseTech [Seller edition]: siediti lì, aprila e vendi prodotti Muse online (MusePhone, MuseBook, PC gaming, console e altro), poi stampa le etichette, prepara i pacchi e consegnali al bancone per il corriere. Al bancone del negozio si prende anche il telefono nuovo con gli stessi dati se il vecchio è rotto o rubato e bloccato con MuseLock dal PC di casa!" },
         giardiniere: { emoji: "🌿", name: "Giardiniere", place: "lotti", shiftPay: 50,
           desc: "Annaffia le 5 aiuole indicate dal segnale, in giro per la città. Aiuola sbagliata = niente progresso e paga ridotta!" }
       };
@@ -19537,7 +19602,7 @@
             offSign.position.set(47, 3.05, -26.84); scene.add(offSign);
             /* lavagna delle vendite sulla parete di fondo */
             var board = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.15),
-              stdMat({ map: signTexture("📈 VENDITE ONLINE · MuseStore", "#f4f7f5", "#14555a"), roughness: 0.85 }));
+              stdMat({ map: signTexture("📈 VENDITE ONLINE · MuseTech [Seller edition]", "#f4f7f5", "#14555a"), roughness: 0.85 }));
             board.position.set(47, 2.55, -31.9); scene.add(board);
             /* luci a soffitto dell'ufficio */
             [42.5, 47, 51.5].forEach(function (lx) {
@@ -19562,7 +19627,7 @@
                   mon.rotation.y = ox < 0 ? 0.26 : -0.26;
                   var face = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.48),
                     new THREE.MeshBasicMaterial({
-                      map: signTexture("🛍️ MuseStore ONLINE", "#14555a", "#ffffff") }));
+                      map: signTexture("🏷️ MuseTech [Seller edition]", "#14555a", "#ffffff") }));
                   face.position.set(dx + ox + (ox < 0 ? 0.008 : -0.008), 1.24, dz - 0.21);
                   face.rotation.y = ox < 0 ? 0.26 : -0.26;
                   scene.add(face);
@@ -21714,13 +21779,13 @@
           /* ufficio vendite online: il tuo posto è la scrivania
              centrale ⭐ dietro la vetrata, in fondo al negozio */
           return [
-            { kind: "venditaOnline", x: 47, z: -27.38, emoji: "💻",
-              text: "Vai in ufficio (dietro gli scaffali), siediti al TUO posto ⭐ e vendi prodotti Muse online dal PC" },
+            { kind: "venditaOnline", x: 47, z: -27.38, emoji: "🏷️",
+              text: "Vai in ufficio (dietro gli scaffali), siediti al TUO posto ⭐ e vendi prodotti Muse online con MuseTech [Seller edition] sul PC (come quello di casa, senza MuseLock)" },
             { kind: "punto", x: 54.7, z: -28.55, emoji: "📦",
               text: "Stampa le etichette e prepara i pacchi degli ordini online (angolo pacchi in ufficio)",
               action: "📦 Stampa etichette e prepara i pacchi" },
-            { kind: "venditaOnline", x: 47, z: -27.38, emoji: "🛍️",
-              text: "Torna al tuo posto ⭐: nuovi ordini online da vendere al PC" },
+            { kind: "venditaOnline", x: 47, z: -27.38, emoji: "🏷️",
+              text: "Torna al tuo posto ⭐: nuovi ordini online da vendere in MuseTech [Seller edition]" },
             { kind: "punto", x: 47, z: -18.55, emoji: "🚚",
               text: "Porta i pacchi pronti al bancone di Tech & Giochi per il corriere",
               action: "🚚 Consegna i pacchi al corriere" }
@@ -27021,6 +27086,16 @@
             currentStep().kind === "venditaOnline") {
           add("venditeTech", 47, -27.38, 2.7, {}, 1.0);
         }
+        /* PC dell'ufficio Tech & Giochi (postazioni libere + il tuo
+           posto ⭐): si usano come il PC di casa, senza MuseLock e
+           con MuseTech [Seller edition]. Le sedie dei colleghi
+           (41/53 davanti, 44/50 dietro) restano occupate. */
+        [[44, -27.95, false], [47, -27.95, true], [50, -27.95, false],
+         [41, -30.5, false], [47, -30.5, false], [53, -30.5, false]
+        ].forEach(function (deskPc) {
+          add("pcUfficio", deskPc[0], deskPc[1] + 0.57, 2.2,
+            { x: deskPc[0], z: deskPc[1], mine: deskPc[2] }, 0.55);
+        });
         if (life.phoneState && life.phoneState !== "ok") {
           add("telefonoNuovo", 47, -18.55, 3.0, {}, 1.15);
         }
@@ -27705,29 +27780,43 @@
           }
         },
         venditeTech: {
-          label: function () { return "⭐ Siediti al tuo posto e vendi prodotti Muse online 💻"; },
+          label: function () { return "⭐ Siediti al tuo posto: PC come a casa, vendi con MuseTech [Seller edition] 🏷️"; },
           run: function () {
-            /* ci si siede davvero alla propria scrivania in ufficio,
-               davanti al doppio monitor; muovendosi ci si rialza */
-            player.seated = "postoTech";
-            player.seatInfo = { id: "postoTech", x: 47, y: 1.18, z: -27.95,
-              groundY: 0, yaw: 0, stand: [47, 1.6, -27.38, 0] };
-            player.pos.set(47, 1.18, -27.95);
-            player.groundY = 0; player.yaw = 0; player.pitch = -0.12;
-            keys = {};
-            beep3d(520, 840, 0.15);
+            /* ci si siede alla propria scrivania in ufficio e si apre
+               il VERO PC: stesso MuseOS di casa, ma senza MuseLock
+               e con MuseTech [Seller edition] già aperta sugli ordini */
             var batch = life.shift && life.shift.step >= 2 ? 2 : 1;
-            openTechOnlinePanel(batch, function () {
+            startMuseTechSeller(batch, function () {
               advanceShift(batch === 1
-                ? "🛍️ Ordini online venduti dal tuo PC! Alzati (muoviti) e vai all'angolo pacchi in ufficio 📦"
-                : "💻 Altre vendite online fatte! Alzati (muoviti) e porta i pacchi al bancone per il corriere 🚚");
+                ? "🛍️ Ordini online venduti da MuseTech [Seller edition]! Alzati dal PC (⏻ Alzati) e vai all'angolo pacchi in ufficio 📦"
+                : "💻 Altre vendite online fatte da MuseTech [Seller edition]! Alzati dal PC (⏻ Alzati) e porta i pacchi al bancone per il corriere 🚚");
             });
+            openPc({ id: "postoTech", x: 47, y: 1.18, z: -27.95,
+              groundY: 0, yaw: 0, stand: [47, 1.6, -27.38, 0],
+              mode: "office", autoApp: "seller" });
+          }
+        },
+        pcUfficio: {
+          label: function () {
+            return life.dynCtx.mine
+              ? "⭐ Usa il PC del tuo posto · MuseTech [Seller edition]"
+              : "💻 Usa questo PC dell'ufficio · MuseTech [Seller edition]";
+          },
+          run: function () {
+            /* ogni PC libero dell'ufficio è come quello di casa:
+               stesso MuseOS, niente MuseLock, con MuseTech
+               [Seller edition] sul desktop */
+            var ctx = life.dynCtx;
+            openPc({ id: "pcUfficio", x: ctx.x, y: 1.18, z: ctx.z,
+              groundY: 0, yaw: 0, stand: [ctx.x, 1.6, ctx.z + 0.57, 0],
+              mode: "office",
+              autoApp: museTechSellingStep() ? "seller" : "" });
           }
         },
         telefonoNuovo: {
           label: function () {
             return life.phoneState === "stolen"
-              ? "🔐 Prima blocca il telefono rubato con MuseLock sul PC!"
+              ? "🔐 Prima blocca il telefono rubato con MuseLock sul PC di casa!"
               : "🆕 MusePhone nuovo sostitutivo · stessi dati";
           },
           run: function () { replacePhone(); }
@@ -27928,77 +28017,167 @@
         render();
       }
 
-      function openTechOnlinePanel(batch, onDone) {
-        /* Dal tuo posto in ufficio, sul doppio monitor: MuseStore
-           ONLINE. Arrivano ordini veri da clienti in città: scegli
-           il prodotto giusto da spedire, senza sbagliare ordine. */
-        var products = TECH_CATALOG.concat(
+      /* ---------- MuseTech [Seller edition] ----------
+         L'app da lavoro dei PC dell'ufficio Tech & Giochi: quei PC
+         sono come quello di casa (stesso MuseOS, stesso desktop),
+         ma senza MuseLock e con questa app in più. Durante il
+         turno da venditore online gli ordini arrivano QUI, nella
+         finestra sul desktop: scegli il prodotto giusto da
+         spedire, senza sbagliare ordine. Fuori turno mostra il
+         catalogo vero (stessi modelli e prezzi del negozio). */
+      var museTechSeller = null;
+      function museTechProducts() {
+        return TECH_CATALOG.concat(
           UPGRADES_SHOP.filter(function (u) {
             return ["tv", "console", "pc"].indexOf(u.id) >= 0;
-          })).map(function (p) { return [p.emoji, p.name, p.price]; });
-        var customers = [["Luna", "Quartiere delle Torri"], ["Teo", "Lungomare"],
-          ["Mia", "Via Capodanno"], ["Elia", "Centro città"],
-          ["Sofia", "Quartiere Festa"], ["Nico", "Hotel Muse"],
-          ["Aria", "MuseIsland"], ["Leo", "NewMuse City"]];
-        var done = 0, total = 5, sales = 0, order = null;
-        function newOrder() {
-          var c = customers[Math.floor(Math.random() * customers.length)];
-          order = {
-            target: products[Math.floor(Math.random() * products.length)],
-            who: c[0], where: c[1],
-            code: "M-" + (1000 + Math.floor(Math.random() * 9000))
-          };
-        }
-        function render() {
-          if (!order) newOrder();
-          var target = order.target;
-          var choices = [target];
-          while (choices.length < 4) {
-            var c = products[Math.floor(Math.random() * products.length)];
-            if (choices.indexOf(c) < 0) choices.push(c);
-          }
-          choices = shuffled(choices);
-          var html = '<div class="work-stage"><div class="work-target">' + target[0] + '</div>' +
-            '<strong style="font-family:\'Baloo 2\',sans-serif;font-size:1.25rem">🛍️ Ordine online ' +
-            (done + 1) + '/' + total + ' · #' + order.code + '</strong>' +
-            '<p class="settings-note" style="margin:6px 0 0">👤 <strong>' + order.who +
-            '</strong> (' + order.where + ') ha ordinato sul sito:<br><strong>' +
-            target[0] + ' ' + target[1] + '</strong> · ' + target[2] +
-            ' € · pagato online ✅<br>🖱️ Clicca il prodotto giusto per confermare la vendita e spedirlo!</p>' +
-            '<p class="settings-note" style="margin:6px 0 0">💶 Vendite online di questa sessione: <strong>' +
-            sales + ' €</strong>' +
-            (life.shift && life.shift.mistakes ? ' · ❌ errori ' + life.shift.mistakes + ' (paga -4 € ciascuno)' : '') + '</p>' +
-            '<div class="work-choices">' + choices.map(function (c) {
-              return '<button type="button" data-prod="' + c[1] + '">' + c[0] + '<small>' + c[1] + ' · ' + c[2] + ' €</small></button>';
-            }).join("") + '</div></div>';
-          openCustomPanel("💻 Il tuo posto · MuseStore ONLINE",
-            batch === 2
-              ? "Seconda sessione al PC in ufficio: nuovi ordini online da vendere e spedire!"
-              : "Sei seduto alla tua scrivania ⭐ in ufficio: vendi prodotti Muse online dal PC!",
-            html, function () {
-            cityPanelBody.querySelectorAll("[data-prod]").forEach(function (b) {
-              b.addEventListener("click", function () {
-                if (b.getAttribute("data-prod") === order.target[1]) {
-                  sales += order.target[2];
-                  done++; order = null; beep3d(760, 1180, 0.11);
-                  if (done >= total) {
-                    closeCityPanel();
-                    showGuide("🛍️💶 Sessione online finita: " + total +
-                      " ordini venduti per " + sales + " € dal tuo PC in ufficio!", 5600);
-                    if (onDone) onDone();
-                  } else render();
-                } else {
-                  if (life.shift) life.shift.mistakes++;
-                  beep3d(240, 160, 0.14);
-                  showGuide("❌ Prodotto sbagliato per l'ordine #" + order.code +
-                    ": il cliente vuole " + order.target[1] + "!", 4200);
-                  render();
-                }
-              });
-            });
+          })).map(function (pr) {
+            return { id: pr.id, emoji: pr.emoji, name: pr.name, price: pr.price };
+          });
+      }
+      function museTechSellingStep() {
+        return !!(life && life.role === "venditoreTech" && currentStep() &&
+          currentStep().kind === "venditaOnline");
+      }
+      function startMuseTechSeller(batch, onDone) {
+        museTechSeller = { batch: batch || 1, done: 0, total: 5, sales: 0,
+          order: null, choices: null, finished: false, onDone: onDone || null };
+      }
+      function museTechHead(sub) {
+        return '<div class="seller-head"><h3>🏷️ MuseTech [Seller edition]</h3>' +
+          '<p>' + sub + '</p></div>' +
+          '<div class="seller-chips"><span>💻 PC dell\'ufficio · MuseOS come a casa</span>' +
+          '<span>🚫🔐 Niente MuseLock qui</span>' +
+          '<span>🛍️ Vendite online Tech &amp; Giochi</span></div>' +
+          (life.phoneState === "stolen"
+            ? '<p class="seller-warn">🥷📱 Telefono rubato: da questo PC NON puoi bloccarlo, MuseLock non c\'è! Corri sul PC di casa e bloccalo da lì 🔐</p>'
+            : "");
+      }
+      function renderMuseTechSeller() {
+        var body = document.getElementById("sellerBody");
+        if (!body) return;
+        /* seduto a un PC dell'ufficio durante la fase di vendita:
+           la sessione ordini parte (o continua) dentro l'app */
+        if (museTechSellingStep() &&
+            (!museTechSeller || museTechSeller.finished)) {
+          var batch = life.shift && life.shift.step >= 2 ? 2 : 1;
+          startMuseTechSeller(batch, function () {
+            advanceShift(batch === 1
+              ? "🛍️ Ordini online venduti da MuseTech [Seller edition]! Alzati dal PC (⏻ Alzati) e vai all'angolo pacchi in ufficio 📦"
+              : "💻 Altre vendite online fatte da MuseTech [Seller edition]! Alzati dal PC (⏻ Alzati) e porta i pacchi al bancone per il corriere 🚚");
           });
         }
-        render();
+        var sess = museTechSeller;
+        if (sess && !sess.finished && museTechSellingStep()) {
+          var products = museTechProducts();
+          if (!sess.order) {
+            var customers = [["Luna", "Quartiere delle Torri"], ["Teo", "Lungomare"],
+              ["Mia", "Via Capodanno"], ["Elia", "Centro città"],
+              ["Sofia", "Quartiere Festa"], ["Nico", "Hotel Muse"],
+              ["Aria", "MuseIsland"], ["Leo", "NewMuse City"]];
+            var c = customers[Math.floor(Math.random() * customers.length)];
+            sess.order = {
+              target: products[Math.floor(Math.random() * products.length)],
+              who: c[0], where: c[1],
+              code: "M-" + (1000 + Math.floor(Math.random() * 9000))
+            };
+            sess.choices = [sess.order.target];
+            while (sess.choices.length < 4) {
+              var cand = products[Math.floor(Math.random() * products.length)];
+              if (sess.choices.indexOf(cand) < 0) sess.choices.push(cand);
+            }
+            sess.choices = shuffled(sess.choices);
+          }
+          var target = sess.order.target;
+          body.innerHTML = museTechHead(sess.batch === 2
+              ? "Seconda sessione al tuo posto ⭐: nuovi ordini online da vendere e spedire!"
+              : "Sei seduto alla tua scrivania ⭐ in ufficio: vendi prodotti Muse online da qui!") +
+            '<div class="work-stage"><div class="work-target">' + target.emoji + '</div>' +
+            '<strong style="font-family:\'Baloo 2\',sans-serif;font-size:1.25rem">🛍️ Ordine online ' +
+            (sess.done + 1) + '/' + sess.total + ' · #' + sess.order.code + '</strong>' +
+            '<p class="settings-note" style="margin:6px 0 0">👤 <strong>' + sess.order.who +
+            '</strong> (' + sess.order.where + ') ha ordinato sul sito:<br><strong>' +
+            target.emoji + ' ' + target.name + '</strong> · ' + moneyText(target.price) +
+            ' · pagato online ✅<br>🖱️ Clicca il pulsante con <strong>esattamente questo nome</strong> per confermare la vendita e spedirlo! ' +
+            '(Mini, normale e Pro hanno la stessa icona 📱: conta il nome del modello, non solo l\'icona.)</p>' +
+            '<div class="work-bar" aria-hidden="true"><i style="width:' +
+            Math.round(sess.done / sess.total * 100) + '%"></i></div>' +
+            '<p class="settings-note" style="margin:6px 0 0">💶 Vendite online di questa sessione: <strong>' +
+            moneyText(sess.sales) + '</strong>' +
+            (life.shift && life.shift.mistakes ? ' · ❌ errori ' + life.shift.mistakes + ' (paga -4 € ciascuno)' : '') + '</p>' +
+            '<div class="work-choices">' + sess.choices.map(function (ch) {
+              /* confronto per CODICE prodotto, mai per nome: nomi come
+                 TV MuseVision 55" contengono un " che rompeva
+                 l'attributo e faceva risultare sbagliato anche il
+                 clic giusto */
+              return '<button type="button" data-seller-prod="' + ch.id + '">' + ch.emoji +
+                '<small><strong>' + ch.name + '</strong> · ' + moneyText(ch.price) + '</small></button>';
+            }).join("") + '</div></div>';
+          body.querySelectorAll("[data-seller-prod]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              if (!museTechSeller || museTechSeller.finished) return;
+              var pickedId = b.getAttribute("data-seller-prod");
+              if (pickedId === sess.order.target.id) {
+                sess.sales += sess.order.target.price;
+                sess.done++; sess.order = null; sess.choices = null;
+                beep3d(760, 1180, 0.11);
+                if (sess.done >= sess.total) {
+                  sess.finished = true;
+                  var cb = sess.onDone; sess.onDone = null;
+                  showGuide("🛍️💶 Sessione MuseTech finita: " + sess.total +
+                    " ordini venduti per " + moneyText(sess.sales) + " dal PC in ufficio!", 5600);
+                  if (cb) cb();
+                }
+                renderMuseTechSeller();
+              } else {
+                if (life.shift) life.shift.mistakes++;
+                beep3d(240, 160, 0.14);
+                var picked = sess.choices.filter(function (ch) {
+                  return ch.id === pickedId;
+                })[0];
+                showGuide("❌ Hai scelto " + (picked ? picked.emoji + " " + picked.name : "un altro prodotto") +
+                  ", ma l'ordine #" + sess.order.code + " richiedeva esattamente " +
+                  sess.order.target.emoji + " " + sess.order.target.name + " · " +
+                  moneyText(sess.order.target.price) + ". Riprova con quel pulsante!", 6400);
+                renderMuseTechSeller();
+              }
+            });
+          });
+          return;
+        }
+        if (sess && sess.finished) {
+          body.innerHTML = museTechHead("Sessione di vendita completata dal PC dell'ufficio ✅") +
+            '<div class="work-stage"><div class="work-target">🛍️✅</div>' +
+            '<strong style="font-family:\'Baloo 2\',sans-serif;font-size:1.25rem">' +
+            sess.total + ' ordini venduti · ' + moneyText(sess.sales) + '</strong>' +
+            '<p class="settings-note" style="margin:6px 0 0">' +
+            (sess.batch === 1
+              ? "Ora alzati dal PC e vai all'angolo pacchi in ufficio: stampa le etichette e prepara i pacchi 📦"
+              : "Ora alzati dal PC e porta i pacchi pronti al bancone per il corriere 🚚") +
+            '</p><div class="city-row" style="margin-top:14px;justify-content:center">' +
+            '<button type="button" class="os-body-btn" id="sellerStandBtn">' +
+            (sess.batch === 1 ? "📦 Alzati e vai ai pacchi" : "🚚 Alzati e vai al bancone") +
+            '</button></div></div>';
+          document.getElementById("sellerStandBtn").addEventListener("click", closePc);
+          return;
+        }
+        /* fuori dalla fase di vendita: catalogo vero del negozio */
+        if (sess && !sess.finished) museTechSeller = null;
+        var onShift = life && life.role === "venditoreTech";
+        body.innerHTML = museTechHead(onShift
+            ? "Sei in turno da venditore online: gli ordini arrivano qui quando sei al tuo posto ⭐"
+            : "L'app dei venditori di Tech & Giochi: qui arrivano gli ordini online da vendere e spedire.") +
+          '<p>' + (onShift
+            ? "📦 Adesso segui l'obiettivo del turno (pacchi o corriere): quando torni al tuo posto, gli ordini nuovi compaiono in questa app."
+            : "💼 Per vendere davvero, prendi il lavoro da <strong>Venditore online Tech &amp; Giochi</strong> al bancone del negozio, siediti al tuo posto ⭐ in ufficio e apri questa app: gli ordini dei clienti arrivano qui.") +
+          '</p><h3>🛍️ Catalogo MuseTech</h3>' +
+          '<p>Gli stessi modelli e prezzi in esposizione in negozio:</p>' +
+          '<div class="seller-catalog">' + museTechProducts().map(function (pr) {
+            return '<div class="seller-item"><span class="ico">' + pr.emoji + '</span>' +
+              pr.name + '<small>' + moneyText(pr.price) + ' · vendita online</small></div>';
+          }).join("") + '</div>' +
+          '<p>🔐 Ricorda: su questo PC da lavoro <strong>MuseLock non c\'è</strong>. Se ti rubano il telefono, bloccalo dal <strong>PC di casa</strong>.</p>' +
+          '<button type="button" class="os-body-btn" id="sellerStandBtn">⏻ Alzati dal PC</button>';
+        document.getElementById("sellerStandBtn").addEventListener("click", closePc);
       }
 
       /* ---------- telefono: rotto, rubato, MuseLock, sostitutivo ----------
@@ -28035,7 +28214,7 @@
         if (phoneWrap.classList.contains("open") &&
             !phoneWrap.classList.contains("pc-hosted")) closePhone();
         phoneDockLabel(); queueAutosave();
-        showGuide("🥷📱 " + (byName || "Un ladro") + " ti ha RUBATO IL TELEFONO! Hai 90 secondi: corri su un PC, apri 🔐 MuseLock sul desktop MuseOS e BLOCCALO, altrimenti ti ruba i dati e 100 €!", 10000);
+        showGuide("🥷📱 " + (byName || "Un ladro") + " ti ha RUBATO IL TELEFONO! Hai 90 secondi: corri sul PC DI CASA (sui PC dell'ufficio MuseLock non c'è!), apri 🔐 MuseLock sul desktop MuseOS e BLOCCALO, altrimenti ti ruba i dati e 100 €!", 10000);
         beep3d(988, 494, 0.3);
         setTimeout(function () { beep3d(988, 494, 0.3); }, 340);
         return true;
@@ -28049,15 +28228,15 @@
           game.money -= taken;
           updateHUD(); queueAutosave();
           showGuide("🥷💸 Troppo tardi! Il ladro ha usato il telefono rubato e ti ha preso i dati e " +
-            taken + " €! Bloccalo comunque con 🔐 MuseLock sul PC, poi prendi il telefono nuovo dal venditore tech.", 10000);
+            taken + " €! Bloccalo comunque con 🔐 MuseLock sul PC di casa, poi prendi il telefono nuovo dal venditore tech.", 10000);
           beep3d(392, 196, 0.35);
-          setObjective("🔐 Blocca il telefono rubato con MuseLock su un PC, poi prendi il telefono nuovo a Tech & Giochi.");
+          setObjective("🔐 Blocca il telefono rubato con MuseLock sul PC di casa (in ufficio non c'è), poi prendi il telefono nuovo a Tech & Giochi.");
           if (typeof renderMuseLock === "function") renderMuseLock();
           return;
         }
         if (left > 0 && life._phoneObjSec !== left) {
           life._phoneObjSec = left;
-          setObjective("🥷📱 TELEFONO RUBATO! Bloccalo con 🔐 MuseLock su un PC entro " +
+          setObjective("🥷📱 TELEFONO RUBATO! Bloccalo con 🔐 MuseLock sul PC di casa entro " +
             left + " secondi, o il ladro ti ruba i dati e 100 €!", true);
           var lb = document.getElementById("lockBody");
           if (lb && document.getElementById("osWinLock").classList.contains("open")) {
@@ -28082,7 +28261,7 @@
           return;
         }
         if (life.phoneState === "stolen") {
-          showGuide("🔐 Prima BLOCCA il telefono rubato con MuseLock su un PC (desktop MuseOS), altrimenti il ladro continua a usarlo! Poi torna qui per il telefono nuovo.", 8200);
+          showGuide("🔐 Prima BLOCCA il telefono rubato con MuseLock sul PC di casa (sui PC dell'ufficio non c'è!), altrimenti il ladro continua a usarlo! Poi torna qui per il telefono nuovo.", 8200);
           beep3d(300, 180, 0.18);
           return;
         }
