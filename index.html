@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="game-version" content="2027.01.01.6" />
+    <meta name="game-version" content="2027.01.01.10" />
     <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <link rel="icon" href="data:," />
@@ -2808,6 +2808,19 @@
               <div class="os-win-body" id="skinBody"></div>
             </section>
 
+            <section class="os-win os-win-app" id="osWinLock" aria-label="MuseLock: blocca il telefono rubato">
+              <div class="os-titlebar" data-os-drag="lock">
+                <span class="os-win-ico" aria-hidden="true">🔐</span>
+                <strong>MuseLock</strong>
+                <span class="os-win-btns">
+                  <button type="button" data-os-min="lock" aria-label="Riduci MuseLock a icona">—</button>
+                  <button type="button" data-os-max="lock" aria-label="Ingrandisci o ripristina MuseLock">⛶</button>
+                  <button type="button" class="os-win-close" data-os-close="lock" aria-label="Chiudi MuseLock">✕</button>
+                </span>
+              </div>
+              <div class="os-win-body" id="lockBody"></div>
+            </section>
+
             <div class="os-startmenu" id="osStartMenu" aria-label="Menu Start di MuseOS">
               <h3>🏠 MuseOS</h3>
               <p>Tutte le app, in versione PC: si aprono in finestre qui sul desktop. Chuse resta sempre in incognito 🔒</p>
@@ -2976,6 +2989,7 @@
                   <button type="button" class="phone-app" data-phone-view="games"><span class="app-ico">🎮</span>Giochi<small>Snake e Memory</small></button>
                   <button type="button" class="phone-app" id="phoneBagApp"><span class="app-ico">🎒</span>Inventario<small>cibo e oggetti</small></button>
                   <button type="button" class="phone-app" data-phone-view="map"><span class="app-ico">🗺️</span>Mappa<small>tutta la città</small></button>
+                  <button type="button" class="phone-app" data-phone-view="friends"><span class="app-ico">📍</span>FindMyFriends<small>trova i tuoi amici player</small></button>
                   <button type="button" class="phone-app" id="phoneOnlineApp"><span class="app-ico">🌐</span>Online<small>host e codice</small></button>
                   <button type="button" class="phone-app" data-phone-view="musonia"><span class="app-ico">📦</span>Musonia<small>ordina e fatti consegnare</small></button>
                   <button type="button" class="phone-app" data-phone-view="taxi"><span class="app-ico">🚕</span>Taxi<small>chiama e vai dove vuoi</small></button>
@@ -3071,9 +3085,18 @@
                   <canvas class="map-canvas" id="phoneMapCanvas" width="720" height="560" aria-label="Mappa aggiornata: città, aeroporto, MuseIsland, NewMuse City, tunnel e caveau"></canvas>
                   <div id="mapPlaces"></div>
                 </div>
-                <div class="map-legend"><span>🔴 Sei tu</span><span>🟣 Giocatori online</span><span>❤️ Muse</span><span>🥷 Ladro</span><span>🔵 Polizia</span><span>🚗 La tua auto</span><span>📍 Destinazione</span><span>🟡 Percorso</span></div>
+                <div class="map-legend"><span>🔴 Sei tu</span><span>🟣 Giocatori online</span><span>🩷 Amico FindMyFriends</span><span>❤️ Muse</span><span>🥷 Ladro</span><span>🔵 Polizia</span><span>🚗 La tua auto</span><span>📍 Destinazione</span><span>🟡 Percorso</span></div>
                 <p class="settings-note" id="mapNote">Mappa aggiornata con tutta la città: aeroporto, MuseIsland, NewMuse City, concessionaria, hotel, palazzi, covo, tunnel e caveau. Tocca un posto per farti guidare con le <strong>frecce gialle</strong>.</p>
               </div>
+            </section>
+
+            <section class="phone-view" id="phoneFriendsView" aria-label="FindMyFriends: trova i veri player della tua città">
+              <div class="phone-head">
+                <button type="button" class="phone-back" data-phone-home>← App</button>
+                <strong>📍 FindMyFriends<small>aggiungi i player della tua città e vedili sulla mappa</small></strong>
+                <button type="button" class="phone-close" data-phone-close>✕</button>
+              </div>
+              <div class="phone-body" id="friendsBody"></div>
             </section>
 
             <section class="phone-view" id="phoneMusoniaView" aria-label="Musonia: ordina online">
@@ -3155,12 +3178,21 @@
                   </div>
                 </div>
                 <div class="mtransfer-box" id="noupdChangelogBox">
-                  <h3>🆕 Changelog dell'update <span id="noupdChangelogVersion">2027.01.01.6</span></h3>
+                  <h3>🆕 Changelog dell'update <span id="noupdChangelogVersion">2027.01.01.10</span></h3>
                   <p class="settings-note">Lo vedi prima di aggiornare e resta qui anche dopo l'aggiornamento.</p>
                   <div id="noupdChangelogBody">
                     <ul class="settings-note" style="margin:8px 0 0;padding-left:20px;line-height:1.55">
-                      <li>📱 Da telefono la grandezza di tutta la schermata parte <strong>al minimo (60%)</strong> di default: pulsanti, testi, HUD, minimappa, joystick e telefono più piccoli, così si vede più città. Vale anche per chi aveva già un salvataggio col vecchio default grande: viene messo al minimo una volta sola.</li>
-                      <li>🖥️ Se la vuoi più grande, la cambi quando vuoi in Telefono → Impostazioni → «Dimensione di tutta la schermata» (slider o pulsanti Piccola / Normale / Grande): la tua scelta viene salvata e rispettata. Da PC il default resta 100%.</li>
+                      <li>💫 <strong>La morte dura 30 secondi</strong>: resti a terra nel posto esatto in cui sei morto e <strong>altri Muse o altri player possono rianimarti lì</strong> (un cittadino corre da te!). Se muori <strong>da ladro</strong> nessun Muse normale prova a risvegliarti: solo <strong>ladri e player ladri</strong> possono farlo, e dopo i 30 secondi <strong>ti risvegli nel covo dei ladri</strong> 🥷</li>
+                      <li>🥷 Il <strong>covo dei ladri è più bello e realistico</strong>: pavimento di assi, tavolo con mappa e monete, casse, barili, sacchi di soldi, lingotti d'oro, cassaforte, branda, lanterna, lucine e cartello RICERCATO.</li>
+                      <li>🌙 Alle <strong>22:00 nel gioco tutti i Muse vanno a dormire</strong> (cittadini a casa, negozianti al loro posto, Muse originale nel suo letto), <strong>tranne i ladri e la polizia</strong> che restano svegli. Se <strong>tutti i player dormono in un letto per 10 secondi</strong>, la notte si salta e ci si risveglia alle <strong>7:00</strong> ☀️</li>
+                      <li>🚧 Nuova <strong>barriera ai confini</strong> della città (e di aeroporto, MuseIsland e NewMuse City): pannelli trasparenti con pali e scritta «CONFINE · NON SI PUÒ ANDARE OLTRE», così non finisci troppo lontano dove non c'è più nulla. Il passaggio città ↔ aeroporto resta aperto e nessun edificio o area speciale resta intrappolato.</li>
+                      <li>😴 Se la tua <strong>energia arriva a 0 cadi a terra e ti addormenti</strong>: dopo <strong>10 secondi</strong> ti risvegli nel <strong>letto di Muse originale</strong> (ti ci ha portato lui!), Muse nota che ti sei svegliato e <strong>ti aiuta ad alzarti</strong>. Ti risvegli con energia ⚡65: poi mangia qualcosa!</li>
+                      <li>📱💻 <strong>Nuovo lavoro: venditore di cellulari e PC nuovi</strong> da Tech &amp; Giochi: vendi MusePhone, MusePhone Pro, MuseBook e PC gaming ai clienti e porta i prodotti agli scaffali giusti. Paga <strong>58 €</strong> a fine turno.</li>
+                      <li>🤕 Camminando o correndo puoi <strong>inciampare e cadere a terra</strong> (0,01% a ogni passo): quando cadi, c'è il <strong>10% di probabilità che il telefono si rompa</strong> e non si accenda più.</li>
+                      <li>🥷 <strong>I ladri possono rubarti il telefono!</strong> Se succede corri su un <strong>PC</strong>, apri <strong>🔐 MuseLock</strong> sul desktop MuseOS e bloccalo entro 90 secondi, altrimenti il ladro ti ruba i dati e <strong>100 €</strong>.</li>
+                      <li>🆕 Dal venditore di cellulari/PC (Tech &amp; Giochi) prendi un <strong>telefono nuovo con gli stessi dati</strong>: app, chat, mappa e salvataggio restano tutti.</li>
+                      <li>📍 Nuova app <strong>FindMyFriends</strong> sul telefono: aggiungi i veri player che sono nella tua stessa città online e li vedi sulla mappa con nome e distanza, segnati in rosa.</li>
+                      <li>🥙 Resta anche il lavoro della kebabberia a fianco del Caffè.</li>
                     </ul>
                   </div>
                 </div>
@@ -3291,7 +3323,7 @@
       <div class="life-overlay dark" id="deathOverlay" hidden>
         <div class="life-overlay-card"><div class="life-overlay-ico">💫</div>
         <strong>Sei svenuto!</strong>
-        <p id="deathText">L'ambulanza ti porta in ospedale… rinasci tra 15 secondi.</p></div>
+        <p id="deathText">Sei morto: un Muse o un player può rianimarti qui entro 30 secondi.</p></div>
       </div>
       <div class="prison-banner" id="prisonBanner" hidden></div>
       <div class="prison-banner admin-abuse-banner" id="adminAbuseBanner">👑 ADMIN ABUSE · IL DIO MUSE LANCIA SOLDI GIGANTI 💸 colpito = +70 · oro (20%) = +100 🌟</div>
@@ -4791,6 +4823,7 @@
         { id: "panino", emoji: "🥪", name: "Panino del negozio", price: 8, hunger: 34, energy: 8, desc: "Il pranzo veloce dei veri cittadini." },
         { id: "gelato", emoji: "🍦", name: "Gelato alla fragola", price: 10, hunger: 22, energy: 10, desc: "Dolce, freddo e felicissimo." },
         { id: "pizza", emoji: "🍕", name: "Pizza intera", price: 14, hunger: 58, energy: 12, desc: "Da mangiare a casa tua o condividere in città." },
+        { id: "kebab", emoji: "🌯", name: "Kebab completo", price: 9, hunger: 46, energy: 10, desc: "Piadina calda, carne allo spiedo, insalata e salsa: il classico della Kebabberia." },
         { id: "torta", emoji: "🍰", name: "Fetta di torta", price: 12, hunger: 38, energy: 16, desc: "La ricompensa dopo un turno di lavoro." },
         { id: "pane", emoji: "🍞", name: "Pane fresco", price: 4, hunger: 20, energy: 5, health: 2, desc: "Appena sfornato, profuma di casa." },
         { id: "formaggio", emoji: "🧀", name: "Formaggio", price: 7, hunger: 24, energy: 6, health: 3, desc: "A fette spesse, come piace a Muse." },
@@ -4839,6 +4872,7 @@
         musonia: { name: "Magazzino Musonia", emoji: "📦", x: 47, z: 33.4, guide: "Il magazzino Musonia è a sud-est: da lì partono i pacchi 📦" },
         lotti: { name: "Terreni in vendita", emoji: "🏗️", x: 0, z: 33.4, guide: "I terreni in vendita sono sul lungomare: compra e costruisci la tua casa 🏗️" },
         caffe: { name: "Caffè", emoji: "☕", x: 20.5, z: 13.6, guide: "Il caffè è oltre la strada, a destra ☕" },
+        kebabberia: { name: "Kebabberia", emoji: "🥙", x: 29.2, z: 12.6, guide: "La Kebabberia è oltre la strada, a fianco del Caffè: tocca il bancone per fare il kebabbaro 🥙" },
         hotel: { name: "Hotel Muse", emoji: "🏨", x: 70, z: 35.6, guide: "L'Hotel Muse è a est, sul lungomare tra i palazzi alti: puoi dormirci in camera 🏨" },
         ascensore: {
           label: function () {
@@ -8209,7 +8243,7 @@
         trashBin(-4.95, 12.72, 0x2c5a52);
         trashBin(5.65, 7.62, 0x2c5a52);
         trashBin(21.65, 12.72, 0x2c5a52);
-        parkedCar(27.4, 17.5, Math.PI / 2, 0x1d7a72); /* a lato del Caffè di Nina, non davanti */
+        parkedCar(31, 26, Math.PI / 2, 0x1d7a72); /* dietro la Kebabberia, non davanti al bancone */
         parkedCar(-28.6, 17, Math.PI / 2, 0xf0ad3c);
         yield;
         /* alberi e verde in più, anche dietro le case */
@@ -8761,6 +8795,7 @@
         }
         decorHouse(-16, 0, 11, 10, 4.0, 0xf6d9a8, 0x7a4fd0, "🏠 CASA VIOLA", "#7a4fd0");
         decorHouse(20.5, 19, 8.5, 9, 3.8, 0xffd9e2, 0xd94a35, "☕ CAFFÈ", "#d94a35");
+        decorHouse(29.2, 19, 6.4, 9, 3.8, 0xffe0b8, 0xe07b24, "🥙 KEBABBERIA", "#c25e10");
         decorHouse(-23.5, 19, 6.5, 9, 3.6, 0xcdeeda, 0x1d7a72, "🌿 SERRA", "#1d7a72");
 
         /* arredo urbano */
@@ -9022,6 +9057,9 @@
             : Math.sin(t * 2.1) * 0.012;
           museParts.body.rotation.z = movingM && !REDUCED3D
             ? Math.sin(st.phase) * 0.055 : Math.sin(t * 1.3) * 0.015;
+          var wantRxG = mu[8] ? -1.25 : 0;
+          museParts.body.rotation.x +=
+            (wantRxG - museParts.body.rotation.x) * Math.min(dt * 4, 1);
           var distPM = Math.hypot(player.pos.x - p.x, player.pos.z - p.z);
           if (distPM < 1.75 && !st.nearPlayer && !musePose) {
             st.nearPlayer = true;
@@ -9166,7 +9204,13 @@
         }
 
         muse.rotation.y = st.yaw;
-        muse.position.y = (musePose && musePose !== "stand" && musePose !== "work" && !goalMoving && st.eat <= 0 && !waiting) ? 0.3 : 0;
+        if (museParts.body) {
+          var wantRx = life.museSleeping ? -1.25 : 0;
+          museParts.body.rotation.x +=
+            (wantRx - museParts.body.rotation.x) * Math.min(dt * 4, 1);
+        }
+        muse.position.y = (life.museLiftY || 0) +
+          ((musePose && musePose !== "stand" && musePose !== "work" && !goalMoving && st.eat <= 0 && !waiting) ? 0.3 : 0);
         var swing = moving ? Math.sin(st.phase) * 0.62 : 0;
         if (st.eat <= 0) {
           var legSwing = (musePose && musePose !== "stand" && musePose !== "work" && !goalMoving) ? -1.12 : swing;
@@ -10134,6 +10178,7 @@
         { id: "trash", ico: "🗑️", name: "Cestino", win: "trash" },
         { id: "chuse", ico: "", name: "Chuse", win: "chuse", chuse: true },
         { id: "musestore", ico: "🛍️", name: "MuseStore", win: "store" },
+        { id: "muselock", ico: "🔐", name: "MuseLock", win: "lock" },
         { id: "voicemuse", ico: "📹", name: "VoiceMuse", win: "voice", storeApp: "voice" },
         { id: "skinchanger", ico: "🎨", name: "SkinChanger", win: "skin", storeApp: "skin" },
         { id: "messages", ico: "💬", name: "MuseMessages", view: "messages" },
@@ -10141,6 +10186,7 @@
         { id: "games", ico: "🎮", name: "Giochi", view: "games" },
         { id: "inventory", ico: "🎒", name: "Inventario", panel: "inventory" },
         { id: "map", ico: "🗺️", name: "Mappa", view: "map" },
+        { id: "friends", ico: "📍", name: "FindMyFriends", view: "friends" },
         { id: "online", ico: "🌐", name: "Online", panel: "online" },
         { id: "musonia", ico: "📦", name: "Musonia", view: "musonia" },
         { id: "taxi", ico: "🚕", name: "Taxi", view: "taxi" },
@@ -10156,6 +10202,7 @@
         chuse: { el: "osWinChuse", ico: "🕶️", name: "Chuse" },
         trash: { el: "osWinTrash", ico: "🗑️", name: "Cestino" },
         store: { el: "osWinStore", ico: "🛍️", name: "MuseStore" },
+        lock: { el: "osWinLock", ico: "🔐", name: "MuseLock" },
         voice: { el: "osWinVoice", ico: "📹", name: "VoiceMuse" },
         skin: { el: "osWinSkin", ico: "🎨", name: "SkinChanger" },
         about: { el: "osWinAbout", ico: "🏠", name: "MuseOS" }
@@ -10164,7 +10211,7 @@
       /* app ospitate nelle finestre del PC: la vista vera viene
          spostata nella finestra e rimessa a posto alla chiusura */
       var OS_VIEW_ELS = { messages: "phoneMessagesView", call: "phoneCallView",
-        games: "phoneGamesView", map: "phoneMapView", settings: "phoneSettingsView",
+        games: "phoneGamesView", map: "phoneMapView", friends: "phoneFriendsView", settings: "phoneSettingsView",
         musonia: "phoneMusoniaView", taxi: "phoneTaxiView",
         mtransfer: "phoneMTransferView", musecalls: "phoneMuseCallsView",
         noupd: "phoneNoUpdView" };
@@ -10236,6 +10283,7 @@
         osFocus(id);
         beep3d(700, 1050, 0.08);
         if (id === "store") renderMuseStore();
+        if (id === "lock" && typeof renderMuseLock === "function") renderMuseLock();
         if (id === "voice") renderVoiceMuse();
         if (id === "skin") renderSkinChanger();
       }
@@ -10347,6 +10395,7 @@
         if (app.view === "noupd" && typeof renderNoUpd === "function") renderNoUpd(true);
         if (app.view === "games") drawSnake();
         if (app.view === "map" && typeof openPhoneMap === "function") openPhoneMap();
+        if (app.view === "friends" && typeof renderFindMyFriends === "function") renderFindMyFriends();
         if (typeof updateAdminUI === "function") updateAdminUI();
       }
       function osReturnView(view) {
@@ -12070,6 +12119,7 @@
         if (x > -19 && x < -7 && z > 14.5 && z < 23.5) return { id: "home", name: "Casa tua", emoji: "🏡" };
         if (x > 2 && x < 14 && z > 14.5 && z < 23.5) return { id: "shop", name: "Negozio", emoji: "🛒" };
         if (x > 10.5 && x < 21.5 && z > -5 && z < 5) return { id: "work", name: "Lavoro", emoji: "💼" };
+        if (x > 25.4 && x < 33 && z > 11.4 && z < 23.5) return { id: "kebabberia", name: "Kebabberia", emoji: "🥙" };
         if (z > 23.5 && x > -19 && x < -7) return { id: "garden", name: "Giardino di casa tua", emoji: "🌿" };
         if (x > -34.5 && x < -17.5 && z > -31.5 && z < -20.5) return { id: "polizia", name: "Stazione di polizia", emoji: "🚓" };
         if (x > -15.5 && x < -0.5 && z > -31.5 && z < -20.5) return { id: "biblioteca", name: "Biblioteca", emoji: "📚" };
@@ -12330,7 +12380,7 @@
         [-56.5, -7.5, 19, 15, "#f3e9d2"], [-56.5, 12.5, 19, 15, "#ffd9d2"],
         [38.5, 34.5, 17, 11, "#ffe3ae"], [60.5, 36.5, 19, 10, "#f7ead2"],
         [84.5, 36, 19, 12, "#dff3f7"], [-55.5, 34.5, 17, 11, "#cdeeda"],
-        [17, 14.5, 7, 9, "#ffd9e2"], [-13, 27, 18, 7, "#b9e4c3"],
+        [17, 14.5, 7, 9, "#ffd9e2"], [26, 14.5, 6.4, 9, "#ffe0b8"], [-13, 27, 18, 7, "#b9e4c3"],
         [127, -24, 24, 16, "#dff3f7"], [116, -33, 60, 7, "#46525a"],
         [205, 55, 82, 82, "#1e8fd6"], [219, 69, 52, 52, "#f2ddae"],
         [226, 76, 38, 38, "#8fce9b"], [227, 71, 36, 7, "#46525a"],
@@ -12491,7 +12541,11 @@
         if (typeof online !== "undefined" && online && online.players) {
           Object.keys(online.players).forEach(function (id) {
             var r = online.players[id];
-            if (r && r.group) dot(r.group.position.x, r.group.position.z, 6, "#c86bff", "#fff");
+            if (r && r.group) {
+              var fr = typeof isFindFriend === "function" && isFindFriend(r.name);
+              dot(r.group.position.x, r.group.position.z, fr ? 9 : 6,
+                fr ? "#ff5c9e" : "#c86bff", "#fff");
+            }
           });
         }
         /* la tua auto e il mezzo di servizio in arrivo */
@@ -12654,7 +12708,7 @@
           var list = ["cinema", "centroCommerciale", "piazzaFesta",
             "torri", "farmacia", "banca", "palestra", "vivaio", "polizia",
             "biblioteca", "ospedale", "detective", "muse", "work", "home", "shop",
-            "caffe", "lotti", "tech", "alimentari", "mobili", "musonia", "hotel",
+            "caffe", "kebabberia", "lotti", "tech", "alimentari", "mobili", "musonia", "hotel",
             "concessionaria", "torriEst", "mare"].map(function (id) {
             var pl = PLACES[id];
             return { emoji: pl.emoji, label: pl.name.replace("Quartiere delle Torri · est", "Torri Est")
@@ -12991,7 +13045,9 @@
             var rp = online.players[id];
             if (!rp || !rp.group) return;
             var rx = rp.group.position.x, rz = rp.group.position.z;
-            dot(rx, rz, 9, "#c86bff", "#fff");
+            var isFriend = typeof isFindFriend === "function" && isFindFriend(rp.name);
+            dot(rx, rz, isFriend ? 14 : 9, isFriend ? "#ff5c9e" : "#c86bff", "#fff");
+            if (isFriend) emojiAt(rx, rz, "🩷", 15);
             if (rx >= r.x1 && rx <= r.x2 && rz >= r.z1 && rz <= r.z2) {
               label(rx, rz - (r.z2 - r.z1) * 0.028, rp.name, 14);
             }
@@ -13608,7 +13664,7 @@
       function setPhoneView(view) {
         phoneView = view;
         var map = { home: "phoneHomeView", messages: "phoneMessagesView", call: "phoneCallView",
-          games: "phoneGamesView", map: "phoneMapView", settings: "phoneSettingsView", musonia: "phoneMusoniaView",
+          games: "phoneGamesView", map: "phoneMapView", friends: "phoneFriendsView", settings: "phoneSettingsView", musonia: "phoneMusoniaView",
           taxi: "phoneTaxiView", mtransfer: "phoneMTransferView", musecalls: "phoneMuseCallsView",
           noupd: "phoneNoUpdView" };
         Object.keys(map).forEach(function (k) {
@@ -13626,9 +13682,14 @@
         if (view === "noupd" && typeof renderNoUpd === "function") renderNoUpd(true);
         if (view === "games") drawSnake();
         if (view === "map" && typeof openPhoneMap === "function") openPhoneMap();
+        if (view === "friends" && typeof renderFindMyFriends === "function") renderFindMyFriends();
         if (typeof updateAdminUI === "function") updateAdminUI();
       }
       function openPhone(view) {
+        if (typeof life !== "undefined" && life && life.faint) {
+          showGuide("💤 Stai dormendo: il telefono aspetta che ti risvegli nel letto di Muse…", 3600);
+          return;
+        }
         if (pcPanel.classList.contains("open")) {
           /* sei al PC: l'app si apre in versione PC sul desktop,
              mai sul telefono. Senza app: menu Start di MuseOS. */
@@ -13637,6 +13698,18 @@
           })[0];
           if (app) { beep3d(740, 1100, 0.12); osLaunchViewApp(app); }
           else osToggleStart(true);
+          return;
+        }
+        if (typeof life !== "undefined" && life && life.phoneState &&
+            life.phoneState !== "ok") {
+          if (life.phoneState === "broken") {
+            showGuide("📱💥 Il telefono è ROTTO: non si accende! Vai dal venditore di cellulari e PC a Tech & Giochi e prendine uno nuovo con gli stessi dati 🆕", 7600);
+          } else if (life.phoneState === "stolen") {
+            showGuide("🥷📱 Il telefono te l'hanno RUBATO! Corri su un PC, apri 🔐 MuseLock su MuseOS e bloccalo prima che il ladro ti rubi i dati e 100 €!", 8200);
+          } else {
+            showGuide("🔐 Telefono rubato ma BLOCCATO con MuseLock: vai dal venditore di cellulari e PC a Tech & Giochi e prendi il telefono nuovo con gli stessi dati 🆕", 7600);
+          }
+          beep3d(300, 180, 0.18);
           return;
         }
         /* niente blocco dei controlli: col telefono piccolo in basso
@@ -13992,8 +14065,8 @@
             : "; non ha ancora un'auto personale") +
           (online.connected ? "; città online attiva, altri giocatori visibili: " + Object.keys(online.players).length : "; non è in una stanza online") +
           "; ora reale " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) +
-          ". Luoghi della città grande: Casa di Muse, casa tua azzurra e gialla, negozio, lavoro, stazione di polizia (puoi diventare poliziotto; arrestare un innocente = licenziato 1 minuto), agenzia del detective, ladro con stelle ricercato dalla polizia (prigione 20 secondi), biblioteca (Muse ci lavora come bibliotecario), ospedale (rinasci lì se muori), banca, farmacia, palestra, Alimentari Gigante, Mobili & Casa (letti veri), Tech & Giochi, magazzino Musonia, terreni in vendita sul lungomare (casa costruita in 15 secondi), concessionaria Muse Motors sul lungomare est oltre l'Hotel Muse (prima utilitaria GRATIS una volta sola, poi 300 euro; Berlina 600, SUV 1000, Sportiva 1800; auto personale guidabile e salvata), spiaggia e mare a sud. A nord c'è il nuovo Quartiere Festa in Via Capodanno: Cinema Muse (biglietto, poltrona, film sullo schermo grande), Centro Commerciale Muse (negozi, food court, fontana) e Piazza della Festa 2027 (palco con musica, lucine, neve leggera, fuochi d'artificio di notte); missione Festa 2027: film + acquisto al centro commerciale + ballo o fuochi in piazza = premio 120 euro. La mappa sul telefono è aggiornata con tutta la città lunga e, scegliendo una destinazione o facendo un lavoro, frecce gialle sulla strada guidano fino al luogo. La città è lunghissima: a est e ovest ci sono i quartieri delle Torri con palazzi alti e l'Hotel Muse sul lungomare est (camera 30 € per dormire). Le auto del traffico hanno un Muse al volante: sorpassano chi è fermo in strada, fanno retromarcia se bloccate, si spostano quando le sorpassi, mantengono la distanza, se si incastrano tra loro si sbuggano da sole (una fa retromarcia e si accosta, l'altra passa piano) e se un'auto guidata dall'AI finisce per sbaglio fuori strada o dentro una casa viene rimessa automaticamente sulla corsia giusta più vicina; mentre guidi la tua auto o quella della polizia c'è il pulsante Torna sulla strada che la raddrizza sulla corsia più vicina e premendo R (o il pulsante Salta) l'auto salta in alto di un bel po' e atterra in sicurezza; anche il tassista è un Muse e sa sorpassare; in città girano più taxi gialli con tassisti Muse che vanno a prendere gli altri Muse cittadini, li caricano e li portano a destinazione. Nei negozi si prende il carrello, si prendono i prodotti dagli scaffali e si paga in cassa automatica o da un giocatore cassiere. Sul telefono c'è Musonia per ordinare pacchi a casa. " +
-          "Novità: avvicinandosi a ogni Muse, quello reagisce con una frase (Gemini) anche in base al lavoro del giocatore; con F (o pulsante Parla) il giocatore scrive qualcosa al Muse più vicino e lui risponde con Gemini; parolaccia a un poliziotto = 1 stella, pugno a un poliziotto = 3 stelle, a 4 stelle arriva la SWAT; premendo Rapina si diventa ladro automaticamente; la polizia ha le pistole e sparando a un poliziotto durante una rapina arriva l'ambulanza a soccorrerlo; dietro il covo c'è una botola con tunnel segreto, porta segreta e caveau dei ladri con armi e deposito di soldi; a est c'è l'Aeroporto Muse con check-in automatico o da un giocatore online, porta col codice giusto del biglietto e voli di 1 minuto per MuseIsland (isola con palme) e NewMuse City (grattacieli stile New York), con ritorno allo stesso modo; online ci sono le città pubbliche in lista: chi preme Unisciti manda una richiesta all'host e, se accettato, sceglie il nome e spawna nell'ultimo posto in cui si trovava. Online il mondo è veramente condiviso e uguale per tutti: l'host simula cittadini, Muse originale, ladro e rapine, polizia, SWAT, ambulanze, taxi, traffico, porte e ora del giorno, e gli ospiti vedono lo stesso mondo in tempo reale; se l'host esce, un ospite diventa host di riserva. I poliziotti hanno la vita: dopo alcuni pugni o colpi svengono a terra e dopo pochi secondi arriva l'ambulanza a soccorrerli. Ovviamente anche polizia e SWAT possono sparare al giocatore ricercato con proiettili veri: tolgono vita, possono mancare se scappi o guidi, e se la vita arriva a zero muori e l'ambulanza ti porta in ospedale, dove rinasci dopo 15 secondi. Sul telefono c'è l'app No-Upd che controlla gli aggiornamenti e li applica senza ricaricare la pagina a mano, salvando posizione e rientrando nella stanza online. Le auto hanno interni veri (sedili, cruscotto con strumenti e schermo, volante che gira, console, portiere) e guidando o a piedi, guardando giù, il giocatore si vede gambe e parte del busto; lo sprint con Shift è molto veloce e consuma la stamina blu; il giocatore può anche SALTARE a piedi: tasto Spazio su PC o pulsante «Salta» sul telefono, con atterraggio normale (in auto il salto resta col tasto R). Il PC ha il sistema operativo MuseOS: desktop con Cestino, il browser Chuse sempre in incognito (non si può togliere) e le app in versione PC (Musonia, MuseMessages, Giochi, Mappa, Taxi, MuseCalls, MTransfer, No-Upd, Impostazioni, Inventario, Online, Negozio e Console si aprono in finestre larghe sul desktop del PC, mai sul telefono, con gli stessi dati), finestre trascinabili, menu Start e barra delle applicazioni. Sul desktop MuseOS c'è anche il MuseStore dove scaricare app nuove: VoiceMuse (videochiamate con la faccia del proprio Muse: chiama Muse o i player online, niente telecamera vera, la voce diventa parole lette a voce dall'altra parte con la bocca che si muove) e SkinChanger (personalizza pelliccia, viso, guance, accessori come corona e cuffie, fantasie, occhi e forma del proprio Muse; la skin si salva sul dispositivo e gli altri player online ti vedono subito diverso). Le app scaricate compaiono sul desktop e si possono disinstallare dal MuseStore. Il mouse del PC sta sempre sopra tutte le schermate. Dal menu MuseOS ci sono i pulsanti Riavvia il PC e Spegni il PC che funzionano davvero: spegnendo il PC il giocatore si alza dalla sedia e il monitor si spegne, e quando torna al computer MuseOS si riavvia da solo con la schermata di avvio; riavviando resta seduto e il desktop riparte pulito. La mappa è aggiornata ovunque: minimappa GTA con covo, tunnel, caveau, aeroporti, servizi, SWAT, traffico e indicatori al bordo, e mappa sul telefono a regioni (Città, Aeroporto, MuseIsland, NewMuse City, Tunnel/Caveau) con giocatori online, Muse, ladro e polizia in tempo reale. Console admin stile Minecraft: l'admin normale ce l'ha SOLO chi ha creato la città online (chi entra col codice o diventa host di riserva no) e la apre col tasto / o col pulsante Console sul telefono/dock e SCRIVE i comandi: /tp nome (va da quel player), /tphere nome (quel player arriva da lui), /fps nome (vede i suoi FPS veri), /wantedstars nome (vede le sue stelle da ricercato), /help. Senza permessi admin la console è bloccata. Niente teletrasporti a edifici o luoghi e niente altri comandi per l'admin normale: niente dare stelle, spawn, tempo o espulsioni. Solo l'admin completo (sbloccato con un comando nascosto) ha in più /money nome importo per dare soldi a un player o a sé e /moneyremove nome importo per toglierli (mai sotto 0), sincronizzati e salvati sul suo dispositivo, /place tp nome posto per teletrasportarsi a un luogo (banca, negozio, aeroporto, MuseIsland, NewMuse City, covo, caveau...; /place tp lista mostra i posti) e /canceljob [nome] per annullare il lavoro suo (senza nome o /canceljob io) o di un altro player online: niente paga, turno e consegne in corso cancellati, torna cittadino, /kick nome [motivo] per espellere un player dalla città online (può rientrare), /ban nome [tempo] [motivo] per bannarlo SOLO da quella città (senza tempo = permanente; tempo tipo 10m, 2h, 7g oppure 10 minuti), /unban nome per sbannarlo e /banlist per vedere i bannati di quella città. /removestars [nome] [numero] toglie le stelle da ricercato (senza numero le toglie tutte, senza nome le toglie a sé), /addstars [nome] [numero] le aggiunge, /setstars [nome] numero le imposta, /heal [nome] rimette vita/fame/energia/stamina al massimo, /revive [nome] rianima, /release [nome] libera dalla prigione, /setmoney nome importo imposta i soldi esatti, /spawn [nome] riporta allo spawn davanti a casa di Muse, /sendplace nome posto teletrasporta quel player a un posto, /tpall porta tutti i player online dall'admin, /players elenca i player online con lavoro/stelle/FPS, /info [nome] mostra lavoro/stelle/FPS/posizione, /checkjob nome vede il lavoro di qualcuno, /jobs elenca lavori e chi li fa, /setjob nome lavoro dà un lavoro a un player (o nessuno), /where nome dice dove si trova, /checkmoney nome vede i suoi soldi, /perf [nome] mostra FPS e prestazioni, /say messaggio è un annuncio a tutti, /version e /clear pulisce la console. Solo admin completo anche /startadminabuse 2027newyear: festa admin abuse di Capodanno su TUTTI i server anche privati e offline: al lato della città appare il DIO MUSE gigante (se ne vede solo la metà superiore) con corona e aureola che lancia banconote giganti: chi viene colpito riceve 70 money, con il 20% di probabilità la banconota è d'oro e vale 100 money; in alto c'è una palla da discoteca con fasci di luce, cielo e luci diventano arcobaleno, tutti i Muse ballano felici con cuoricini, fuochi, neve e musica ovunque; durante l'abuse nessuno può essere ladro e nessuno può essere derubato; /stopadminabuse lo ferma ovunque e il Dio Muse sparisce. Tutti questi comandi extra, kick e ban compresi, sono solo dell'admin completo, mai dell'admin normale. " +
+          ". Luoghi della città grande: Casa di Muse, casa tua azzurra e gialla, negozio, lavoro, stazione di polizia (puoi diventare poliziotto; arrestare un innocente = licenziato 1 minuto), agenzia del detective, ladro con stelle ricercato dalla polizia (prigione 20 secondi), biblioteca (Muse ci lavora come bibliotecario), kebabberia a fianco del caffè (lavoro da kebabbaro: componi i kebab con gli ingredienti nell'ordine giusto e servili ai tavoli, paga 56 euro), venditore di cellulari e PC nuovi da Tech & Giochi (vendi MusePhone e MuseBook ai clienti, paga 58 euro; lì prendi anche il telefono nuovo con gli stessi dati se il tuo è rotto o rubato e bloccato). Camminando puoi inciampare e cadere (0,01% a ogni passo) e cadendo il telefono si rompe nel 10% dei casi. I ladri possono rubare il telefono: bisogna bloccarlo entro 90 secondi da un PC con MuseLock su MuseOS, altrimenti rubano dati e 100 euro. Se l'energia del giocatore arriva a 0, cade a terra e si addormenta: dopo 10 secondi si risveglia nel tuo letto nella camera delle stelle, tu noti che si è svegliato e lo aiuti ad alzarsi (energia 65). Sul telefono c'è FindMyFriends: aggiungi i veri player della stessa città online e li vedi sulla mappa in rosa, ospedale (rinasci lì se muori), banca, farmacia, palestra, Alimentari Gigante, Mobili & Casa (letti veri), Tech & Giochi, magazzino Musonia, terreni in vendita sul lungomare (casa costruita in 15 secondi), concessionaria Muse Motors sul lungomare est oltre l'Hotel Muse (prima utilitaria GRATIS una volta sola, poi 300 euro; Berlina 600, SUV 1000, Sportiva 1800; auto personale guidabile e salvata), spiaggia e mare a sud. A nord c'è il nuovo Quartiere Festa in Via Capodanno: Cinema Muse (biglietto, poltrona, film sullo schermo grande), Centro Commerciale Muse (negozi, food court, fontana) e Piazza della Festa 2027 (palco con musica, lucine, neve leggera, fuochi d'artificio di notte); missione Festa 2027: film + acquisto al centro commerciale + ballo o fuochi in piazza = premio 120 euro. La mappa sul telefono è aggiornata con tutta la città lunga e, scegliendo una destinazione o facendo un lavoro, frecce gialle sulla strada guidano fino al luogo. La città è lunghissima: a est e ovest ci sono i quartieri delle Torri con palazzi alti e l'Hotel Muse sul lungomare est (camera 30 € per dormire). Le auto del traffico hanno un Muse al volante: sorpassano chi è fermo in strada, fanno retromarcia se bloccate, si spostano quando le sorpassi, mantengono la distanza, se si incastrano tra loro si sbuggano da sole (una fa retromarcia e si accosta, l'altra passa piano) e se un'auto guidata dall'AI finisce per sbaglio fuori strada o dentro una casa viene rimessa automaticamente sulla corsia giusta più vicina; mentre guidi la tua auto o quella della polizia c'è il pulsante Torna sulla strada che la raddrizza sulla corsia più vicina e premendo R (o il pulsante Salta) l'auto salta in alto di un bel po' e atterra in sicurezza; anche il tassista è un Muse e sa sorpassare; in città girano più taxi gialli con tassisti Muse che vanno a prendere gli altri Muse cittadini, li caricano e li portano a destinazione. Nei negozi si prende il carrello, si prendono i prodotti dagli scaffali e si paga in cassa automatica o da un giocatore cassiere. Sul telefono c'è Musonia per ordinare pacchi a casa. " +
+          "Novità: avvicinandosi a ogni Muse, quello reagisce con una frase (Gemini) anche in base al lavoro del giocatore; con F (o pulsante Parla) il giocatore scrive qualcosa al Muse più vicino e lui risponde con Gemini; parolaccia a un poliziotto = 1 stella, pugno a un poliziotto = 3 stelle, a 4 stelle arriva la SWAT; premendo Rapina si diventa ladro automaticamente; la polizia ha le pistole e sparando a un poliziotto durante una rapina arriva l'ambulanza a soccorrerlo; dietro il covo c'è una botola con tunnel segreto, porta segreta e caveau dei ladri con armi e deposito di soldi; a est c'è l'Aeroporto Muse con check-in automatico o da un giocatore online, porta col codice giusto del biglietto e voli di 1 minuto per MuseIsland (isola con palme) e NewMuse City (grattacieli stile New York), con ritorno allo stesso modo; online ci sono le città pubbliche in lista: chi preme Unisciti manda una richiesta all'host e, se accettato, sceglie il nome e spawna nell'ultimo posto in cui si trovava. Online il mondo è veramente condiviso e uguale per tutti: l'host simula cittadini, Muse originale, ladro e rapine, polizia, SWAT, ambulanze, taxi, traffico, porte e ora del giorno, e gli ospiti vedono lo stesso mondo in tempo reale; se l'host esce, un ospite diventa host di riserva. I poliziotti hanno la vita: dopo alcuni pugni o colpi svengono a terra e dopo pochi secondi arriva l'ambulanza a soccorrerli. Ovviamente anche polizia e SWAT possono sparare al giocatore ricercato con proiettili veri: tolgono vita, possono mancare se scappi o guidi, e se la vita arriva a zero muori per 30 secondi restando a terra nel posto esatto in cui sei morto: altri Muse (un cittadino corre da te) o altri player possono rianimarti lì con vita 45; se muori da ladro nessun Muse normale prova a risvegliarti, solo ladri e player ladri possono farlo, e dopo i 30 secondi ti risvegli nel covo dei ladri (invece che in ospedale). Il covo dietro la banca è un vero nascondiglio di legno con tavolo e mappa, casse, barili, sacchi di soldi, lingotti, cassaforte, branda e lanterna. Ai confini della città, dell'aeroporto, di MuseIsland e di NewMuse City c'è una barriera trasparente con pali e scritta CONFINE: non si può andare oltre dove non c'è più nulla, ma il passaggio città-aeroporto resta aperto. Alle 22:00 nel gioco tutti i Muse vanno a dormire (tu nel tuo letto nella camera delle stelle), tranne i ladri e la polizia che restano svegli tutta la notte; alle 7:00 ci si risveglia. Se tutti i player dormono in un letto per 10 secondi, si salta la notte fino alle 7:00. Sul telefono c'è l'app No-Upd che controlla gli aggiornamenti e li applica senza ricaricare la pagina a mano, salvando posizione e rientrando nella stanza online. Le auto hanno interni veri (sedili, cruscotto con strumenti e schermo, volante che gira, console, portiere) e guidando o a piedi, guardando giù, il giocatore si vede gambe e parte del busto; lo sprint con Shift è molto veloce e consuma la stamina blu; il giocatore può anche SALTARE a piedi: tasto Spazio su PC o pulsante «Salta» sul telefono, con atterraggio normale (in auto il salto resta col tasto R). Il PC ha il sistema operativo MuseOS: desktop con Cestino, il browser Chuse sempre in incognito (non si può togliere) e le app in versione PC (Musonia, MuseMessages, Giochi, Mappa, Taxi, MuseCalls, MTransfer, No-Upd, Impostazioni, Inventario, Online, Negozio e Console si aprono in finestre larghe sul desktop del PC, mai sul telefono, con gli stessi dati), finestre trascinabili, menu Start e barra delle applicazioni. Sul desktop MuseOS c'è anche il MuseStore dove scaricare app nuove: VoiceMuse (videochiamate con la faccia del proprio Muse: chiama Muse o i player online, niente telecamera vera, la voce diventa parole lette a voce dall'altra parte con la bocca che si muove) e SkinChanger (personalizza pelliccia, viso, guance, accessori come corona e cuffie, fantasie, occhi e forma del proprio Muse; la skin si salva sul dispositivo e gli altri player online ti vedono subito diverso). Le app scaricate compaiono sul desktop e si possono disinstallare dal MuseStore. Il mouse del PC sta sempre sopra tutte le schermate. Dal menu MuseOS ci sono i pulsanti Riavvia il PC e Spegni il PC che funzionano davvero: spegnendo il PC il giocatore si alza dalla sedia e il monitor si spegne, e quando torna al computer MuseOS si riavvia da solo con la schermata di avvio; riavviando resta seduto e il desktop riparte pulito. La mappa è aggiornata ovunque: minimappa GTA con covo, tunnel, caveau, aeroporti, servizi, SWAT, traffico e indicatori al bordo, e mappa sul telefono a regioni (Città, Aeroporto, MuseIsland, NewMuse City, Tunnel/Caveau) con giocatori online, Muse, ladro e polizia in tempo reale. Console admin stile Minecraft: l'admin normale ce l'ha SOLO chi ha creato la città online (chi entra col codice o diventa host di riserva no) e la apre col tasto / o col pulsante Console sul telefono/dock e SCRIVE i comandi: /tp nome (va da quel player), /tphere nome (quel player arriva da lui), /fps nome (vede i suoi FPS veri), /wantedstars nome (vede le sue stelle da ricercato), /help. Senza permessi admin la console è bloccata. Niente teletrasporti a edifici o luoghi e niente altri comandi per l'admin normale: niente dare stelle, spawn, tempo o espulsioni. Solo l'admin completo (sbloccato con un comando nascosto) ha in più /money nome importo per dare soldi a un player o a sé e /moneyremove nome importo per toglierli (mai sotto 0), sincronizzati e salvati sul suo dispositivo, /place tp nome posto per teletrasportarsi a un luogo (banca, negozio, aeroporto, MuseIsland, NewMuse City, covo, caveau...; /place tp lista mostra i posti) e /canceljob [nome] per annullare il lavoro suo (senza nome o /canceljob io) o di un altro player online: niente paga, turno e consegne in corso cancellati, torna cittadino, /kick nome [motivo] per espellere un player dalla città online (può rientrare), /ban nome [tempo] [motivo] per bannarlo SOLO da quella città (senza tempo = permanente; tempo tipo 10m, 2h, 7g oppure 10 minuti), /unban nome per sbannarlo e /banlist per vedere i bannati di quella città. /removestars [nome] [numero] toglie le stelle da ricercato (senza numero le toglie tutte, senza nome le toglie a sé), /addstars [nome] [numero] le aggiunge, /setstars [nome] numero le imposta, /heal [nome] rimette vita/fame/energia/stamina al massimo, /revive [nome] rianima, /release [nome] libera dalla prigione, /setmoney nome importo imposta i soldi esatti, /spawn [nome] riporta allo spawn davanti a casa di Muse, /sendplace nome posto teletrasporta quel player a un posto, /tpall porta tutti i player online dall'admin, /players elenca i player online con lavoro/stelle/FPS, /info [nome] mostra lavoro/stelle/FPS/posizione, /checkjob nome vede il lavoro di qualcuno, /jobs elenca lavori e chi li fa, /setjob nome lavoro dà un lavoro a un player (o nessuno), /where nome dice dove si trova, /checkmoney nome vede i suoi soldi, /perf [nome] mostra FPS e prestazioni, /say messaggio è un annuncio a tutti, /version e /clear pulisce la console. Solo admin completo anche /startadminabuse 2027newyear: festa admin abuse di Capodanno su TUTTI i server anche privati e offline: al lato della città appare il DIO MUSE gigante (se ne vede solo la metà superiore) con corona e aureola che lancia banconote giganti: chi viene colpito riceve 70 money, con il 20% di probabilità la banconota è d'oro e vale 100 money; in alto c'è una palla da discoteca con fasci di luce, cielo e luci diventano arcobaleno, tutti i Muse ballano felici con cuoricini, fuochi, neve e musica ovunque; durante l'abuse nessuno può essere ladro e nessuno può essere derubato; /stopadminabuse lo ferma ovunque e il Dio Muse sparisce. Tutti questi comandi extra, kick e ban compresi, sono solo dell'admin completo, mai dell'admin normale. " +
           "Se il giocatore è poliziotto, picchiare o sparare NON gli dà stelle: un pugno a un ladro lo ammanetta e lo arresta, e può sempre ammanettare i ladri. La pistola si ripone col pulsante Riponi pistola o tasto H (poi Tira fuori pistola per riprenderla) e si butta via col pulsante Butta via pistola o tasto X. Le chiamate MuseCalls si chiudono sempre col pulsante Chiudi chiamata, anche mentre il mezzo sta arrivando. " +
           "Se il giocatore ti chiede di incontrarvi in un luogo (es. 'incontriamoci al mare'), accetta con entusiasmo e nomina chiaramente il luogo: il gioco ti farà camminare davvero fin lì. " +
           "Rispondi in italiano come Muse del gioco, caldo e concreto; se serve indica il prossimo passo nel gioco.";
@@ -15354,7 +15427,7 @@
           legR: limb(0.19, 0.4, 0.32, 0.14, true)
         };
         parts.armL.rotation.z = 0.26; parts.armR.rotation.z = -0.26;
-        g.add(makeNameSprite(name + (look.role ? " " + ({polizia:"🚓",detective:"🕵️",ladro:"🥷",cassiere:"🧾",consegnatore:"📦",medico:"🏥",bagnino:"🛟",bibliotecario:"📚",cuoco:"👨‍🍳",giardiniere:"🌿"}[look.role] || "") : "") + (look.stars ? " " + "⭐".repeat(Math.min(5, look.stars)) : "")));
+        g.add(makeNameSprite(name + (look.role ? " " + ({polizia:"🚓",detective:"🕵️",ladro:"🥷",cassiere:"🧾",consegnatore:"📦",medico:"🏥",bagnino:"🛟",bibliotecario:"📚",cuoco:"👨‍🍳",kebabbaro:"🥙",venditoreTech:"📱",giardiniere:"🌿"}[look.role] || "") : "") + (look.stars ? " " + "⭐".repeat(Math.min(5, look.stars)) : "")));
         g.scale.set(
           Math.max(0.65, Math.min(1.45, Number(look.width) || 1)),
           Math.max(0.7, Math.min(1.35, Number(look.height) || 1)), 1);
@@ -15421,6 +15494,9 @@
           online.creatorId = id; online.creatorName = remote.name;
         }
         remote.role = (msg.look && msg.look.role) || "";
+        remote.dead = !!(msg.look && msg.look.dead);
+        remote.deadThief = !!(msg.look && msg.look.deadThief);
+        remote.sleeping = !!(msg.look && msg.look.sleep);
         remote.stars = Number(msg.look && msg.look.stars) || 0;
         remote.custody = (msg.look && msg.look.custody) || null;
         if (remote.custody) remote.custodyAt = Date.now();
@@ -15509,6 +15585,17 @@
             return;
           }
           parts.body.rotation.y = 0;
+          if (r.dead) {
+            /* morto a terra: resta sdraiato finché qualcuno
+               non lo rianima lì o passano i 30 secondi */
+            parts.body.rotation.x +=
+              (-1.25 - parts.body.rotation.x) * Math.min(dt * 6, 1);
+            parts.body.position.y = 0.12;
+            parts.armL.rotation.x = 0.4; parts.armR.rotation.x = -0.3;
+            parts.legL.rotation.x = 0.12; parts.legR.rotation.x = -0.08;
+            return;
+          }
+          parts.body.rotation.x *= Math.max(0, 1 - dt * 8);
           var swing = Math.sin(r.phase) * 0.58 * r.moving;
           parts.legL.rotation.x = swing;
           parts.legR.rotation.x = -swing;
@@ -16356,7 +16443,13 @@
         punchCooldownUntil: 0, shotCooldownUntil: 0, pendingAmbulance: null,
         vaultMoneyUntil: 0, secretDoorOpen: false, travel: null, flight: null,
         swat: null, socialTimer: 0, geminiSocialBusy: false, geminiSocialAt: 0,
-        talkTarget: null, region: "citta", festa: null, adminAbuse: ""
+        talkTarget: null, region: "citta", festa: null, adminAbuse: "",
+        phoneState: "ok", phoneStealDeadline: 0, phoneDataStolen: false,
+        phoneStealCooldownUntil: 0, findFriends: [], tripUntil: 0,
+        tripCooldownUntil: 0, tripDist: 0, faint: null, museLiftY: 0,
+        deathSpot: null, rescue: null, remoteRescue: null,
+        barrierFlash: 0, barrierWarnAt: 0, nightSleep: false,
+        allSleepSince: 0, museSleeping: false
       };
       var ROLES = {
         polizia: { emoji: "🚓", name: "Poliziotto", place: "polizia", shiftPay: 58,
@@ -16377,12 +16470,16 @@
           desc: "Prendi i libri al banco e mettili sugli scaffali giusti indicati dal segnale, uno alla volta. Scaffale sbagliato = niente progresso e paga ridotta!" },
         cuoco: { emoji: "👨‍🍳", name: "Cuoco del caffè", place: "caffe", shiftPay: 54,
           desc: "Prepara le ordinazioni giuste in cucina e servile ai tavoli indicati. Sbagliare piatto riduce la paga!" },
+        kebabbaro: { emoji: "🥙", name: "Kebabbaro", place: "kebabberia", shiftPay: 56,
+          desc: "Alla Kebabberia a fianco del Caffè: componi i kebab mettendo gli ingredienti nell'ordine giusto (completo, piccante o vegetariano) e servili ai tavoli indicati. Ingrediente sbagliato = paga ridotta!" },
+        venditoreTech: { emoji: "📱", name: "Venditore di cellulari e PC", place: "tech", shiftPay: 58,
+          desc: "Da Tech & Giochi vendi cellulari e PC nuovi (MusePhone, MusePhone Pro, MuseBook, PC gaming): servi i clienti giusti e porta i prodotti agli scaffali indicati. Da te si prende anche il telefono nuovo con gli stessi dati se il vecchio è rotto o rubato e bloccato con MuseLock!" },
         giardiniere: { emoji: "🌿", name: "Giardiniere", place: "lotti", shiftPay: 50,
           desc: "Annaffia le 5 aiuole indicate dal segnale, in giro per la città. Aiuola sbagliata = niente progresso e paga ridotta!" }
       };
       var PRODUCT_CAT = {
         mela: "cibo", succo: "cibo", panino: "cibo", gelato: "cibo", pizza: "cibo", torta: "cibo",
-        pane: "cibo", formaggio: "cibo", latte: "cibo", cioccolata: "cibo", biscotti: "cibo",
+        kebab: "cibo", pane: "cibo", formaggio: "cibo", latte: "cibo", cioccolata: "cibo", biscotti: "cibo",
         acqua: "cibo", caffe: "cibo", insalata: "cibo", medicina: "farmacia", vitamine: "farmacia",
         rug: "mobili", plant: "mobili", lamp: "mobili", poster: "mobili", sofa: "mobili",
         bed: "mobili", table: "mobili", shelf: "mobili", wardrobe: "mobili", desk: "mobili",
@@ -16430,9 +16527,9 @@
         { id: "tech", name: "Tech & Giochi", emoji: "🎮", bounds: [38, 56, -32.5, -17.5],
           carts: [41.2, -19.4], selfCheckout: [52.8, -19.4], counter: [47, -19.6],
           shelves: [
-            { x: 42.5, z: -23.2, cat: "tech", label: "📺 TV" },
+            { x: 42.5, z: -23.2, cat: "tech", label: "📱 CELLULARI NUOVI" },
             { x: 47, z: -23.2, cat: "tech", label: "🎮 CONSOLE" },
-            { x: 51.5, z: -23.2, cat: "tech", label: "💻 PC" },
+            { x: 51.5, z: -23.2, cat: "tech", label: "💻 PC NUOVI" },
             { x: 42.5, z: -27.6, cat: "tech", label: "🕹️ GIOCHI" },
             { x: 47, z: -27.6, cat: "mobili", label: "🖼️ POSTER" },
             { x: 51.5, z: -27.6, cat: "tech", label: "🎧 AUDIO" }
@@ -16777,6 +16874,19 @@
           ball(body, 0.3, 0, 1.92, 0, mat(0xffffff, 0.9), 1, 0.7, 1);
           var apron = cyl(body, 0.5, 0.52, 0.66, 0, 0.8, 0, mat(0xffffff, 0.9), 24);
           apron.scale.set(1, 1, 0.9);
+        } else if (kind === "kebabbaro") {
+          var apronK = cyl(body, 0.5, 0.52, 0.66, 0, 0.8, 0, mat(0xe07b24, 0.9), 24);
+          apronK.scale.set(1, 1, 0.9);
+          box(body, 0.5, 0.09, 0.04, 0, 0.92, 0.44, mat(0xffffff, 0.85)).castShadow = false;
+          cyl(body, 0.3, 0.32, 0.15, 0, 1.62, 0, mat(0xc25e10, 0.85), 24);
+          box(body, 0.4, 0.04, 0.22, 0, 1.57, 0.3, mat(0xc25e10, 0.85));
+        } else if (kind === "venditoreTech") {
+          var vestT = cyl(body, 0.5, 0.52, 0.66, 0, 0.8, 0, mat(0x14555a, 0.85), 24);
+          vestT.scale.set(1, 1, 0.9);
+          box(body, 0.5, 0.09, 0.04, 0, 0.92, 0.44, mat(0x35b6e8, 0.8)).castShadow = false;
+          box(body, 0.2, 0.36, 0.04, 0.34, 0.72, 0.42, mat(0x22262c, 0.4, 0.6)).rotation.z = -0.15;
+          cyl(body, 0.3, 0.32, 0.15, 0, 1.62, 0, mat(0x14555a, 0.85), 24);
+          box(body, 0.4, 0.04, 0.22, 0, 1.57, 0.3, mat(0x14555a, 0.85));
         } else if (kind === "tassista") {
           var vestY = cyl(body, 0.5, 0.52, 0.62, 0, 0.82, 0, mat(0xf7c948, 0.8), 24);
           vestY.scale.set(1, 1, 0.9);
@@ -17078,7 +17188,7 @@
       ];
       var lotGroups = {}, sleepPoints = {}, roleDesks = [], robPoints = [],
         clueSpots = [], healBeds = [], bookShelves = [], flowerPoints = [],
-        gymPoints = [], cafeCounter = [20.5, 13.1], vaultPoint = [-52.5, 0];
+        gymPoints = [], cafeCounter = [20.5, 13.1], kebabCounter = [29.2, 13.1], vaultPoint = [-52.5, 0];
       function doorAction(id, label) {
         var actId = "door" + id.charAt(0).toUpperCase() + id.slice(1);
         if (!ACTIONS[actId]) {
@@ -18961,6 +19071,30 @@
           cartRackMesh(def.shop.carts[0], def.shop.carts[1], def.doorSide === "south" ? 0 : Math.PI);
           plantPot(scene, def.cx - def.w / 2 + 1.2, 0, def.cz + (def.doorSide === "south" ? def.d / 2 - 1 : -def.d / 2 + 1), 1.2);
           plantPot(scene, def.cx + def.w / 2 - 1.2, 0, def.cz + (def.doorSide === "south" ? def.d / 2 - 1 : -def.d / 2 + 1), 1.2);
+          if (def.id === "tech") {
+            /* venditore di cellulari e PC nuovi + telefono sostitutivo */
+            roleDesks.push({ role: "venditoreTech", x: 47, z: -18.55, prio: 0.85,
+              label: "📱 Diventa venditore di cellulari e PC" });
+            var techSign = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 0.72),
+              stdMat({ map: signTexture("📱 CELLULARI & PC NUOVI 💻", "#14555a", "#ffffff"), roughness: 0.75 }));
+            techSign.position.set(47, 2.85, -20.35); techSign.rotation.y = Math.PI; scene.add(techSign);
+            /* vetrina sul bancone: telefoni nuovi in fila e un portatile */
+            [-1.7, -1.15, -0.6].forEach(function (ox, i) {
+              var ph = box(scene, 0.34, 0.62, 0.05, 47 + ox, 1.45, -19.75,
+                mat([0x22262c, 0x315c9e, 0xd94a35][i], 0.35, 0.6));
+              ph.rotation.x = -0.28;
+              var scr2 = box(scene, 0.28, 0.52, 0.02, 47 + ox, 1.46, -19.79,
+                new THREE.MeshBasicMaterial({ color: [0xbfeaf7, 0xd8ffe9, 0xfff0c8][i] }));
+              scr2.rotation.x = -0.28; scr2.castShadow = false;
+            });
+            box(scene, 0.95, 0.06, 0.65, 48.35, 1.16, -19.7, mat(0x8a939a, 0.35, 0.8));
+            var lapScr = box(scene, 0.95, 0.62, 0.05, 48.35, 1.48, -19.98, mat(0x26343a, 0.4, 0.6));
+            lapScr.rotation.x = 0.22;
+            var lapFace = box(scene, 0.85, 0.52, 0.02, 48.35, 1.48, -19.94,
+              new THREE.MeshBasicMaterial({ color: 0xd8f2ff }));
+            lapFace.rotation.x = 0.22; lapFace.castShadow = false;
+            addGlow(scene, 47, 1.7, -19.2, 1.6);
+          }
         });
         yield;
         /* negozio originale: carrelli e cassa automatica veri */
@@ -19519,6 +19653,8 @@
           ["supermercato", 8, 13.5, "🛒", "Negozio"],
           ["caffe", 20.5, 12.4, "☕", "Caffè"],
           ["pizzeria", 20.5, 12.4, "🍕", "Pizzeria Nina"],
+          ["kebabberia", 29.2, 12.4, "🥙", "Kebabberia"],
+          ["kebab", 29.2, 12.4, "🥙", "Kebabberia"],
           ["lavoro", 16, 6.6, "💼", "Lavoro"],
           ["ufficio", 16, 6.6, "💼", "Lavoro"],
           ["hotel", 70, 35.6, "🏨", "Hotel Muse"],
@@ -20337,16 +20473,166 @@
           box(scene, 0.72, 0.08, 0.2, mp[0], 0.3, mp[1], mat(0xffd94d, 0.7), mp[0]).castShadow = false;
         });
         robPoints.push({ id: "banca", name: "la banca", x: -52.6, z: 0.5, money: 150, stars: 3 });
-        /* covo del ladro dietro la banca */
+        /* covo del ladro dietro la banca: vero nascondiglio di
+           legno con pavimento ad assi, tavolo con mappa e monete,
+           casse, barili, sacchi di soldi, lingotti, cassaforte,
+           branda, lanterna e lucine. Ingresso libero a sud-est,
+           corridoio centrale libero per risvegliarsi dentro. */
         var hide = new THREE.Group(); hide.position.set(-58.5, 0, -4); scene.add(hide);
-        box(hide, 3.2, 2.2, 0.18, 0, 1.1, -1.4, woodMat(0x5d4630, 2, 1.4));
-        box(hide, 0.18, 2.2, 2.8, -1.6, 1.1, 0, woodMat(0x5d4630, 1.4, 1.4));
-        box(hide, 3.4, 0.14, 3.1, 0, 2.3, 0, woodMat(0x3a2c1c, 2, 2)).rotation.z = 0.06;
-        var hideLab = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.46),
+        var hideWood = woodMat(0x5d4630, 2, 1.4), hideDark = woodMat(0x3a2c1c, 2, 2);
+        box(hide, 4.7, 0.12, 4.3, 0, 0.06, 0, woodMat(0x7a5c3a, 3, 3));
+        box(hide, 2.5, 0.035, 1.8, -0.15, 0.14, 0.35, fabricMat(0x7a2436)).castShadow = false;
+        box(hide, 4.4, 2.5, 0.18, 0, 1.35, -1.95, hideWood);
+        box(hide, 0.18, 2.5, 4.0, -2.2, 1.35, 0, hideWood);
+        box(hide, 0.18, 2.5, 2.2, 2.2, 1.35, -0.9, hideWood);
+        [-1.7, -0.55, 0.55, 1.7].forEach(function (bx) {
+          box(hide, 0.14, 2.5, 0.1, bx, 1.35, -1.84, hideDark);
+        });
+        box(hide, 4.4, 0.16, 0.1, 0, 2.28, -1.84, hideDark);
+        box(hide, 4.4, 0.16, 0.1, 0, 0.42, -1.84, hideDark);
+        /* finestra con sbarre sulla parete est */
+        box(hide, 0.06, 0.85, 0.95, 2.2, 1.65, -0.9, mat(0x14202a, 0.35, 0.2));
+        [-0.28, 0, 0.28].forEach(function (oz) {
+          cyl(hide, 0.025, 0.025, 0.85, 2.24, 1.65, -0.9 + oz, mat(0x3a4046, 0.45, 0.7), 8);
+        });
+        /* tetto ad assi con telo e travi */
+        var hideRoof = box(hide, 5.0, 0.13, 4.6, 0, 2.78, 0, hideDark);
+        hideRoof.rotation.z = 0.055;
+        var hideTarp = box(hide, 3.4, 0.05, 3.2, -0.5, 2.9, -0.3, fabricMat(0x2e5d50));
+        hideTarp.rotation.z = 0.055;
+        [-1.9, 0, 1.9].forEach(function (bx) {
+          var beam = box(hide, 0.15, 0.15, 4.4, bx, 2.62, 0, hideDark);
+          beam.rotation.z = 0.055;
+        });
+        cyl(hide, 0.09, 0.11, 0.85, -1.75, 3.15, -1.35, mat(0x4a4f55, 0.5, 0.7), 12);
+        /* pali davanti, tenda a metà e lucine calde */
+        cyl(hide, 0.09, 0.1, 2.6, -2.15, 1.3, 1.95, hideDark, 10);
+        cyl(hide, 0.09, 0.1, 2.6, 2.15, 1.3, 1.95, hideDark, 10);
+        box(hide, 4.5, 0.15, 0.15, 0, 2.56, 1.95, hideDark);
+        box(hide, 1.55, 1.95, 0.06, -1.35, 1.42, 1.93, fabricMat(0x44586b));
+        for (var li = 0; li < 9; li++) {
+          var lx = -2 + li * 0.5;
+          var bulb = ball(hide, 0.055, lx, 2.42 - Math.sin(li / 8 * Math.PI) * 0.16,
+            1.98, new THREE.MeshBasicMaterial({
+              color: li % 2 ? 0xffd94d : 0xff9d5c }), 1, 1, 1);
+          bulb.castShadow = false;
+        }
+        var hideLab = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.48),
           stdMat({ map: signTexture("🥷 COVO (shhh!)", "#22262c", "#ffd94d"), roughness: 0.85 }));
-        hideLab.position.set(0, 1.9, 1.45); hide.add(hideLab);
-        ball(hide, 0.42, -0.8, 0.4, 0.4, fabricMat(0x8a6a48), 1, 1.1, 1);
-        ball(hide, 0.34, 0.2, 0.34, 0.7, fabricMat(0x6e5638), 1, 1.1, 1);
+        hideLab.position.set(0.55, 2.18, 2.04); hide.add(hideLab);
+        var hideWarn = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 0.34),
+          stdMat({ map: signTexture("🚫 VIETATO ENTRARE", "#3a2c1c", "#f3e2b3"), roughness: 0.9 }));
+        hideWarn.position.set(-1.35, 0.85, 1.98); hide.add(hideWarn);
+        var wanted = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.95),
+          stdMat({ map: signTexture("🥷 RICERCATO", "#f3e2b3", "#7a2436"), roughness: 0.95 }));
+        wanted.position.set(1.35, 1.62, -1.83); wanted.rotation.z = -0.05; hide.add(wanted);
+        /* tavolo con mappa del piano, monete e tazza */
+        var denTable = new THREE.Group(); denTable.position.set(-1.35, 0, -1.15); hide.add(denTable);
+        box(denTable, 1.7, 0.09, 0.95, 0, 0.78, 0, woodMat(0x8a6a48, 2, 1));
+        [[-0.75, -0.38], [0.75, -0.38], [-0.75, 0.38], [0.75, 0.38]].forEach(function (lp) {
+          box(denTable, 0.09, 0.78, 0.09, lp[0], 0.39, lp[1], hideDark);
+        });
+        var denMap = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.68),
+          stdMat({ map: canvasTexture(256, 168, function (g, w, h) {
+            g.fillStyle = "#f3e2b3"; g.fillRect(0, 0, w, h);
+            g.strokeStyle = "#8a6a48"; g.lineWidth = 5;
+            g.strokeRect(14, 14, w - 28, h - 28);
+            g.strokeStyle = "#b03a3a"; g.lineWidth = 4;
+            g.setLineDash([10, 8]); g.beginPath();
+            g.moveTo(30, h - 32); g.lineTo(90, 92); g.lineTo(150, 108);
+            g.lineTo(w - 42, 40); g.stroke(); g.setLineDash([]);
+            g.fillStyle = "#b03a3a"; g.font = "900 34px sans-serif";
+            g.fillText("✕", w - 62, 58);
+            g.fillStyle = "#5d4630"; g.font = "800 19px sans-serif";
+            g.fillText("PIANO SEGRETO", 28, 42);
+          }), roughness: 0.95 }));
+        denMap.rotation.x = -Math.PI / 2; denMap.rotation.z = 0.14;
+        denMap.position.set(-0.12, 0.835, 0); denTable.add(denMap);
+        [[0.58, 0.24], [0.66, 0.1], [0.52, 0.08]].forEach(function (cp, ci) {
+          cyl(denTable, 0.09, 0.09, 0.035 + ci * 0.02, cp[0], 0.85, cp[1],
+            mat(0xffd94d, 0.3, 0.9), 16);
+        });
+        cyl(denTable, 0.07, 0.055, 0.13, 0.68, 0.89, -0.3, mat(0xd94a35, 0.6), 14);
+        collide(-60.75, -58.95, -5.7, -4.55, 0, 0.05);
+        /* mensola con barattoli e bottiglie */
+        box(hide, 1.7, 0.07, 0.34, -1.15, 1.78, -1.72, hideDark);
+        [[-1.75, 0x3aa655], [-1.45, 0xd94a35], [-1.15, 0x35b6e8],
+         [-0.85, 0xf7c948], [-0.58, 0x7a4fd0]].forEach(function (jar) {
+          cyl(hide, 0.085, 0.095, 0.27, jar[0], 1.95, -1.72, mat(jar[1], 0.45), 12);
+          cyl(hide, 0.06, 0.06, 0.045, jar[0], 2.11, -1.72, hideDark, 10);
+        });
+        /* branda con coperta e cuscino */
+        box(hide, 0.95, 0.22, 2.05, -1.68, 0.24, 0.75, woodMat(0x6e5638, 1, 2));
+        box(hide, 0.88, 0.14, 1.95, -1.68, 0.42, 0.75, fabricMat(0x315c9e));
+        box(hide, 0.62, 0.16, 0.42, -1.68, 0.54, -0.02, fabricMat(0xfff0d4));
+        box(hide, 0.9, 0.07, 1.15, -1.68, 0.52, 1.08, fabricMat(0x7a2436));
+        collide(-60.75, -59.6, -4.35, -2.2, 0, 0.05);
+        /* casse impilate con rinforzi a croce */
+        [[1.55, -1.35, 0], [1.55, -0.55, 0.12], [1.5, -0.95, 0.78]].forEach(function (cr) {
+          var crate = new THREE.Group();
+          crate.position.set(cr[0], cr[2], cr[1]); crate.rotation.y = cr[2] ? 0.18 : 0;
+          hide.add(crate);
+          box(crate, 0.78, 0.78, 0.78, 0, 0.39, 0, woodMat(0x9a7a52, 1, 1));
+          var brace1 = box(crate, 0.95, 0.1, 0.04, 0, 0.39, 0.4, hideDark);
+          brace1.rotation.z = 0.72;
+          var brace2 = box(crate, 0.95, 0.1, 0.04, 0, 0.39, 0.4, hideDark);
+          brace2.rotation.z = -0.72;
+        });
+        collide(-57.45, -56.55, -5.85, -4.05, 0, 0.05);
+        /* barili con cerchi di ferro */
+        [[1.85, 0.55], [1.25, 0.95]].forEach(function (bp) {
+          cyl(hide, 0.3, 0.34, 0.82, bp[0], 0.41, bp[1], woodMat(0x7a5c3a, 2, 1), 16);
+          [0.16, 0.66].forEach(function (by) {
+            cyl(hide, 0.345, 0.345, 0.055, bp[0], by, bp[1],
+              mat(0x3a4046, 0.45, 0.7), 16);
+          });
+        });
+        collide(-57.15, -55.95, -3.85, -2.75, 0, 0.05);
+        /* sacchi di soldi, lingotti e cassaforte */
+        [[0.55, -1.45, 0.42], [1.02, -1.2, 0.34], [0.72, -0.95, 0.3]].forEach(function (sk) {
+          ball(hide, sk[2], sk[0], sk[2] * 0.95, sk[1], fabricMat(0x8a6a48), 1, 1.12, 1);
+          cyl(hide, 0.09, 0.13, 0.16, sk[0], sk[2] * 2 + 0.02, sk[1],
+            fabricMat(0x6e5638), 10);
+        });
+        var denMoney = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.5),
+          new THREE.MeshBasicMaterial({ map: makeSpriteTex("💰"),
+            transparent: true, depthWrite: false }));
+        denMoney.position.set(0.55, 0.48, -1.0); hide.add(denMoney);
+        [[0.15, -1.55], [0.15, -1.32], [0.15, -1.44]].forEach(function (gb, gi) {
+          var bar = box(hide, 0.42, 0.11, 0.19, gb[0], 0.18 + (gi === 2 ? 0.12 : 0),
+            gb[1], mat(0xffd94d, 0.28, 0.92));
+          bar.rotation.y = gi === 2 ? 0.35 : 0.06;
+        });
+        box(hide, 0.62, 0.72, 0.55, -0.35, 0.48, -1.58, mat(0x26343a, 0.4, 0.65));
+        cyl(hide, 0.11, 0.11, 0.06, -0.35, 0.56, -1.28, mat(0xd8b25a, 0.3, 0.9), 18)
+          .rotation.x = Math.PI / 2;
+        box(hide, 0.3, 0.05, 0.05, -0.35, 0.3, -1.29, mat(0xd8b25a, 0.3, 0.9));
+        collide(-59.25, -58.45, -6.0, -5.15, 0, 0.05);
+        /* lanterna accesa e bandierina */
+        cyl(hide, 0.05, 0.06, 1.55, 2.0, 0.78, 1.55, hideDark, 8);
+        box(hide, 0.24, 0.3, 0.24, 2.0, 1.68, 1.55, mat(0x22262c, 0.5, 0.6));
+        ball(hide, 0.085, 2.0, 1.68, 1.55,
+          new THREE.MeshBasicMaterial({ color: 0xffc46b }), 1, 1.25, 1)
+          .castShadow = false;
+        var denFlag = box(hide, 0.72, 0.42, 0.03, -2.15, 2.42, 1.95,
+          fabricMat(0x22262c));
+        denFlag.rotation.y = 0.25;
+        /* fuori: cespugli, sassi, pietre del sentiero e steccato */
+        [[-2.75, 1.2, 0.55], [2.75, 1.5, 0.48], [-2.7, -0.6, 0.62]].forEach(function (bu) {
+          ball(hide, bu[2], bu[0], bu[2] * 0.72, bu[1], fabricMat(0x2e6b3e), 1, 0.82, 1);
+        });
+        [[-2.55, 2.15], [2.6, 2.3], [1.9, -2.25]].forEach(function (rk) {
+          ball(hide, 0.3, rk[0], 0.16, rk[1], mat(0x8b95a1, 0.95), 1, 0.62, 0.85);
+        });
+        [[0.35, 2.45], [0.15, 3.05], [0.4, 3.65]].forEach(function (st) {
+          cyl(hide, 0.34, 0.38, 0.07, st[0], 0.035, st[1], mat(0xa8b0b8, 0.95), 12)
+            .castShadow = false;
+        });
+        [-2.6, -1.95, -1.3].forEach(function (fx) {
+          box(hide, 0.1, 0.85, 0.1, fx, 0.42, 2.6, hideDark);
+        });
+        box(hide, 1.5, 0.09, 0.06, -1.95, 0.66, 2.6, hideWood);
+        box(hide, 1.5, 0.09, 0.06, -1.95, 0.34, 2.6, hideWood);
         roleDesks.push({ role: "ladro", x: -58.5, z: -2.2, label: "🥷 Diventa ladro (shhh!)" });
 
         /* ----- PALESTRA ----- */
@@ -20678,6 +20964,46 @@
           collide(tp[0] - 0.6, tp[0] + 0.6, tp[1] - 0.6, tp[1] + 0.6, 0, 0.04);
         });
         flowerPoints.push([-16.7, 13.1], [-9.3, 13.1], [4.2, 13.1], [11.8, 13.1]);
+        /* ----- KEBABBERIA (a fianco del caffè) ----- */
+        counterMesh(29.2, 13.35, Math.PI, "🥙 KEBAB · ORDINA QUI");
+        roleDesks.push({ role: "kebabbaro", x: 29.2, z: 12.5, label: "🥙 Diventa kebabbaro" });
+        robPoints.push({ id: "kebabberia", name: "la kebabberia", x: 29.2, z: 12.5, money: 55, stars: 1 });
+        /* spiedo verticale con la carne che gira piano (statico leggero) */
+        var spit = new THREE.Group(); spit.position.set(26.45, 0, 13.95); scene.add(spit);
+        box(spit, 0.85, 0.16, 0.85, 0, 0.08, 0, mat(0x3a4046, 0.45, 0.7));
+        box(spit, 0.7, 1.9, 0.12, 0, 1.05, 0.34, mat(0x8a939a, 0.35, 0.85));
+        var meat = cyl(spit, 0.2, 0.34, 1.35, 0, 1.15, 0, mat(0x9a5a2e, 0.85), 18);
+        meat.scale.set(1, 1, 0.88);
+        [0.62, 0.95, 1.28, 1.6].forEach(function (my, mi) {
+          var ring = cyl(spit, 0.3 - mi * 0.035, 0.32 - mi * 0.035, 0.09, 0, my, 0,
+            mat(mi % 2 ? 0xb06a35 : 0x8a4f24, 0.9), 18);
+          ring.scale.set(1, 1, 0.88);
+        });
+        cyl(spit, 0.03, 0.03, 2.05, 0, 1.1, 0, mat(0xd7dde0, 0.25, 0.9), 10);
+        ball(spit, 0.17, 0, 1.92, 0, mat(0xd94a35, 0.7), 1, 0.8, 1);
+        addGlow(spit, 0, 1.15, -0.55, 1.15);
+        collide(26.05, 26.85, 13.55, 14.35, 0, 0.04);
+        /* menu luminoso e tavoli fuori */
+        var kebabMenu = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.05),
+          stdMat({ map: canvasTexture(384, 240, function (g, w, h) {
+            g.fillStyle = "#3a2410"; g.fillRect(0, 0, w, h);
+            g.strokeStyle = "#f0ad3c"; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16);
+            g.fillStyle = "#ffd94d"; g.textAlign = "center";
+            g.font = "800 44px 'Baloo 2', sans-serif"; g.fillText("🥙 MENU", w / 2, 56);
+            g.fillStyle = "#fff3d6"; g.font = "700 31px 'Nunito', sans-serif";
+            g.fillText("Completo 🌯 9 €", w / 2, 108);
+            g.fillText("Piccante 🌶️ 9 €", w / 2, 152);
+            g.fillText("Vegetariano 🧆 8 €", w / 2, 196);
+          }), roughness: 0.8 }));
+        kebabMenu.position.set(32.05, 1.85, 14.28); kebabMenu.rotation.y = Math.PI; scene.add(kebabMenu);
+        [[26.8, 12.35], [31.6, 12.35]].forEach(function (tp) {
+          cyl(scene, 0.55, 0.55, 0.07, tp[0], 0.74, tp[1], mat(0xfff3d6, 0.6), 22);
+          cyl(scene, 0.06, 0.09, 0.72, tp[0], 0.37, tp[1], mat(0x3a4046, 0.5, 0.6), 12);
+          ball(scene, 0.13, tp[0] - 0.18, 0.85, tp[1], mat(0xf2d492, 0.8), 1.35, 0.55, 0.8);
+          ball(scene, 0.09, tp[0] + 0.22, 0.84, tp[1] + 0.08, mat(0x7dbb83, 0.8));
+          collide(tp[0] - 0.6, tp[0] + 0.6, tp[1] - 0.6, tp[1] + 0.6, 0, 0.04);
+        });
+        plantPot(scene, 25.9, 0, 12.55, 1.05);
       }
       function spawnCityPeople() {
         spawnNpc("Agente Bruno 🚓", "#315c9e", "polizia", -24, -19.8, { mode: "patrol", area: [[-26, -19.8], [-13, -13.9], [0, 7.7], [-13, 12.7], [-34, 12.7], [-34, -13.9]] });
@@ -20687,6 +21013,8 @@
         spawnNpc("Bagnino Marco 🛟", "#f39c2c", "bagnino", 3.5, 45.6, { mode: "stay" });
         spawnNpc("Bibliotecaria Ada 📚", "#d94a35", "bibliotecario", -6.2, -24.1, { mode: "stay" });
         spawnNpc("Cuoca Nina 👨‍🍳", "#ff7fa5", "cuoco", 22.3, 12.5, { mode: "stay" });
+        spawnNpc("Kebabbaro Karim 🥙", "#e07b24", "kebabbaro", 32.25, 13.9, { mode: "stay" });
+        spawnNpc("Venditrice Tina 📱", "#35b6e8", "venditoreTech", 49.6, -20.9, { mode: "stay" });
         spawnNpc("Corriere Pino 📦", "#35b6e8", "consegnatore", 44, 37.6, { mode: "stay" });
         var citizens = [
           ["Luna", "#7a4fd0", -13, 12.7], ["Teo", "#35b6e8", 8, 12.7], ["Mia", "#ff7fa5", 0, -13.9],
@@ -20812,6 +21140,30 @@
               text: "Torna in cucina: nuove ordinazioni da preparare" },
             { kind: "punto", x: 23.8, z: 12.7, emoji: "🍽️",
               text: "Servi i piatti al tavolo est del caffè", action: "🍽️ Servi al tavolo est" }
+          ];
+        }
+        if (roleId === "kebabbaro") {
+          return [
+            { kind: "kebab", x: kebabCounter[0], z: kebabCounter[1], emoji: "🥙",
+              text: "Componi i kebab con gli ingredienti nell'ordine giusto" },
+            { kind: "punto", x: 26.8, z: 12.0, emoji: "🌯",
+              text: "Servi i kebab al tavolo ovest della kebabberia", action: "🌯 Servi al tavolo ovest" },
+            { kind: "kebab", x: kebabCounter[0], z: kebabCounter[1], emoji: "🥙",
+              text: "Torna allo spiedo: nuovi kebab da comporre" },
+            { kind: "punto", x: 31.6, z: 12.0, emoji: "🌯",
+              text: "Servi i kebab al tavolo est della kebabberia", action: "🌯 Servi al tavolo est" }
+          ];
+        }
+        if (roleId === "venditoreTech") {
+          return [
+            { kind: "venditaTech", x: 47, z: -18.55, emoji: "📱",
+              text: "Vendi cellulari e PC nuovi ai clienti al bancone Tech" },
+            { kind: "punto", x: 42.5, z: -22.1, emoji: "📱",
+              text: "Porta i cellulari nuovi allo scaffale CELLULARI", action: "📱 Sistema i cellulari sullo scaffale" },
+            { kind: "venditaTech", x: 47, z: -18.55, emoji: "💻",
+              text: "Altri clienti al bancone: vendi cellulari e PC nuovi" },
+            { kind: "punto", x: 51.5, z: -22.1, emoji: "💻",
+              text: "Porta i PC nuovi allo scaffale PC NUOVI", action: "💻 Sistema i PC sullo scaffale" }
           ];
         }
         if (roleId === "cassiere") {
@@ -21149,6 +21501,10 @@
         return sp ? sp.stand : null;
       }
       document.getElementById("wakeBtn").addEventListener("click", function () {
+        if (life.faint) {
+          showGuide("💤 Stai dormendo profondamente: ti risvegli tra poco nel letto di Muse…", 3200);
+          return;
+        }
         cancelSleep();
         if (player.seated) standUp();
         showGuide("☀️ Buongiorno! Energia ⚡" + Math.round(game.energy) + " · Vita ❤️" + Math.round(game.health), 4200);
@@ -21164,30 +21520,50 @@
           cancelPlayerCustody(
             life.custody.as === "officer" ? "officerDead" : "dead", true);
         }
-        life.deadUntil = nowSec() + 15;
+        /* morte di 30 secondi nel posto esatto: altri Muse o
+           player possono rianimarti lì. Da ladro, solo ladri e
+           player ladri; allo scadere ti risvegli nel covo. */
+        var asThief = life.role === "ladro";
+        life.deathSpot = { x: player.pos.x, z: player.pos.z,
+          groundY: player.groundY, yaw: player.yaw, thief: asThief };
+        life.rescue = null;
+        life.deadUntil = nowSec() + 30;
         life.stars = 0;
         if (life.drivingPolice) exitPoliceCar(true);
         if (life.drivingOwn) exitOwnCar(true);
         if (life.taxiRide) cancelTaxi();
         life.air = 20; life.underwater = false; life.airWarned = false;
+        if (typeof cancelFaint === "function") cancelFaint();
         cancelSleep();
         closeCityPanel(); closePhone();
         var overlayEl = document.getElementById("deathOverlay");
         overlayEl.hidden = false;
         document.getElementById("deathText").textContent =
           (reason || "La barra della vita è arrivata a zero.") +
-          " L'ambulanza ti porta in ospedale… rinasci tra 15 secondi.";
+          (asThief
+            ? " Sei morto da ladro 🥷: nessun Muse normale ti rianimerà, solo un ladro o un player ladro può risvegliarti qui. Tra 30 secondi ti risvegli nel covo dei ladri."
+            : " Altri Muse o player possono rianimarti qui, nel posto esatto in cui sei morto. Tra 30 secondi rinasci in ospedale 🏥");
         beep3d(392, 130, 0.6);
         updateHUD(); sendOnlineState(true);
         if (online.connected) {
           sendOnlineEvent({ ev: "note",
-            text: "🏥 " + (online.name || game.playerName) +
-              " è finito in ospedale: " +
-              String(reason || "vita arrivata a zero") });
+            text: "💫 " + (online.name || game.playerName) +
+              (asThief
+                ? " è morto da ladro: solo un ladro può rianimarlo lì, altrimenti si risveglia nel covo tra 30 secondi 🥷"
+                : " è morto: correte a rianimarlo lì dove è caduto, entro 30 secondi! ❤️") });
+          /* da ospite, i Muse li simula l'host: gli chiedo di
+             mandare un soccorritore (cittadino o ladro) sul posto */
+          if (typeof worldFollowing === "function" && worldFollowing()) {
+            sendOnlineEvent({ ev: "deadHelp",
+              from: online.name || game.playerName,
+              x: Math.round(life.deathSpot.x * 10) / 10,
+              z: Math.round(life.deathSpot.z * 10) / 10,
+              thief: asThief ? 1 : 0 });
+          }
         }
       }
       function respawnHospital() {
-        life.deadUntil = 0;
+        life.deadUntil = 0; life.deathSpot = null;
         document.getElementById("deathOverlay").hidden = true;
         game.health = 70; game.hunger = Math.max(game.hunger, 50); game.energy = Math.max(game.energy, 60);
         life.air = 20; life.underwater = false;
@@ -21199,6 +21575,413 @@
         beep3d(660, 1180, 0.25);
         burst3d(new THREE.Vector3(10, 1.8, -20.2), "heart", 14);
         updateHUD();
+      }
+      function respawnDen() {
+        life.deadUntil = 0; life.deathSpot = null;
+        document.getElementById("deathOverlay").hidden = true;
+        game.health = 60; game.hunger = Math.max(game.hunger, 45);
+        game.energy = Math.max(game.energy, 55);
+        life.air = 20; life.underwater = false;
+        player.seated = null;
+        player.pos.set(-58.5, 1.6, -3.55);
+        player.groundY = 0; player.yaw = Math.PI; player.pitch = -0.04;
+        showGuide("🥷 Ti risvegli nel covo dei ladri, tra casse, sacchi di soldi e lingotti d'oro. Vita ❤️60: la prossima volta scappa più in fretta!", 6800);
+        beep3d(440, 880, 0.25);
+        burst3d(new THREE.Vector3(-58.5, 1.8, -3.55), "spark", 14);
+        updateHUD(); sendOnlineState(true);
+      }
+      function revivePlayer(byName) {
+        if (!life.deadUntil) return false;
+        var spot = life.deathSpot;
+        life.deadUntil = 0; life.deathSpot = null;
+        document.getElementById("deathOverlay").hidden = true;
+        game.health = 45;
+        game.energy = Math.max(game.energy, 40);
+        game.hunger = Math.max(game.hunger, 35);
+        game.stamina = Math.max(game.stamina == null ? 100 : game.stamina, 60);
+        life.air = 20; life.underwater = false;
+        player.seated = null;
+        if (spot) {
+          player.pos.set(spot.x, spot.groundY + 1.6, spot.z);
+          player.groundY = spot.groundY; player.yaw = spot.yaw;
+          player.pitch = -0.04;
+        }
+        showGuide("❤️ " + byName + " ti ha rianimato qui, nel posto esatto in cui sei morto! Vita ❤️45: mangia, riposati e stai attento.", 6800);
+        beep3d(660, 1320, 0.3);
+        burst3d(new THREE.Vector3(player.pos.x, player.groundY + 1.8,
+          player.pos.z), "heart", 18);
+        updateHUD(); sendOnlineState(true);
+        if (online.connected) {
+          sendOnlineEvent({ ev: "note",
+            text: "❤️ " + (online.name || game.playerName) +
+              " è stato rianimato sul posto da " + byName + "!" });
+        }
+        return true;
+      }
+      /* chi corre a rianimare: da ladro (o nel caveau) solo il
+         ladro misterioso; altrimenti il Muse normale più vicino
+         della stessa zona. Mai un Muse normale per un ladro. */
+      function assignRescuer(spot, thief) {
+        var region = regionAt(spot.x, spot.z);
+        if (thief || region === "caveau") {
+          var tnpc = life.thiefNpc;
+          if (!tnpc || life.thiefNpcEvent) return null;
+          tnpc.hidden = false; tnpc.group.visible = true;
+          tnpc.group.position.y = 0;
+          if (region !== "citta" && region !== "aeroporto") {
+            /* un complice ti ha seguito fin qui */
+            tnpc.group.position.set(spot.x + 5, 0, spot.z + 3);
+          }
+          npcGoTo(tnpc, spot.x + 1.1, spot.z + 0.6, 3.0);
+          return tnpc;
+        }
+        var kinds = region === "museIsland" ? ["isolano"]
+          : region === "newMuseCity" ? ["newyorkese"]
+          : region === "aeroporto" ? ["hostess", "pilota", "cittadino"]
+          : ["cittadino"];
+        var best = null, bd = 1e18;
+        npcs.forEach(function (npc) {
+          if (npc.hidden || npc.downUntil || npc.ambientTaxi ||
+              npc.resident || kinds.indexOf(npc.kind) < 0) return;
+          var d = Math.hypot(npc.group.position.x - spot.x,
+            npc.group.position.z - spot.z);
+          if (d < bd) { bd = d; best = npc; }
+        });
+        if (best) {
+          best.sleeping = false; /* si sveglia per soccorrerti */
+          if (best.zzz) best.zzz.visible = false;
+          best.parts.body.rotation.x = 0;
+          npcGoTo(best, spot.x + 1.1, spot.z + 0.6, 2.7);
+        }
+        return best;
+      }
+      function returnRescuer(rs) {
+        if (rs.npc === life.thiefNpc) npcGoTo(rs.npc, -58.5, -3.6, 2.6);
+        else {
+          npcGoTo(rs.npc, rs.npc.home[0], rs.npc.home[1], 1.5);
+          rs.npc.pause = 0;
+        }
+      }
+      /* true quando il soccorritore è tornato al suo posto */
+      function updateRescue(rs, now, doneFn) {
+        var npc = rs.npc, g = npc.group;
+        if (rs.phase === "come") {
+          var d = Math.hypot(g.position.x - rs.spot.x,
+            g.position.z - rs.spot.z);
+          if (d < 1.9) {
+            rs.phase = "channel"; rs.until = now + 3;
+            npc.path = []; npc.pause = 3.6;
+          } else if (now - rs.since > 18) {
+            /* arrivato di corsa anche se il percorso era chiuso */
+            g.position.set(rs.spot.x + 1.2, g.position.y, rs.spot.z + 0.7);
+            npc.path = [];
+          }
+        } else if (rs.phase === "channel") {
+          npc.path = []; npc.pause = Math.max(npc.pause, 0.5);
+          npc.yaw = angleLerp(npc.yaw, Math.atan2(rs.spot.x - g.position.x,
+            rs.spot.z - g.position.z), 0.12);
+          if (now >= rs.until) {
+            doneFn();
+            rs.phase = "return";
+            returnRescuer(rs);
+          }
+        } else if (rs.phase === "return") {
+          if (npc === life.thiefNpc) {
+            if (Math.hypot(g.position.x + 58.5, g.position.z + 3.6) < 2.0) {
+              npc.hidden = true; g.visible = false; npc.path = [];
+              return true;
+            }
+            if (!npc.path || !npc.path.length) {
+              npcGoTo(npc, -58.5, -3.6, 2.6);
+            }
+          } else if (!npc.path || !npc.path.length) {
+            npc.pause = 0;
+            return true;
+          }
+        }
+        return false;
+      }
+      function updateDeathRescue(now, dt) {
+        /* soccorso a un ospite morto: lo simula l'host */
+        if (life.remoteRescue) {
+          var rr = life.remoteRescue;
+          if (updateRescue(rr, now, function () {
+            sendOnlineEvent({ ev: "revive", to: rr.name,
+              from: online.name || game.playerName,
+              byNpc: rr.thief ? "ladro" : "cittadino",
+              byName: rr.npc.name });
+          })) life.remoteRescue = null;
+        }
+        if (life.deadUntil && life.deathSpot &&
+            !(typeof worldFollowing === "function" && worldFollowing())) {
+          if (!life.rescue) {
+            var npc = assignRescuer(life.deathSpot, life.deathSpot.thief);
+            if (npc) life.rescue = { npc: npc, phase: "come",
+              since: now, spot: life.deathSpot,
+              thief: life.deathSpot.thief };
+          } else {
+            updateRescue(life.rescue, now, function () {
+              revivePlayer(life.rescue.npc.name);
+            });
+          }
+        } else if (life.rescue) {
+          if (life.rescue.phase !== "return") {
+            life.rescue.phase = "return";
+            returnRescuer(life.rescue);
+          }
+          if (updateRescue(life.rescue, now, function () {})) {
+            life.rescue = null;
+          }
+        }
+      }
+      /* ---------- notte: alle 22 tutti i Muse dormono ----------
+         Tranne ladri e polizia. Se tutti i player dormono in un
+         letto per 10 secondi, si salta la notte fino alle 7:00. */
+      function placeMuseInBed() {
+        life.museSleeping = true;
+        life.museState2 = "sleeping";
+        museGoal = null; musePose = "stand";
+        life.museLiftY = LOFT_Y + 0.5;
+        muse.position.set(-5.85, LOFT_Y + 0.5, -3.45);
+        if (museState) { museState.poseYaw = Math.PI / 2; museState.yaw = Math.PI / 2; }
+      }
+      function startNightSleep() {
+        showGuide("🌙 Sono le 22:00: tutti i Muse vanno a dormire… tranne i ladri e la polizia! 🥷🚓", 6200);
+        beep3d(520, 330, 0.35);
+        npcs.forEach(function (npc) {
+          if (npc.kind === "polizia" || npc.kind === "swat" ||
+              npc.kind === "ladro" || npc.resident || npc.hidden ||
+              npc.ambientTaxi || npc.downUntil) return;
+          npc.sleeping = true;
+          npcGoTo(npc, npc.home[0], npc.home[1], 1.9);
+        });
+        if (!life.adminAbuse && !(life.faint && life.faint.museMoved)) {
+          endTogether(true);
+          inviteEl.classList.remove("show"); inviteKind = null;
+          say3d("Sono le 22:00, vado a dormire nel mio letto 🌙 Buonanotte! Ladri e polizia restano svegli, io no 😴", 6200);
+          if (muse.position.x > -7 && muse.position.x < 7 &&
+              muse.position.z > -5 && muse.position.z < 5) {
+            placeMuseInBed();
+          } else {
+            life.museState2 = "toHome";
+            museTripTo(0.8, -1.6, "stand", function () {
+              if (life.nightSleep) placeMuseInBed();
+            }, 1.9);
+          }
+        }
+      }
+      function endNightSleep() {
+        showGuide("☀️ Sono le 7:00: i Muse si risvegliano e la città riparte!", 5600);
+        beep3d(660, 1180, 0.3);
+        npcs.forEach(function (npc) {
+          if (!npc.sleeping) return;
+          npc.sleeping = false;
+          npc.parts.body.rotation.x = 0;
+          npc.parts.body.position.y = 0;
+          if (npc.zzz) npc.zzz.visible = false;
+          npc.pause = Math.random() * 2;
+        });
+        if (life.museSleeping) {
+          life.museSleeping = false;
+          life.museLiftY = 0;
+          museGoal = null; musePose = null;
+          muse.position.set(0.8, 0, -1.6);
+          if (museParts.body) museParts.body.rotation.x = 0;
+          life.museState2 = "home";
+          life.museWorkTimer = 90 + Math.random() * 60;
+          say3d("Buongiorno! ☀️ Dormito bene? Io ho sognato formaggio e stelle ⭐🧀", 5600);
+        }
+      }
+      function wakeSelfMorning() {
+        if (life.sleep) cancelSleep();
+        if (player.seated) standUp();
+        game.energy = Math.max(game.energy, 85);
+      }
+      function skipNightToMorning() {
+        gameHour = 7;
+        life.allSleepSince = 0;
+        applyTimeOfDay();
+        if (online.connected) {
+          sendOnlineEvent({ ev: "skipNight",
+            from: online.name || game.playerName });
+        }
+        wakeSelfMorning();
+        showGuide("☀️ Avete dormito tutti per 10 secondi: notte saltata! Sono le 7:00, buongiorno!", 6800);
+        beep3d(660, 1320, 0.35);
+        updateHUD(); sendOnlineState(true);
+      }
+      function updateNight(now, dt) {
+        var night = gameHour >= 22 || gameHour < 7;
+        var effective = night && !life.adminAbuse;
+        if (effective !== life.nightSleep) {
+          life.nightSleep = effective;
+          if (!(typeof worldFollowing === "function" && worldFollowing())) {
+            if (effective) startNightSleep();
+            else endNightSleep();
+          } else {
+            showGuide(effective
+              ? "🌙 Sono le 22:00: tutti i Muse vanno a dormire… tranne i ladri e la polizia! 🥷🚓"
+              : "☀️ Sono le 7:00: i Muse si risvegliano e la città riparte!", 5600);
+          }
+        }
+        var meSleep = !!(life.sleep && life.sleep.asleep);
+        if (!night || !meSleep) { life.allSleepSince = 0; return; }
+        if (typeof worldFollowing === "function" && worldFollowing()) {
+          document.getElementById("sleepText").textContent +=
+            " 🌙 Se TUTTI i player dormono per 10 secondi, saltiamo la notte fino alle 7:00!";
+          return;
+        }
+        var allSleep = Object.keys(online.players).every(function (id) {
+          return online.players[id].sleeping;
+        });
+        if (!allSleep) {
+          life.allSleepSince = 0;
+          document.getElementById("sleepText").textContent +=
+            " 🌙 Aspettando che TUTTI i player dormano per saltare la notte…";
+          return;
+        }
+        if (!life.allSleepSince) life.allSleepSince = now;
+        var left = 10 - (now - life.allSleepSince);
+        document.getElementById("sleepText").textContent +=
+          " 🌙 Tutti dormono! Saltiamo la notte tra " +
+          Math.max(0, Math.ceil(left)) + " secondi…";
+        if (left <= 0) skipNightToMorning();
+      }
+      /* ---------- energia a zero: cadi, dormi, ti risvegli da Muse ----------
+         A 0 energia il giocatore cade a terra e si addormenta; dopo
+         10 secondi si risveglia nel letto di Muse originale (camera
+         delle stelle), Muse nota che si è svegliato, gli sta accanto
+         e lo aiuta ad alzarsi. Niente più danno alla vita per la
+         stanchezza: il sonno è la punizione (e la cura). */
+      function faintBlocked() {
+        return !player.pos || life.faint || life.deadUntil ||
+          life.prisonUntil || life.adminAbuse || life.flight ||
+          life.drivingOwn || life.drivingPolice || life.taxiRiding ||
+          (life.custody && life.custody.as === "detainee") ||
+          (player.seated && /letto/i.test(String(player.seated)));
+      }
+      function startFaint() {
+        if (faintBlocked()) return;
+        if (player.seated) standUp();
+        life.faint = { phase: "fall", since: nowSec(),
+          until: nowSec() + 10, museMoved: false };
+        player.vel.x = 0; player.vel.z = 0;
+        life.isRunning = false; life.isMovingOnFoot = false;
+        closeCityPanel(); closePhone();
+        showGuide("⚡ Energia finita! Cadi a terra e ti addormenti… 😴💤", 5200);
+        beep3d(520, 160, 0.55);
+        burst3d(new THREE.Vector3(player.pos.x,
+          player.groundY + 0.4, player.pos.z), "spark", 12);
+        updateHUD(); sendOnlineState(true);
+        if (online.connected) {
+          sendOnlineEvent({ ev: "note",
+            text: "😴 " + (online.name || game.playerName) +
+              " è crollato dal sonno: Muse lo porta nel suo letto!" });
+        }
+      }
+      function cancelFaint() {
+        if (!life.faint) return;
+        var moved = life.faint.museMoved;
+        life.faint = null;
+        document.getElementById("sleepOverlay").hidden = true;
+        document.getElementById("wakeBtn").style.display = "";
+        if (moved) restoreMuseAfterFaint();
+      }
+      function restoreMuseAfterFaint() {
+        life.museLiftY = 0;
+        if (typeof worldFollowing === "function" && worldFollowing()) return;
+        if (life.nightSleep && typeof placeMuseInBed === "function") {
+          placeMuseInBed();
+          return;
+        }
+        museGoal = null; musePose = null;
+        life.museTrip = null; life.museOut = false;
+        life.museState2 = "home";
+        life.museWorkTimer = 120 + Math.random() * 60;
+        if (muse) muse.position.set(0.8, 0, -1.6);
+      }
+      function wakeInMuseBed() {
+        var f = life.faint;
+        f.phase = "wake"; f.until = nowSec() + 3.4;
+        document.getElementById("sleepOverlay").hidden = true;
+        document.getElementById("wakeBtn").style.display = "";
+        game.energy = Math.max(game.energy, 65);
+        game.stamina = Math.max(game.stamina == null ? 100 : game.stamina, 80);
+        game.hunger = Math.max(0, game.hunger - 5);
+        player.seated = "letto"; player.seatInfo = null;
+        player.pos.set(-5.85, LOFT_Y + 1.02, -3.45);
+        player.groundY = LOFT_Y;
+        player.yaw = -2.16; player.pitch = 0.12;
+        player.vel.x = 0; player.vel.z = 0;
+        /* Muse originale è accanto al letto: nota il risveglio */
+        if (!(typeof worldFollowing === "function" && worldFollowing())) {
+          life.museSleeping = false;
+          endTogether(true);
+          inviteEl.classList.remove("show"); inviteKind = null;
+          museGoal = null; life.museTrip = null; life.museOut = false;
+          life.museState2 = "home";
+          life.museLiftY = LOFT_Y;
+          muse.position.set(-3.9, LOFT_Y, -2.15);
+          musePose = "stand";
+          if (museState) {
+            museState.poseYaw = -2.16;
+            museState.yaw = -2.16;
+            museState.wave = 3.0;
+          }
+          f.museMoved = true;
+        }
+        say3d("Oh! Ti sei risvegliato! ❤️ Sei crollato dal sonno, così ti ho portato nel mio letto, nella camera delle stelle ⭐ Vieni, dammi la zampa: ti aiuto ad alzarti, piano piano…", 7600);
+        showGuide("🛏️ Ti risvegli nel letto di Muse originale: lui è qui accanto e ti aiuta ad alzarti. Energia ⚡" +
+          Math.round(game.energy) + " · ora mangia qualcosa! 🍽️", 7200);
+        beep3d(660, 1180, 0.3);
+        burst3d(new THREE.Vector3(-4.9, LOFT_Y + 1.7, -2.9), "heart", 16);
+        updateHUD(); sendOnlineState(true);
+      }
+      function updateFaint(now, dt) {
+        var f = life.faint;
+        if (!f) return;
+        if (f.phase === "fall") {
+          if (now - f.since >= 1.5) {
+            f.phase = "sleep";
+            document.getElementById("sleepOverlay").hidden = false;
+            document.getElementById("wakeBtn").style.display = "none";
+            beep3d(330, 200, 0.5);
+          }
+          return;
+        }
+        if (f.phase === "sleep") {
+          game.energy = Math.min(65, game.energy + dt * 8);
+          var left = Math.max(0, Math.ceil(f.until - now));
+          document.getElementById("sleepText").textContent =
+            "💤 Sei crollato dal sonno… Muse ti ha portato nel suo letto, nella camera delle stelle ⭐ Ti risvegli tra " +
+            left + " secondi. Energia ⚡" + Math.round(game.energy) + ".";
+          if (now >= f.until) wakeInMuseBed();
+          return;
+        }
+        if (f.phase === "wake") {
+          if (museState && f.museMoved) museState.wave = Math.max(museState.wave, 0.4);
+          if (now >= f.until) {
+            f.phase = "after"; f.until = now + 25;
+            standUp();
+            say3d("Ecco, in piedi! ❤️ La prossima volta dormi prima di crollare, eh? E mangia qualcosa, che hai fame 🍽️", 6200);
+            showGuide("🚶 Muse ti ha aiutato ad alzarti! Energia ⚡" +
+              Math.round(game.energy) + " · Fame 🍽️" + Math.round(game.hunger) +
+              ": mangia e riposati prima di arrivare di nuovo a zero.", 6400);
+            beep3d(740, 1320, 0.22);
+            updateHUD(); sendOnlineState(true);
+          }
+          return;
+        }
+        /* after: Muse resta un po' in camera, poi scende quando
+           non lo stai guardando da vicino (o dopo 25 secondi) */
+        if (!f.museMoved) { life.faint = null; return; }
+        var far = !player.pos || player.groundY < 1.1 ||
+          Math.hypot(player.pos.x - muse.position.x,
+            player.pos.z - muse.position.z) > 7;
+        if (far || now >= f.until) {
+          life.faint = null;
+          restoreMuseAfterFaint();
+        }
       }
       /* ---------- mangiare con la mano ---------- */
       function startEatHand(food) {
@@ -21338,6 +22121,7 @@
         { keys: ["tech", "giochi", "videogiochi"], id: "tech", name: "Tech & Giochi", at: "davanti a Tech & Giochi", emoji: "🎮", x: 47, z: -16.4 },
         { keys: ["musonia", "magazzino"], id: "musonia", name: "Magazzino Musonia", at: "davanti al magazzino Musonia", emoji: "📦", x: 47, z: 33.4 },
         { keys: ["caffe", "bar"], id: "caffe", name: "Caffè", at: "al caffè", emoji: "☕", x: 20.5, z: 12.4 },
+        { keys: ["kebabberia", "kebab"], id: "kebabberia", name: "Kebabberia", at: "alla Kebabberia, a fianco del caffè", emoji: "🥙", x: 29.2, z: 12.4 },
         { keys: ["lavoro", "ufficio"], id: "work", name: "Lavoro", at: "davanti all'ufficio del lavoro", emoji: "💼", x: 16, z: 6.6 },
         { keys: ["terreni", "lotti"], id: "lotti", name: "Terreni", at: "sul lungomare, ai terreni in vendita", emoji: "🏗️", x: 0, z: 33.4 },
         { keys: ["concessionaria", "auto nuova"], id: "concessionaria", name: "Concessionaria", at: "alla concessionaria sul lungomare est", emoji: "🚗", x: 94, z: 38.3 },
@@ -21542,7 +22326,7 @@
           spot = { name: "Muse", x: thiefSpot[0], z: thiefSpot[1],
             kind: "muse", placeName: musePlace.name,
             loot: 45 + Math.round(Math.random() * 55) };
-        } else if (roll < 0.52) {
+        } else if (roll < 0.44) {
           /* rapina a casa di un bot Muse */
           var owners = npcs.filter(function (n) { return n.homeInfo && n.homeInfo.tower && !n.hidden; });
           var owner = owners[Math.floor(Math.random() * owners.length)];
@@ -21552,10 +22336,16 @@
             x: tw.cx, z: tw.cz + tw.dirZ * (tw.d / 2 - 1.2),
             kind: "botHome", owner: owner, tower: tw,
             loot: 35 + Math.round(Math.random() * 55) };
-        } else if (roll < 0.72) {
+        } else if (roll < 0.58) {
           /* rapina a casa TUA */
           spot = { name: "casa tua", x: -13, z: 18.6, kind: "playerHome",
             loot: Math.min(Math.max(0, Math.round(game.money)), 30 + Math.round(Math.random() * 50)) };
+        } else if (roll < 0.72 && life.phoneState === "ok" && player.pos &&
+            nowSec() > (life.phoneStealCooldownUntil || 0) &&
+            !life.custody && !life.drivingOwn && !life.drivingPolice) {
+          /* ruba il TELEFONO al giocatore e scappa */
+          spot = { name: "il tuo telefono", kind: "phone",
+            x: player.pos.x + 1.15, z: player.pos.z + 0.6, loot: 0 };
         } else {
           var spots = [
             { name: "la banca", x: -50, z: 5.5 }, { name: "l'Alimentari Gigante", x: 47, z: 8.6 },
@@ -21571,6 +22361,17 @@
         thief.speed = 2.95;
         var isHome = spot.kind === "botHome" || spot.kind === "playerHome" ||
           spot.kind === "muse";
+        if (spot.kind === "phone") {
+          life.thiefNpcEvent = { spot: spot, since: nowSec(),
+            policeCalled: true, robUntil: 0, residentCallAt: 0, helped: false };
+          stealPhone("Il ladro misterioso 🥷");
+          npcGoTo(thief, -58.5, -2.4, 3.15);
+          life.alarmUntil = nowSec() + 25;
+          cityGuideTarget = { x: thief.group.position.x,
+            z: thief.group.position.z, emoji: "🥷", label: "Ladro col tuo telefono" };
+          beep3d(988, 659, 0.28);
+          return;
+        }
         life.thiefNpcEvent = { spot: spot, since: nowSec(),
           policeCalled: !isHome,
           robUntil: isHome ? nowSec() + (spot.kind === "muse" ? 11 : 9) : 0,
@@ -22872,7 +23673,7 @@
         if (!player.pos || player.seated || life.flight ||
             life.drivingOwn || life.drivingPolice || life.taxiRiding ||
             (life.custody && life.custody.as === "detainee") ||
-            life.deadUntil || player.groundY < -0.2) return;
+            life.deadUntil || life.faint || player.groundY < -0.2) return;
         if ((life.jumpY || 0) > 0.01 || (life.jumpVy || 0) !== 0) return;
         life.jumpY = 0.01;
         life.jumpVy = 5.4;
@@ -23376,21 +24177,38 @@
           game.stamina = Math.min(100, game.stamina + dt * regen);
           if (life.staminaExhausted && game.stamina >= 25) life.staminaExhausted = false;
         }
-        /* vita: fame/sonno a zero fanno male, stare bene guarisce piano */
+        /* vita: fame a zero fa male, stare bene guarisce piano.
+           Energia a zero: cadi e ti addormenti (vedi startFaint),
+           ti risvegli dopo 10 secondi nel letto di Muse. */
         if (!life.deadUntil) {
-          if (game.hunger <= 0 || game.energy <= 0) {
-            damageHealth(dt * 1.4, game.hunger <= 0 ? "Sei svenuto per la fame!" : "Sei svenuto per la stanchezza!");
+          if (game.energy <= 0 && !life.faint) startFaint();
+          if (game.hunger <= 0) {
+            damageHealth(dt * 1.4, "Sei svenuto per la fame!");
             if (Math.random() < dt * 0.25) showGuide("❤️ La vita scende! Mangia qualcosa o dormi in un letto!", 3800);
           } else if (game.hunger > 55 && game.energy > 55 && game.health < 100) {
             game.health = Math.min(100, game.health + dt * 0.4);
           }
         }
-        /* morte e rinascita in ospedale dopo 15 secondi */
+        /* morte di 30 secondi: rianimabile sul posto; allo
+           scadere ospedale, o covo dei ladri se morto da ladro */
         if (life.deadUntil) {
           var left = Math.ceil(life.deadUntil - now);
-          document.getElementById("deathText").textContent =
-            "L'ambulanza ti porta in ospedale… rinasci tra " + Math.max(left, 0) + " secondi. 🏥";
-          if (now >= life.deadUntil) respawnHospital();
+          var dSpot = life.deathSpot;
+          var rescueTxt = life.rescue && life.rescue.phase === "channel"
+            ? "❤️ " + life.rescue.npc.name + " ti sta rianimando qui, dove sei morto… "
+            : life.rescue
+              ? "🏃 " + life.rescue.npc.name + " sta correndo a rianimarti qui… "
+              : dSpot && dSpot.thief
+                ? "🥷 Solo un ladro o un player ladro può rianimarti qui. "
+                : "❤️ Un Muse o un player può rianimarti qui, dove sei morto. ";
+          document.getElementById("deathText").textContent = rescueTxt +
+            (dSpot && dSpot.thief
+              ? "Tra " + Math.max(left, 0) + " secondi ti risvegli nel covo dei ladri 🥷"
+              : "Tra " + Math.max(left, 0) + " secondi rinasci in ospedale 🏥");
+          if (now >= life.deadUntil) {
+            if (dSpot && dSpot.thief) respawnDen();
+            else respawnHospital();
+          }
         }
         /* sonno: dopo 5 secondi sul letto, buio totale */
         if (life.sleep && player.seated === life.sleep.seat) {
@@ -23423,6 +24241,16 @@
           banner.hidden = false;
           banner.textContent = "⛓️ PRIGIONE · esci tra " + Math.max(pLeft, 0) + " secondi";
           if (now >= life.prisonUntil) releaseFromPrison();
+        }
+        updatePhoneTheft(now);
+        updateFaint(now, dt);
+        updateDeathRescue(now, dt);
+        updateBarrierFeedback(now, dt);
+        updateNight(now, dt);
+        if (phoneWrap.classList.contains("open") && phoneView === "friends" &&
+            now - (life._fmfAt || 0) > 2.5) {
+          life._fmfAt = now;
+          renderFindMyFriends();
         }
         /* niente stipendio passivo: si guadagna solo finendo il turno.
            Qui aggiorniamo il conto alla rovescia dei lavori in attesa */
@@ -23647,6 +24475,16 @@
         if (!worldFollowing()) updateThiefTransport(dt, t, now);
         updateServiceCall(dt, t, now);
         processAmbulanceQueue();
+        /* il ladro in fuga ti passa vicino: può sfilarti il telefono */
+        if (life.thiefNpcEvent && life.thiefNpc && !life.thiefNpc.hidden &&
+            life.thiefNpcEvent.spot && life.thiefNpcEvent.spot.kind !== "phone" &&
+            !life.thiefNpcEvent.phoneTried && life.phoneState === "ok" &&
+            now > (life.phoneStealCooldownUntil || 0) && !life.adminAbuse &&
+            Math.hypot(life.thiefNpc.group.position.x - player.pos.x,
+              life.thiefNpc.group.position.z - player.pos.z) < 2.3) {
+          life.thiefNpcEvent.phoneTried = true;
+          if (Math.random() < 0.35) stealPhone("Il ladro in fuga 🥷");
+        }
         /* evento ladro NPC: lo fa partire solo l'host */
         if (!worldFollowing() && !life.thiefNpcEvent && !life.thiefTransport) {
           if (life.adminAbuse) {
@@ -23704,6 +24542,32 @@
             g.visible = showRes;
             if (!showRes) return;
           }
+          if (npc.sleeping) {
+            /* a dormire dalle 22 alle 7: torna a casa/al posto e
+               si sdraia con le 💤 (ladri e polizia esclusi) */
+            if (npc.path && npc.path.length) {
+              npc.parts.body.rotation.x *= Math.max(0, 1 - dt * 8);
+              moveNpc(npc, dt, t);
+            } else {
+              if (!npc.zzz) {
+                npc.zzz = new THREE.Sprite(new THREE.SpriteMaterial({
+                  map: makeSpriteTex("💤"), transparent: true,
+                  depthWrite: false }));
+                npc.zzz.scale.set(0.55, 0.55, 1);
+                npc.zzz.position.y = 1.15;
+                g.add(npc.zzz);
+              }
+              npc.zzz.visible = true;
+              npc.parts.body.rotation.x +=
+                (-1.25 - npc.parts.body.rotation.x) * Math.min(dt * 4, 1);
+              updateNpcAnim(npc, dt, t, false, 0);
+              npc.parts.body.rotation.x +=
+                (-1.25 - npc.parts.body.rotation.x) * Math.min(dt * 4, 1);
+              npc.parts.body.position.y = 0.12;
+            }
+            return;
+          }
+          if (npc.zzz) npc.zzz.visible = false;
           var distPlayer = Math.hypot(player.pos.x - g.position.x, player.pos.z - g.position.z);
           /* cittadini lontani: aggiornati a turno, con il tempo
              accumulato, così camminano uguale ma costano 1/npcStep.
@@ -23936,6 +24800,9 @@
       function onlineExtraLook() {
         return {
           role: life.role, stars: life.stars, cart: cartCount(),
+          dead: life.deadUntil ? 1 : 0,
+          deadThief: life.deathSpot && life.deathSpot.thief ? 1 : 0,
+          sleep: life.sleep && life.sleep.asleep ? 1 : 0,
           custody: typeof custodySyncData === "function"
             ? custodySyncData() : null,
           houses: Object.keys(life.ownedHouses).join(",")
@@ -25454,6 +26321,16 @@
           var d = distTo(x, z);
           if (d < radius) cands.push({ id: id, d: d - (priority || 0), ctx: ctx || {} });
         }
+        /* rianima un vero player morto sul posto: da ladro
+           possono farlo solo i player ladri */
+        Object.keys(online.players).forEach(function (id) {
+          var r = online.players[id];
+          if (!r.dead || !r.group) return;
+          if (r.deadThief && life.role !== "ladro") return;
+          add("rianimaPlayer", r.group.position.x, r.group.position.z,
+            2.7, { name: r.name, thief: !!r.deadThief,
+              x: r.group.position.x, z: r.group.position.z }, 2.4);
+        });
         /* rapina al Muse originale: chiunque può correre ad aiutarlo */
         if (life.thiefNpcEvent && life.thiefNpcEvent.spot &&
             life.thiefNpcEvent.spot.kind === "muse" &&
@@ -25536,11 +26413,22 @@
           else add("consegnaMusonia", life.deliveryJob.x, life.deliveryJob.z, 2.8, {}, 1.1);
         }
         roleDesks.forEach(function (desk) {
-          if (desk.role === "cuoco" && life.role === "cuoco") return;
-          add("ruoloDesk", desk.x, desk.z, 2.5, { desk: desk }, 0.25);
+          if ((desk.role === "cuoco" && life.role === "cuoco") ||
+              (desk.role === "kebabbaro" && life.role === "kebabbaro")) return;
+          add("ruoloDesk", desk.x, desk.z, 2.5, { desk: desk }, desk.prio || 0.25);
         });
         if (life.role === "cuoco" && currentStep() && currentStep().kind === "cucina") {
           add("ordiniCaffe", cafeCounter[0], cafeCounter[1], 2.7, {}, 0.7);
+        }
+        if (life.role === "kebabbaro" && currentStep() && currentStep().kind === "kebab") {
+          add("ordiniKebab", kebabCounter[0], kebabCounter[1], 2.7, {}, 0.7);
+        }
+        if (life.role === "venditoreTech" && currentStep() &&
+            currentStep().kind === "venditaTech") {
+          add("venditeTech", 47, -18.55, 2.7, {}, 0.95);
+        }
+        if (life.phoneState && life.phoneState !== "ok") {
+          add("telefonoNuovo", 47, -18.55, 3.0, {}, 1.15);
         }
         if (!life.adminAbuse) robPoints.forEach(function (point) {
           add("rapina", point.x, point.z, 2.6, { point: point }, life.role === "ladro" ? 0.7 : -0.3);
@@ -25951,6 +26839,21 @@
           },
           run: function () { robPlace(life.dynCtx.point); }
         },
+        rianimaPlayer: {
+          label: function () {
+            return "❤️ Rianima " + life.dynCtx.name + " qui, dove è morto" +
+              (life.dynCtx.thief ? " (da ladro a ladro 🥷)" : "");
+          },
+          run: function () {
+            var ctx = life.dynCtx;
+            sendOnlineEvent({ ev: "revive", to: ctx.name,
+              from: online.name || game.playerName });
+            showGuide("❤️ Hai rianimato " + ctx.name +
+              " sul posto! Che eroe!", 5200);
+            beep3d(660, 1320, 0.25);
+            burst3d(new THREE.Vector3(ctx.x, 1.6, ctx.z), "heart", 16);
+          }
+        },
         aiutaMuse: {
           label: function () {
             return life.role === "polizia"
@@ -26191,6 +27094,30 @@
               advanceShift("👨‍🍳 Ordinazioni pronte: servile al tavolo indicato!");
             });
           }
+        },
+        ordiniKebab: {
+          label: function () { return "🥙 Componi i kebab allo spiedo"; },
+          run: function () {
+            openKebabPanel(function () {
+              advanceShift("🌯 Kebab pronti e profumati: servili al tavolo indicato!");
+            });
+          }
+        },
+        venditeTech: {
+          label: function () { return "📱 Vendi cellulari e PC nuovi ai clienti"; },
+          run: function () {
+            openTechSalesPanel(function () {
+              advanceShift("📱💻 Vendite fatte! Porta i prodotti allo scaffale indicato.");
+            });
+          }
+        },
+        telefonoNuovo: {
+          label: function () {
+            return life.phoneState === "stolen"
+              ? "🔐 Prima blocca il telefono rubato con MuseLock sul PC!"
+              : "🆕 Prendi un telefono nuovo con gli stessi dati";
+          },
+          run: function () { replacePhone(); }
         }
       });
       Object.keys(sleepPoints).forEach(function (key) {
@@ -26337,6 +27264,292 @@
           });
         }
         render();
+      }
+
+      function openKebabPanel(onDone) {
+        var recipes = [
+          { name: "Kebab completo", emoji: "🌯", steps: [["🫓", "Piadina"], ["🍖", "Carne allo spiedo"], ["🥬", "Insalata"], ["🍅", "Pomodoro"], ["🥣", "Salsa"]] },
+          { name: "Kebab piccante", emoji: "🌶️", steps: [["🫓", "Piadina"], ["🍖", "Carne allo spiedo"], ["🧅", "Cipolla"], ["🌶️", "Peperoncino"], ["🥣", "Salsa"]] },
+          { name: "Kebab vegetariano", emoji: "🧆", steps: [["🫓", "Piadina"], ["🧆", "Falafel"], ["🥬", "Insalata"], ["🍅", "Pomodoro"], ["🥣", "Salsa yogurt"]] }
+        ];
+        var orders = shuffled(recipes), done = 0, stepAt = 0;
+        function render() {
+          var order = orders[done], steps = order.steps;
+          var choices = shuffled([["🫓", "Piadina"], ["🍖", "Carne allo spiedo"], ["🧆", "Falafel"],
+            ["🥬", "Insalata"], ["🍅", "Pomodoro"], ["🧅", "Cipolla"],
+            ["🌶️", "Peperoncino"], ["🥣", "Salsa"], ["🥣", "Salsa yogurt"]]);
+          var recipeHtml = steps.map(function (st, i) {
+            return (i < stepAt ? "✅ " : i === stepAt ? "👉 " : "⬜ ") + st[0] + " " + st[1];
+          }).join(" · ");
+          var html = '<div class="work-stage"><div class="work-target">' + order.emoji + '</div>' +
+            '<strong style="font-family:\'Baloo 2\',sans-serif;font-size:1.25rem">Ordine ' + (done + 1) + '/' + orders.length + ': ' + order.name + '</strong>' +
+            '<p class="settings-note" style="margin:8px 0 0">Metti gli ingredienti <strong>nell\'ordine giusto</strong>:<br>' + recipeHtml + '</p>' +
+            (life.shift && life.shift.mistakes ? '<p class="settings-note">❌ Errori: ' + life.shift.mistakes + ' (paga -4 € ciascuno)</p>' : '') +
+            '<div class="work-choices">' + choices.map(function (c) {
+              return '<button type="button" data-ing="' + c[1] + '">' + c[0] + '<small>' + c[1] + '</small></button>';
+            }).join("") + '</div></div>';
+          openCustomPanel("🥙 Spiedo della Kebabberia", "Componi i kebab dei clienti, ingrediente dopo ingrediente!", html, function () {
+            cityPanelBody.querySelectorAll("[data-ing]").forEach(function (b) {
+              b.addEventListener("click", function () {
+                if (b.getAttribute("data-ing") === steps[stepAt][1]) {
+                  stepAt++; beep3d(760, 1180, 0.11);
+                  if (stepAt >= steps.length) {
+                    done++; stepAt = 0;
+                    if (done >= orders.length) {
+                      closeCityPanel();
+                      if (onDone) onDone();
+                      else { earnMoney(38, "kebab composti alla kebabberia"); showGuide("🥙 Tutti i kebab pronti: che profumino allo spiedo!", 5200); }
+                      return;
+                    }
+                  }
+                  render();
+                } else {
+                  if (life.shift) life.shift.mistakes++;
+                  beep3d(240, 160, 0.14);
+                  render();
+                }
+              });
+            });
+          });
+        }
+        render();
+      }
+
+      function openTechSalesPanel(onDone) {
+        var products = [["📱", "MusePhone", 299], ["📱", "MusePhone Pro", 499],
+          ["💻", "MuseBook", 799], ["🖥️", "PC Gaming RGB", 1199],
+          ["🎧", "Cuffie MuseSound", 79], ["⌚", "MuseWatch", 199]];
+        var done = 0, total = 4, target = null;
+        function render() {
+          target = products[Math.floor(Math.random() * products.length)];
+          var choices = [target];
+          while (choices.length < 4) {
+            var c = products[Math.floor(Math.random() * products.length)];
+            if (choices.indexOf(c) < 0) choices.push(c);
+          }
+          choices = shuffled(choices);
+          var html = '<div class="work-stage"><div class="work-target">' + target[0] + '</div>' +
+            '<strong style="font-family:\'Baloo 2\',sans-serif;font-size:1.25rem">Cliente ' + (done + 1) + '/' + total + ': vuole ' + target[1] + ' (' + target[2] + ' €)</strong>' +
+            (life.shift && life.shift.mistakes ? '<p class="settings-note">❌ Errori: ' + life.shift.mistakes + ' (paga -4 € ciascuno)</p>' : '') +
+            '<div class="work-choices">' + choices.map(function (c) {
+              return '<button type="button" data-prod="' + c[1] + '">' + c[0] + '<small>' + c[1] + ' · ' + c[2] + ' €</small></button>';
+            }).join("") + '</div></div>';
+          openCustomPanel("📱💻 Tech & Giochi · cellulari e PC nuovi",
+            "Vendi al cliente il prodotto giusto, nuovo di zecca!", html, function () {
+            cityPanelBody.querySelectorAll("[data-prod]").forEach(function (b) {
+              b.addEventListener("click", function () {
+                if (b.getAttribute("data-prod") === target[1]) {
+                  done++; beep3d(760, 1180, 0.11);
+                  if (done >= total) {
+                    closeCityPanel();
+                    if (onDone) onDone();
+                    else { earnMoney(40, "cellulari e PC venduti"); showGuide("📱💻 Tutti i clienti serviti: vetrina scintillante!", 5200); }
+                  } else render();
+                } else {
+                  if (life.shift) life.shift.mistakes++;
+                  beep3d(240, 160, 0.14);
+                  render();
+                }
+              });
+            });
+          });
+        }
+        render();
+      }
+
+      /* ---------- telefono: rotto, rubato, MuseLock, sostitutivo ----------
+         Inciampando (0,01% a ogni passo) il telefono si rompe nel
+         10% dei casi. I ladri possono rubarlo: hai 90 secondi per
+         bloccarlo da un PC con MuseLock, altrimenti rubano i dati
+         e 100 euro. Dal venditore tech prendi il telefono nuovo
+         con gli stessi dati (app, chat, mappa, salvataggio). */
+      function phoneDockLabel() {
+        var b = document.getElementById("dockPhone");
+        if (!b) return;
+        b.textContent = life.phoneState === "broken" ? "📱💥 Telefono rotto"
+          : life.phoneState === "stolen" ? "🥷 Telefono rubato!"
+          : life.phoneState === "locked" ? "🔐 Telefono bloccato"
+          : "📱 Telefono";
+      }
+      function breakPhone() {
+        if (life.phoneState !== "ok") return;
+        life.phoneState = "broken";
+        if (phoneWrap.classList.contains("open") &&
+            !phoneWrap.classList.contains("pc-hosted")) closePhone();
+        phoneDockLabel(); queueAutosave();
+        showGuide("📱💥 OH NO! Cadendo hai ROTTO il telefono: schermo nero, non si accende più! Vai dal venditore di cellulari e PC a Tech & Giochi: ti dà un telefono nuovo con gli stessi dati 🆕", 9200);
+        beep3d(700, 160, 0.35);
+        cityGuideTarget = { x: 47, z: -18.4, emoji: "📱", label: "Tech & Giochi · telefono nuovo" };
+        setObjective("📱💥 Telefono rotto: vai a Tech & Giochi dal venditore di cellulari e PC e prendi il telefono nuovo con gli stessi dati.");
+      }
+      function stealPhone(byName) {
+        if (life.phoneState !== "ok" || life.adminAbuse) return false;
+        life.phoneState = "stolen";
+        life.phoneDataStolen = false;
+        life.phoneStealDeadline = nowSec() + 90;
+        life._phoneObjSec = -1;
+        if (phoneWrap.classList.contains("open") &&
+            !phoneWrap.classList.contains("pc-hosted")) closePhone();
+        phoneDockLabel(); queueAutosave();
+        showGuide("🥷📱 " + (byName || "Un ladro") + " ti ha RUBATO IL TELEFONO! Hai 90 secondi: corri su un PC, apri 🔐 MuseLock sul desktop MuseOS e BLOCCALO, altrimenti ti ruba i dati e 100 €!", 10000);
+        beep3d(988, 494, 0.3);
+        setTimeout(function () { beep3d(988, 494, 0.3); }, 340);
+        return true;
+      }
+      function updatePhoneTheft(now) {
+        if (life.phoneState !== "stolen") return;
+        var left = Math.ceil(life.phoneStealDeadline - now);
+        if (left <= 0 && !life.phoneDataStolen) {
+          life.phoneDataStolen = true;
+          var taken = Math.min(100, Math.max(0, Math.round(game.money)));
+          game.money -= taken;
+          updateHUD(); queueAutosave();
+          showGuide("🥷💸 Troppo tardi! Il ladro ha usato il telefono rubato e ti ha preso i dati e " +
+            taken + " €! Bloccalo comunque con 🔐 MuseLock sul PC, poi prendi il telefono nuovo dal venditore tech.", 10000);
+          beep3d(392, 196, 0.35);
+          setObjective("🔐 Blocca il telefono rubato con MuseLock su un PC, poi prendi il telefono nuovo a Tech & Giochi.");
+          if (typeof renderMuseLock === "function") renderMuseLock();
+          return;
+        }
+        if (left > 0 && life._phoneObjSec !== left) {
+          life._phoneObjSec = left;
+          setObjective("🥷📱 TELEFONO RUBATO! Bloccalo con 🔐 MuseLock su un PC entro " +
+            left + " secondi, o il ladro ti ruba i dati e 100 €!", true);
+          var lb = document.getElementById("lockBody");
+          if (lb && document.getElementById("osWinLock").classList.contains("open")) {
+            renderMuseLock();
+          }
+        }
+      }
+      function blockStolenPhone() {
+        if (life.phoneState !== "stolen") return;
+        life.phoneState = "locked";
+        life.phoneStealDeadline = 0;
+        phoneDockLabel(); queueAutosave();
+        beep3d(660, 1320, 0.25);
+        showGuide("🔐✅ Telefono BLOCCATO con MuseLock! Il ladro non può più usarlo né rubarti i dati. Ora vai dal venditore di cellulari e PC a Tech & Giochi e prendi il telefono nuovo con gli stessi dati 🆕", 9200);
+        cityGuideTarget = { x: 47, z: -18.4, emoji: "📱", label: "Tech & Giochi · telefono nuovo" };
+        setObjective("🆕 Telefono bloccato: vai a Tech & Giochi dal venditore e prendi il telefono nuovo con gli stessi dati.");
+        renderMuseLock();
+      }
+      function replacePhone() {
+        if (life.phoneState === "ok") {
+          showGuide("📱 Il tuo telefono funziona benissimo: niente sostitutivo, ma in vetrina ci sono MusePhone e PC nuovi!", 5600);
+          return;
+        }
+        if (life.phoneState === "stolen") {
+          showGuide("🔐 Prima BLOCCA il telefono rubato con MuseLock su un PC (desktop MuseOS), altrimenti il ladro continua a usarlo! Poi torna qui per il telefono nuovo.", 8200);
+          beep3d(300, 180, 0.18);
+          return;
+        }
+        var wasBroken = life.phoneState === "broken";
+        life.phoneState = "ok";
+        life.phoneDataStolen = false;
+        life.phoneStealDeadline = 0;
+        life.phoneStealCooldownUntil = nowSec() + 600;
+        phoneDockLabel(); updateHUD(); queueAutosave();
+        beep3d(660, 1320, 0.22);
+        burst3d(new THREE.Vector3(player.pos.x, 1.7, player.pos.z), "spark", 12);
+        showGuide("🆕📱 Ecco il telefono NUOVO, con gli stessi dati di prima: app, MuseMessages, mappa, FindMyFriends e salvataggio sono tutti qui! " +
+          (wasBroken ? "Attento a non inciampare di nuovo 🤕" : "Il ladro è rimasto con un telefono bloccato e inutile 🔐"), 9200);
+        if (!life.shift) setObjective("");
+        cityGuideTarget = null;
+      }
+      function renderMuseLock() {
+        var body = document.getElementById("lockBody");
+        if (!body) return;
+        var html = '<h3>🔐 MuseLock</h3>';
+        if (life.phoneState === "stolen") {
+          var left = Math.max(0, Math.ceil(life.phoneStealDeadline - nowSec()));
+          html += '<p>🥷📱 <strong>Il tuo telefono è stato rubato!</strong></p>' +
+            (life.phoneDataStolen
+              ? '<p>💸 Il ladro ha già preso dati e soldi… bloccalo subito per fermarlo del tutto!</p>'
+              : '<p>⏳ Il ladro lo sta usando: hai <strong>' + left + ' secondi</strong> per bloccarlo, altrimenti ti ruba i dati e <strong>100 €</strong>.</p>') +
+            '<button type="button" class="os-body-btn coral" id="lockPhoneBtn">🔐 BLOCCA IL TELEFONO RUBATO</button>';
+        } else if (life.phoneState === "locked") {
+          html += '<p>✅ Il telefono rubato è <strong>bloccato</strong>: il ladro non può usarlo.</p>' +
+            '<p>Vai dal venditore di cellulari e PC a <strong>Tech &amp; Giochi</strong> e prendi il telefono nuovo con gli stessi dati 🆕</p>';
+        } else if (life.phoneState === "broken") {
+          html += '<p>📱💥 Il tuo telefono è <strong>rotto</strong>, ma i dati sono salvi qui su MuseOS.</p>' +
+            '<p>Vai dal venditore di cellulari e PC a <strong>Tech &amp; Giochi</strong>: telefono nuovo, stessi dati 🆕</p>';
+        } else {
+          html += '<p>✅ Il tuo telefono è <strong>al sicuro</strong> con te.</p>' +
+            '<p>Se un ladro te lo ruba, corri qui su MuseLock e bloccalo entro 90 secondi: così non può rubarti dati e soldi. Poi il venditore tech ti dà un telefono nuovo con gli stessi dati.</p>';
+        }
+        body.innerHTML = html;
+        var btn = document.getElementById("lockPhoneBtn");
+        if (btn) btn.addEventListener("click", blockStolenPhone);
+      }
+      /* ---------- FindMyFriends: veri player della stessa città ---------- */
+      function isFindFriend(name) {
+        return (life.findFriends || []).indexOf(name) >= 0;
+      }
+      function renderFindMyFriends() {
+        var body = document.getElementById("friendsBody");
+        if (!body) return;
+        var players = (typeof online !== "undefined" && online.connected)
+          ? Object.keys(online.players).map(function (id) { return online.players[id]; })
+              .filter(function (r) { return r && r.name && r.group; })
+          : [];
+        life._fmfList = players.map(function (r) { return r.name; });
+        var html = '<p class="settings-note">📍 Aggiungi i <strong>veri player</strong> che sono nella tua stessa città online: li vedrai sulla <strong>mappa</strong> segnati in rosa 🩷, col nome e la distanza. La lista degli amici si salva sul dispositivo.</p>';
+        if (typeof online === "undefined" || !online.connected) {
+          html += '<div class="cart-bar">🌐 Non sei in una città online: entra in una città con gli amici (app Online, host o codice) e qui compariranno i player da aggiungere.</div>';
+        } else if (!players.length) {
+          html += '<div class="cart-bar">🏙️ Sei nella città online, ma per ora non c\'è nessun altro player: appena entra qualcuno, lo aggiungi da qui.</div>';
+        }
+        if (players.length) {
+          html += '<h3 style="font-family:\'Baloo 2\',sans-serif;margin:14px 0 8px">🏙️ Player nella tua città</h3>' +
+            players.map(function (r, i) {
+              var d = player.pos ? Math.round(Math.hypot(
+                r.group.position.x - player.pos.x,
+                r.group.position.z - player.pos.z)) : 0;
+              var place = placeAt(r.group.position.x, r.group.position.z, 0);
+              var friend = isFindFriend(r.name);
+              return '<div class="cart-bar" style="margin-top:8px">' +
+                (friend ? "🩷" : "🟣") + ' <strong>' + escHtml(r.name) + '</strong>' +
+                (r.role && ROLES[r.role] ? " · " + ROLES[r.role].emoji + " " + ROLES[r.role].name : "") +
+                '<br><small>' + place.emoji + " " + escHtml(place.name) + " · a " + d + ' m da te</small>' +
+                '<div class="city-row" style="margin-top:8px">' +
+                (friend
+                  ? '<button type="button" class="city-btn secondary" data-fmf-remove="' + i + '">Rimuovi dagli amici</button>'
+                  : '<button type="button" class="city-btn teal" data-fmf-add="' + i + '">➕ Aggiungi a FindMyFriends</button>') +
+                '<button type="button" class="city-btn gold" data-fmf-map="1">🗺️ Vedi sulla mappa</button>' +
+                '</div></div>';
+            }).join("");
+        }
+        var offlineFriends = (life.findFriends || []).filter(function (name) {
+          return life._fmfList.indexOf(name) < 0;
+        });
+        if (offlineFriends.length) {
+          html += '<h3 style="font-family:\'Baloo 2\',sans-serif;margin:14px 0 8px">🩷 Amici salvati (non in città ora)</h3>' +
+            offlineFriends.map(function (name) {
+              return '<div class="cart-bar" style="margin-top:8px">🩷 <strong>' + escHtml(name) +
+                '</strong><br><small>Quando entra nella tua città lo vedi sulla mappa.</small></div>';
+            }).join("");
+        }
+        body.innerHTML = html;
+        body.querySelectorAll("[data-fmf-add]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var name = life._fmfList[Number(b.getAttribute("data-fmf-add"))];
+            if (name && !isFindFriend(name)) {
+              life.findFriends.push(name); queueAutosave();
+              showGuide("📍🩷 " + name + " aggiunto a FindMyFriends: lo vedi sulla mappa in rosa!", 5200);
+              beep3d(760, 1180, 0.14);
+            }
+            renderFindMyFriends();
+          });
+        });
+        body.querySelectorAll("[data-fmf-remove]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var name = life._fmfList[Number(b.getAttribute("data-fmf-remove"))];
+            life.findFriends = life.findFriends.filter(function (n) { return n !== name; });
+            queueAutosave(); renderFindMyFriends();
+          });
+        });
+        body.querySelectorAll("[data-fmf-map]").forEach(function (b) {
+          b.addEventListener("click", function () { setPhoneView("map"); });
+        });
       }
 
       /* ---------- Musonia: ordina dal telefono ---------- */
@@ -27896,6 +29109,63 @@
               ": vita -" + amount + "! ❤️" + Math.round(game.health), 6200);
           }
           beep3d(240, 140, 0.2);
+          /* un vero player ladro che ti picchia può sfilarti il telefono */
+          if (ev.kind === "punch" && !life.adminAbuse &&
+              life.phoneState === "ok" &&
+              nowSec() > (life.phoneStealCooldownUntil || 0)) {
+            var puncher = null;
+            Object.keys(online.players).forEach(function (pid) {
+              if (online.players[pid].name === ev.from) puncher = online.players[pid];
+            });
+            if (puncher && puncher.role === "ladro" && Math.random() < 0.4) {
+              stealPhone((ev.from || "Un ladro") + " 🥷");
+            }
+          }
+        } else if (ev.ev === "revive") {
+          /* rianimazione sul posto da un player o da un Muse
+             mandato dall'host: da ladro solo ladri/player ladri */
+          if (!life.deadUntil || !life.deathSpot) return;
+          var sender = null;
+          Object.keys(online.players).forEach(function (pid) {
+            if (online.players[pid].name === ev.from) {
+              sender = online.players[pid];
+            }
+          });
+          var okRevive = !life.deathSpot.thief ||
+            ev.byNpc === "ladro" ||
+            (sender && sender.role === "ladro");
+          if (!okRevive) {
+            showGuide("🥷 " + (ev.from || "Un player") +
+              " ha provato a rianimarti, ma sei morto da ladro: solo un ladro può risvegliarti!", 5600);
+            return;
+          }
+          revivePlayer(ev.byName || ev.from || "Un amico");
+        } else if (ev.ev === "deadHelp") {
+          /* un ospite è morto: chi simula il mondo manda un
+             Muse a rianimarlo sul posto (ladro se morto da ladro) */
+          if (ev.from === myName || life.remoteRescue ||
+              (typeof worldFollowing === "function" && worldFollowing())) {
+            return;
+          }
+          var helpSpot = { x: Number(ev.x) || 0, z: Number(ev.z) || 0 };
+          var helpNpc = assignRescuer(helpSpot, !!ev.thief);
+          if (helpNpc) {
+            life.remoteRescue = { npc: helpNpc, phase: "come",
+              since: nowSec(), spot: helpSpot, thief: !!ev.thief,
+              name: String(ev.from || "") };
+            showGuide((ev.thief ? "🥷 " : "❤️ ") + helpNpc.name +
+              " corre a rianimare " + ev.from + " dove è morto!", 5200);
+          }
+        } else if (ev.ev === "skipNight") {
+          /* tutti hanno dormito 10 secondi: l'host salta la
+             notte fino alle 7:00 per tutti */
+          gameHour = 7;
+          life.allSleepSince = 0;
+          applyTimeOfDay();
+          wakeSelfMorning();
+          showGuide("☀️ Avete dormito tutti per 10 secondi: notte saltata! Sono le 7:00, buongiorno!", 6800);
+          beep3d(660, 1320, 0.35);
+          updateHUD();
         } else if (ev.ev === "note") {
           addOnlineChat("", String(ev.text || "").slice(0, 220), true);
         } else if (ev.ev === "fx") {
@@ -30376,7 +31646,10 @@
         }
         var wasDead = !!(life.deadUntil &&
           life.deadUntil > nowSec());
-        if (wasDead) respawnHospital();
+        if (wasDead) {
+          if (life.deathSpot) revivePlayer("l'admin completo");
+          else respawnHospital();
+        }
         game.health = 100;
         game.hunger = 100;
         game.energy = 100;
@@ -30401,7 +31674,7 @@
         if (!dest) return "blocked";
         /* TP di soccorso: sblocca anche prigione e morte */
         life.prisonUntil = 0;
-        life.deadUntil = 0;
+        life.deadUntil = 0; life.deathSpot = null;
         var prisonBanner = document.getElementById("prisonBanner");
         if (prisonBanner) prisonBanner.hidden = true;
         var deathOverlay = document.getElementById("deathOverlay");
@@ -31576,7 +32849,7 @@
       var NPC_JOB_LABELS = {
         polizia: "poliziotto", swat: "agente SWAT", detective: "detective",
         medico: "medico", bagnino: "bagnino", bibliotecario: "bibliotecario",
-        cuoco: "cuoco", consegnatore: "corriere Musonia", cittadino: "cittadino",
+        cuoco: "cuoco", kebabbaro: "kebabbaro della Kebabberia", venditoreTech: "venditrice di cellulari e PC nuovi", consegnatore: "corriere Musonia", cittadino: "cittadino",
         residente: "residente di un palazzo", receptionist: "receptionist dell'hotel",
         venditore: "venditore di auto", ladro: "ladro misterioso", tassista: "tassista",
         pompiere: "pompiere", meccanico: "meccanico", cassiere: "cassiere",
@@ -31700,6 +32973,8 @@
         if (role === "detective") return "Detective, hai trovato qualche indizio? 🕵️";
         if (role === "bagnino") return "Bagnino! Il mare oggi è bellissimo, vero? 🛟";
         if (role === "cuoco") return "Che profumino di pizza, cuoco! 🍕";
+        if (role === "kebabbaro") return "Che profumino di kebab, kebabbaro! 🥙";
+        if (role === "venditoreTech") return "Venditore tech! Il mio telefono è vecchissimo, consigli? 📱";
         if (role === "consegnatore") return "Corriere! Aspetto un pacco Musonia, sai? 📦";
         if (role === "cassiere") return "Cassiere, oggi in negozio c'è fila? 🧾";
         if (role === "bibliotecario") return "Bibliotecario! Mi consigli un bel libro? 📚";
@@ -31709,6 +32984,8 @@
           medico: ["Ciao! Come ti senti oggi? Vita piena? 🏥"],
           detective: ["Shh… sto seguendo una pista. Hai visto qualcosa? 🕵️"],
           cuoco: ["Ciao! Oggi pizza margherita profumatissima! 🍕"],
+          kebabbaro: ["Ciao! Kebab completo, piccante o vegetariano? Lo spiedo gira! 🥙"],
+          venditoreTech: ["Ciao! Cellulari e PC nuovi appena arrivati: MusePhone o MuseBook? 📱💻"],
           bagnino: ["Occhio al mare: nuota solo dove tocco io! 🛟"],
           bibliotecario: ["Silenzio in biblioteca… ma un saluto ci sta. 📚"],
           ladro: ["Shhh! Non hai visto niente, capito? 🥷"],
@@ -33479,7 +34756,138 @@
         gun.visible = false;
         life.gunView = gun;
       }
+      /* ---------- barriera ai confini del mondo ----------
+         Pannelli trasparenti con pali e scritta CONFINE lungo i
+         bordi di città, aeroporto, MuseIsland e NewMuse City:
+         il blocco è chiaro e visibile, ma non aggiunge collisioni
+         nuove (vale inWorldBounds) e il varco città <-> aeroporto
+         resta aperto: nessun edificio o area speciale intrappolato. */
+      var barrierMats = [];
+      function buildBorderBarrier() {
+        var baseTex = canvasTexture(512, 160, function (g, w, h) {
+          g.fillStyle = "rgba(53,182,232,0.13)"; g.fillRect(0, 0, w, h);
+          g.save();
+          g.beginPath(); g.rect(0, 0, w, 26); g.clip();
+          g.fillStyle = "rgba(255,217,77,0.9)";
+          for (var x = -30; x < w + 30; x += 56) {
+            g.beginPath(); g.moveTo(x, 26); g.lineTo(x + 28, 0);
+            g.lineTo(x + 56, 0); g.lineTo(x + 28, 26); g.fill();
+          }
+          g.restore();
+          g.fillStyle = "rgba(255,217,77,0.85)"; g.fillRect(0, h - 12, w, 12);
+          g.font = "900 40px 'Baloo 2', sans-serif";
+          g.textAlign = "center"; g.textBaseline = "middle";
+          g.lineWidth = 8; g.strokeStyle = "rgba(8,42,54,0.85)";
+          g.strokeText("🚧 CONFINE · NON SI PUÒ ANDARE OLTRE", w / 2, h / 2 + 8);
+          g.fillStyle = "#ffffff";
+          g.fillText("🚧 CONFINE · NON SI PUÒ ANDARE OLTRE", w / 2, h / 2 + 8);
+        });
+        /* [x1,z1,x2,z2] segmenti diritti sui bordi delle regioni */
+        var segs = [
+          [-111.6, -66.5, -111.6, 61.6], [-111.6, -66.5, 111.6, -66.5],
+          [-111.6, 61.6, 111.6, 61.6],
+          [111.6, -66.5, 111.6, -36.5], [111.6, 28.5, 111.6, 61.6],
+          [178.5, -36.5, 178.5, 28.5], [111.6, -36.5, 178.5, -36.5],
+          [111.6, 28.5, 178.5, 28.5],
+          [205, 55, 286, 55], [205, 136, 286, 136],
+          [205, 55, 205, 136], [286, 55, 286, 136],
+          [-365, -145, -125, -145], [-365, -48, -125, -48],
+          [-365, -145, -365, -48], [-125, -145, -125, -48]
+        ];
+        var railMat = new THREE.MeshBasicMaterial({ color: 0x35b6e8 });
+        var postPts = [];
+        segs.forEach(function (sg) {
+          var dx = sg[2] - sg[0], dz = sg[3] - sg[1];
+          var len = Math.hypot(dx, dz);
+          var cx = (sg[0] + sg[2]) / 2, cz = (sg[1] + sg[3]) / 2;
+          var alongZ = Math.abs(dz) > Math.abs(dx);
+          var tex = baseTex.clone();
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.repeat.set(Math.max(1, Math.round(len / 9)), 1);
+          tex.needsUpdate = true;
+          var m = new THREE.MeshBasicMaterial({ map: tex,
+            transparent: true, opacity: 0.82, side: THREE.DoubleSide,
+            depthWrite: false });
+          barrierMats.push(m);
+          var panel = new THREE.Mesh(new THREE.PlaneGeometry(len, 3.0), m);
+          panel.position.set(cx, 1.5, cz);
+          if (alongZ) panel.rotation.y = Math.PI / 2;
+          panel.renderOrder = 4;
+          scene.add(panel);
+          var rail = box(scene, len, 0.09, 0.09, cx, 3.04, cz, railMat,
+            alongZ ? Math.PI / 2 : 0);
+          rail.castShadow = false; rail.receiveShadow = false;
+          var nPost = Math.max(2, Math.round(len / 8));
+          for (var pi = 0; pi <= nPost; pi++) {
+            postPts.push([sg[0] + dx * pi / nPost, sg[1] + dz * pi / nPost]);
+          }
+        });
+        var posts = new THREE.InstancedMesh(
+          new THREE.BoxGeometry(0.16, 3.15, 0.16),
+          mat(0x26343a, 0.55, 0.45), postPts.length);
+        var dummy = new THREE.Object3D();
+        postPts.forEach(function (pt, i) {
+          dummy.position.set(pt[0], 1.57, pt[1]);
+          dummy.rotation.set(0, 0, 0);
+          dummy.updateMatrix();
+          posts.setMatrixAt(i, dummy.matrix);
+        });
+        posts.castShadow = false; posts.receiveShadow = false;
+        posts.frustumCulled = false;
+        scene.add(posts);
+      }
+      function barrierEdgeInfo() {
+        if (!player.pos || life.flight) return null;
+        var x = player.pos.x, z = player.pos.z;
+        var rect, label = "della città";
+        if (x > 111.6 && z >= -36.5 && z <= 28.5) {
+          rect = [104, 178.5, -36.5, 28.5]; label = "dell'aeroporto";
+        } else if (x >= 205 && x <= 286 && z >= 55 && z <= 136) {
+          rect = [205, 286, 55, 136]; label = "di MuseIsland";
+        } else if (x >= -365 && x <= -125 && z >= -145 && z <= -48) {
+          rect = [-365, -125, -145, -48]; label = "di NewMuse City";
+        } else if (x >= -198 && x <= -154 && z >= 80 && z <= 98) {
+          rect = [-198, -154, 80, 98]; label = "del tunnel";
+        } else rect = [-111.6, 111.6, -66.5, 61.6];
+        var edges = [
+          { d: x - rect[0], nx: -1, nz: 0 }, { d: rect[1] - x, nx: 1, nz: 0 },
+          { d: z - rect[2], nx: 0, nz: -1 }, { d: rect[3] - z, nx: 0, nz: 1 }
+        ];
+        if (rect[1] === 111.6 && z >= -36.5 && z <= 28.5) edges[1].d = 999;
+        if (label === "dell'aeroporto") edges[0].d = 999;
+        var best = edges[0];
+        edges.forEach(function (e) { if (e.d < best.d) best = e; });
+        best.label = label;
+        return best;
+      }
+      function updateBarrierFeedback(now, dt) {
+        life.barrierFlash = Math.max(0, (life.barrierFlash || 0) - dt * 1.3);
+        barrierMats.forEach(function (m) {
+          m.opacity = 0.82 + 0.18 * life.barrierFlash;
+        });
+        var e = barrierEdgeInfo();
+        if (!e || e.d > 1.8 || life.deadUntil) return;
+        var vx = player.vel ? player.vel.x : 0;
+        var vz = player.vel ? player.vel.z : 0;
+        var car = (life.drivingOwn && life.ownCar) ? life.ownCar
+          : (life.drivingPolice && life.policeCar) ? life.policeCar : null;
+        if (car) {
+          var spd = life.drivingOwn ? life.ownCarSpeed : life.policeCarSpeed;
+          vx = Math.cos(car.rotation.y) * (spd || 0);
+          vz = -Math.sin(car.rotation.y) * (spd || 0);
+        }
+        if (vx * e.nx + vz * e.nz > 0.45) {
+          life.barrierFlash = 1;
+          if (now - (life.barrierWarnAt || 0) > 4) {
+            life.barrierWarnAt = now;
+            showGuide("🚧 Barriera del confine " + e.label +
+              "! Oltre non c'è più nulla: torna indietro 🗺️", 4200);
+            beep3d(220, 160, 0.18);
+          }
+        }
+      }
       function buildExpansionWorld() {
+        buildBorderBarrier();
         buildAirportMain();
         buildVault();
         buildIsland();
@@ -33944,7 +35352,8 @@
         var flags = (npc.hidden ? 1 : 0) | (npc.cuffed ? 2 : 0) |
           (npc.seatedCar ? 4 : 0) |
           ((npc.downUntil && nowSec() < npc.downUntil) ? 8 : 0) |
-          (npc.wounded ? 16 : 0) | (npc.ambientTaxi ? 32 : 0);
+          (npc.wounded ? 16 : 0) | (npc.ambientTaxi ? 32 : 0) |
+          ((npc.sleeping && (!npc.path || !npc.path.length)) ? 64 : 0);
         var out = [r1(g.position.x), r1(g.position.z),
           r2(g.rotation.y), flags];
         var hp = npc.hp == null ? npc.maxHp : npc.hp;
@@ -34023,7 +35432,8 @@
             r2(museState ? museState.yaw : muse.rotation.y),
             musePose || "", (museState && museState.wave > 0) ? 1 : 0,
             life.museState2 || "home",
-            (museState && museState.eat > 0) ? 1 : 0] : null,
+            (museState && museState.eat > 0) ? 1 : 0,
+            life.museSleeping ? 1 : 0] : null,
           th: ev && ev.spot ? {
             id: Math.round(ev.since || nowS), k: ev.spot.kind || "shop",
             n: String(ev.spot.name || "").slice(0, 70),
@@ -34593,7 +36003,8 @@
           npc.ambientTaxi = (flags & 32) ? (npc.ambientTaxi || true) : null;
           if (npc === life.thiefNpc) setThiefCuffed(!!(flags & 2));
           else npc.cuffed = !!(flags & 2);
-          var down = !!(flags & 8);
+          npc.sleeping = !!(flags & 64);
+          var down = !!(flags & 8) || npc.sleeping;
           npc.downUntil = down ? nowSec() + 2 : 0;
           npc.hp = a[5] != null ? Number(a[5]) : npc.maxHp;
           npc.yaw = angleLerp(npc.yaw, a[2], Math.min(dt * 9, 1));
@@ -35555,7 +36966,9 @@
           if (speedNow !== 0) {
             var ry = car.rotation.y;
             function carBlocked(nx, nz) {
-              if (nx < -110.5 || nx > 176.5 || nz < -34.5 || nz > 46.6) return true;
+              if (typeof inWorldBounds === "function"
+                  ? !inWorldBounds(nx, nz)
+                  : (nx < -110.5 || nx > 176.5 || nz < -34.5 || nz > 46.6)) return true;
               if ((life.carJumpY || 0) > 1.35) return false; /* in volo sopra tutto */
               var own = car.userData.collider;
               if (own) own.disabled = true;
@@ -35671,12 +37084,15 @@
           camera.rotation.z = 0;
           return;
         }
+        var tripped = life.tripUntil && nowSec() < life.tripUntil;
+        var faintFall = life.faint && life.faint.phase === "fall";
         var fwd = 0, strafe = 0;
         if (keys.w || keys.arrowup) fwd += 1;
         if (keys.s || keys.arrowdown) fwd -= 1;
         if (keys.d || keys.arrowright) strafe += 1;
         if (keys.a || keys.arrowleft) strafe -= 1;
         fwd += joy.y; strafe += joy.x;
+        if (tripped || life.faint) { fwd = 0; strafe = 0; }
         var joyLen = Math.hypot(joy.x, joy.y);
         var len = Math.hypot(fwd, strafe);
         if (len > 1) { fwd /= len; strafe /= len; len = 1; }
@@ -35735,13 +37151,55 @@
           }
         }
         var movingNow = Math.hypot(player.vel.x, player.vel.z);
+        /* inciampo: 0,01% a ogni passo (circa ogni 0,75 m) a piedi;
+           cadendo, 10% che il telefono si rompa */
+        if (!tripped && movingNow > 0.8 && !player.seated &&
+            (life.jumpY || 0) <= 0.01 && player.groundY > -0.5 &&
+            !life.deadUntil && nowSec() > (life.tripCooldownUntil || 0)) {
+          life.tripDist = (life.tripDist || 0) + movingNow * dt;
+          while (life.tripDist >= 0.75) {
+            life.tripDist -= 0.75;
+            if (Math.random() < 0.0001) {
+              life.tripUntil = nowSec() + 1.7;
+              life.tripCooldownUntil = nowSec() + 25;
+              life.tripDist = 0;
+              player.vel.x = 0; player.vel.z = 0;
+              beep3d(300, 120, 0.25);
+              burst3d(new THREE.Vector3(player.pos.x,
+                player.groundY + 0.3, player.pos.z), "spark", 10);
+              if (Math.random() < 0.10 && life.phoneState === "ok") {
+                showGuide("🤕 Sei inciampato e caduto a terra!", 3200);
+                setTimeout(function () {
+                  if (typeof breakPhone === "function") breakPhone();
+                }, 650);
+              } else {
+                showGuide("🤕 Sei inciampato e caduto a terra! " +
+                  (life.phoneState === "ok"
+                    ? "Per fortuna il telefono è salvo 📱" : "Che botta!"), 4200);
+              }
+              break;
+            }
+          }
+        }
         if (movingNow > 0.4 && !REDUCED3D && !player.seated) bobPhase += dt * movingNow * 3.4;
         var bob = Math.sin(bobPhase) * 0.028 * Math.min(movingNow / 2.7, 1);
-        camera.position.set(player.pos.x, player.pos.y + bob, player.pos.z);
+        var tripDip = 0, tripRoll = 0;
+        if (faintFall) {
+          var faintK = Math.min(1, (nowSec() - life.faint.since) / 0.55);
+          tripDip = -1.08 * faintK;
+          tripRoll = 0.32 * faintK;
+        } else if (tripped) {
+          var tripLeft = Math.max(0, life.tripUntil - nowSec());
+          var tripK = Math.sin(Math.min(1, (1.7 - tripLeft) / 0.35) * Math.PI / 2) *
+            Math.min(1, tripLeft / 0.45);
+          tripDip = -1.02 * tripK;
+          tripRoll = 0.34 * tripK;
+        }
+        camera.position.set(player.pos.x, player.pos.y + bob + tripDip, player.pos.z);
         camera.rotation.order = "YXZ";
         camera.rotation.y = player.yaw;
-        camera.rotation.x = player.pitch;
-        camera.rotation.z = REDUCED3D ? 0 : Math.sin(bobPhase * 0.5) * 0.004 * Math.min(movingNow / 2.7, 1);
+        camera.rotation.x = player.pitch - tripDip * 0.22;
+        camera.rotation.z = (REDUCED3D ? 0 : Math.sin(bobPhase * 0.5) * 0.004 * Math.min(movingNow / 2.7, 1)) + tripRoll;
         /* sprint: la vista si allarga un po', si sente la velocità */
         var baseFov = (overlay.clientWidth || 1) < (overlay.clientHeight || 1) ? 76 : 68;
         var wantFov = baseFov + ((running && movingNow > 4 && !REDUCED3D) ? 4 : 0);
@@ -35753,6 +37211,11 @@
 
       var raycaster = null;
       function updateInteract() {
+        if (life.faint) {
+          currentAction = null;
+          actionBtn.classList.remove("show");
+          return;
+        }
         if (life.custody && life.custody.as === "detainee") {
           currentAction = null;
           actionBtn.classList.remove("show");
@@ -36351,6 +37814,7 @@
         ["work", 10.5, 21.5, -5, 5, 4.05, 0],
         ["viola", -21.5, -10.5, -5, 5, 4.0, 1],
         ["caffe", 16.25, 24.75, 14.5, 23.5, 3.8, 1],
+        ["kebabberia", 26, 32.4, 14.5, 23.5, 3.8, 1],
         ["serra", -26.75, -20.25, 14.5, 23.5, 3.6, 1],
         ["polizia", -34, -18, -31, -21, 4.3, 0],
         ["biblioteca", -15, -1, -31, -21, 4.3, 0],
@@ -37544,6 +39008,10 @@
             ownedHouses: Object.keys(life.ownedHouses || {}),
             construction: construction,
             servedCount: life.servedCount || 0,
+            phoneState: life.phoneState || "ok",
+            phoneStealLeft: remainingSec(life.phoneStealDeadline),
+            phoneDataStolen: !!life.phoneDataStolen,
+            findFriends: (life.findFriends || []).slice(0, 40),
             contacts: Object.keys(life.contacts || {}),
             dmThreads: threads,
             musoniaCart: Object.assign({}, life.musoniaCart),
@@ -37844,6 +39312,14 @@
         life.servedCount = Math.max(0, Number(l.servedCount) || 0);
         life.contacts = {};
         (l.contacts || []).forEach(function (name) { life.contacts[name] = true; });
+        life.phoneState = ["ok", "broken", "stolen", "locked"].indexOf(l.phoneState) >= 0
+          ? l.phoneState : "ok";
+        life.phoneDataStolen = !!l.phoneDataStolen;
+        life.phoneStealDeadline = life.phoneState === "stolen"
+          ? nowSec() + Math.max(25, Number(l.phoneStealLeft) || 25) : 0;
+        life.findFriends = Array.isArray(l.findFriends)
+          ? l.findFriends.map(function (n) { return String(n).slice(0, 40); }).slice(0, 40) : [];
+        if (typeof phoneDockLabel === "function") phoneDockLabel();
         life.dmThreads = (l.dmThreads && typeof l.dmThreads === "object") ? l.dmThreads : {};
         life.musoniaCart = (l.musoniaCart && typeof l.musoniaCart === "object") ? l.musoniaCart : {};
         life.musoniaOrders = (l.musoniaOrders || []).map(function (o, i) {
