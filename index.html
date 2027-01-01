@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="game-version" content="2027.01.01.1" />
+    <meta name="game-version" content="2027.01.01.3" />
     <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <link rel="icon" href="data:," />
@@ -909,6 +909,7 @@
         font-size: 0.95rem; box-shadow: 0 10px 22px rgba(0,0,0,0.35); }
       .gta-actions button:active { transform: scale(0.95); }
       .gta-actions .talk-btn { background: #14555a; }
+      .gta-actions .jump-btn { background: #2e7d4f; }
       .gta-actions .shoot-btn { background: #8a1f1f; }
       .gta-actions .holster-btn { background: #6b5410; }
       .gta-actions .drop-btn { background: #4a4a4a; }
@@ -2917,6 +2918,7 @@
       <div class="gta-actions" aria-label="Parla, picchia, spara, riponi o butta via la pistola">
         <button type="button" class="talk-btn" id="gtaTalkBtn">💬 Parla · F</button>
         <button type="button" id="gtaPunchBtn">👊 Pugno · Q</button>
+        <button type="button" class="jump-btn" id="gtaJumpBtn">🦘 Salta · Spazio</button>
         <button type="button" class="shoot-btn" id="gtaShootBtn" hidden>🔫 Spara · G</button>
         <button type="button" class="holster-btn" id="gtaHolsterBtn" hidden>🎒 Riponi pistola · H</button>
         <button type="button" class="drop-btn" id="gtaDropBtn" hidden>🗑️ Butta via pistola · X</button>
@@ -3282,7 +3284,7 @@
         <p id="deathText">L'ambulanza ti porta in ospedale… rinasci tra 15 secondi.</p></div>
       </div>
       <div class="prison-banner" id="prisonBanner" hidden></div>
-      <div class="prison-banner admin-abuse-banner" id="adminAbuseBanner">🎆 ADMIN ABUSE · FESTA 2027 su tutti i server · niente ladri, niente rapine 🕊️</div>
+      <div class="prison-banner admin-abuse-banner" id="adminAbuseBanner">👑 ADMIN ABUSE · IL DIO MUSE LANCIA SOLDI GIGANTI 💸 colpito = +70 · oro (1%) = +100 🌟</div>
       <div class="life-overlay" id="recoveryOverlay" hidden style="background:rgba(10,32,38,0.72);z-index:60">
         <div class="life-overlay-card"><div class="life-overlay-ico">🔧</div>
         <strong>La città si è impallata</strong>
@@ -3296,7 +3298,7 @@
         </div></div>
       </div>
       <div class="h3d-joy" id="h3dJoy" aria-hidden="true"><div class="h3d-joy-knob" id="h3dJoyKnob">🚶</div></div>
-      <div class="h3d-hint">🚶 W A S D / frecce per camminare · Shift per sprintare veloce (stamina blu) · E per toccare<br />📱 T telefono · 🎒 I inventario · 🌐 O online · 🗺️ M mappa · 🛡️ / Console admin: /tp nome · /tphere nome · /fps nome · /wantedstars nome</div>
+      <div class="h3d-hint">🚶 W A S D / frecce per camminare · Shift per sprintare veloce (stamina blu) · Spazio per saltare · E per toccare<br />📱 T telefono · 🎒 I inventario · 🌐 O online · 🗺️ M mappa · 🛡️ / Console admin: /tp nome · /tphere nome · /fps nome · /wantedstars nome</div>
     </div>
 
     <div class="look-modal" id="lookModal" role="dialog" aria-modal="true" aria-labelledby="lookTitle">
@@ -13910,7 +13912,7 @@
           (online.connected ? "; città online attiva, altri giocatori visibili: " + Object.keys(online.players).length : "; non è in una stanza online") +
           "; ora reale " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) +
           ". Luoghi della città grande: Casa di Muse, casa tua azzurra e gialla, negozio, lavoro, stazione di polizia (puoi diventare poliziotto; arrestare un innocente = licenziato 1 minuto), agenzia del detective, ladro con stelle ricercato dalla polizia (prigione 20 secondi), biblioteca (Muse ci lavora come bibliotecario), ospedale (rinasci lì se muori), banca, farmacia, palestra, Alimentari Gigante, Mobili & Casa (letti veri), Tech & Giochi, magazzino Musonia, terreni in vendita sul lungomare (casa costruita in 15 secondi), concessionaria Muse Motors sul lungomare est oltre l'Hotel Muse (prima utilitaria GRATIS una volta sola, poi 300 euro; Berlina 600, SUV 1000, Sportiva 1800; auto personale guidabile e salvata), spiaggia e mare a sud. A nord c'è il nuovo Quartiere Festa in Via Capodanno: Cinema Muse (biglietto, poltrona, film sullo schermo grande), Centro Commerciale Muse (negozi, food court, fontana) e Piazza della Festa 2027 (palco con musica, lucine, neve leggera, fuochi d'artificio di notte); missione Festa 2027: film + acquisto al centro commerciale + ballo o fuochi in piazza = premio 120 euro. La mappa sul telefono è aggiornata con tutta la città lunga e, scegliendo una destinazione o facendo un lavoro, frecce gialle sulla strada guidano fino al luogo. La città è lunghissima: a est e ovest ci sono i quartieri delle Torri con palazzi alti e l'Hotel Muse sul lungomare est (camera 30 € per dormire). Le auto del traffico hanno un Muse al volante: sorpassano chi è fermo in strada, fanno retromarcia se bloccate, si spostano quando le sorpassi, mantengono la distanza, se si incastrano tra loro si sbuggano da sole (una fa retromarcia e si accosta, l'altra passa piano) e se un'auto guidata dall'AI finisce per sbaglio fuori strada o dentro una casa viene rimessa automaticamente sulla corsia giusta più vicina; mentre guidi la tua auto o quella della polizia c'è il pulsante Torna sulla strada che la raddrizza sulla corsia più vicina e premendo R (o il pulsante Salta) l'auto salta in alto di un bel po' e atterra in sicurezza; anche il tassista è un Muse e sa sorpassare; in città girano più taxi gialli con tassisti Muse che vanno a prendere gli altri Muse cittadini, li caricano e li portano a destinazione. Nei negozi si prende il carrello, si prendono i prodotti dagli scaffali e si paga in cassa automatica o da un giocatore cassiere. Sul telefono c'è Musonia per ordinare pacchi a casa. " +
-          "Novità: avvicinandosi a ogni Muse, quello reagisce con una frase (Gemini) anche in base al lavoro del giocatore; con F (o pulsante Parla) il giocatore scrive qualcosa al Muse più vicino e lui risponde con Gemini; parolaccia a un poliziotto = 1 stella, pugno a un poliziotto = 3 stelle, a 4 stelle arriva la SWAT; premendo Rapina si diventa ladro automaticamente; la polizia ha le pistole e sparando a un poliziotto durante una rapina arriva l'ambulanza a soccorrerlo; dietro il covo c'è una botola con tunnel segreto, porta segreta e caveau dei ladri con armi e deposito di soldi; a est c'è l'Aeroporto Muse con check-in automatico o da un giocatore online, porta col codice giusto del biglietto e voli di 1 minuto per MuseIsland (isola con palme) e NewMuse City (grattacieli stile New York), con ritorno allo stesso modo; online ci sono le città pubbliche in lista: chi preme Unisciti manda una richiesta all'host e, se accettato, sceglie il nome e spawna nell'ultimo posto in cui si trovava. Online il mondo è veramente condiviso e uguale per tutti: l'host simula cittadini, Muse originale, ladro e rapine, polizia, SWAT, ambulanze, taxi, traffico, porte e ora del giorno, e gli ospiti vedono lo stesso mondo in tempo reale; se l'host esce, un ospite diventa host di riserva. I poliziotti hanno la vita: dopo alcuni pugni o colpi svengono a terra e dopo pochi secondi arriva l'ambulanza a soccorrerli. Ovviamente anche polizia e SWAT possono sparare al giocatore ricercato con proiettili veri: tolgono vita, possono mancare se scappi o guidi, e se la vita arriva a zero muori e l'ambulanza ti porta in ospedale, dove rinasci dopo 15 secondi. Sul telefono c'è l'app No-Upd che controlla gli aggiornamenti e li applica senza ricaricare la pagina a mano, salvando posizione e rientrando nella stanza online. Le auto hanno interni veri (sedili, cruscotto con strumenti e schermo, volante che gira, console, portiere) e guidando o a piedi, guardando giù, il giocatore si vede gambe e parte del busto; lo sprint con Shift è molto veloce e consuma la stamina blu. Il PC ha il sistema operativo MuseOS: desktop con Cestino, il browser Chuse sempre in incognito (non si può togliere) e le app in versione PC (Musonia, MuseMessages, Giochi, Mappa, Taxi, MuseCalls, MTransfer, No-Upd, Impostazioni, Inventario, Online, Negozio e Console si aprono in finestre larghe sul desktop del PC, mai sul telefono, con gli stessi dati), finestre trascinabili, menu Start e barra delle applicazioni. Sul desktop MuseOS c'è anche il MuseStore dove scaricare app nuove: VoiceMuse (videochiamate con la faccia del proprio Muse: chiama Muse o i player online, niente telecamera vera, la voce diventa parole lette a voce dall'altra parte con la bocca che si muove) e SkinChanger (personalizza pelliccia, viso, guance, accessori come corona e cuffie, fantasie, occhi e forma del proprio Muse; la skin si salva sul dispositivo e gli altri player online ti vedono subito diverso). Le app scaricate compaiono sul desktop e si possono disinstallare dal MuseStore. Il mouse del PC sta sempre sopra tutte le schermate. Dal menu MuseOS ci sono i pulsanti Riavvia il PC e Spegni il PC che funzionano davvero: spegnendo il PC il giocatore si alza dalla sedia e il monitor si spegne, e quando torna al computer MuseOS si riavvia da solo con la schermata di avvio; riavviando resta seduto e il desktop riparte pulito. La mappa è aggiornata ovunque: minimappa GTA con covo, tunnel, caveau, aeroporti, servizi, SWAT, traffico e indicatori al bordo, e mappa sul telefono a regioni (Città, Aeroporto, MuseIsland, NewMuse City, Tunnel/Caveau) con giocatori online, Muse, ladro e polizia in tempo reale. Console admin stile Minecraft: l'admin normale ce l'ha SOLO chi ha creato la città online (chi entra col codice o diventa host di riserva no) e la apre col tasto / o col pulsante Console sul telefono/dock e SCRIVE i comandi: /tp nome (va da quel player), /tphere nome (quel player arriva da lui), /fps nome (vede i suoi FPS veri), /wantedstars nome (vede le sue stelle da ricercato), /help. Senza permessi admin la console è bloccata. Niente teletrasporti a edifici o luoghi e niente altri comandi per l'admin normale: niente dare stelle, spawn, tempo o espulsioni. Solo l'admin completo (sbloccato con un comando nascosto) ha in più /money nome importo per dare soldi a un player o a sé e /moneyremove nome importo per toglierli (mai sotto 0), sincronizzati e salvati sul suo dispositivo, /place tp nome posto per teletrasportarsi a un luogo (banca, negozio, aeroporto, MuseIsland, NewMuse City, covo, caveau...; /place tp lista mostra i posti) e /canceljob [nome] per annullare il lavoro suo (senza nome o /canceljob io) o di un altro player online: niente paga, turno e consegne in corso cancellati, torna cittadino, /kick nome [motivo] per espellere un player dalla città online (può rientrare), /ban nome [tempo] [motivo] per bannarlo SOLO da quella città (senza tempo = permanente; tempo tipo 10m, 2h, 7g oppure 10 minuti), /unban nome per sbannarlo e /banlist per vedere i bannati di quella città. /removestars [nome] [numero] toglie le stelle da ricercato (senza numero le toglie tutte, senza nome le toglie a sé), /addstars [nome] [numero] le aggiunge, /setstars [nome] numero le imposta, /heal [nome] rimette vita/fame/energia/stamina al massimo, /revive [nome] rianima, /release [nome] libera dalla prigione, /setmoney nome importo imposta i soldi esatti, /spawn [nome] riporta allo spawn davanti a casa di Muse, /sendplace nome posto teletrasporta quel player a un posto, /tpall porta tutti i player online dall'admin, /players elenca i player online con lavoro/stelle/FPS, /info [nome] mostra lavoro/stelle/FPS/posizione, /say messaggio è un annuncio a tutti, /version e /clear pulisce la console. Solo admin completo anche /startadminabuse 2027newyear: festa admin abuse di Capodanno su TUTTI i server anche privati e offline (fuochi, neve, musica ovunque; durante l'abuse nessuno può essere ladro e nessuno può essere derubato) e /stopadminabuse per fermarlo ovunque. Tutti questi comandi extra, kick e ban compresi, sono solo dell'admin completo, mai dell'admin normale. " +
+          "Novità: avvicinandosi a ogni Muse, quello reagisce con una frase (Gemini) anche in base al lavoro del giocatore; con F (o pulsante Parla) il giocatore scrive qualcosa al Muse più vicino e lui risponde con Gemini; parolaccia a un poliziotto = 1 stella, pugno a un poliziotto = 3 stelle, a 4 stelle arriva la SWAT; premendo Rapina si diventa ladro automaticamente; la polizia ha le pistole e sparando a un poliziotto durante una rapina arriva l'ambulanza a soccorrerlo; dietro il covo c'è una botola con tunnel segreto, porta segreta e caveau dei ladri con armi e deposito di soldi; a est c'è l'Aeroporto Muse con check-in automatico o da un giocatore online, porta col codice giusto del biglietto e voli di 1 minuto per MuseIsland (isola con palme) e NewMuse City (grattacieli stile New York), con ritorno allo stesso modo; online ci sono le città pubbliche in lista: chi preme Unisciti manda una richiesta all'host e, se accettato, sceglie il nome e spawna nell'ultimo posto in cui si trovava. Online il mondo è veramente condiviso e uguale per tutti: l'host simula cittadini, Muse originale, ladro e rapine, polizia, SWAT, ambulanze, taxi, traffico, porte e ora del giorno, e gli ospiti vedono lo stesso mondo in tempo reale; se l'host esce, un ospite diventa host di riserva. I poliziotti hanno la vita: dopo alcuni pugni o colpi svengono a terra e dopo pochi secondi arriva l'ambulanza a soccorrerli. Ovviamente anche polizia e SWAT possono sparare al giocatore ricercato con proiettili veri: tolgono vita, possono mancare se scappi o guidi, e se la vita arriva a zero muori e l'ambulanza ti porta in ospedale, dove rinasci dopo 15 secondi. Sul telefono c'è l'app No-Upd che controlla gli aggiornamenti e li applica senza ricaricare la pagina a mano, salvando posizione e rientrando nella stanza online. Le auto hanno interni veri (sedili, cruscotto con strumenti e schermo, volante che gira, console, portiere) e guidando o a piedi, guardando giù, il giocatore si vede gambe e parte del busto; lo sprint con Shift è molto veloce e consuma la stamina blu; il giocatore può anche SALTARE a piedi: tasto Spazio su PC o pulsante «Salta» sul telefono, con atterraggio normale (in auto il salto resta col tasto R). Il PC ha il sistema operativo MuseOS: desktop con Cestino, il browser Chuse sempre in incognito (non si può togliere) e le app in versione PC (Musonia, MuseMessages, Giochi, Mappa, Taxi, MuseCalls, MTransfer, No-Upd, Impostazioni, Inventario, Online, Negozio e Console si aprono in finestre larghe sul desktop del PC, mai sul telefono, con gli stessi dati), finestre trascinabili, menu Start e barra delle applicazioni. Sul desktop MuseOS c'è anche il MuseStore dove scaricare app nuove: VoiceMuse (videochiamate con la faccia del proprio Muse: chiama Muse o i player online, niente telecamera vera, la voce diventa parole lette a voce dall'altra parte con la bocca che si muove) e SkinChanger (personalizza pelliccia, viso, guance, accessori come corona e cuffie, fantasie, occhi e forma del proprio Muse; la skin si salva sul dispositivo e gli altri player online ti vedono subito diverso). Le app scaricate compaiono sul desktop e si possono disinstallare dal MuseStore. Il mouse del PC sta sempre sopra tutte le schermate. Dal menu MuseOS ci sono i pulsanti Riavvia il PC e Spegni il PC che funzionano davvero: spegnendo il PC il giocatore si alza dalla sedia e il monitor si spegne, e quando torna al computer MuseOS si riavvia da solo con la schermata di avvio; riavviando resta seduto e il desktop riparte pulito. La mappa è aggiornata ovunque: minimappa GTA con covo, tunnel, caveau, aeroporti, servizi, SWAT, traffico e indicatori al bordo, e mappa sul telefono a regioni (Città, Aeroporto, MuseIsland, NewMuse City, Tunnel/Caveau) con giocatori online, Muse, ladro e polizia in tempo reale. Console admin stile Minecraft: l'admin normale ce l'ha SOLO chi ha creato la città online (chi entra col codice o diventa host di riserva no) e la apre col tasto / o col pulsante Console sul telefono/dock e SCRIVE i comandi: /tp nome (va da quel player), /tphere nome (quel player arriva da lui), /fps nome (vede i suoi FPS veri), /wantedstars nome (vede le sue stelle da ricercato), /help. Senza permessi admin la console è bloccata. Niente teletrasporti a edifici o luoghi e niente altri comandi per l'admin normale: niente dare stelle, spawn, tempo o espulsioni. Solo l'admin completo (sbloccato con un comando nascosto) ha in più /money nome importo per dare soldi a un player o a sé e /moneyremove nome importo per toglierli (mai sotto 0), sincronizzati e salvati sul suo dispositivo, /place tp nome posto per teletrasportarsi a un luogo (banca, negozio, aeroporto, MuseIsland, NewMuse City, covo, caveau...; /place tp lista mostra i posti) e /canceljob [nome] per annullare il lavoro suo (senza nome o /canceljob io) o di un altro player online: niente paga, turno e consegne in corso cancellati, torna cittadino, /kick nome [motivo] per espellere un player dalla città online (può rientrare), /ban nome [tempo] [motivo] per bannarlo SOLO da quella città (senza tempo = permanente; tempo tipo 10m, 2h, 7g oppure 10 minuti), /unban nome per sbannarlo e /banlist per vedere i bannati di quella città. /removestars [nome] [numero] toglie le stelle da ricercato (senza numero le toglie tutte, senza nome le toglie a sé), /addstars [nome] [numero] le aggiunge, /setstars [nome] numero le imposta, /heal [nome] rimette vita/fame/energia/stamina al massimo, /revive [nome] rianima, /release [nome] libera dalla prigione, /setmoney nome importo imposta i soldi esatti, /spawn [nome] riporta allo spawn davanti a casa di Muse, /sendplace nome posto teletrasporta quel player a un posto, /tpall porta tutti i player online dall'admin, /players elenca i player online con lavoro/stelle/FPS, /info [nome] mostra lavoro/stelle/FPS/posizione, /say messaggio è un annuncio a tutti, /version e /clear pulisce la console. Solo admin completo anche /startadminabuse 2027newyear: festa admin abuse di Capodanno su TUTTI i server anche privati e offline: al lato della città appare il DIO MUSE gigante (se ne vede solo la metà superiore) con corona e aureola che lancia banconote giganti: chi viene colpito riceve 70 money, con l'1% di probabilità la banconota è d'oro e vale 100 money; in alto c'è una palla da discoteca con fasci di luce, cielo e luci diventano arcobaleno, tutti i Muse ballano felici con cuoricini, fuochi, neve e musica ovunque; durante l'abuse nessuno può essere ladro e nessuno può essere derubato; /stopadminabuse lo ferma ovunque e il Dio Muse sparisce. Tutti questi comandi extra, kick e ban compresi, sono solo dell'admin completo, mai dell'admin normale. " +
           "Se il giocatore è poliziotto, picchiare o sparare NON gli dà stelle: un pugno a un ladro lo ammanetta e lo arresta, e può sempre ammanettare i ladri. La pistola si ripone col pulsante Riponi pistola o tasto H (poi Tira fuori pistola per riprenderla) e si butta via col pulsante Butta via pistola o tasto X. Le chiamate MuseCalls si chiudono sempre col pulsante Chiudi chiamata, anche mentre il mezzo sta arrivando. " +
           "Se il giocatore ti chiede di incontrarvi in un luogo (es. 'incontriamoci al mare'), accetta con entusiasmo e nomina chiaramente il luogo: il gioco ti farà camminare davvero fin lì. " +
           "Rispondi in italiano come Muse del gioco, caldo e concreto; se serve indica il prossimo passo nel gioco.";
@@ -14082,11 +14084,11 @@
         }
         if (/admin ?abuse/.test(text)) {
           return (typeof life !== "undefined" && life.adminAbuse)
-            ? "Sì, l'admin abuse Festa 2027 è ATTIVO su tutti i server 🎆 Fuochi e neve ovunque: durante la festa nessuno può essere ladro e nessuno può essere derubato. Lo ferma solo l'admin completo con /stopadminabuse."
-            : "L'admin abuse è una festa speciale che solo l'admin completo può avviare con /startadminabuse 2027newyear, su tutti i server anche privati 🎆 Durante l'abuse niente ladri e niente rapine; si ferma con /stopadminabuse.";
+            ? "Sì, l'admin abuse è ATTIVO su tutti i server 👑 Il DIO MUSE gigante al lato della città lancia soldi enormi: chi viene colpito riceve 70 money, e con l'1% di probabilità la banconota è d'oro e vale 100 🌟 C'è la palla da discoteca, tutto è arcobaleno e tutti i Muse ballano felici 🪩🌈 Durante la festa nessuno può essere ladro e nessuno può essere derubato. Lo ferma solo l'admin completo con /stopadminabuse."
+            : "L'admin abuse è una festa speciale che solo l'admin completo può avviare con /startadminabuse 2027newyear, su tutti i server anche privati 👑 Appare il DIO MUSE gigante al lato della città (se ne vede solo metà) che lancia banconote giganti: colpito = 70 money, banconota d'oro con l'1% di probabilità = 100 money 🌟 Palla da discoteca in alto, tutto arcobaleno, tutti i Muse ballano felici; niente ladri e niente rapine; si ferma con /stopadminabuse.";
         }
         if (/admin|comandi|espell|teletrasport/.test(text)) {
-          return "Console admin 🛡️ stile Minecraft: l'admin normale ce l'ha solo chi ha creato la città online. Preme / (o il pulsante Console sul telefono) e scrive i comandi: /tp nome per andare da un player, /tphere nome per farlo arrivare da lui, /fps nome per vedere i suoi FPS, /wantedstars nome per vedere le sue stelle. Senza permessi è bloccata, e niente TP a edifici! L'admin completo ha anche /removestars (senza numero toglie tutte le stelle), /addstars, /setstars, /heal, /revive, /release, /setmoney, /spawn, /sendplace, /tpall, /players, /info, /say, /money, /kick, /ban e la festa admin abuse su tutti i server: /startadminabuse 2027newyear e /stopadminabuse (durante l'abuse niente ladri e niente rapine).";
+          return "Console admin 🛡️ stile Minecraft: l'admin normale ce l'ha solo chi ha creato la città online. Preme / (o il pulsante Console sul telefono) e scrive i comandi: /tp nome per andare da un player, /tphere nome per farlo arrivare da lui, /fps nome per vedere i suoi FPS, /wantedstars nome per vedere le sue stelle. Senza permessi è bloccata, e niente TP a edifici! L'admin completo ha anche /removestars (senza numero toglie tutte le stelle), /addstars, /setstars, /heal, /revive, /release, /setmoney, /spawn, /sendplace, /tpall, /players, /info, /say, /money, /kick, /ban e la festa admin abuse su tutti i server: /startadminabuse 2027newyear fa apparire il Dio Muse gigante che lancia soldi enormi (colpito = 70 money, oro 1% = 100), palla da discoteca, tutto arcobaleno e tutti i Muse ballano; /stopadminabuse la ferma (durante l'abuse niente ladri e niente rapine).";
         }
         if (/mappa|frecce|navigatore|percorso|strada per/.test(text)) {
           return "La mappa è aggiornata ovunque 🗺️ Minimappa GTA con covo, tunnel, aeroporti, servizi e SWAT; sul telefono mappa a regioni: Città, Aeroporto, MuseIsland, NewMuse City e Tunnel/Caveau, con giocatori online, ladro e polizia dal vivo. Tocca un posto e le frecce gialle ti portano lì!";
@@ -14823,7 +14825,7 @@
         sendOnline({
           type: "state", name: online.name,
           x: Math.round(player.pos.x * 100) / 100,
-          y: Math.round(player.groundY * 100) / 100,
+          y: Math.round((player.groundY + (life.jumpY || 0)) * 100) / 100,
           z: Math.round(player.pos.z * 100) / 100,
           ry: Math.round(player.yaw * 1000) / 1000,
           look: look,
@@ -15067,6 +15069,21 @@
           r.moving += ((speed > 0.18 ? 1 : 0) - r.moving) * Math.min(dt * 8, 1);
           r.phase += dt * (4 + speed * 3.2);
           var parts = r.group.userData.parts;
+          if (life.adminAbuse) {
+            var beatR = t * 6.2 + r.phase;
+            parts.armL.rotation.z = 2.35 + Math.sin(beatR) * 0.42;
+            parts.armR.rotation.z = -2.35 - Math.cos(beatR) * 0.42;
+            parts.armL.rotation.x = Math.sin(beatR * 0.5) * 0.45;
+            parts.armR.rotation.x = -Math.sin(beatR * 0.5) * 0.45;
+            parts.legL.rotation.x = Math.sin(beatR) * 0.45;
+            parts.legR.rotation.x = -Math.sin(beatR) * 0.45;
+            parts.body.position.y = Math.abs(Math.sin(beatR)) * 0.17;
+            parts.body.rotation.z = Math.sin(beatR) * 0.13;
+            parts.body.rotation.y = Math.sin(beatR * 0.5) * 0.38;
+            return;
+          }
+          parts.body.rotation.y = 0;
+          parts.armL.rotation.z = 0.26; parts.armR.rotation.z = -0.26;
           var swing = Math.sin(r.phase) * 0.58 * r.moving;
           parts.legL.rotation.x = swing;
           parts.legR.rotation.x = -swing;
@@ -16526,6 +16543,24 @@
         var parts = npc.parts;
         npc.phase += dt * (4 + speedNow * 3.4);
         var swing = moving ? Math.sin(npc.phase) * 0.58 : 0;
+        if (life.adminAbuse && !npc.cuffed && !npc.seatedCar) {
+          /* ADMIN ABUSE: tutti i Muse ballano felici, braccia in alto */
+          var beat = t * 6.2 + npc.phase;
+          npc.partyJump = Math.max(0, (npc.partyJump || 0) - dt * 1.6);
+          parts.armL.rotation.z = 2.35 + Math.sin(beat) * 0.42;
+          parts.armR.rotation.z = -2.35 - Math.cos(beat) * 0.42;
+          parts.armL.rotation.x = Math.sin(beat * 0.5) * 0.45;
+          parts.armR.rotation.x = -Math.sin(beat * 0.5) * 0.45;
+          parts.legL.rotation.x = Math.sin(beat) * 0.45;
+          parts.legR.rotation.x = -Math.sin(beat) * 0.45;
+          parts.body.position.y = Math.abs(Math.sin(beat)) * 0.17 +
+            npc.partyJump * 0.35;
+          parts.body.rotation.z = Math.sin(beat) * 0.13;
+          parts.body.rotation.y = Math.sin(beat * 0.5) * 0.38;
+          npc.group.rotation.y = npc.yaw;
+          return;
+        }
+        parts.body.rotation.y = 0;
         parts.legL.rotation.x += (swing - parts.legL.rotation.x) * Math.min(dt * 12, 1);
         parts.legR.rotation.x += (-swing - parts.legR.rotation.x) * Math.min(dt * 12, 1);
         if (npc.cuffed) {
@@ -18330,7 +18365,7 @@
         }
         /* musica del palco mentre balli / durante l'abuse vicino alla piazza */
         var dancing = nowSec() < F.danceUntil;
-        if (dancing || (abuse && nearDistrict)) {
+        if (dancing || abuse) {
           F.musicTimer -= dt;
           if (F.musicTimer <= 0) {
             F.musicTimer = 0.27;
@@ -21480,6 +21515,23 @@
         if (typeof sendOnlineState === "function") sendOnlineState(true);
       }
       if (jumpBtn) jumpBtn.addEventListener("click", jumpCar);
+      /* SALTO A PIEDI: pulsante «Salta» sul telefono, Spazio su PC.
+         Gravità e atterraggio normale; movimento e collisioni
+         restano quelli di sempre (in aria si continua a muoversi
+         e i muri bloccano come a terra). Non si salta da seduti,
+         in auto/taxi/aereo, da morti o nuotando in mare. */
+      function jumpPlayer() {
+        if (!player.pos || player.seated || life.flight ||
+            life.drivingOwn || life.drivingPolice || life.taxiRiding ||
+            life.deadUntil || player.groundY < -0.2) return;
+        if ((life.jumpY || 0) > 0.01 || (life.jumpVy || 0) !== 0) return;
+        life.jumpY = 0.01;
+        life.jumpVy = 5.4;
+        beep3d(420, 760, 0.16);
+        if (typeof sendOnlineState === "function") sendOnlineState(true);
+      }
+      var gtaJumpBtn = document.getElementById("gtaJumpBtn");
+      if (gtaJumpBtn) gtaJumpBtn.addEventListener("click", jumpPlayer);
       function resetCarToRoad() {
         var own = !!(life.drivingOwn && life.ownCar);
         var car = own ? life.ownCar
@@ -22663,6 +22715,406 @@
         };
       }
 
+
+      /* ============================================================
+         FESTA ADMIN ABUSE VERA: IL DIO MUSE
+         Quando l'admin abuse parte, al lato ovest della città
+         emerge il DIO MUSE gigante (se ne vede solo la metà
+         superiore, il resto è sotto l'orizzonte) con corona e
+         aureola. Lancia banconote GIGANTI in tutta la città:
+         chi viene colpito riceve 70 money; c'è l'1% di
+         probabilità che la banconota sia d'ORO e valga 100.
+         In alto scende una palla da discoteca con fasci di luce,
+         cielo e luci diventano arcobaleno e tutti i Muse
+         ballano felici. Tutto fog:false e fuori dal culling,
+         così si vede da ogni punto della città, anche lontano.
+         ============================================================ */
+      var adminParty = null;
+      function partyBillTexture(gold) {
+        return canvasTexture(512, 288, function (g, w, h) {
+          var grad = g.createLinearGradient(0, 0, w, h);
+          if (gold) {
+            grad.addColorStop(0, "#ffe98a"); grad.addColorStop(0.5, "#f7c948");
+            grad.addColorStop(1, "#e8a812");
+          } else {
+            grad.addColorStop(0, "#b9f2c0"); grad.addColorStop(0.5, "#57c96b");
+            grad.addColorStop(1, "#2e9e4f");
+          }
+          g.fillStyle = grad; g.fillRect(0, 0, w, h);
+          g.strokeStyle = gold ? "#8a5a00" : "#14532d"; g.lineWidth = 14;
+          g.strokeRect(14, 14, w - 28, h - 28);
+          g.lineWidth = 4; g.strokeRect(38, 38, w - 76, h - 76);
+          g.fillStyle = gold ? "rgba(138,90,0,0.85)" : "rgba(20,83,45,0.85)";
+          g.textAlign = "center"; g.textBaseline = "middle";
+          g.font = "900 128px 'Baloo 2', sans-serif";
+          g.fillText(gold ? "100" : "70", w / 2, h / 2 - 18);
+          g.font = "900 44px 'Baloo 2', sans-serif";
+          g.fillText(gold ? "★ MONEY D'ORO ★" : "MONEY", w / 2, h - 58);
+          /* faccina Muse sulla banconota */
+          [[86, 84], [w - 86, 84]].forEach(function (c) {
+            g.fillStyle = "#c92418";
+            g.beginPath(); g.ellipse(c[0], c[1], 34, 40, 0, 0, Math.PI * 2); g.fill();
+            g.fillStyle = "#fff0d4";
+            g.beginPath(); g.ellipse(c[0], c[1] - 8, 22, 17, 0, 0, Math.PI * 2); g.fill();
+            g.fillStyle = "#1c1210";
+            g.beginPath(); g.arc(c[0] - 8, c[1] - 10, 3.4, 0, Math.PI * 2); g.fill();
+            g.beginPath(); g.arc(c[0] + 8, c[1] - 10, 3.4, 0, Math.PI * 2); g.fill();
+            g.strokeStyle = "#1c1210"; g.lineWidth = 3;
+            g.beginPath(); g.arc(c[0], c[1] - 2, 8, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
+          });
+        });
+      }
+      function buildAdminParty() {
+        if (adminParty || !scene) return adminParty;
+        var root = new THREE.Group();
+        root.visible = false;
+        scene.add(root);
+        /* --- IL DIO MUSE: gigante, metà sotto l'orizzonte --- */
+        var god = buildCitizen("", "#c92418", "");
+        god.scale.setScalar(30);
+        god.position.set(-126, -50, 10);
+        god.rotation.y = Math.PI / 2; /* guarda la città (verso est) */
+        root.add(god);
+        var godParts = god.userData.parts;
+        /* corona d'oro e aureola (coordinate locali del Muse) */
+        var goldMat = stdMat({ color: 0xf7c948, roughness: 0.25, metalness: 0.85,
+          emissive: 0x8a5a00, emissiveIntensity: 0.55 });
+        goldMat.fog = false;
+        var crown = new THREE.Group();
+        crown.position.set(0, 1.66, 0); crown.rotation.z = -0.05;
+        godParts.body.add(crown);
+        var band = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.27, 0.3, 0.16, 24, 1, true), goldMat);
+        crown.add(band);
+        for (var ci = 0; ci < 7; ci++) {
+          var ca = ci / 7 * Math.PI * 2;
+          var spike = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.24, 10), goldMat);
+          spike.position.set(Math.cos(ca) * 0.26, 0.18, Math.sin(ca) * 0.26);
+          crown.add(spike);
+          var gem = ball(crown, 0.045, Math.cos(ca) * 0.26, 0.33,
+            Math.sin(ca) * 0.26, stdMat({ color: [0xff3b30, 0x35b6e8, 0x3aa655,
+              0xff7fa5, 0x7a4fd0, 0xf39c2c, 0xffffff][ci], roughness: 0.2,
+              emissive: 0x333333 }));
+          gem.material.fog = false;
+        }
+        var haloMat = new THREE.MeshBasicMaterial({ color: 0xffd94d, fog: false,
+          transparent: true, opacity: 0.95 });
+        var halo = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.045, 12, 48), haloMat);
+        halo.position.set(0, 2.02, 0); halo.rotation.x = Math.PI / 2 - 0.35;
+        godParts.body.add(halo);
+        /* banconota gigante in mano, pronta da lanciare */
+        var greenBillMat = new THREE.MeshBasicMaterial({
+          map: partyBillTexture(false), side: THREE.DoubleSide, fog: false });
+        var goldBillMat = new THREE.MeshBasicMaterial({
+          map: partyBillTexture(true), side: THREE.DoubleSide, fog: false });
+        var handBill = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.19), greenBillMat);
+        handBill.position.set(0, -0.62, 0.06); handBill.rotation.x = -0.5;
+        godParts.armR.add(handBill);
+        /* niente nebbia/ombre/culling sul Dio: si vede da ovunque */
+        god.traverse(function (o) {
+          o.frustumCulled = false;
+          if (o.isMesh) {
+            o.castShadow = false; o.receiveShadow = false;
+            if (o.material && o.material !== goldMat && o.material !== haloMat &&
+                o.material !== greenBillMat) {
+              o.material = o.material.clone();
+              o.material.fog = false;
+              if (o.material.emissive) {
+                o.material.emissive.set(0x2a0d08);
+                o.material.emissiveIntensity = 0.6;
+              }
+            }
+          }
+        });
+        var godLabel = makeNameSprite("👑 DIO MUSE 👑");
+        godLabel.scale.set(21, 5.25, 1);
+        godLabel.position.set(-117, 30.5, 10);
+        godLabel.material.fog = false;
+        godLabel.frustumCulled = false;
+        root.add(godLabel);
+        /* anelli arcobaleno dietro al Dio */
+        var rings = [];
+        for (var ri = 0; ri < 3; ri++) {
+          var ringMat = new THREE.MeshBasicMaterial({ fog: false,
+            transparent: true, opacity: 0.5, depthWrite: false });
+          var ring = new THREE.Mesh(
+            new THREE.TorusGeometry(21 + ri * 4.5, 0.55, 10, 64), ringMat);
+          ring.position.set(-134, 13, 10);
+          ring.rotation.y = Math.PI / 2;
+          ring.frustumCulled = false;
+          root.add(ring);
+          rings.push(ring);
+        }
+        /* --- PALLA DA DISCOTECA in alto, con fasci di luce --- */
+        var disco = new THREE.Group();
+        disco.position.set(0, 76, 8);
+        root.add(disco);
+        var discoTex = canvasTexture(256, 256, function (g, w, h) {
+          var cols = ["#f4f7fa", "#c9d6e2", "#ffffff", "#aebfd0", "#e8f2fa"];
+          for (var y = 0; y < 16; y++) for (var x = 0; x < 16; x++) {
+            g.fillStyle = cols[(x * 7 + y * 13) % cols.length];
+            g.fillRect(x * 16, y * 16, 15, 15);
+          }
+        });
+        var discoBall = new THREE.Mesh(new THREE.SphereGeometry(5, 28, 20),
+          stdMat({ map: discoTex, roughness: 0.15, metalness: 0.9,
+            emissive: 0x555566, emissiveIntensity: 0.7 }));
+        discoBall.material.fog = false;
+        discoBall.frustumCulled = false;
+        disco.add(discoBall);
+        var cable = cyl(disco, 0.09, 0.09, 46, 0, 27, 0,
+          stdMat({ color: 0x22262c, roughness: 0.6 }), 8);
+        cable.material.fog = false; cable.castShadow = false;
+        cable.frustumCulled = false;
+        var beams = [];
+        for (var bi = 0; bi < 7; bi++) {
+          var pivot = new THREE.Group();
+          pivot.rotation.y = bi / 7 * Math.PI * 2;
+          disco.add(pivot);
+          var tilt = new THREE.Group();
+          tilt.rotation.z = 0.62;
+          pivot.add(tilt);
+          var beamMat = new THREE.MeshBasicMaterial({ fog: false,
+            transparent: true, opacity: 0.15, depthWrite: false,
+            blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+          var beam = new THREE.Mesh(
+            new THREE.ConeGeometry(8.5, 52, 18, 1, true), beamMat);
+          beam.position.y = -26;
+          beam.frustumCulled = false;
+          beam.renderOrder = 5;
+          tilt.add(beam);
+          beams.push(pivot);
+        }
+        /* --- banconote giganti lanciate (pool riusato) --- */
+        var bills = [];
+        for (var i = 0; i < 16; i++) {
+          var bm = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.9), greenBillMat);
+          bm.visible = false;
+          bm.frustumCulled = false;
+          root.add(bm);
+          bills.push({ mesh: bm, active: false, t: 0, dur: 2, gold: false,
+            from: new THREE.Vector3(), to: new THREE.Vector3(), arc: 14,
+            spin: 5 + Math.random() * 4, phase: Math.random() * 6 });
+        }
+        adminParty = { root: root, god: god, godParts: godParts,
+          godLabel: godLabel, haloMat: haloMat, rings: rings,
+          disco: disco, discoBall: discoBall, beams: beams, bills: bills,
+          greenBillMat: greenBillMat, goldBillMat: goldBillMat,
+          rise: 0, throwTimer: 0.3, armSwing: 0, heartTimer: 1.5 };
+        return adminParty;
+      }
+      function startAdminParty() {
+        var P = buildAdminParty();
+        if (!P) return;
+        P.root.visible = true;
+        P.rise = 0;
+        P.throwTimer = 0.9;
+        P.heartTimer = 1.2;
+      }
+      function stopAdminParty() {
+        if (adminParty) {
+          adminParty.root.visible = false;
+          adminParty.bills.forEach(function (b) {
+            b.active = false; b.mesh.visible = false;
+          });
+        }
+        if (scene && typeof applyTimeOfDay === "function") applyTimeOfDay();
+      }
+      function throwPartyBill() {
+        var P = adminParty;
+        if (!P) return;
+        var bill = null;
+        for (var i = 0; i < P.bills.length; i++) {
+          if (!P.bills[i].active) { bill = P.bills[i]; break; }
+        }
+        if (!bill) return;
+        /* 1% di probabilità: banconota d'ORO da 100 invece di 70 */
+        bill.gold = Math.random() < 0.01;
+        var tx, tz, r = Math.random();
+        if (player.pos && r < 0.52) {
+          var ang = Math.random() * Math.PI * 2;
+          var rad = Math.random() * 11;
+          tx = player.pos.x + Math.cos(ang) * rad;
+          tz = player.pos.z + Math.sin(ang) * rad;
+        } else if (npcs.length && r < 0.82) {
+          var npc = npcs[Math.floor(Math.random() * npcs.length)];
+          tx = npc.group.position.x + (Math.random() - 0.5) * 10;
+          tz = npc.group.position.z + (Math.random() - 0.5) * 10;
+        } else {
+          tx = -95 + Math.random() * 190;
+          tz = -28 + Math.random() * 78;
+        }
+        tx = Math.max(-104, Math.min(104, tx));
+        tz = Math.max(-30, Math.min(54, tz));
+        bill.from.set(-112, 16 + Math.random() * 5, 10 + (Math.random() - 0.5) * 16);
+        bill.to.set(tx, 1.0, tz);
+        var dist = bill.from.distanceTo(bill.to);
+        bill.dur = Math.max(1.7, Math.min(3.6, dist / 27));
+        bill.arc = 9 + dist * 0.13;
+        bill.t = 0;
+        bill.active = true;
+        bill.mesh.material = bill.gold ? P.goldBillMat : P.greenBillMat;
+        bill.mesh.scale.setScalar(bill.gold ? 1.2 : 1);
+        bill.mesh.position.copy(bill.from);
+        bill.mesh.visible = true;
+        P.armSwing = 1;
+        if (bill.gold) beep3d(1319, 1976, 0.3);
+      }
+      function landPartyBill(bill) {
+        var x = bill.to.x, z = bill.to.z;
+        burst3d(new THREE.Vector3(x, 1.3, z), "spark", bill.gold ? 16 : 9);
+        /* colpito il giocatore? +70, oppure +100 se d'oro */
+        if (player.pos && !life.deadUntil &&
+            Math.hypot(player.pos.x - x, player.pos.z - z) < 3.1) {
+          var amount = bill.gold ? 100 : 70;
+          game.money += amount;
+          updateHUD(); queueAutosave();
+          burst3d(new THREE.Vector3(player.pos.x, 2.0, player.pos.z),
+            "heart", bill.gold ? 16 : 10);
+          showGuide(bill.gold
+            ? "🌟 SOLDI D'ORO! Il Dio Muse ti ha colpito con la banconota " +
+              "rara (1%): +100 money! Sei ricco e felice! 👑💸"
+            : "💸 Colpito dai soldi giganti del Dio Muse! +70 money! " +
+              "Continua a ballare sotto la pioggia di banconote! 🎉", 5600);
+          beep3d(784, 1175, 0.2);
+          setTimeout(function () { beep3d(1047, 1568, 0.26); }, 130);
+          if (bill.gold) {
+            setTimeout(function () { beep3d(1319, 2093, 0.34); }, 280);
+          }
+        }
+        /* colpito un Muse della città? salta di gioia */
+        var best = null, bestD = 3.2;
+        npcs.forEach(function (npc) {
+          if (npc.hidden) return;
+          var d = Math.hypot(npc.group.position.x - x,
+            npc.group.position.z - z);
+          if (d < bestD) { bestD = d; best = npc; }
+        });
+        if (best) {
+          best.partyJump = 1;
+          burst3d(new THREE.Vector3(best.group.position.x, 2.0,
+            best.group.position.z), "heart", 8);
+        }
+        Object.keys(online.players).forEach(function (id) {
+          var rp = online.players[id].group.position;
+          if (Math.hypot(rp.x - x, rp.z - z) < 3.1) {
+            burst3d(new THREE.Vector3(rp.x, 2.0, rp.z), "heart", 10);
+          }
+        });
+      }
+      function updateAdminParty(dt, t) {
+        if (!life.adminAbuse || !scene || !player.pos) return;
+        var P = buildAdminParty();
+        if (!P) return;
+        if (!P.root.visible) startAdminParty();
+        /* il Dio emerge: alla fine se ne vede solo la metà superiore */
+        P.rise = Math.min(1, P.rise + dt / 2.6);
+        var ease = 1 - Math.pow(1 - P.rise, 3);
+        P.god.position.y = -50 + ease * 25.4 + Math.sin(t * 1.5) * 0.7 * ease;
+        P.disco.position.y = 76 - ease * 28;
+        P.godLabel.position.y = 6 + ease * 24.5;
+        /* il Dio balla e lancia: un braccio saluta, l'altro tira soldi */
+        var gp = P.godParts;
+        gp.body.position.y = Math.abs(Math.sin(t * 3.4)) * 0.028;
+        gp.body.rotation.z = Math.sin(t * 3.4) * 0.045;
+        gp.armL.rotation.z = 2.45 + Math.sin(t * 5.2) * 0.38;
+        gp.armL.rotation.x = Math.sin(t * 2.6) * 0.3;
+        P.armSwing = Math.max(0, P.armSwing - dt * 1.7);
+        var swingK = Math.sin(P.armSwing * Math.PI);
+        gp.armR.rotation.z = -2.55 + swingK * 1.65;
+        gp.armR.rotation.x = -0.55 - swingK * 0.85;
+        gp.legL.rotation.x = Math.sin(t * 3.4) * 0.2;
+        gp.legR.rotation.x = -Math.sin(t * 3.4) * 0.2;
+        /* discoteca: palla che gira e fasci arcobaleno */
+        P.discoBall.rotation.y += dt * 1.7;
+        P.discoBall.rotation.x = Math.sin(t * 0.7) * 0.18;
+        P.beams.forEach(function (pivot, i) {
+          pivot.rotation.y += dt * (0.65 + i * 0.09);
+          var beam = pivot.children[0].children[0];
+          beam.material.color.setHSL((t * 0.09 + i / P.beams.length) % 1,
+            0.95, 0.62);
+        });
+        P.rings.forEach(function (ring, i) {
+          ring.material.color.setHSL((t * 0.06 + i * 0.16) % 1, 0.95, 0.62);
+          var rs = 1 + Math.sin(t * 2.2 + i * 1.3) * 0.035;
+          ring.scale.set(rs, rs, 1);
+        });
+        P.haloMat.color.setHSL((t * 0.08) % 1, 0.9, 0.68);
+        /* TUTTO arcobaleno: cielo, nebbia e luci cambiano colore */
+        var hue = (t * 0.045) % 1;
+        var cTop = new THREE.Color().setHSL(hue, 0.85, 0.6);
+        var cHor = new THREE.Color().setHSL((hue + 0.34) % 1, 0.92, 0.72);
+        if (skyDome) {
+          skyDome.userData.uniforms.top.value.copy(cTop);
+          skyDome.userData.uniforms.horizon.value.copy(cHor);
+          skyDome.userData.uniforms.bottom.value.copy(cHor).multiplyScalar(0.85);
+        }
+        if (scene.background && scene.background.isColor) {
+          scene.background.copy(cHor);
+        } else scene.background = cHor.clone();
+        if (scene.fog) {
+          scene.fog.color.copy(cHor);
+          scene.fog.far = Math.max(scene.fog.far, 165);
+        }
+        if (sunLight) {
+          sunLight.color.setHSL((hue + 0.16) % 1, 0.78, 0.74);
+          sunLight.intensity = Math.max(sunLight.intensity, 1.9);
+        }
+        if (hemiLight) {
+          hemiLight.color.setHSL((hue + 0.5) % 1, 0.85, 0.78);
+          hemiLight.groundColor.setHSL((hue + 0.83) % 1, 0.7, 0.5);
+          hemiLight.intensity = Math.max(hemiLight.intensity, 1.05);
+        }
+        /* pioggia di banconote giganti */
+        P.throwTimer -= dt;
+        if (P.throwTimer <= 0) {
+          throwPartyBill();
+          P.throwTimer = (PERF_PHONE ? 1.3 : 1.0) + Math.random() * 0.4;
+        }
+        P.bills.forEach(function (bill) {
+          if (!bill.active) return;
+          bill.t += dt / bill.dur;
+          var k = Math.min(bill.t, 1);
+          bill.mesh.position.lerpVectors(bill.from, bill.to, k);
+          bill.mesh.position.y += Math.sin(k * Math.PI) * bill.arc;
+          bill.mesh.rotation.x += dt * bill.spin;
+          bill.mesh.rotation.y += dt * bill.spin * 0.7;
+          bill.mesh.rotation.z = Math.sin(t * 6 + bill.phase) * 0.55;
+          if (bill.t >= 1) {
+            bill.active = false;
+            bill.mesh.visible = false;
+            landPartyBill(bill);
+          }
+        });
+        /* anche il Muse originale balla felice */
+        if (museParts.armL && museParts.body) {
+          var beatM = t * 6.2;
+          museParts.armL.rotation.z = 2.35 + Math.sin(beatM) * 0.42;
+          museParts.armR.rotation.z = -2.35 - Math.cos(beatM) * 0.42;
+          museParts.armL.rotation.x = Math.sin(beatM * 0.5) * 0.45;
+          museParts.armR.rotation.x = -Math.sin(beatM * 0.5) * 0.45;
+          museParts.legL.rotation.x = Math.sin(beatM) * 0.45;
+          museParts.legR.rotation.x = -Math.sin(beatM) * 0.45;
+          museParts.body.position.y = Math.abs(Math.sin(beatM)) * 0.17;
+          museParts.body.rotation.z = Math.sin(beatM) * 0.13;
+        }
+        /* cuoricini di felicità dai Muse vicini */
+        P.heartTimer -= dt;
+        if (P.heartTimer <= 0) {
+          P.heartTimer = 1.1 + Math.random() * 1.2;
+          var vis = npcs.filter(function (n) {
+            return n.group.visible && !n.hidden &&
+              Math.hypot(n.group.position.x - player.pos.x,
+                n.group.position.z - player.pos.z) < 26;
+          });
+          if (vis.length) {
+            var happy = vis[Math.floor(Math.random() * vis.length)];
+            burst3d(new THREE.Vector3(happy.group.position.x, 2.1,
+              happy.group.position.z), "heart", 5);
+          }
+        }
+      }
+
       /* ============================================================
          ADMIN ABUSE GLOBALE (solo admin completo/plus)
          /startadminabuse 2027newyear · /stopadminabuse
@@ -22680,7 +23132,23 @@
       var ADMIN_ABUSE_CODE = "admin-abuse-globale-2027";
       var ADMIN_ABUSE_URL = "https://muse-gemini-proxy.nintendo-vittorio15.workers.dev/save";
       var adminAbuseSync = { lastTs: 0, heartbeat: null, heartbeatState: "",
-        heartbeatLeft: 0, refreshAt: 0, polling: false, pollTimer: null };
+        heartbeatLeft: 0, refreshAt: 0, polling: false, pollTimer: null,
+        stoppedAt: 0, lastStopTs: 0 };
+      /* uno start "heartbeat" (ripubblicazione automatica di chi ha
+         avviato la festa) NON deve mai riavviarla dopo uno stop:
+         solo un nuovo /startadminabuse vero (label senza -hb) può.
+         Anche uno start più vecchio dell'ultimo stop è da buttare. */
+      function adminAbuseStartBlocked(ev, ts) {
+        if (!ev || ev.action !== "adminAbuseStart") return false;
+        if (adminAbuseSync.lastStopTs && ts <= adminAbuseSync.lastStopTs) {
+          return true;
+        }
+        if (ev.label === "2027newyear-hb" && adminAbuseSync.stoppedAt &&
+            Date.now() - adminAbuseSync.stoppedAt < 10 * 60 * 1000) {
+          return true;
+        }
+        return false;
+      }
       function adminAbuseActive() { return !!life.adminAbuse; }
       function adminAbuseBanner() {
         var el = document.getElementById("adminAbuseBanner");
@@ -22699,6 +23167,23 @@
       }
       function applyAdminAbuse(eventId, source) {
         var next = eventId === "2027newyear" ? "2027newyear" : "";
+        /* LA CAUSA DEL "RIPARTE DA SOLO": chi aveva avviato la festa
+           continuava a ripubblicare lo start ogni 2 minuti anche
+           dopo aver ricevuto lo stop, riavviandola ovunque. Ora:
+           ricevere uno stop cancella subito il proprio heartbeat
+           di start (e ricevere uno start cancella quello di stop),
+           anche se qui la festa era già ferma. */
+        if (!next) {
+          adminAbuseSync.stoppedAt = Date.now();
+          if (adminAbuseSync.heartbeatState === "adminAbuseStart") {
+            setAdminAbuseHeartbeat("");
+          }
+        } else {
+          adminAbuseSync.stoppedAt = 0;
+          if (adminAbuseSync.heartbeatState === "adminAbuseStop") {
+            setAdminAbuseHeartbeat("");
+          }
+        }
         if ((life.adminAbuse || "") === next) { adminAbuseBanner(); return false; }
         life.adminAbuse = next;
         if (next) adminAbuseSync.refreshAt = Date.now();
@@ -22713,22 +23198,26 @@
           life.robberyUntil = 0;
           endThiefEventForAbuse();
           updateHUD();
+          startAdminParty();
           launchFireworkShow(8);
           if (life.festa) life.festa.fireTimer = 0.4;
           if (museState) museState.wave = 2.4;
-          showGuide("🎆 ADMIN ABUSE · FESTA 2027 IN TUTTA LA CITTÀ! " +
-            "Fuochi, neve e musica ovunque: durante la festa non si " +
-            "può essere ladri e nessuno può essere derubato. Buon anno! 🎉", 11000);
-          setObjective("🎆 Admin abuse Festa 2027: festeggia! Niente ladri, niente rapine 🕊️");
+          showGuide("👑 ADMIN ABUSE! Al lato della città è apparso il " +
+            "DIO MUSE gigante: lancia soldi enormi, chi viene colpito " +
+            "riceve 70 money (1% d'oro = 100 🌟)! Palla da discoteca, " +
+            "tutto arcobaleno, tutti i Muse ballano felici! 🪩🌈", 12000);
+          setObjective("👑 Dio Muse: fatti colpire dai soldi giganti (+70, oro 1% = +100) e balla! 🪩");
           if (online.connected) {
-            addOnlineChat("", "🎆 ADMIN ABUSE: è iniziata la Festa 2027 " +
-              "su tutti i server! Niente ladri e niente rapine durante la festa.", true);
+            addOnlineChat("", "👑 ADMIN ABUSE: il DIO MUSE gigante lancia " +
+              "soldi enormi su tutti i server! Colpito = +70 money, " +
+              "banconota d'oro (1%) = +100. Tutti a ballare! 🪩🌈", true);
           }
           beep3d(523, 784, 0.22);
           setTimeout(function () { beep3d(659, 988, 0.22); }, 200);
           setTimeout(function () { beep3d(784, 1319, 0.3); }, 400);
         } else {
-          showGuide("🎆 Admin abuse finito: la Festa 2027 si chiude. " +
+          stopAdminParty();
+          showGuide("🎆 Admin abuse finito: il Dio Muse sparisce e la festa si chiude. " +
             "La città torna normale (ladri e rapine di nuovo possibili).", 8200);
           if (online.connected) {
             addOnlineChat("", "🎆 Admin abuse finito su tutti i server: " +
@@ -22739,9 +23228,11 @@
         sendOnlineState(true);
         return true;
       }
-      function adminAbuseSignedEvent(action) {
+      function adminAbuseSignedEvent(action, heartbeat) {
         var ev = { ev: "adminAction", action: action, toId: "",
-          amount: "", x: "", z: "", label: "2027newyear", text: "",
+          amount: "", x: "", z: "",
+          label: action === "adminAbuseStart" && heartbeat
+            ? "2027newyear-hb" : "2027newyear", text: "",
           from: online.name || game.playerName || "Admin",
           fromId: online.myId || "globale", ts: Date.now() };
         return signAdminTp(ev).then(function (sig) {
@@ -22749,8 +23240,8 @@
           return ev;
         });
       }
-      function publishAdminAbuseGlobal(action) {
-        return adminAbuseSignedEvent(action).then(function (ev) {
+      function publishAdminAbuseGlobal(action, heartbeat) {
+        return adminAbuseSignedEvent(action, heartbeat).then(function (ev) {
           adminAbuseSync.lastTs = Math.max(adminAbuseSync.lastTs, ev.ts);
           if (action === "adminAbuseStart") {
             adminAbuseSync.refreshAt = Date.now();
@@ -22784,7 +23275,7 @@
             return;
           }
           adminAbuseSync.heartbeatLeft--;
-          publishAdminAbuseGlobal(adminAbuseSync.heartbeatState);
+          publishAdminAbuseGlobal(adminAbuseSync.heartbeatState, true);
         }, 120000);
       }
       function pollAdminAbuseGlobal() {
@@ -22809,11 +23300,17 @@
           verifyAdminTp(ev, ev.fromId || "globale", true).then(function (ok) {
             if (!ok) return;
             adminAbuseSync.lastTs = Math.max(adminAbuseSync.lastTs, ts);
+            if (adminAbuseStartBlocked(ev, ts)) return;
+            if (ev.action === "adminAbuseStop") {
+              adminAbuseSync.lastStopTs =
+                Math.max(adminAbuseSync.lastStopTs, ts);
+            }
             if (ev.action === "adminAbuseStart") {
               adminAbuseSync.refreshAt = Date.now();
             }
             applyAdminAbuse(ev.action === "adminAbuseStart" &&
-              ev.label === "2027newyear" ? "2027newyear" : "", "globale");
+              (ev.label === "2027newyear" || ev.label === "2027newyear-hb")
+              ? "2027newyear" : "", "globale");
           }).catch(function () {});
         }).catch(function () { adminAbuseSync.polling = false; });
       }
@@ -22851,7 +23348,7 @@
         }).catch(function () {});
         publishAdminAbuseGlobal("adminAbuseStart").then(function (ok) {
           adminLog(ok
-            ? "🎆 Admin abuse Festa 2027 avviato su TUTTI i server (anche privati): niente ladri, niente rapine."
+            ? "👑 Admin abuse avviato su TUTTI i server (anche privati): Dio Muse gigante, soldi enormi (+70, oro 1% = +100), discoteca arcobaleno, tutti ballano!"
             : "🎆 Admin abuse avviato qui; pubblicazione globale non riuscita (rete/origine): riprovo da solo ogni 2 minuti.");
         });
       }
@@ -22878,10 +23375,19 @@
       function handleAdminAbuseEvent(ev, fromId) {
         if (!ev || (ev.action !== "adminAbuseStart" &&
             ev.action !== "adminAbuseStop")) return false;
-        adminAbuseSync.lastTs = Math.max(adminAbuseSync.lastTs,
-          Number(ev.ts) || 0);
+        var ts = Number(ev.ts) || 0;
+        /* eventi vecchi o già visti (replay dalla stanza) non
+           devono riavviare la festa dopo uno stop */
+        if (ts && ts <= adminAbuseSync.lastTs) return true;
+        adminAbuseSync.lastTs = Math.max(adminAbuseSync.lastTs, ts);
+        if (adminAbuseStartBlocked(ev, ts)) return true;
+        if (ev.action === "adminAbuseStop") {
+          adminAbuseSync.lastStopTs =
+            Math.max(adminAbuseSync.lastStopTs, ts);
+        }
         applyAdminAbuse(ev.action === "adminAbuseStart" &&
-          ev.label === "2027newyear" ? "2027newyear" : "", "stanza");
+          (ev.label === "2027newyear" || ev.label === "2027newyear-hb")
+          ? "2027newyear" : "", "stanza");
         return true;
       }
 
@@ -32496,6 +33002,10 @@
           target = { armLX: -1.08 - steerVis * 0.22, armRX: -1.08 + steerVis * 0.22,
             armLZ: 0.62, armRZ: -0.62, legLX: -1.28, legRX: -1.28,
             kneeL: 1.18, kneeR: 1.18, scale: 0.78, back: 0.14, drop: 0.87 };
+        } else if ((life.jumpY || 0) > 0.03) {
+          target = { armLX: -2.4 + breathe, armRX: -2.4 - breathe,
+            armLZ: 0.55, armRZ: -0.55, legLX: -0.75, legRX: 0.35,
+            kneeL: 0.95, kneeR: 0.55, scale: 1, back: 0.02, drop: 0 };
         } else if (inTaxi || seated) {
           target = { armLX: -0.72 + breathe, armRX: -0.72 - breathe,
             armLZ: 0.42, armRZ: -0.42, legLX: -1.24, legRX: -1.24,
@@ -32766,7 +33276,22 @@
           var rate = targetGround > player.groundY ? 11 : 7;
           player.groundY += (targetGround - player.groundY) * Math.min(dt * rate, 1);
           if (Math.abs(targetGround - player.groundY) < 0.004) player.groundY = targetGround;
-          player.pos.y += (player.groundY + 1.6 - player.pos.y) * Math.min(dt * 12, 1);
+          /* salto: sale e ricade sul pavimento, atterraggio normale */
+          if ((life.jumpY || 0) > 0 || (life.jumpVy || 0) !== 0) {
+            life.jumpVy = (life.jumpVy || 0) - 15 * dt;
+            life.jumpY = (life.jumpY || 0) + life.jumpVy * dt;
+            if (life.jumpY <= 0) {
+              life.jumpY = 0;
+              life.jumpVy = 0;
+              beep3d(240, 160, 0.1);
+              burst3d(new THREE.Vector3(player.pos.x,
+                player.groundY + 0.25, player.pos.z), "spark", 6);
+              if (typeof sendOnlineState === "function") sendOnlineState(true);
+            }
+            player.pos.y = player.groundY + 1.6 + (life.jumpY || 0);
+          } else {
+            player.pos.y += (player.groundY + 1.6 - player.pos.y) * Math.min(dt * 12, 1);
+          }
         }
         var movingNow = Math.hypot(player.vel.x, player.vel.z);
         if (movingNow > 0.4 && !REDUCED3D && !player.seated) bobPhase += dt * movingNow * 3.4;
@@ -33467,6 +33992,7 @@
           Object.keys(life.serviceVehicles || {}).length +
           (typeof navArrowGroup !== "undefined" && navArrowGroup ? 1 : 0) +
           (life.cartGroup ? 1 : 0) + Object.keys(lotGroups).length +
+          (typeof adminParty !== "undefined" && adminParty ? 1 : 0) +
           Object.keys(online.players).filter(function (id) {
             return online.players[id].carG || online.players[id].taxiG;
           }).length;
@@ -33475,6 +34001,7 @@
         var ex = new Set();
         [muse, camera, fpBody, targetMarker, bowlG, skyDome, sunSprite, moonSprite,
           life.cartGroup].forEach(function (o) { if (o) ex.add(o); });
+        if (typeof adminParty !== "undefined" && adminParty) ex.add(adminParty.root);
         Object.keys(upgradeGroups).forEach(function (id) { ex.add(upgradeGroups[id]); });
         Object.keys(baseHomeGroups).forEach(function (id) { ex.add(baseHomeGroups[id]); });
         Object.keys(lotGroups).forEach(function (id) {
@@ -35838,6 +36365,7 @@
         safeStep("cucina", updateCook, dt, t);
         safeStep("citta", updateCity, dt, t);
         safeStep("eventi", updateExpansion, dt, t);
+        safeStep("festaAdmin", updateAdminParty, dt, t);
         safeStep("minimappa", updateMinimap, dt, t);
         safeStep("social", updateSocial, dt, t);
         safeStep("online", updateOnline, dt, t);
@@ -36653,6 +37181,7 @@
           if (snakeKeys2[k]) { e.preventDefault(); setSnakeDir(snakeKeys2[k]); return; }
         }
         if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].indexOf(k) >= 0) e.preventDefault();
+        if (k === " ") { if (!e.repeat) jumpPlayer(); return; }
         if (k === "e" || k === "enter") { runCurrentAction(); return; }
         if (k === "f") { openTalkBox(); return; }
         if (k === "g") { shootWeapon(); return; }
