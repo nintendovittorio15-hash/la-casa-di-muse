@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="game-version" content="2027.01.01.3" />
+    <meta name="game-version" content="2027.01.01.4" />
     <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <link rel="icon" href="data:," />
@@ -3154,6 +3154,20 @@
                     <button type="button" class="city-btn gold" id="noupdApplyBtn">⬆️ Aggiorna ora</button>
                   </div>
                 </div>
+                <div class="mtransfer-box" id="noupdChangelogBox">
+                  <h3>🆕 Changelog dell'update <span id="noupdChangelogVersion">2027.01.01.4</span></h3>
+                  <p class="settings-note">Lo vedi prima di aggiornare e resta qui anche dopo l'aggiornamento.</p>
+                  <div id="noupdChangelogBody">
+                    <ul class="settings-note" style="margin:8px 0 0;padding-left:20px;line-height:1.55">
+                      <li>⛓️ Vero giocatore ladro arrestato: resta ammanettato e va portato fisicamente in prigione, a piedi o dietro nell'auto della polizia se è vicina. Bonus e 20 secondi in cella solo quando entra in cella.</li>
+                      <li>🥷 Ladro Muse NPC: se la prigione è vicina puoi scortarlo e metterlo in cella direttamente a piedi, senza caricarlo per forza in auto.</li>
+                      <li>🏎️ Prestazioni anche su PC: obiettivo 30 FPS stabili, con ottimizzazioni più forti a distanza e risoluzione/ombre adattive. Controlla con /perf o in Impostazioni.</li>
+                      <li>🌍 Richieste città pubblica più affidabili: stati chiari, annulla richiesta, coda host che non si perde chiudendo il pannello, ritentativi automatici e codice stanza mai mostrato prima dell'accettazione.</li>
+                      <li>🛡️ Nuovi comandi solo admin completo: /checkjob nome, /jobs, /setjob, /where, /checkmoney e /perf. L'admin completo si attiva anche da ospite in città create da altri.</li>
+                      <li>🌟 Admin abuse: banconote d'oro al 20% (prima 1%), sempre 100 money.</li>
+                    </ul>
+                  </div>
+                </div>
                 <div class="mtransfer-box">
                   <h3>ℹ️ Come funziona</h3>
                   <p class="settings-note">1️⃣ Controllo la versione sul sito pubblicato.<br />
@@ -3284,7 +3298,7 @@
         <p id="deathText">L'ambulanza ti porta in ospedale… rinasci tra 15 secondi.</p></div>
       </div>
       <div class="prison-banner" id="prisonBanner" hidden></div>
-      <div class="prison-banner admin-abuse-banner" id="adminAbuseBanner">👑 ADMIN ABUSE · IL DIO MUSE LANCIA SOLDI GIGANTI 💸 colpito = +70 · oro (1%) = +100 🌟</div>
+      <div class="prison-banner admin-abuse-banner" id="adminAbuseBanner">👑 ADMIN ABUSE · IL DIO MUSE LANCIA SOLDI GIGANTI 💸 colpito = +70 · oro (20%) = +100 🌟</div>
       <div class="life-overlay" id="recoveryOverlay" hidden style="background:rgba(10,32,38,0.72);z-index:60">
         <div class="life-overlay-card"><div class="life-overlay-ico">🔧</div>
         <strong>La città si è impallata</strong>
@@ -4932,10 +4946,11 @@
       /* ---------- materiali e pezzi ---------- */
       var matCache = {};
       function mat(color, rough, metal) {
-        /* sul telefono i colori quasi uguali diventano lo stesso
-           materiale (passi di 6/255, a occhio identici): meno materiali
-           diversi = più pezzi fusi insieme = meno draw call */
-        if (PERF_PHONE && typeof color === "number") {
+        /* in città (anche su PC) i colori quasi uguali diventano lo
+           stesso materiale (passi di 6/255, a occhio identici): meno
+           materiali diversi = più pezzi fusi = meno draw call.
+           Casa di Muse e Muse (fullShadows) non vengono toccati. */
+        if ((PERF_PHONE || !fullShadows) && typeof color === "number") {
           var q = function (v) { return Math.min(255, Math.round(v / 6) * 6); };
           color = (q((color >> 16) & 255) << 16) | (q((color >> 8) & 255) << 8) | q(color & 255);
           rough = 0.85; metal = 0;
@@ -4998,8 +5013,7 @@
            identico, ma sono centinaia di dettagli in meno da disegnare.
            Casa di Muse e Muse (fullShadows) restano com'erano. */
         var seg = fullShadows ? [28, 22]
-          : PERF_PHONE ? (r > 0.55 ? [18, 13] : r > 0.22 ? [13, 10] : [10, 8])
-          : (r > 0.55 ? [22, 16] : r > 0.22 ? [16, 12] : [12, 9]);
+          : (r > 0.55 ? [18, 13] : r > 0.22 ? [13, 10] : [10, 8]);
         var m = new THREE.Mesh(cachedGeo("s" + r + "," + seg[0], function () {
           return new THREE.SphereGeometry(r, seg[0], seg[1]);
         }), material);
@@ -5010,8 +5024,8 @@
         return m;
       }
       function cyl(parent, r1, r2, h, x, y, z, material, seg) {
-        if (!seg) seg = fullShadows ? 24 : (PERF_PHONE ? 12 : 16);
-        else if (!fullShadows && seg > 16 && Math.max(r1, r2) < 0.4) seg = PERF_PHONE ? 12 : 16;
+        if (!seg) seg = fullShadows ? 24 : 12;
+        else if (!fullShadows && seg > 16 && Math.max(r1, r2) < 0.4) seg = 12;
         var m = new THREE.Mesh(cachedGeo("c" + r1 + "," + r2 + "," + h + "," + seg, function () {
           return new THREE.CylinderGeometry(r1, r2, h, seg);
         }), material);
@@ -9231,9 +9245,12 @@
         return spriteTexCache[emoji];
       }
       function burst3d(pos, kind, count) {
-        if (!scene || particles.length > 170) return;
+        var pTier = typeof perfQuality !== "undefined" ? perfQuality.tier : 0;
+        if (!scene || particles.length > (pTier >= 2 ? 90 : 170)) return;
         if (!heartTex) { heartTex = makeSpriteTex("❤️"); sparkTex = makeSpriteTex("✨"); }
         count = Math.min(count || 10, PERF_PHONE ? 14 : 22);
+        if (pTier >= 3) count = Math.max(2, Math.round(count * 0.45));
+        else if (pTier >= 2) count = Math.max(3, Math.round(count * 0.65));
         for (var i = 0; i < count; i++) {
           var sp = new THREE.Sprite(new THREE.SpriteMaterial({
             map: kind === "spark" ? sparkTex : heartTex, transparent: true, depthWrite: false
@@ -12331,6 +12348,7 @@
         [-198, 80, 44, 18, "#2b2f36"]
       ];
       function updateMinimap(dt, t) {
+        if (modalPanelOpen()) return; /* coperta dai pannelli: niente disegno */
         var health = Math.max(0, Math.min(100, game.health == null ? 100 : game.health));
         var stamina = Math.max(0, Math.min(100, game.stamina == null ? 100 : game.stamina));
         var barKey = Math.round(health) + "|" + Math.round(stamina);
@@ -12348,7 +12366,8 @@
         if (typeof life === "undefined" || !life) return;
         life.minimapTimer -= dt || 0;
         if (life.minimapTimer > 0) return;
-        life.minimapTimer = 0.12;
+        life.minimapTimer = perfQuality.tier >= 3 ? 0.28
+          : perfQuality.tier >= 2 ? 0.2 : 0.12;
         var canvas = document.getElementById("gtaMinimapCanvas");
         if (!canvas || !player.pos) return;
         if (!minimapCtx) minimapCtx = canvas.getContext("2d");
@@ -13075,9 +13094,21 @@
       }
       function closeCityPanel() {
         if (pcHostedCity) { osCloseWindow(pcHostedCity.winId); return; }
+        if (typeof online !== "undefined" && online.hostJoinCurrentId &&
+            !online.hostJoinDeciding) {
+          /* chiudere il pannello NON perde la richiesta: resta in
+             coda in Online e ricompare dopo una pausa */
+          online.hostJoinSnoozeUntil = Date.now() + 20000;
+          online.hostJoinCurrentId = "";
+          showGuide("🌍 Richiesta ancora in attesa: la trovi in " +
+            "🌐 Online quando vuoi decidere.", 6500);
+        }
         cityPanel.classList.remove("open");
         cityPanelKind = "";
         stopWorkGame();
+        if (typeof maybeShowHostJoinRequest === "function") {
+          setTimeout(maybeShowHostJoinRequest, 400);
+        }
       }
       document.getElementById("cityPanelClose").addEventListener("click", closeCityPanel);
       cityPanel.addEventListener("pointerdown", function (e) { if (e.target === cityPanel) closeCityPanel(); });
@@ -13428,6 +13459,10 @@
         Object.keys(cityDoors).forEach(function (id) {
           var d = cityDoors[id];
           var target = d.open ? d.openAngle : 0;
+          if (Math.abs(target - d.angle) < 0.001) {
+            if (d.pivot.rotation.y !== target) d.pivot.rotation.y = target;
+            return;
+          }
           d.angle += (target - d.angle) * Math.min(dt * 7, 1);
           d.pivot.rotation.y = d.angle;
         });
@@ -13658,7 +13693,7 @@
       var NOUPD_KEY = "la-casa-di-muse:noupd-rejoin:v1";
       var noupdState = { checking: false, latest: "", newer: false,
         checkedAt: 0, forceArmed: false, applying: false,
-        pendingApply: false };
+        pendingApply: false, changelogVersion: "", changelog: [] };
       function versionParts(v) {
         return String(v || "0").split(".").map(function (x) {
           return Number(x) || 0;
@@ -13685,6 +13720,43 @@
         var el = document.getElementById("noupdStatus");
         if (el) el.textContent = text;
       }
+      /* Changelog No-Upd: quello statico nella pagina si vede
+         dopo l'aggiornamento; prima di aggiornare, il controllo
+         legge anche il changelog della versione pubblicata e lo
+         mostra qui, così sai cosa cambia prima di toccare
+         «Aggiorna ora». Solo testo: mai HTML dalla rete. */
+      function renderNoUpdChangelog(version, items) {
+        if (!items || !items.length) return;
+        var verEl = document.getElementById("noupdChangelogVersion");
+        var body = document.getElementById("noupdChangelogBody");
+        if (!body) return;
+        if (verEl && version) verEl.textContent = version;
+        body.innerHTML = "";
+        var ul = document.createElement("ul");
+        ul.className = "settings-note";
+        ul.style.margin = "8px 0 0";
+        ul.style.paddingLeft = "20px";
+        ul.style.lineHeight = "1.55";
+        items.slice(0, 12).forEach(function (text) {
+          var li = document.createElement("li");
+          li.textContent = String(text).slice(0, 320);
+          ul.appendChild(li);
+        });
+        body.appendChild(ul);
+      }
+      function parsePublishedChangelog(html) {
+        try {
+          var doc = new DOMParser().parseFromString(html, "text/html");
+          var box = doc.getElementById("noupdChangelogBody");
+          if (!box) return [];
+          return Array.prototype.map.call(
+            box.querySelectorAll("li"),
+            function (li) {
+              return String(li.textContent || "")
+                .replace(/\s+/g, " ").trim();
+            }).filter(Boolean);
+        } catch (e) { return []; }
+      }
       /* Legge la versione sul sito pubblicato SEMPRE senza cache:
          parametro anti-cache nuovo a ogni controllo + cache
          "no-store". Se la home non risponde o non contiene la
@@ -13696,7 +13768,9 @@
         var urls = [NOUPD_URL + "?noupd=" + stamp,
           NOUPD_URL + "index.html?noupd=" + stamp];
         function attempt(n) {
-          if (n >= urls.length) return Promise.resolve("");
+          if (n >= urls.length) {
+            return Promise.resolve({ version: "", changelog: [] });
+          }
           return fetch(urls[n], { cache: "no-store",
               credentials: "omit" })
             .then(function (res) {
@@ -13708,7 +13782,10 @@
                 /<meta[^>]+name=["']game-version["'][^>]+content=["']([^"']+)["']/i) ||
                 html.match(
                 /<meta[^>]+content=["']([^"']+)["'][^>]+name=["']game-version["']/i);
-              if (m && m[1]) return m[1];
+              if (m && m[1]) {
+                return { version: m[1],
+                  changelog: parsePublishedChangelog(html) };
+              }
               return attempt(n + 1);
             })
             .catch(function () { return attempt(n + 1); });
@@ -13727,8 +13804,16 @@
         if (applyBtn) applyBtn.hidden = false;
         setNoUpdStatus("🔎 Controllo sul sito pubblicato (senza cache) se c'è una versione più nuova…");
         return fetchPublishedVersion()
-          .then(function (latest) {
+          .then(function (published) {
+            var latest = published && published.version;
             noupdState.latest = latest || "";
+            if (published && published.changelog &&
+                published.changelog.length) {
+              noupdState.changelogVersion = noupdState.latest;
+              noupdState.changelog = published.changelog;
+              renderNoUpdChangelog(noupdState.latest,
+                published.changelog);
+            }
             noupdState.newer = !!noupdState.latest &&
               versionNewer(noupdState.latest, GAME_VERSION);
             if (noupdState.newer) {
@@ -13912,7 +13997,7 @@
           (online.connected ? "; città online attiva, altri giocatori visibili: " + Object.keys(online.players).length : "; non è in una stanza online") +
           "; ora reale " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) +
           ". Luoghi della città grande: Casa di Muse, casa tua azzurra e gialla, negozio, lavoro, stazione di polizia (puoi diventare poliziotto; arrestare un innocente = licenziato 1 minuto), agenzia del detective, ladro con stelle ricercato dalla polizia (prigione 20 secondi), biblioteca (Muse ci lavora come bibliotecario), ospedale (rinasci lì se muori), banca, farmacia, palestra, Alimentari Gigante, Mobili & Casa (letti veri), Tech & Giochi, magazzino Musonia, terreni in vendita sul lungomare (casa costruita in 15 secondi), concessionaria Muse Motors sul lungomare est oltre l'Hotel Muse (prima utilitaria GRATIS una volta sola, poi 300 euro; Berlina 600, SUV 1000, Sportiva 1800; auto personale guidabile e salvata), spiaggia e mare a sud. A nord c'è il nuovo Quartiere Festa in Via Capodanno: Cinema Muse (biglietto, poltrona, film sullo schermo grande), Centro Commerciale Muse (negozi, food court, fontana) e Piazza della Festa 2027 (palco con musica, lucine, neve leggera, fuochi d'artificio di notte); missione Festa 2027: film + acquisto al centro commerciale + ballo o fuochi in piazza = premio 120 euro. La mappa sul telefono è aggiornata con tutta la città lunga e, scegliendo una destinazione o facendo un lavoro, frecce gialle sulla strada guidano fino al luogo. La città è lunghissima: a est e ovest ci sono i quartieri delle Torri con palazzi alti e l'Hotel Muse sul lungomare est (camera 30 € per dormire). Le auto del traffico hanno un Muse al volante: sorpassano chi è fermo in strada, fanno retromarcia se bloccate, si spostano quando le sorpassi, mantengono la distanza, se si incastrano tra loro si sbuggano da sole (una fa retromarcia e si accosta, l'altra passa piano) e se un'auto guidata dall'AI finisce per sbaglio fuori strada o dentro una casa viene rimessa automaticamente sulla corsia giusta più vicina; mentre guidi la tua auto o quella della polizia c'è il pulsante Torna sulla strada che la raddrizza sulla corsia più vicina e premendo R (o il pulsante Salta) l'auto salta in alto di un bel po' e atterra in sicurezza; anche il tassista è un Muse e sa sorpassare; in città girano più taxi gialli con tassisti Muse che vanno a prendere gli altri Muse cittadini, li caricano e li portano a destinazione. Nei negozi si prende il carrello, si prendono i prodotti dagli scaffali e si paga in cassa automatica o da un giocatore cassiere. Sul telefono c'è Musonia per ordinare pacchi a casa. " +
-          "Novità: avvicinandosi a ogni Muse, quello reagisce con una frase (Gemini) anche in base al lavoro del giocatore; con F (o pulsante Parla) il giocatore scrive qualcosa al Muse più vicino e lui risponde con Gemini; parolaccia a un poliziotto = 1 stella, pugno a un poliziotto = 3 stelle, a 4 stelle arriva la SWAT; premendo Rapina si diventa ladro automaticamente; la polizia ha le pistole e sparando a un poliziotto durante una rapina arriva l'ambulanza a soccorrerlo; dietro il covo c'è una botola con tunnel segreto, porta segreta e caveau dei ladri con armi e deposito di soldi; a est c'è l'Aeroporto Muse con check-in automatico o da un giocatore online, porta col codice giusto del biglietto e voli di 1 minuto per MuseIsland (isola con palme) e NewMuse City (grattacieli stile New York), con ritorno allo stesso modo; online ci sono le città pubbliche in lista: chi preme Unisciti manda una richiesta all'host e, se accettato, sceglie il nome e spawna nell'ultimo posto in cui si trovava. Online il mondo è veramente condiviso e uguale per tutti: l'host simula cittadini, Muse originale, ladro e rapine, polizia, SWAT, ambulanze, taxi, traffico, porte e ora del giorno, e gli ospiti vedono lo stesso mondo in tempo reale; se l'host esce, un ospite diventa host di riserva. I poliziotti hanno la vita: dopo alcuni pugni o colpi svengono a terra e dopo pochi secondi arriva l'ambulanza a soccorrerli. Ovviamente anche polizia e SWAT possono sparare al giocatore ricercato con proiettili veri: tolgono vita, possono mancare se scappi o guidi, e se la vita arriva a zero muori e l'ambulanza ti porta in ospedale, dove rinasci dopo 15 secondi. Sul telefono c'è l'app No-Upd che controlla gli aggiornamenti e li applica senza ricaricare la pagina a mano, salvando posizione e rientrando nella stanza online. Le auto hanno interni veri (sedili, cruscotto con strumenti e schermo, volante che gira, console, portiere) e guidando o a piedi, guardando giù, il giocatore si vede gambe e parte del busto; lo sprint con Shift è molto veloce e consuma la stamina blu; il giocatore può anche SALTARE a piedi: tasto Spazio su PC o pulsante «Salta» sul telefono, con atterraggio normale (in auto il salto resta col tasto R). Il PC ha il sistema operativo MuseOS: desktop con Cestino, il browser Chuse sempre in incognito (non si può togliere) e le app in versione PC (Musonia, MuseMessages, Giochi, Mappa, Taxi, MuseCalls, MTransfer, No-Upd, Impostazioni, Inventario, Online, Negozio e Console si aprono in finestre larghe sul desktop del PC, mai sul telefono, con gli stessi dati), finestre trascinabili, menu Start e barra delle applicazioni. Sul desktop MuseOS c'è anche il MuseStore dove scaricare app nuove: VoiceMuse (videochiamate con la faccia del proprio Muse: chiama Muse o i player online, niente telecamera vera, la voce diventa parole lette a voce dall'altra parte con la bocca che si muove) e SkinChanger (personalizza pelliccia, viso, guance, accessori come corona e cuffie, fantasie, occhi e forma del proprio Muse; la skin si salva sul dispositivo e gli altri player online ti vedono subito diverso). Le app scaricate compaiono sul desktop e si possono disinstallare dal MuseStore. Il mouse del PC sta sempre sopra tutte le schermate. Dal menu MuseOS ci sono i pulsanti Riavvia il PC e Spegni il PC che funzionano davvero: spegnendo il PC il giocatore si alza dalla sedia e il monitor si spegne, e quando torna al computer MuseOS si riavvia da solo con la schermata di avvio; riavviando resta seduto e il desktop riparte pulito. La mappa è aggiornata ovunque: minimappa GTA con covo, tunnel, caveau, aeroporti, servizi, SWAT, traffico e indicatori al bordo, e mappa sul telefono a regioni (Città, Aeroporto, MuseIsland, NewMuse City, Tunnel/Caveau) con giocatori online, Muse, ladro e polizia in tempo reale. Console admin stile Minecraft: l'admin normale ce l'ha SOLO chi ha creato la città online (chi entra col codice o diventa host di riserva no) e la apre col tasto / o col pulsante Console sul telefono/dock e SCRIVE i comandi: /tp nome (va da quel player), /tphere nome (quel player arriva da lui), /fps nome (vede i suoi FPS veri), /wantedstars nome (vede le sue stelle da ricercato), /help. Senza permessi admin la console è bloccata. Niente teletrasporti a edifici o luoghi e niente altri comandi per l'admin normale: niente dare stelle, spawn, tempo o espulsioni. Solo l'admin completo (sbloccato con un comando nascosto) ha in più /money nome importo per dare soldi a un player o a sé e /moneyremove nome importo per toglierli (mai sotto 0), sincronizzati e salvati sul suo dispositivo, /place tp nome posto per teletrasportarsi a un luogo (banca, negozio, aeroporto, MuseIsland, NewMuse City, covo, caveau...; /place tp lista mostra i posti) e /canceljob [nome] per annullare il lavoro suo (senza nome o /canceljob io) o di un altro player online: niente paga, turno e consegne in corso cancellati, torna cittadino, /kick nome [motivo] per espellere un player dalla città online (può rientrare), /ban nome [tempo] [motivo] per bannarlo SOLO da quella città (senza tempo = permanente; tempo tipo 10m, 2h, 7g oppure 10 minuti), /unban nome per sbannarlo e /banlist per vedere i bannati di quella città. /removestars [nome] [numero] toglie le stelle da ricercato (senza numero le toglie tutte, senza nome le toglie a sé), /addstars [nome] [numero] le aggiunge, /setstars [nome] numero le imposta, /heal [nome] rimette vita/fame/energia/stamina al massimo, /revive [nome] rianima, /release [nome] libera dalla prigione, /setmoney nome importo imposta i soldi esatti, /spawn [nome] riporta allo spawn davanti a casa di Muse, /sendplace nome posto teletrasporta quel player a un posto, /tpall porta tutti i player online dall'admin, /players elenca i player online con lavoro/stelle/FPS, /info [nome] mostra lavoro/stelle/FPS/posizione, /say messaggio è un annuncio a tutti, /version e /clear pulisce la console. Solo admin completo anche /startadminabuse 2027newyear: festa admin abuse di Capodanno su TUTTI i server anche privati e offline: al lato della città appare il DIO MUSE gigante (se ne vede solo la metà superiore) con corona e aureola che lancia banconote giganti: chi viene colpito riceve 70 money, con l'1% di probabilità la banconota è d'oro e vale 100 money; in alto c'è una palla da discoteca con fasci di luce, cielo e luci diventano arcobaleno, tutti i Muse ballano felici con cuoricini, fuochi, neve e musica ovunque; durante l'abuse nessuno può essere ladro e nessuno può essere derubato; /stopadminabuse lo ferma ovunque e il Dio Muse sparisce. Tutti questi comandi extra, kick e ban compresi, sono solo dell'admin completo, mai dell'admin normale. " +
+          "Novità: avvicinandosi a ogni Muse, quello reagisce con una frase (Gemini) anche in base al lavoro del giocatore; con F (o pulsante Parla) il giocatore scrive qualcosa al Muse più vicino e lui risponde con Gemini; parolaccia a un poliziotto = 1 stella, pugno a un poliziotto = 3 stelle, a 4 stelle arriva la SWAT; premendo Rapina si diventa ladro automaticamente; la polizia ha le pistole e sparando a un poliziotto durante una rapina arriva l'ambulanza a soccorrerlo; dietro il covo c'è una botola con tunnel segreto, porta segreta e caveau dei ladri con armi e deposito di soldi; a est c'è l'Aeroporto Muse con check-in automatico o da un giocatore online, porta col codice giusto del biglietto e voli di 1 minuto per MuseIsland (isola con palme) e NewMuse City (grattacieli stile New York), con ritorno allo stesso modo; online ci sono le città pubbliche in lista: chi preme Unisciti manda una richiesta all'host e, se accettato, sceglie il nome e spawna nell'ultimo posto in cui si trovava. Online il mondo è veramente condiviso e uguale per tutti: l'host simula cittadini, Muse originale, ladro e rapine, polizia, SWAT, ambulanze, taxi, traffico, porte e ora del giorno, e gli ospiti vedono lo stesso mondo in tempo reale; se l'host esce, un ospite diventa host di riserva. I poliziotti hanno la vita: dopo alcuni pugni o colpi svengono a terra e dopo pochi secondi arriva l'ambulanza a soccorrerli. Ovviamente anche polizia e SWAT possono sparare al giocatore ricercato con proiettili veri: tolgono vita, possono mancare se scappi o guidi, e se la vita arriva a zero muori e l'ambulanza ti porta in ospedale, dove rinasci dopo 15 secondi. Sul telefono c'è l'app No-Upd che controlla gli aggiornamenti e li applica senza ricaricare la pagina a mano, salvando posizione e rientrando nella stanza online. Le auto hanno interni veri (sedili, cruscotto con strumenti e schermo, volante che gira, console, portiere) e guidando o a piedi, guardando giù, il giocatore si vede gambe e parte del busto; lo sprint con Shift è molto veloce e consuma la stamina blu; il giocatore può anche SALTARE a piedi: tasto Spazio su PC o pulsante «Salta» sul telefono, con atterraggio normale (in auto il salto resta col tasto R). Il PC ha il sistema operativo MuseOS: desktop con Cestino, il browser Chuse sempre in incognito (non si può togliere) e le app in versione PC (Musonia, MuseMessages, Giochi, Mappa, Taxi, MuseCalls, MTransfer, No-Upd, Impostazioni, Inventario, Online, Negozio e Console si aprono in finestre larghe sul desktop del PC, mai sul telefono, con gli stessi dati), finestre trascinabili, menu Start e barra delle applicazioni. Sul desktop MuseOS c'è anche il MuseStore dove scaricare app nuove: VoiceMuse (videochiamate con la faccia del proprio Muse: chiama Muse o i player online, niente telecamera vera, la voce diventa parole lette a voce dall'altra parte con la bocca che si muove) e SkinChanger (personalizza pelliccia, viso, guance, accessori come corona e cuffie, fantasie, occhi e forma del proprio Muse; la skin si salva sul dispositivo e gli altri player online ti vedono subito diverso). Le app scaricate compaiono sul desktop e si possono disinstallare dal MuseStore. Il mouse del PC sta sempre sopra tutte le schermate. Dal menu MuseOS ci sono i pulsanti Riavvia il PC e Spegni il PC che funzionano davvero: spegnendo il PC il giocatore si alza dalla sedia e il monitor si spegne, e quando torna al computer MuseOS si riavvia da solo con la schermata di avvio; riavviando resta seduto e il desktop riparte pulito. La mappa è aggiornata ovunque: minimappa GTA con covo, tunnel, caveau, aeroporti, servizi, SWAT, traffico e indicatori al bordo, e mappa sul telefono a regioni (Città, Aeroporto, MuseIsland, NewMuse City, Tunnel/Caveau) con giocatori online, Muse, ladro e polizia in tempo reale. Console admin stile Minecraft: l'admin normale ce l'ha SOLO chi ha creato la città online (chi entra col codice o diventa host di riserva no) e la apre col tasto / o col pulsante Console sul telefono/dock e SCRIVE i comandi: /tp nome (va da quel player), /tphere nome (quel player arriva da lui), /fps nome (vede i suoi FPS veri), /wantedstars nome (vede le sue stelle da ricercato), /help. Senza permessi admin la console è bloccata. Niente teletrasporti a edifici o luoghi e niente altri comandi per l'admin normale: niente dare stelle, spawn, tempo o espulsioni. Solo l'admin completo (sbloccato con un comando nascosto) ha in più /money nome importo per dare soldi a un player o a sé e /moneyremove nome importo per toglierli (mai sotto 0), sincronizzati e salvati sul suo dispositivo, /place tp nome posto per teletrasportarsi a un luogo (banca, negozio, aeroporto, MuseIsland, NewMuse City, covo, caveau...; /place tp lista mostra i posti) e /canceljob [nome] per annullare il lavoro suo (senza nome o /canceljob io) o di un altro player online: niente paga, turno e consegne in corso cancellati, torna cittadino, /kick nome [motivo] per espellere un player dalla città online (può rientrare), /ban nome [tempo] [motivo] per bannarlo SOLO da quella città (senza tempo = permanente; tempo tipo 10m, 2h, 7g oppure 10 minuti), /unban nome per sbannarlo e /banlist per vedere i bannati di quella città. /removestars [nome] [numero] toglie le stelle da ricercato (senza numero le toglie tutte, senza nome le toglie a sé), /addstars [nome] [numero] le aggiunge, /setstars [nome] numero le imposta, /heal [nome] rimette vita/fame/energia/stamina al massimo, /revive [nome] rianima, /release [nome] libera dalla prigione, /setmoney nome importo imposta i soldi esatti, /spawn [nome] riporta allo spawn davanti a casa di Muse, /sendplace nome posto teletrasporta quel player a un posto, /tpall porta tutti i player online dall'admin, /players elenca i player online con lavoro/stelle/FPS, /info [nome] mostra lavoro/stelle/FPS/posizione, /checkjob nome vede il lavoro di qualcuno, /jobs elenca lavori e chi li fa, /setjob nome lavoro dà un lavoro a un player (o nessuno), /where nome dice dove si trova, /checkmoney nome vede i suoi soldi, /perf [nome] mostra FPS e prestazioni, /say messaggio è un annuncio a tutti, /version e /clear pulisce la console. Solo admin completo anche /startadminabuse 2027newyear: festa admin abuse di Capodanno su TUTTI i server anche privati e offline: al lato della città appare il DIO MUSE gigante (se ne vede solo la metà superiore) con corona e aureola che lancia banconote giganti: chi viene colpito riceve 70 money, con il 20% di probabilità la banconota è d'oro e vale 100 money; in alto c'è una palla da discoteca con fasci di luce, cielo e luci diventano arcobaleno, tutti i Muse ballano felici con cuoricini, fuochi, neve e musica ovunque; durante l'abuse nessuno può essere ladro e nessuno può essere derubato; /stopadminabuse lo ferma ovunque e il Dio Muse sparisce. Tutti questi comandi extra, kick e ban compresi, sono solo dell'admin completo, mai dell'admin normale. " +
           "Se il giocatore è poliziotto, picchiare o sparare NON gli dà stelle: un pugno a un ladro lo ammanetta e lo arresta, e può sempre ammanettare i ladri. La pistola si ripone col pulsante Riponi pistola o tasto H (poi Tira fuori pistola per riprenderla) e si butta via col pulsante Butta via pistola o tasto X. Le chiamate MuseCalls si chiudono sempre col pulsante Chiudi chiamata, anche mentre il mezzo sta arrivando. " +
           "Se il giocatore ti chiede di incontrarvi in un luogo (es. 'incontriamoci al mare'), accetta con entusiasmo e nomina chiaramente il luogo: il gioco ti farà camminare davvero fin lì. " +
           "Rispondi in italiano come Muse del gioco, caldo e concreto; se serve indica il prossimo passo nel gioco.";
@@ -14084,11 +14169,11 @@
         }
         if (/admin ?abuse/.test(text)) {
           return (typeof life !== "undefined" && life.adminAbuse)
-            ? "Sì, l'admin abuse è ATTIVO su tutti i server 👑 Il DIO MUSE gigante al lato della città lancia soldi enormi: chi viene colpito riceve 70 money, e con l'1% di probabilità la banconota è d'oro e vale 100 🌟 C'è la palla da discoteca, tutto è arcobaleno e tutti i Muse ballano felici 🪩🌈 Durante la festa nessuno può essere ladro e nessuno può essere derubato. Lo ferma solo l'admin completo con /stopadminabuse."
-            : "L'admin abuse è una festa speciale che solo l'admin completo può avviare con /startadminabuse 2027newyear, su tutti i server anche privati 👑 Appare il DIO MUSE gigante al lato della città (se ne vede solo metà) che lancia banconote giganti: colpito = 70 money, banconota d'oro con l'1% di probabilità = 100 money 🌟 Palla da discoteca in alto, tutto arcobaleno, tutti i Muse ballano felici; niente ladri e niente rapine; si ferma con /stopadminabuse.";
+            ? "Sì, l'admin abuse è ATTIVO su tutti i server 👑 Il DIO MUSE gigante al lato della città lancia soldi enormi: chi viene colpito riceve 70 money, e con il 20% di probabilità la banconota è d'oro e vale 100 🌟 C'è la palla da discoteca, tutto è arcobaleno e tutti i Muse ballano felici 🪩🌈 Durante la festa nessuno può essere ladro e nessuno può essere derubato. Lo ferma solo l'admin completo con /stopadminabuse."
+            : "L'admin abuse è una festa speciale che solo l'admin completo può avviare con /startadminabuse 2027newyear, su tutti i server anche privati 👑 Appare il DIO MUSE gigante al lato della città (se ne vede solo metà) che lancia banconote giganti: colpito = 70 money, banconota d'oro con il 20% di probabilità = 100 money 🌟 Palla da discoteca in alto, tutto arcobaleno, tutti i Muse ballano felici; niente ladri e niente rapine; si ferma con /stopadminabuse.";
         }
         if (/admin|comandi|espell|teletrasport/.test(text)) {
-          return "Console admin 🛡️ stile Minecraft: l'admin normale ce l'ha solo chi ha creato la città online. Preme / (o il pulsante Console sul telefono) e scrive i comandi: /tp nome per andare da un player, /tphere nome per farlo arrivare da lui, /fps nome per vedere i suoi FPS, /wantedstars nome per vedere le sue stelle. Senza permessi è bloccata, e niente TP a edifici! L'admin completo ha anche /removestars (senza numero toglie tutte le stelle), /addstars, /setstars, /heal, /revive, /release, /setmoney, /spawn, /sendplace, /tpall, /players, /info, /say, /money, /kick, /ban e la festa admin abuse su tutti i server: /startadminabuse 2027newyear fa apparire il Dio Muse gigante che lancia soldi enormi (colpito = 70 money, oro 1% = 100), palla da discoteca, tutto arcobaleno e tutti i Muse ballano; /stopadminabuse la ferma (durante l'abuse niente ladri e niente rapine).";
+          return "Console admin 🛡️ stile Minecraft: l'admin normale ce l'ha solo chi ha creato la città online. Preme / (o il pulsante Console sul telefono) e scrive i comandi: /tp nome per andare da un player, /tphere nome per farlo arrivare da lui, /fps nome per vedere i suoi FPS, /wantedstars nome per vedere le sue stelle. Senza permessi è bloccata, e niente TP a edifici! L'admin completo ha anche /removestars (senza numero toglie tutte le stelle), /addstars, /setstars, /heal, /revive, /release, /setmoney, /spawn, /sendplace, /tpall, /players, /info, /checkjob nome per vedere il lavoro di qualcuno, /jobs, /setjob nome lavoro, /where nome, /checkmoney nome, /perf, /say, /money, /kick, /ban e la festa admin abuse su tutti i server: /startadminabuse 2027newyear fa apparire il Dio Muse gigante che lancia soldi enormi (colpito = 70 money, oro 20% = 100), palla da discoteca, tutto arcobaleno e tutti i Muse ballano; /stopadminabuse la ferma (durante l'abuse niente ladri e niente rapine).";
         }
         if (/mappa|frecce|navigatore|percorso|strada per/.test(text)) {
           return "La mappa è aggiornata ovunque 🗺️ Minimappa GTA con covo, tunnel, aeroporti, servizi e SWAT; sul telefono mappa a regioni: Città, Aeroporto, MuseIsland, NewMuse City e Tunnel/Caveau, con giocatori online, ladro e polizia dal vivo. Tocca un posto e le frecce gialle ti portano lì!";
@@ -14535,7 +14620,10 @@
         publicCities: [], myId: "", evSeq: 0, evChunks: {},
         publicId: "", joinPollTimer: null, hostReqTimer: null,
         creatorId: "", creatorName: "", creatorKey: "",
-        hostReqShown: {}, banCheckTimer: null, joinedPublic: false
+        hostReqShown: {}, banCheckTimer: null, joinedPublic: false,
+        publicJoin: null, hostJoinQueue: [], hostJoinCurrentId: "",
+        hostJoinSnoozeUntil: 0, hostJoinPolling: false,
+        hostJoinDeciding: false
       };
       var PUBLIC_CITIES_URL = "https://muse-gemini-proxy.nintendo-vittorio15.workers.dev/public";
       function publicCityHeartbeat() {
@@ -14556,106 +14644,416 @@
          server, l'host la vede e accetta/rifiuta, e solo dopo
          l'accettazione il server rivela il codice a quell'ospite.
          Nessuno può più entrare scavalcando l'host. */
+      function publicFetch(path, opts) {
+        opts = opts || {};
+        var ctrl = typeof AbortController !== "undefined"
+          ? new AbortController() : null;
+        var timer = ctrl ? setTimeout(function () {
+          try { ctrl.abort(); } catch (e) {}
+        }, opts.timeout || 9000) : null;
+        var init = { method: opts.method || "GET",
+          headers: opts.headers || {}, cache: "no-store" };
+        if (opts.body) {
+          init.headers["Content-Type"] = "application/json";
+          init.body = JSON.stringify(opts.body);
+        }
+        if (ctrl) init.signal = ctrl.signal;
+        if (opts.keepalive) init.keepalive = true;
+        return fetch(PUBLIC_CITIES_URL + path, init)
+          .then(function (res) {
+            return res.json().catch(function () { return {}; })
+              .then(function (data) {
+                if (timer) clearTimeout(timer);
+                if (!res.ok) {
+                  var err = new Error((data && data.error) ||
+                    ("HTTP " + res.status));
+                  err.status = res.status; err.data = data;
+                  throw err;
+                }
+                return data;
+              });
+          }, function (err) {
+            if (timer) clearTimeout(timer);
+            throw err;
+          });
+      }
+      function publicJoinStateText() {
+        var j = online.publicJoin;
+        if (!j) return "";
+        if (j.phase === "sending") return "📨 Sto mandando la richiesta a " +
+          j.host + "…";
+        if (j.phase === "pending") return "⏳ Richiesta in attesa: " +
+          j.host + " deve accettarti per farti entrare in «" +
+          j.cityName + "». Puoi annullarla quando vuoi.";
+        if (j.phase === "unstable") return "📶 Connessione instabile: " +
+          "la richiesta a " + j.host + " è ancora valida e riprovo " +
+          "automaticamente…";
+        if (j.phase === "approved") return "🎉 " + j.host +
+          " ti ha accettato! Sto entrando in città…";
+        return j.message || "";
+      }
+      function renderPublicJoinState() {
+        var box = document.getElementById("publicJoinBox");
+        if (box) {
+          var j = online.publicJoin;
+          box.innerHTML = j
+            ? '<p class="settings-note" style="font-size:15px">' +
+              escHtml(publicJoinStateText()) + '</p>' +
+              (j.phase === "pending" || j.phase === "unstable" ||
+               j.phase === "sending"
+                ? '<div class="city-row"><button type="button" ' +
+                  'class="city-btn secondary" id="publicJoinCancel">' +
+                  '✖️ Annulla richiesta</button></div>' : '')
+            : "";
+          var cancel = document.getElementById("publicJoinCancel");
+          if (cancel) cancel.addEventListener("click", function () {
+            cancelPublicJoin(true);
+          });
+        }
+        var hostBox = document.getElementById("hostJoinBox");
+        if (hostBox) {
+          var q = online.hostJoinQueue || [];
+          hostBox.innerHTML = q.length
+            ? '<p class="settings-note" style="font-size:15px">🌍 ' +
+              q.length + (q.length === 1
+                ? " richiesta di ingresso in attesa:"
+                : " richieste di ingresso in attesa:") + '</p>' +
+              q.map(function (r) {
+                return '<div class="city-item" style="display:flex;' +
+                  'align-items:center;gap:8px;text-align:left">' +
+                  '<span style="flex:1"><b>' + escHtml(r.name) +
+                  '</b> vuole entrare</span>' +
+                  '<button type="button" class="city-btn teal" ' +
+                  'data-host-join-accept="' + escHtml(r.reqId) +
+                  '">✅ Accetta</button>' +
+                  '<button type="button" class="city-btn secondary" ' +
+                  'data-host-join-reject="' + escHtml(r.reqId) +
+                  '">❌ Rifiuta</button></div>';
+              }).join("")
+            : "";
+          hostBox.querySelectorAll("[data-host-join-accept]")
+            .forEach(function (b) {
+              b.addEventListener("click", function () {
+                var req = online.hostJoinQueue.filter(function (r) {
+                  return r.reqId === b.getAttribute("data-host-join-accept");
+                })[0];
+                if (req) decideHostJoinRequest(req, true, b);
+              });
+            });
+          hostBox.querySelectorAll("[data-host-join-reject]")
+            .forEach(function (b) {
+              b.addEventListener("click", function () {
+                var req = online.hostJoinQueue.filter(function (r) {
+                  return r.reqId === b.getAttribute("data-host-join-reject");
+                })[0];
+                if (req) decideHostJoinRequest(req, false, b);
+              });
+            });
+        }
+      }
+      function finishPublicJoin(message, guide) {
+        clearInterval(online.joinPollTimer);
+        online.joinPollTimer = null;
+        online.publicJoin = null;
+        if (message) online.status = message;
+        updateOnlineUI(); renderPublicJoinState(); renderPublicCityList();
+        if (guide) showGuide(guide, 7200);
+      }
+      function cancelPublicJoin(notify) {
+        var j = online.publicJoin;
+        if (!j) return;
+        if (j.reqId && j.secret && j.phase !== "approved") {
+          publicFetch("/join-cancel", { method: "POST", keepalive: true,
+            body: { reqId: j.reqId, secret: j.secret } })
+            .catch(function () {});
+        }
+        finishPublicJoin(notify
+          ? "✖️ Richiesta annullata: non sei entrato nella città pubblica."
+          : online.status,
+          notify ? "✖️ Richiesta di ingresso annullata." : "");
+      }
+      function ackPublicJoin(j) {
+        if (!j || !j.reqId || !j.secret) return;
+        publicFetch("/join-ack", { method: "POST",
+          body: { reqId: j.reqId, secret: j.secret } })
+          .catch(function () {
+            setTimeout(function () { ackPublicJoin(j); }, 4000);
+          });
+      }
       function pollHostJoinRequests() {
-        if (!online.isHost || !online.publicCity || !online.connected) return;
-        fetch(PUBLIC_CITIES_URL + "/requests?code=" +
-          encodeURIComponent(online.code))
-          .then(function (res) { return res.json(); })
+        if (!online.isHost || !online.publicCity || !online.connected ||
+            online.hostJoinPolling) return;
+        online.hostJoinPolling = true;
+        publicFetch("/requests", { headers: { "X-Room-Code": online.code } })
           .then(function (data) {
-            var reqs = (data && data.requests) || [];
-            for (var i = 0; i < reqs.length; i++) {
-              if (!online.hostReqShown[reqs[i].reqId]) {
-                online.hostReqShown[reqs[i].reqId] = 1;
-                showHostJoinRequest(reqs[i]);
-                break;
-              }
+            online.hostJoinPolling = false;
+            var before = {};
+            (online.hostJoinQueue || []).forEach(function (r) {
+              before[r.reqId] = 1;
+            });
+            online.hostJoinQueue = ((data && data.requests) || [])
+              .map(function (r) {
+                return { reqId: String(r.reqId || ""),
+                  name: String(r.name || "Ospite").slice(0, 24),
+                  createdAt: Number(r.createdAt) || 0,
+                  expiresAt: Number(r.expiresAt) || 0 };
+              }).filter(function (r) { return r.reqId; });
+            var fresh = online.hostJoinQueue.filter(function (r) {
+              return !before[r.reqId];
+            });
+            renderPublicJoinState();
+            if (fresh.length) {
+              beep3d(988, 1318, 0.2);
+              showGuide("🌍 " + fresh[0].name +
+                " vuole entrare nella tua città pubblica!", 9000);
             }
-          }).catch(function () {});
+            maybeShowHostJoinRequest();
+          }).catch(function () { online.hostJoinPolling = false; });
+      }
+      function maybeShowHostJoinRequest() {
+        if (!online.isHost || !online.publicCity || !online.connected ||
+            online.hostJoinDeciding ||
+            Date.now() < online.hostJoinSnoozeUntil) return;
+        var req = (online.hostJoinQueue || [])[0];
+        if (!req) return;
+        var panelOpen = cityPanel.classList.contains("open");
+        if (panelOpen && cityPanelKind !== "online" &&
+            cityPanelKind !== "custom") return;
+        if (panelOpen && cityPanelKind === "custom" &&
+            online.hostJoinCurrentId === req.reqId) return;
+        showHostJoinRequest(req);
+      }
+      function decideHostJoinRequest(req, accept, btn) {
+        if (online.hostJoinDeciding) return;
+        online.hostJoinDeciding = true;
+        var guestName = String(req.name || "Ospite").slice(0, 24);
+        if (btn) { btn.disabled = true; btn.textContent = "⏳ Invio…"; }
+        var tries = 0;
+        function attempt() {
+          tries++;
+          publicFetch("/approve", { method: "POST",
+            headers: { "X-Room-Code": online.code },
+            body: { reqId: req.reqId, accept: !!accept } })
+            .then(function () {
+              online.hostJoinDeciding = false;
+              online.hostJoinQueue = online.hostJoinQueue.filter(
+                function (r) { return r.reqId !== req.reqId; });
+              if (online.hostJoinCurrentId === req.reqId) {
+                online.hostJoinCurrentId = "";
+                if (cityPanelKind === "custom") closeCityPanel();
+              }
+              renderPublicJoinState();
+              showGuide(accept
+                ? "✅ Hai accettato " + guestName +
+                  ": sta entrando in città!"
+                : "❌ Hai rifiutato l'ingresso di " + guestName + ".",
+                6800);
+              setTimeout(maybeShowHostJoinRequest, 350);
+            }).catch(function (err) {
+              if (err && (err.status === 404 || err.status === 409)) {
+                online.hostJoinDeciding = false;
+                online.hostJoinQueue = online.hostJoinQueue.filter(
+                  function (r) { return r.reqId !== req.reqId; });
+                if (online.hostJoinCurrentId === req.reqId) {
+                  online.hostJoinCurrentId = "";
+                  if (cityPanelKind === "custom") closeCityPanel();
+                }
+                renderPublicJoinState();
+                showGuide(err.status === 409
+                  ? "ℹ️ La richiesta di " + guestName +
+                    " era già stata decisa."
+                  : "⌛ La richiesta di " + guestName +
+                    " è scaduta o è stata annullata.", 6800);
+                pollHostJoinRequests();
+                return;
+              }
+              if (tries < 3) { setTimeout(attempt, 900 * tries); return; }
+              online.hostJoinDeciding = false;
+              if (btn) {
+                btn.disabled = false;
+                btn.textContent = accept ? "✅ Accetta" : "❌ Rifiuta";
+              }
+              showGuide("⚠️ Decisione non inviata per " + guestName +
+                ": la richiesta resta in attesa, riprova.", 8000);
+              renderPublicJoinState();
+            });
+        }
+        attempt();
       }
       function showHostJoinRequest(req) {
         var guestName = String(req.name || "Ospite").slice(0, 24);
-        beep3d(988, 1318, 0.2);
-        showGuide("🌍 " + guestName + " vuole entrare nella tua città pubblica!", 8200);
+        online.hostJoinCurrentId = req.reqId;
         openCustomPanel("🌍 Richiesta di ingresso",
           guestName + " vuole entrare",
           '<p class="city-note" style="font-size:16px">👋 <strong>' +
           escHtml(guestName) + '</strong> vuole entrare nella tua città ' +
           'pubblica. Se accetti, sceglierà il nome da avere in città e ' +
-          'spawnerà nell\'ultimo posto in cui si trovava.</p>' +
+          'spawnerà nell\'ultimo posto in cui si trovava. Se chiudi ' +
+          'questo pannello, la richiesta resta in attesa in ' +
+          '🌐 Online finché non decidi.</p>' +
           '<div class="city-row" style="margin-top:12px">' +
           '<button type="button" class="city-btn teal" id="joinAccept">✅ Accetta ' +
           escHtml(guestName) + '</button>' +
           '<button type="button" class="city-btn secondary" id="joinReject">❌ Rifiuta</button></div>',
           function () {
-            function decide(accept) {
-              closeCityPanel();
-              delete online.hostReqShown[req.reqId];
-              fetch(PUBLIC_CITIES_URL + "/approve", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ code: online.code,
-                  reqId: req.reqId, accept: accept })
-              }).catch(function () {});
-              showGuide(accept
-                ? "✅ Hai accettato " + guestName + ": sta scegliendo il nome in città!"
-                : "❌ Hai rifiutato l'ingresso di " + guestName + ".", 6200);
-            }
             document.getElementById("joinAccept")
-              .addEventListener("click", function () { decide(true); });
+              .addEventListener("click", function (e) {
+                decideHostJoinRequest(req, true, e.currentTarget);
+              });
             document.getElementById("joinReject")
-              .addEventListener("click", function () { decide(false); });
+              .addEventListener("click", function (e) {
+                decideHostJoinRequest(req, false, e.currentTarget);
+              });
           });
       }
       function requestPublicJoin(city, tempName) {
+        if (!city || !city.id) return;
+        if (online.publicJoin && online.publicJoin.cityId === city.id &&
+            online.publicJoin.phase !== "approved") {
+          online.status = publicJoinStateText();
+          updateOnlineUI(); renderPublicJoinState();
+          showGuide(publicJoinStateText(), 6500);
+          return;
+        }
+        if (online.publicJoin) cancelPublicJoin(false);
         clearInterval(online.joinPollTimer);
-        online.status = "⏳ Richiesta mandata a " + (city.host || "l'host") +
-          ": aspetta che accetti il tuo ingresso…";
-        updateOnlineUI();
-        showGuide("⏳ Richiesta mandata: " + (city.host || "l'host") +
-          " deve accettarti per farti entrare!", 7200);
-        fetch(PUBLIC_CITIES_URL + "/join", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: city.id, name: tempName })
-        }).then(function (res) { return res.json(); })
-          .then(function (data) {
-            if (!data || !data.reqId) throw new Error("join failed");
-            var startedAt = Date.now();
-            online.joinPollTimer = setInterval(function () {
-              if (Date.now() - startedAt > 150000) {
-                clearInterval(online.joinPollTimer);
-                online.status = "⏰ " + (city.host || "L'host") +
-                  " non ha risposto: riprova o entra col codice di un amico.";
-                updateOnlineUI();
+        var j = online.publicJoin = {
+          phase: "sending", cityId: city.id,
+          cityName: String(city.name || "Città pubblica").slice(0, 48),
+          host: String(city.host || "l'host").slice(0, 32),
+          name: tempName, reqId: "", secret: "",
+          clientKey: (Date.now().toString(36) + "-" +
+            Math.random().toString(36).slice(2) +
+            Math.random().toString(36).slice(2)),
+          startedAt: Date.now(), expiresAt: Date.now() + 300000,
+          errors: 0, polling: false, connectTries: 0
+        };
+        online.status = publicJoinStateText();
+        updateOnlineUI(); renderPublicJoinState(); renderPublicCityList();
+        var tries = 0;
+        function send() {
+          if (online.publicJoin !== j) return;
+          tries++;
+          publicFetch("/join", { method: "POST",
+            body: { id: city.id, name: tempName,
+              clientKey: j.clientKey } })
+            .then(function (data) {
+              if (online.publicJoin !== j) return;
+              if (!data || !data.reqId || !data.secret) {
+                throw new Error("join failed");
+              }
+              j.reqId = data.reqId; j.secret = data.secret;
+              j.host = String(data.host || j.host).slice(0, 32);
+              j.cityName = String(data.cityName || j.cityName).slice(0, 48);
+              j.expiresAt = Number(data.expiresAt) || j.expiresAt;
+              j.phase = data.status === "approved" ? "approved" : "pending";
+              online.status = publicJoinStateText();
+              updateOnlineUI(); renderPublicJoinState();
+              showGuide("⏳ Richiesta mandata: " + j.host +
+                " deve accettarti per farti entrare!", 7200);
+              pollPublicJoinStatus(j);
+              clearInterval(online.joinPollTimer);
+              online.joinPollTimer = setInterval(function () {
+                pollPublicJoinStatus(j);
+              }, 1600);
+            }).catch(function (err) {
+              if (online.publicJoin !== j) return;
+              if (err && err.status === 404) {
+                finishPublicJoin("🏙️ Quella città pubblica si è chiusa " +
+                  "prima della richiesta. Aggiorna la lista e riprova.",
+                  "🏙️ Città pubblica chiusa: aggiorna la lista.");
+                fetchPublicCities();
                 return;
               }
-              fetch(PUBLIC_CITIES_URL + "/join-status?reqId=" +
-                encodeURIComponent(data.reqId) + "&secret=" +
-                encodeURIComponent(data.secret))
-                .then(function (res) { return res.json(); })
-                .then(function (st) {
-                  if (!st) return;
-                  if (st.status === "approved" && st.code) {
-                    clearInterval(online.joinPollTimer);
-                    connectOnline(st.code, tempName, false, {
-                      pendingJoin: { approved: true,
-                        host: st.host || city.host || "l'host" }
-                    });
-                  } else if (st.status === "rejected") {
-                    clearInterval(online.joinPollTimer);
-                    online.status = "❌ " + (city.host || "L'host") +
-                      " non ti ha fatto entrare nella sua città pubblica. " +
-                      "Prova un'altra città dalla lista!";
-                    updateOnlineUI();
-                    showGuide("❌ " + (city.host || "L'host") +
-                      " ha rifiutato la tua richiesta di ingresso.", 6800);
-                  }
-                }).catch(function () {});
-            }, 2000);
-          }).catch(function () {
-            online.status = "⚠️ Richiesta non riuscita: la città potrebbe " +
-              "essersi chiusa. Aggiorna la lista e riprova.";
-            updateOnlineUI();
+              if (err && err.status === 429) {
+                finishPublicJoin("⏳ " + j.host + " ha già tante " +
+                  "richieste in attesa: riprova tra poco.",
+                  "⏳ Troppe richieste in attesa per quella città.");
+                return;
+              }
+              if (tries < 3) {
+                j.phase = "unstable";
+                online.status = publicJoinStateText();
+                updateOnlineUI(); renderPublicJoinState();
+                setTimeout(send, 1000 * tries);
+                return;
+              }
+              finishPublicJoin("⚠️ Richiesta non riuscita: controlla la " +
+                "connessione, aggiorna la lista e riprova.",
+                "⚠️ Richiesta non riuscita: riprova tra poco.");
+            });
+        }
+        send();
+      }
+      function pollPublicJoinStatus(j) {
+        if (online.publicJoin !== j || j.polling || !j.reqId) return;
+        if (Date.now() > j.expiresAt + 30000) {
+          finishPublicJoin("⏰ " + j.host + " non ha risposto in tempo: " +
+            "la richiesta è scaduta, puoi mandarne una nuova.",
+            "⏰ Richiesta scaduta: " + j.host + " non ha risposto.");
+          return;
+        }
+        j.polling = true;
+        publicFetch("/join-status", { headers: {
+            "X-Join-Request": j.reqId, "X-Join-Secret": j.secret } })
+          .then(function (st) {
+            j.polling = false;
+            if (online.publicJoin !== j || !st) return;
+            j.errors = 0;
+            if (st.expiresAt) j.expiresAt = Number(st.expiresAt);
+            if (st.status === "approved" && st.code) {
+              if (j.phase === "approved" && online.connecting) return;
+              j.phase = "approved"; j.connectTries++;
+              online.status = publicJoinStateText();
+              updateOnlineUI(); renderPublicJoinState();
+              connectOnline(st.code, j.name, false, {
+                joinedPublic: true,
+                pendingJoin: { approved: true,
+                  host: st.host || j.host, publicJoin: j }
+              });
+            } else if (st.status === "rejected") {
+              finishPublicJoin("❌ " + j.host + " non ti ha fatto " +
+                "entrare nella sua città pubblica. Prova un'altra " +
+                "città dalla lista!",
+                "❌ " + j.host + " ha rifiutato la tua richiesta.");
+            } else if (st.status === "cancelled") {
+              finishPublicJoin("✖️ Richiesta annullata.", "");
+            } else {
+              if (j.phase !== "pending") {
+                j.phase = "pending";
+                online.status = publicJoinStateText();
+                updateOnlineUI(); renderPublicJoinState();
+              }
+            }
+          }).catch(function (err) {
+            j.polling = false;
+            if (online.publicJoin !== j) return;
+            if (err && err.status === 404) {
+              finishPublicJoin("⌛ La richiesta non è più valida: la " +
+                "città potrebbe essersi chiusa. Aggiorna la lista " +
+                "e riprova.", "⌛ Richiesta scaduta o città chiusa.");
+              fetchPublicCities();
+              return;
+            }
+            j.errors++;
+            if (j.errors >= 2 && j.phase === "pending") {
+              j.phase = "unstable";
+              online.status = publicJoinStateText();
+              updateOnlineUI(); renderPublicJoinState();
+            }
           });
+      }
+      function resumeApprovedPublicJoin(j) {
+        if (!j || online.publicJoin !== j) return;
+        j.phase = "unstable";
+        online.status = "🎉 " + j.host + " ti ha accettato, ma la " +
+          "connessione alla città è caduta: riprovo automaticamente…";
+        updateOnlineUI(); renderPublicJoinState();
+        clearInterval(online.joinPollTimer);
+        online.joinPollTimer = setInterval(function () {
+          pollPublicJoinStatus(j);
+        }, 1600);
+        setTimeout(function () { pollPublicJoinStatus(j); }, 700);
       }
       function showJoinNamePanel(hostName) {
         beep3d(880, 1320, 0.2);
@@ -14695,10 +15093,18 @@
       function publicCityRemove() {
         if (!online.publicCity || !online.code) return;
         try {
-          fetch(PUBLIC_CITIES_URL + "?code=" + encodeURIComponent(online.code),
-            { method: "DELETE", keepalive: true }).catch(function () {});
+          fetch(PUBLIC_CITIES_URL, { method: "DELETE", keepalive: true,
+            headers: { "X-Room-Code": online.code } })
+            .catch(function () {});
         } catch (e) {}
       }
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) return;
+        if (online.isHost && online.publicCity && online.connected) {
+          publicCityHeartbeat(); pollHostJoinRequests();
+        }
+        if (online.publicJoin) pollPublicJoinStatus(online.publicJoin);
+      });
       function fetchPublicCities() {
         var box = document.getElementById("publicCityList");
         if (box) box.innerHTML = '<p class="settings-note">🌐 Carico la lista delle città pubbliche…</p>';
@@ -14727,7 +15133,10 @@
             '</b><br><small>Host: ' + escHtml(c.host || "?") + '</small></span>' +
             '<button type="button" class="city-btn teal" data-join-public="' +
             online.publicCities.indexOf(c) + '"' + (mine ? ' disabled' : '') + '>' +
-            (mine ? 'Sei qui ✓' : '🚪 Unisciti') + '</button></div>';
+            (mine ? 'Sei qui ✓'
+              : online.publicJoin && online.publicJoin.cityId === c.id
+                ? '⏳ Richiesta in attesa…' : '🚪 Unisciti') +
+            '</button></div>';
         }).join("");
         box.querySelectorAll("[data-join-public]").forEach(function (b) {
           b.addEventListener("click", function () {
@@ -14787,6 +15196,7 @@
           pattern: look.pattern || "none", eyes: look.eyes || "normal",
           width: look.width, height: look.height,
           role: extra.role || "", stars: extra.stars || 0,
+          custody: extra.custody || null,
           fps: (typeof perfQuality !== "undefined" && perfQuality &&
             perfQuality.measured)
             ? Math.round(Number(perfQuality.fps) || 0) : 0,
@@ -14927,8 +15337,21 @@
           ball(pivot, r * 1.05, 0, -len, foot ? 0.04 : 0, furMat, 1, foot ? 0.62 : 1, foot ? 1.3 : 1);
           return pivot;
         }
+        var cuffGroup = new THREE.Group();
+        var cuffSilver = mat(0xc7ced2, 0.3, 0.9);
+        [-0.13, 0.13].forEach(function (cx) {
+          var ring = new THREE.Mesh(
+            new THREE.TorusGeometry(0.085, 0.024, 8, 20), cuffSilver);
+          ring.position.set(cx, 0, 0); ring.castShadow = false;
+          cuffGroup.add(ring);
+        });
+        box(cuffGroup, 0.18, 0.035, 0.035, 0, 0.02, 0, cuffSilver)
+          .castShadow = false;
+        cuffGroup.position.set(0, 0.66, -0.5);
+        cuffGroup.visible = false;
+        body.add(cuffGroup);
         var parts = {
-          body: body,
+          body: body, cuff: cuffGroup,
           armL: limb(-0.44, 1.02, 0.5, 0.125, false),
           armR: limb(0.44, 1.02, 0.5, 0.125, false),
           legL: limb(-0.19, 0.4, 0.32, 0.14, true),
@@ -14949,7 +15372,7 @@
         Object.keys(msg.look || {}).forEach(function (k) {
           if (k !== "veh" && k !== "world" && k !== "v" &&
               k !== "role" && k !== "stars" && k !== "cart" &&
-              k !== "fps" &&
+              k !== "fps" && k !== "custody" &&
               k !== "houses" && k !== "creator") lookCopy[k] = msg.look[k];
         });
         var lookKey = JSON.stringify(lookCopy);
@@ -15003,6 +15426,8 @@
         }
         remote.role = (msg.look && msg.look.role) || "";
         remote.stars = Number(msg.look && msg.look.stars) || 0;
+        remote.custody = (msg.look && msg.look.custody) || null;
+        if (remote.custody) remote.custodyAt = Date.now();
         remote.fps = Math.max(0, Math.min(240,
           Math.round(Number(msg.look && msg.look.fps) || 0)));
         if (remote.fps) remote.fpsAt = Date.now();
@@ -15037,6 +15462,9 @@
       function removeRemotePlayer(id) {
         var remote = online.players[String(id)];
         if (!remote) return;
+        if (typeof handleCustodyPeerLeft === "function") {
+          handleCustodyPeerLeft(remote.name);
+        }
         disposeRemoteVehicles(remote);
         removeAndDispose(scene, remote.group);
         delete online.players[String(id)];
@@ -15056,7 +15484,8 @@
           var r = online.players[id];
           var bx = r.group.position.x, by = r.group.position.y, bz = r.group.position.z;
           r.group.position.lerp(r.target, Math.min(dt * 9, 1));
-          if (r.target.y < 0.6 && npcCollidesAt(r.group.position.x, r.group.position.z) &&
+          if (!(r.custody && r.custody.s === "loaded") &&
+              r.target.y < 0.6 && npcCollidesAt(r.group.position.x, r.group.position.z) &&
               !npcCollidesAt(bx, bz)) {
             if (!npcCollidesAt(r.group.position.x, bz)) r.group.position.z = bz;
             else if (!npcCollidesAt(bx, r.group.position.z)) r.group.position.x = bx;
@@ -15069,7 +15498,8 @@
           r.moving += ((speed > 0.18 ? 1 : 0) - r.moving) * Math.min(dt * 8, 1);
           r.phase += dt * (4 + speed * 3.2);
           var parts = r.group.userData.parts;
-          if (life.adminAbuse) {
+          if (parts.cuff) parts.cuff.visible = !!r.custody;
+          if (life.adminAbuse && !r.custody) {
             var beatR = t * 6.2 + r.phase;
             parts.armL.rotation.z = 2.35 + Math.sin(beatR) * 0.42;
             parts.armR.rotation.z = -2.35 - Math.cos(beatR) * 0.42;
@@ -15083,12 +15513,24 @@
             return;
           }
           parts.body.rotation.y = 0;
-          parts.armL.rotation.z = 0.26; parts.armR.rotation.z = -0.26;
           var swing = Math.sin(r.phase) * 0.58 * r.moving;
           parts.legL.rotation.x = swing;
           parts.legR.rotation.x = -swing;
-          parts.armL.rotation.x = -swing * 0.8 + Math.sin(t * 1.6 + r.phase) * 0.05;
-          parts.armR.rotation.x = swing * 0.8 - Math.sin(t * 1.6 + r.phase) * 0.05;
+          if (r.custody) {
+            /* vero giocatore ammanettato: braccia dietro la schiena */
+            parts.armL.rotation.x += (0.88 - parts.armL.rotation.x) *
+              Math.min(dt * 10, 1);
+            parts.armR.rotation.x += (0.88 - parts.armR.rotation.x) *
+              Math.min(dt * 10, 1);
+            parts.armL.rotation.z += (0.52 - parts.armL.rotation.z) *
+              Math.min(dt * 10, 1);
+            parts.armR.rotation.z += (-0.52 - parts.armR.rotation.z) *
+              Math.min(dt * 10, 1);
+          } else {
+            parts.armL.rotation.z = 0.26; parts.armR.rotation.z = -0.26;
+            parts.armL.rotation.x = -swing * 0.8 + Math.sin(t * 1.6 + r.phase) * 0.05;
+            parts.armR.rotation.x = swing * 0.8 - Math.sin(t * 1.6 + r.phase) * 0.05;
+          }
           parts.body.position.y = r.moving > 0.08 && !REDUCED3D ? Math.abs(Math.sin(r.phase)) * 0.05 : Math.sin(t * 2.1 + r.phase) * 0.012;
           parts.body.rotation.z = r.moving > 0.08 && !REDUCED3D ? Math.sin(r.phase) * 0.05 : Math.sin(t * 1.3 + r.phase) * 0.015;
         });
@@ -15171,6 +15613,10 @@
             try { ws.close(); } catch (e) {}
             online.connecting = false; online.connected = false;
             online.status = "⚠️ Il Worker online non risponde ancora: la città resta giocabile offline. Riprova tra poco.";
+            if (online.pendingJoin && online.pendingJoin.approved &&
+                online.pendingJoin.publicJoin) {
+              resumeApprovedPublicJoin(online.pendingJoin.publicJoin);
+            }
             dockOnlineBtn.classList.remove("live");
             dockOnlineBtn.textContent = "🌐 Online";
             updateOnlineUI();
@@ -15188,7 +15634,9 @@
           carSync.planeTargets = null; carSync.announcedSync = false;
           online.evChunks = {};
           dockOnlineBtn.classList.add("live");
-          dockOnlineBtn.textContent = "🌐 Online · " + code;
+          dockOnlineBtn.textContent = online.joinedPublic
+            ? "🌐 Online · città pubblica"
+            : "🌐 Online · " + code;
           if (online.pendingJoin && online.pendingJoin.banCheck) {
             online.status = "🚫 Sei bannato da questa città: " +
               "controllo se sei stato sbannato…";
@@ -15245,6 +15693,14 @@
               sendOnlineEvent({ ev: "syncReq", from: online.name,
                 v: (typeof GAME_VERSION !== "undefined" ? GAME_VERSION : "") });
             }
+            if (online.pendingJoin.publicJoin) {
+              ackPublicJoin(online.pendingJoin.publicJoin);
+              clearInterval(online.joinPollTimer);
+              online.joinPollTimer = null;
+              if (online.publicJoin === online.pendingJoin.publicJoin) {
+                online.publicJoin = null;
+              }
+            }
             showJoinNamePanel(online.pendingJoin.host);
             updateOnlineUI();
           } else if (online.pendingJoin) {
@@ -15261,24 +15717,31 @@
               ? (online.publicCity
                 ? "✅ Città PUBBLICA aperta: è nella lista, chi preme Unisciti ti manda una richiesta da accettare!"
                 : "✅ Stai ospitando la città! Dai il codice agli amici: entreranno qui con te.")
-              : "✅ Sei entrato nella città " + code + "! Guarda in giro: gli altri sono Muse colorati col nome.";
-            addOnlineChat("", online.isHost ? "🏙️ Hai ospitato la città " + code + "." : "🏙️ Sei entrato nella città " + code + ".", true);
+              : online.joinedPublic
+                ? "✅ Sei entrato nella città pubblica! Guarda in giro: gli altri sono Muse colorati col nome."
+                : "✅ Sei entrato nella città " + code + "! Guarda in giro: gli altri sono Muse colorati col nome.";
+            addOnlineChat("", online.isHost ? "🏙️ Hai ospitato la città " + code + "." : online.joinedPublic ? "🏙️ Sei entrato nella città pubblica." : "🏙️ Sei entrato nella città " + code + ".", true);
             sendOnlineState(true);
             if (!online.isHost && typeof sendOnlineEvent === "function") {
               sendOnlineEvent({ ev: "syncReq", from: online.name,
                 v: (typeof GAME_VERSION !== "undefined" ? GAME_VERSION : "") });
             }
-            showGuide("🌐 Città online attiva · codice " + code +
-              (online.isHost ? ""
-                : " · admin normale solo del creatore"), 5200);
+            showGuide(online.joinedPublic
+              ? "🌐 Sei nella città pubblica · admin normale solo del creatore"
+              : "🌐 Città online attiva · codice " + code +
+                (online.isHost ? ""
+                  : " · admin normale solo del creatore"), 5200);
             if (online.isHost && online.publicCity) {
               publicCityHeartbeat();
               clearInterval(online.heartbeatTimer);
-              online.heartbeatTimer = setInterval(publicCityHeartbeat, 30000);
+              online.heartbeatTimer = setInterval(publicCityHeartbeat, 15000);
               clearInterval(online.hostReqTimer);
               online.hostReqShown = {};
+              online.hostJoinQueue = [];
+              online.hostJoinCurrentId = "";
+              online.hostJoinSnoozeUntil = 0;
               pollHostJoinRequests();
-              online.hostReqTimer = setInterval(pollHostJoinRequests, 3000);
+              online.hostReqTimer = setInterval(pollHostJoinRequests, 2000);
             }
           }
           beep3d(760, 1180, 0.16);
@@ -15336,10 +15799,19 @@
           } else if (!/non risponde|non riuscita/.test(online.status)) {
             online.status = "⚠️ Non sono riuscito a entrare nella stanza online. Controlla il codice o riprova: offline puoi giocare lo stesso.";
           }
+          if (!wasConnected && online.pendingJoin &&
+              online.pendingJoin.approved &&
+              online.pendingJoin.publicJoin) {
+            resumeApprovedPublicJoin(online.pendingJoin.publicJoin);
+          }
           updateOnlineUI();
         };
       }
       function disconnectOnline(silent) {
+        if (typeof life !== "undefined" && life.custody &&
+            typeof cancelPlayerCustody === "function") {
+          cancelPlayerCustody("left", true);
+        }
         clearTimeout(online.banCheckTimer);
         online.banCheckTimer = null;
         online.joinedPublic = false;
@@ -15347,8 +15819,14 @@
         online.heartbeatTimer = null;
         clearInterval(online.hostReqTimer);
         online.hostReqTimer = null;
+        if (online.publicJoin && online.publicJoin.phase !== "approved" &&
+            typeof cancelPublicJoin === "function") {
+          cancelPublicJoin(false);
+        }
         clearInterval(online.joinPollTimer);
         online.joinPollTimer = null;
+        online.hostJoinQueue = [];
+        online.hostJoinCurrentId = "";
         online.publicId = "";
         if (online.isHost && online.publicCity) publicCityRemove();
         online.publicCity = false;
@@ -15381,6 +15859,8 @@
           '<div class="city-row"><button type="button" class="city-btn teal" id="onlineHost">🏙️ Ospita città privata</button>' +
           '<button type="button" class="city-btn gold" id="onlineHostPublic">🌍 Ospita città PUBBLICA</button></div>' +
           '<h3 style="font-family:\'Baloo 2\',sans-serif;margin:18px 0 8px">🌍 Città pubbliche aperte</h3>' +
+          '<div id="publicJoinBox"></div>' +
+          '<div id="hostJoinBox"></div>' +
           '<div id="publicCityList"></div>' +
           '<div class="city-row" style="margin-top:10px"><button type="button" class="city-btn secondary" id="publicRefresh">🔄 Aggiorna la lista</button></div>' +
           '<label for="onlineCodeInput">Oppure entra col codice di un amico<input id="onlineCodeInput" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ES. A7K2PX" /></label>' +
@@ -15408,6 +15888,7 @@
             { publicCity: true, cityName: cityName });
         });
         document.getElementById("publicRefresh").addEventListener("click", fetchPublicCities);
+        renderPublicJoinState();
         fetchPublicCities();
         document.getElementById("onlineForm").addEventListener("submit", function (e) {
           e.preventDefault();
@@ -15451,15 +15932,20 @@
         if (!cityPanel.classList.contains("open") || cityPanelKind !== "online") return;
         var status = document.getElementById("onlineStatus");
         if (status) status.textContent = online.status;
+        if (typeof renderPublicJoinState === "function") {
+          renderPublicJoinState();
+        }
         var room = document.getElementById("onlineRoomBox");
         if (room) {
           if (online.connected || online.connecting) {
             var names = [online.name + (online.isHost ? " (host)" : "")].concat(
               Object.keys(online.players).map(function (id) { return online.players[id].name; }));
-            room.innerHTML = '<p class="settings-note" style="text-align:center;margin:0 0 8px">' +
-              (online.isHost ? "Codice della tua città — dallo agli amici:" : "Codice della città in cui sei:") + '</p>' +
-              '<div class="online-code">' + escHtml(online.code) + '</div>' +
-              '<div class="city-row" style="margin-top:10px"><button type="button" class="city-btn gold" id="onlineCopyCode">📋 Copia il codice</button></div>' +
+            room.innerHTML = (online.joinedPublic && !online.isHost
+              ? '<p class="settings-note" style="text-align:center;margin:0 0 8px">🌍 Sei entrato da una richiesta accettata dall\'host: il codice della stanza resta privato.</p>'
+              : '<p class="settings-note" style="text-align:center;margin:0 0 8px">' +
+                (online.isHost ? "Codice della tua città — dallo agli amici:" : "Codice della città in cui sei:") + '</p>' +
+                '<div class="online-code">' + escHtml(online.code) + '</div>' +
+                '<div class="city-row" style="margin-top:10px"><button type="button" class="city-btn gold" id="onlineCopyCode">📋 Copia il codice</button></div>') +
               '<p class="settings-note" style="text-align:center">Giocatori in città: ' + onlinePlayerCount() +
               ' · ' + escHtml(names.join(", ")) + '</p>';
             var copyBtn = document.getElementById("onlineCopyCode");
@@ -15858,7 +16344,7 @@
         musoniaCart: {}, musoniaOrders: [], deliveryJob: null, npcRequests: [],
         contacts: {}, activeContact: "muse", dmThreads: {}, dmUnread: {},
         museTrip: null, museOut: false, museWorkTimer: 42, museState2: "home",
-        thiefNpcEvent: null, thiefEventTimer: 75, thiefTransport: null, policeCar: null,
+        thiefNpcEvent: null, thiefEventTimer: 75, thiefTransport: null, custody: null, policeCar: null,
         drivingPolice: false, policeCarSpeed: 0, swimmer: null, swimmerTimer: 40,
         ownCar: null, ownCarModel: "", ownCarColor: "", drivingOwn: false,
         ownCarSpeed: 0, freeCarUsed: false, dealerSel: {}, dealerMsg: "",
@@ -15878,11 +16364,11 @@
       };
       var ROLES = {
         polizia: { emoji: "🚓", name: "Poliziotto", place: "polizia", shiftPay: 58,
-          desc: "Turno di pattuglia in 4 punti della città. Puoi guidare la macchina della polizia: arresta il ladro, ammanettalo, caricalo in macchina e portalo fino alla prigione per il bonus. Se arresti un innocente, licenziato per 1 minuto!" },
+          desc: "Turno di pattuglia in 4 punti della città. Puoi guidare la macchina della polizia: se arresti un ladro, anche un vero giocatore, resta ammanettato e devi portarlo tu fino alla prigione, a piedi oppure caricandolo dietro se l'auto della polizia è vicina. Bonus quando entra in cella. Se arresti un innocente, licenziato per 1 minuto!" },
         detective: { emoji: "🕵️", name: "Detective", place: "detective", shiftPay: 55,
           desc: "Risolvi il caso: segui gli indizi dopo le rapine o ritrova la borsa perduta seguendo il segnale." },
         ladro: { emoji: "🥷", name: "Ladro", place: "banca", shiftPay: 0,
-          desc: "Rapina banca e negozi: soldi e stelle ⭐, ma la polizia ti cerca. Dopo una rapina devi aspettare 5 minuti per la prossima. Arrestato = 20 secondi di prigione." },
+          desc: "Rapina banca e negozi: soldi e stelle ⭐, ma la polizia ti cerca. Dopo una rapina devi aspettare 5 minuti per la prossima. Se ti arresta un vero poliziotto resti ammanettato: ti scorta a piedi o ti carica in auto e ti porta in prigione per 20 secondi." },
         cassiere: { emoji: "🧾", name: "Cassiere", place: "alimentari", shiftPay: 52,
           desc: "Turno in cassa: servi 3 clienti in 3 negozi diversi, seguendo il segnale. Puoi anche far pagare i giocatori col carrello." },
         consegnatore: { emoji: "📦", name: "Consegnatore Musonia", place: "musonia", shiftPay: 44,
@@ -15998,8 +16484,12 @@
         }
         var wanted = document.getElementById("hudWanted");
         if (wanted) {
-          wanted.hidden = !life.stars;
-          wanted.textContent = "⭐".repeat(Math.max(1, life.stars)) + " Ricercato!";
+          wanted.hidden = !life.stars && !life.custody;
+          wanted.textContent = life.custody
+            ? (life.custody.as === "detainee"
+              ? "⛓️ Ammanettato"
+              : "⛓️ Scorta " + life.custody.peer)
+            : "⭐".repeat(Math.max(1, life.stars)) + " Ricercato!";
         }
         var role = document.getElementById("hudRole");
         if (role) {
@@ -18232,6 +18722,8 @@
           [0.62, 0.95, 0.7], [0.85, 0.62, 1], [1, 0.62, 0.35]];
         var col = cols[Math.floor(Math.random() * cols.length)];
         var n = PERF_PHONE ? 46 : 72;
+        if (perfQuality.tier >= 3) n = 30;
+        else if (perfQuality.tier >= 2) n = 44;
         for (var i = 0; i < n; i++) {
           var idx = F.fwNext;
           F.fwNext = (F.fwNext + 1) % F.fwLife.length;
@@ -18275,6 +18767,14 @@
         if (!F || !player.pos) return;
         var abuse = !!life.adminAbuse;
         var nearDistrict = player.pos.z < -26 && Math.abs(player.pos.x) < 95;
+        /* neve/fuochi ai livelli prestazioni: un fotogramma sì e
+           uno no, col tempo accumulato (stesso movimento) */
+        var fxDt = dt;
+        if (perfQuality.tier >= 2) {
+          F.fxDt = (F.fxDt || 0) + dt;
+          if (frameCount3d % 2 !== 0) fxDt = 0;
+          else { fxDt = F.fxDt; F.fxDt = 0; }
+        }
         /* lampadine che lampeggiano a turno */
         if (!REDUCED3D) {
           F.bulbMats.forEach(function (m, i) {
@@ -18293,8 +18793,8 @@
             var cx = abuse && !nearDistrict ? player.pos.x : 0;
             var cz = abuse && !nearDistrict ? player.pos.z : -49;
             for (var i = 0; i < pos.length; i += 3) {
-              pos[i + 1] -= dt * (0.85 + (i % 7) * 0.09);
-              pos[i] += Math.sin(t * 1.4 + i) * dt * 0.35;
+              pos[i + 1] -= fxDt * (0.85 + (i % 7) * 0.09);
+              pos[i] += Math.sin(t * 1.4 + i) * fxDt * 0.35;
               if (pos[i + 1] < 0.05) {
                 pos[i] = cx - 58 + Math.random() * 116;
                 pos[i + 1] = 13 + Math.random() * 3;
@@ -18326,14 +18826,14 @@
           for (var j = 0; j < F.fwLife.length; j++) {
             if (F.fwLife[j] <= 0) continue;
             anyAlive = true;
-            F.fwLife[j] -= dt;
+            F.fwLife[j] -= fxDt;
             if (F.fwLife[j] <= 0) { F.fwPos[j * 3 + 1] = -30; continue; }
-            F.fwVel[j * 3 + 1] -= dt * 3.1;
-            F.fwVel[j * 3] *= (1 - dt * 0.55);
-            F.fwVel[j * 3 + 2] *= (1 - dt * 0.55);
-            F.fwPos[j * 3] += F.fwVel[j * 3] * dt;
-            F.fwPos[j * 3 + 1] += F.fwVel[j * 3 + 1] * dt;
-            F.fwPos[j * 3 + 2] += F.fwVel[j * 3 + 2] * dt;
+            F.fwVel[j * 3 + 1] -= fxDt * 3.1;
+            F.fwVel[j * 3] *= (1 - fxDt * 0.55);
+            F.fwVel[j * 3 + 2] *= (1 - fxDt * 0.55);
+            F.fwPos[j * 3] += F.fwVel[j * 3] * fxDt;
+            F.fwPos[j * 3 + 1] += F.fwVel[j * 3 + 1] * fxDt;
+            F.fwPos[j * 3 + 2] += F.fwVel[j * 3 + 2] * fxDt;
           }
           F.fwAlive = anyAlive;
           F.fw.visible = anyAlive || abuse || (night && nearDistrict);
@@ -19457,7 +19957,8 @@
               cityGuideTarget = { x: life.thiefNpc.group.position.x,
                 z: life.thiefNpc.group.position.z, emoji: "🥷", label: "Ladro" };
             }
-          } else if (life.stars > 0 && playerNear) {
+          } else if (life.stars > 0 && playerNear &&
+              !(life.custody && life.custody.as === "detainee")) {
             showGuide("🚓 «Ehi! Tu hai " + life.stars + " stelle… sei in arresto!»", 6000);
             sendToPrison(20, "Hai chiamato la polizia con " + life.stars + " stelle ⭐.");
           } else {
@@ -20436,6 +20937,13 @@
       }
       function setRole(roleId) {
         var now = nowSec();
+        if (life.custody) {
+          showGuide(life.custody.as === "detainee"
+            ? "⛓️ Sei ammanettato: niente lavoro finché non arrivi in prigione."
+            : "⛓️ Stai scortando " + life.custody.peer +
+              " in prigione: finisci il trasporto prima di cambiare lavoro.", 5600);
+          beep3d(240, 160, 0.18); return false;
+        }
         if (roleId === "ladro" && life.adminAbuse) {
           showGuide("🎆 Admin abuse Festa 2027 attivo: durante la festa non si può essere ladri e nessuno può essere derubato! 🕊️", 6200);
           beep3d(392, 262, 0.2); return false;
@@ -20479,6 +20987,11 @@
         return true;
       }
       function quitRole() {
+        if (life.custody && life.custody.as === "officer") {
+          showGuide("⛓️ Non puoi lasciare la polizia mentre scorti " +
+            life.custody.peer + ": portalo prima in prigione!", 5600);
+          beep3d(240, 160, 0.18); return;
+        }
         if (!life.role) return;
         showGuide("🏙️ Hai lasciato il lavoro di " + ROLES[life.role].name +
           (life.shift ? " a metà turno: niente paga, ma puoi riprenderlo quando vuoi." : ". Sei di nuovo un cittadino."), 4600);
@@ -20493,6 +21006,10 @@
            fermare un ladro è il suo lavoro e deve poterlo ammanettare.
            Se arresta un innocente viene licenziato, non prende stelle. */
         if (life.role === "polizia") { life.stars = 0; updateHUD(); return; }
+        if (life.custody && life.custody.as === "detainee") {
+          life.custody.stars = Math.min(5, (life.custody.stars || 1) + n);
+          updateHUD(); sendOnlineState(true); return;
+        }
         life.stars = Math.min(5, life.stars + n);
         life.wantedSince = nowSec();
         life.lastSeenByPolice = nowSec();
@@ -20509,6 +21026,12 @@
           player.pos.z > c.z1 && player.pos.z < c.z2;
       }
       function sendToPrison(seconds, reason) {
+        if (life.custody && typeof cancelPlayerCustody === "function") {
+          /* se finisco in prigione io, la custodia si chiude:
+             il detenuto che scortavo viene liberato con le sue stelle */
+          cancelPlayerCustody(
+            life.custody.as === "officer" ? "officerPrison" : "done", true);
+        }
         var c = life.prisonCell;
         life.prisonUntil = nowSec() + (seconds || 20);
         life.stars = 0;
@@ -20639,6 +21162,10 @@
         if (game.health <= 0) die(reason);
       }
       function die(reason) {
+        if (life.custody && typeof cancelPlayerCustody === "function") {
+          cancelPlayerCustody(
+            life.custody.as === "officer" ? "officerDead" : "dead", true);
+        }
         life.deadUntil = nowSec() + 15;
         life.stars = 0;
         if (life.drivingPolice) exitPoliceCar(true);
@@ -21076,7 +21603,7 @@
             (life.role === "polizia" ? " o arrestalo tu! 🚓" : " per aiutarlo!"), 8500);
         } else {
           showGuide("🚨 ALLARME! Un ladro ha rapinato " + spot.name + " e scappa verso il covo dietro la banca! " +
-            (life.role === "polizia" ? "Arrestalo, ammanettalo e portalo in macchina alla prigione, agente! 🚓" :
+            (life.role === "polizia" ? "Arrestalo e ammanettalo: poi portalo alla prigione a piedi se è vicina, o caricalo dietro in auto, agente! 🚓" :
              life.role === "detective" ? "Segui gli indizi gialli! 🕵️" : "La polizia lo sta inseguendo 🚓"), 7600);
         }
         beep3d(988, 659, 0.28);
@@ -21102,6 +21629,14 @@
             showGuide("🚓 Ladro preso mentre rapinava Muse! Muse è salvo e ti ringrazia: +30 € di ricompensa.", 7200);
             burst3d(new THREE.Vector3(muse.position.x, 1.9, muse.position.z), "heart", 16);
             updateHUD(); queueAutosave();
+          }
+          if (byPlayer && life.custody) {
+            /* stai già scortando un vero giocatore: questo ladro
+               lo porta in prigione un agente NPC, a piedi */
+            byPlayer = false;
+            officer = officer || npcByKind("polizia")[0];
+            showGuide("🚓 Ladro preso! Tu continua a scortare " +
+              life.custody.peer + ": questo lo porta in prigione un altro agente.", 7200);
           }
           startThiefTransport(byPlayer, officer); return;
         }
@@ -21241,6 +21776,11 @@
       function startThiefTransport(byPlayer, officer) {
         var thief = life.thiefNpc;
         if (!thief || life.thiefTransport) return;
+        if (byPlayer && life.custody) {
+          showGuide("⛓️ Stai già scortando " + life.custody.peer +
+            " in prigione: finisci quel trasporto prima!", 6200);
+          return;
+        }
         life.thiefNpcEvent = null;
         life.alarmUntil = 0;
         thief.hidden = false;
@@ -21252,9 +21792,22 @@
         if (byPlayer) {
           life.thiefTransport = { stage: "escort", byPlayer: true, officer: null, until: 0, rewarded: false };
           var car = life.policeCar;
-          setObjective("⛓️ Ladro ammanettato: portalo alla macchina della polizia 🚓 e caricalo sul sedile posteriore");
-          cityGuideTarget = car ? { x: car.position.x, z: car.position.z, emoji: "🚓", label: "Macchina della polizia" } : null;
-          showGuide("⛓️ Acchiappato e ammanettato! Ti segue: portalo alla macchina della polizia, caricalo dietro e guidalo fino alla prigione. Il bonus arriva quando entra in cella!", 8200);
+          var dPrisonStart = Math.hypot(player.pos.x - PRISON_FRONT.x,
+            player.pos.z - PRISON_FRONT.z);
+          var dCarStart = car ? Math.hypot(player.pos.x - car.position.x,
+            player.pos.z - car.position.z) : 999;
+          if (dPrisonStart <= 22 || dPrisonStart <= dCarStart) {
+            setObjective("⛓️ Ladro ammanettato: la prigione è vicina (" +
+              Math.round(dPrisonStart) +
+              " m), scortalo direttamente a piedi in cella");
+            cityGuideTarget = { x: PRISON_FRONT.x, z: PRISON_FRONT.z,
+              emoji: "⛓️", label: "Prigione" };
+            showGuide("⛓️ Acchiappato e ammanettato! La prigione è vicina: non serve caricarlo in auto, scortalo direttamente a piedi fino alla stazione e mettilo in cella. Il bonus arriva quando entra in cella!", 8600);
+          } else {
+            setObjective("⛓️ Ladro ammanettato: caricalo dietro nell'auto della polizia 🚓 oppure scortalo a piedi alla prigione");
+            cityGuideTarget = car ? { x: car.position.x, z: car.position.z, emoji: "🚓", label: "Macchina della polizia" } : null;
+            showGuide("⛓️ Acchiappato e ammanettato! Ti segue: puoi caricarlo dietro nell'auto della polizia e guidarlo in prigione, oppure scortarlo a piedi se la prigione è vicina. Il bonus arriva quando entra in cella!", 8600);
+          }
         } else {
           life.thiefTransport = { stage: "npcEscort", byPlayer: false, officer: officer || null, until: 0, rewarded: true };
           thief.speed = 2.1;
@@ -21276,6 +21829,11 @@
       function loadThiefInCar() {
         var tr = life.thiefTransport, thief = life.thiefNpc, car = life.policeCar;
         if (!tr || tr.stage !== "escort" || !thief || !car) return;
+        if (life.custody && life.custody.stage === "loaded") {
+          showGuide("🚓 Il sedile posteriore è già occupato da " +
+            life.custody.peer + " ammanettato!", 5600);
+          return;
+        }
         var d = Math.hypot(thief.group.position.x - car.position.x,
           thief.group.position.z - car.position.z);
         if (d > 6.5) {
@@ -21290,6 +21848,798 @@
         showGuide("⛓️ Ladro caricato sul sedile posteriore, ammanettato. Ora sali tu al volante e portalo alla prigione davanti alla stazione!", 7200);
         if (typeof queueAutosave === "function") queueAutosave();
       }
+      /* ---------- ladro VERO giocatore ammanettato ----------
+         Arrestare un player con le stelle (o col ruolo ladro) NON
+         lo teletrasporta più in prigione: resta ammanettato, segue
+         il poliziotto a piedi e deve essere portato davvero alla
+         stazione. Se l'auto della polizia è vicina, il poliziotto
+         può caricarlo sul sedile posteriore e guidarlo lì; quando
+         scende davanti alla prigione (o arriva a piedi), il
+         detenuto entra in cella e solo allora partono i 20 secondi
+         e il bonus. Stato sincronizzato con eventi + look.custody,
+         così agente, detenuto e gli altri vedono la stessa cosa. */
+      function remoteByName(name) {
+        var found = null;
+        Object.keys(online.players).forEach(function (id) {
+          if (online.players[id].name === name) found = online.players[id];
+        });
+        return found;
+      }
+      function custodySyncData() {
+        var c = life.custody;
+        return c ? { i: c.id, a: c.as, s: c.stage, p: c.peer } : null;
+      }
+      function npcTransportBusyByPlayer() {
+        var tr = life.thiefTransport;
+        return !!(tr && tr.byPlayer &&
+          (tr.stage === "escort" || tr.stage === "loaded" ||
+           tr.stage === "toCell"));
+      }
+      function custodyObjective(text) {
+        var c = life.custody;
+        if (!c || c._obj === text) return;
+        c._obj = text;
+        setObjective(text);
+      }
+      function custodyGuide(x, z, emoji, label) {
+        var c = life.custody, now = nowSec();
+        if (!c || now - (c._guideAt || 0) < 1) return;
+        c._guideAt = now;
+        cityGuideTarget = { x: x, z: z, emoji: emoji, label: label };
+      }
+      function placeCustodyBesideCar() {
+        var car = life.policeCar;
+        if (!car || !player.pos) return;
+        var spots = [[-0.62, 1.7], [-0.62, -1.7], [-2.6, 0], [2.6, 0]];
+        for (var i = 0; i < spots.length; i++) {
+          var w = carLocalToWorld(car, spots[i][0], spots[i][1]);
+          if (!npcCollidesAt(w.x, w.z)) {
+            player.pos.set(w.x, 1.6, w.z);
+            player.groundY = 0;
+            return;
+          }
+        }
+        player.pos.set(car.position.x + 2.6, 1.6, car.position.z);
+        player.groundY = 0;
+      }
+      function clearPlayerCustody(opts) {
+        opts = opts || {};
+        var c = life.custody;
+        if (!c) return null;
+        if (c.as === "detainee") {
+          if (c.stage === "loaded" && opts.placeBesideCar) {
+            placeCustodyBesideCar();
+          }
+          if (player.seated === "custodyCar") player.seated = null;
+          if (opts.restore) {
+            life.stars = Math.max(0, Math.min(5, c.stars || 0));
+            life.lastSeenByPolice = nowSec();
+            if (c.wasThief && !life.adminAbuse) life.role = "ladro";
+          }
+          var banner = document.getElementById("prisonBanner");
+          if (banner && !life.prisonUntil) banner.hidden = true;
+        }
+        life.custody = null;
+        if (opts.objective !== undefined) setObjective(opts.objective);
+        updateHUD();
+        if (typeof updateWeaponUI === "function") updateWeaponUI();
+        sendOnlineState(true);
+        return c;
+      }
+      function cancelPlayerCustody(reason, notify) {
+        var c = life.custody;
+        if (!c) return;
+        if (notify && online.connected) {
+          sendOnlineEvent({ ev: "custodyCancel", to: c.peer,
+            from: online.name || game.playerName, id: c.id,
+            reason: reason || "cancel" });
+        }
+        var restore = c.as === "detainee" &&
+          reason !== "party" && reason !== "dead" && reason !== "done";
+        clearPlayerCustody({ restore: restore, objective: "",
+          placeBesideCar: c.as === "detainee" && c.stage === "loaded" });
+      }
+      function handleCustodyPeerLeft(name) {
+        var c = life.custody;
+        if (!c || c.peer !== name) return;
+        if (c.as === "detainee" && c.stage === "toCell") {
+          c.officerLeft = true;
+          showGuide("⛓️ " + name + " è uscito, ma sei già alla prigione: entri in cella lo stesso.", 6200);
+          return;
+        }
+        var wasOfficer = c.as === "officer";
+        clearPlayerCustody({ restore: !wasOfficer, objective: "",
+          placeBesideCar: !wasOfficer && c.stage === "loaded" });
+        if (wasOfficer) {
+          showGuide("🌐 " + name + " è uscito dalla città: trasporto annullato, niente bonus.", 6200);
+          if (life.shift) updateShiftObjective();
+        } else {
+          showGuide("🔓 " + name + " è uscito dalla città: manette tolte, ma hai di nuovo " +
+            life.stars + " stelle ⭐ e la polizia ti cerca!", 7200);
+        }
+        beep3d(392, 262, 0.25);
+      }
+      function startPlayerCustody(target, method) {
+        if (!target || !target.name) return false;
+        if (life.adminAbuse) {
+          showGuide("🎆 Admin abuse attivo: durante la festa niente ladri e niente arresti!", 5600);
+          return false;
+        }
+        if (life.role !== "polizia") return false;
+        var remote = remoteByName(target.name);
+        var targetCustody = target.custody ||
+          (remote && remote.custody) || null;
+        if (life.custody) {
+          showGuide(life.custody.peer === target.name
+            ? "⛓️ " + target.name + " è già ammanettato da te: portalo in prigione!"
+            : "⛓️ Stai già scortando " + life.custody.peer +
+              ": portalo in prigione prima di arrestare un altro ladro!", 6200);
+          beep3d(392, 262, 0.18);
+          return false;
+        }
+        if (npcTransportBusyByPlayer()) {
+          showGuide("⛓️ Stai già trasportando il ladro ammanettato: portalo in prigione prima di arrestare un vero giocatore!", 6200);
+          beep3d(392, 262, 0.18);
+          return false;
+        }
+        if (targetCustody) {
+          showGuide("⛓️ " + target.name + " è già ammanettato" +
+            (targetCustody.p ? " da " + targetCustody.p : "") +
+            ": lo stanno portando in prigione!", 6200);
+          beep3d(392, 262, 0.18);
+          return false;
+        }
+        if (!((target.stars || 0) > 0 || target.role === "ladro")) {
+          return false;
+        }
+        var group = target.group || (remote && remote.group);
+        if (group && Math.abs((group.position.y || 0) -
+            player.groundY) > 2.6) {
+          showGuide("🚓 " + target.name + " è su un altro piano: raggiungilo allo stesso livello per ammanettarlo.", 5600);
+          return false;
+        }
+        if (group && group.position.y > 3) {
+          showGuide("🚓 " + target.name + " è in volo: non puoi ammanettarlo finché non atterra.", 5600);
+          return false;
+        }
+        var id = Date.now().toString(36) +
+          Math.random().toString(36).slice(2, 8);
+        life.custody = {
+          id: id, peer: target.name,
+          peerId: target.id || (remote && remote.id) || "",
+          as: "officer", stage: "escort",
+          stars: Math.max(1, target.stars || 1),
+          ack: false, startedAt: nowSec(), stageAt: nowSec(),
+          lastEventAt: nowSec(), lastPeerAt: nowSec(),
+          rewarded: false, path: [], _obj: "", _guideAt: 0
+        };
+        if (!sendOnlineEvent({ ev: "custodyStart", to: target.name,
+            from: online.name || game.playerName, id: id,
+            stars: life.custody.stars, method: method || "arrest" })) {
+          life.custody = null;
+          showGuide("🌐 Non sei online: non puoi arrestare un vero giocatore.", 5200);
+          return false;
+        }
+        var car = life.policeCar;
+        var carNear = car && group &&
+          Math.hypot(car.position.x - group.position.x,
+            car.position.z - group.position.z) < 11;
+        custodyObjective(carNear
+          ? "⛓️ " + target.name + " ammanettato: auto della polizia vicina 🚓 caricalo dietro oppure scortalo a piedi alla prigione"
+          : "⛓️ Scorta " + target.name + " ammanettato fino alla prigione: ti segue, non va in cella da solo");
+        custodyGuide(PRISON_FRONT.x, PRISON_FRONT.z, "⛓️", "Prigione");
+        showGuide("⛓️ Hai ammanettato " + target.name +
+          "! Ora devi portarlo TU alla prigione: ti segue a piedi, oppure se l'auto della polizia è vicina caricalo sul sedile posteriore e guidalo lì. Bonus quando entra in cella!", 9000);
+        beep3d(760, 1320, 0.22);
+        setTimeout(function () { beep3d(980, 1560, 0.16); }, 180);
+        if (group) {
+          burst3d(new THREE.Vector3(group.position.x, 1.5,
+            group.position.z), "spark", 12);
+        }
+        updateHUD(); sendOnlineState(true);
+        return true;
+      }
+      function rejectPlayerCustody(ev, reason) {
+        sendOnlineEvent({ ev: "custodyReject", to: ev.from,
+          from: online.name || game.playerName, id: ev.id,
+          reason: reason });
+      }
+      function acceptPlayerCustody(ev) {
+        if (life.custody) {
+          if (life.custody.id === ev.id &&
+              life.custody.peer === ev.from) {
+            sendOnlineEvent({ ev: "custodyAck", to: ev.from,
+              from: online.name || game.playerName, id: ev.id,
+              stage: life.custody.stage });
+          } else rejectPlayerCustody(ev, "busy");
+          return;
+        }
+        if (life.adminAbuse || life.prisonUntil || life.deadUntil ||
+            life.flight) {
+          rejectPlayerCustody(ev, "busy");
+          return;
+        }
+        if (!(life.stars > 0 || life.role === "ladro")) {
+          rejectPlayerCustody(ev, "innocent");
+          showGuide("🚓 " + (ev.from || "Un poliziotto") +
+            " ha provato ad arrestarti, ma sei innocente: viene licenziato per 1 minuto!", 6200);
+          return;
+        }
+        if (!remoteByName(ev.from)) {
+          rejectPlayerCustody(ev, "busy");
+          return;
+        }
+        if (life.drivingPolice) exitPoliceCar(true);
+        if (life.drivingOwn) exitOwnCar(true);
+        if (life.taxiRide) cancelTaxi();
+        player.seated = null;
+        keys = {}; joy.x = 0; joy.y = 0;
+        closeCityPanel(); closePhone();
+        var wasThief = life.role === "ladro";
+        life.custody = {
+          id: ev.id, peer: ev.from, peerId: "", as: "detainee",
+          stage: "escort",
+          stars: Math.max(1, Math.min(5, life.stars || ev.stars || 1)),
+          wasThief: wasThief, ack: true,
+          startedAt: nowSec(), stageAt: nowSec(),
+          lastEventAt: nowSec(), lastPeerAt: nowSec(),
+          rewarded: false, path: [], _obj: "", _guideAt: 0
+        };
+        if (wasThief) { life.role = ""; life.shift = null; }
+        life.stars = 0;
+        life.robberyUntil = 0;
+        if (life.weapon) life.weapon.holstered = true;
+        sendOnlineEvent({ ev: "custodyAck", to: ev.from,
+          from: online.name || game.playerName, id: ev.id,
+          stage: "escort" });
+        custodyObjective("⛓️ Sei ammanettato: segui " + ev.from +
+          " fino alla prigione, non puoi scappare");
+        custodyGuide(PRISON_FRONT.x, PRISON_FRONT.z, "⛓️", "Prigione");
+        showGuide("⛓️ " + ev.from + " ti ha ammanettato! Devi seguirlo fino alla prigione: a piedi oppure sul sedile posteriore dell'auto della polizia. In cella starai 20 secondi.", 9000);
+        beep3d(392, 196, 0.35);
+        updateHUD();
+        if (typeof updateWeaponUI === "function") updateWeaponUI();
+        sendOnlineState(true);
+        if (typeof queueAutosave === "function") queueAutosave();
+      }
+      function custodyCellPath() {
+        var c = life.prisonCell || { x: -31.6, z: -28.7 };
+        var inside = player.pos.x > -34.5 && player.pos.x < -17.5 &&
+          player.pos.z > -31.5 && player.pos.z < -20.5;
+        if (inside) {
+          return [[-29.6, -25.4], [-31.6, -25.7], [c.x, c.z]];
+        }
+        return cityPath(player.pos.x, player.pos.z,
+          PRISON_FRONT.x, PRISON_FRONT.z).concat(cellWaypoints());
+      }
+      function applyCustodyStage(stage, fromPeer) {
+        var c = life.custody;
+        if (!c || c.stage === stage) return false;
+        var wasLoaded = c.stage === "loaded";
+        c.stage = stage;
+        c.stageAt = nowSec();
+        c.path = [];
+        c._obj = "";
+        if (c.as === "detainee") {
+          if (stage === "loaded") {
+            player.seated = "custodyCar";
+            c.carRyPrev = life.policeCar ? life.policeCar.rotation.y : 0;
+            closeCityPanel(); closePhone();
+            custodyObjective("🚓 Sei ammanettato sul sedile posteriore: " +
+              c.peer + " ti porta in prigione");
+            showGuide("🚓 " + c.peer +
+              " ti ha caricato sul sedile posteriore, ammanettato. Ora guida fino alla prigione!", 7600);
+            beep3d(520, 880, 0.18);
+          } else if (stage === "toCell") {
+            if (wasLoaded) placeCustodyBesideCar();
+            player.seated = null;
+            c.path = custodyCellPath();
+            if (cityDoors.polizia) toggleDoor("polizia", true, true);
+            if (life.prisonBarsCollider) {
+              life.prisonBarsCollider.disabled = true;
+            }
+            custodyObjective("⛓️ Sei alla prigione: entri in cella, poi 20 secondi");
+            custodyGuide(life.prisonCell.x, life.prisonCell.z,
+              "⛓️", "Cella");
+            showGuide("⛓️ Arrivato alla prigione! Scendi ammanettato e cammini fino in cella.", 7200);
+            beep3d(660, 990, 0.18);
+          } else if (stage === "escort") {
+            if (wasLoaded) placeCustodyBesideCar();
+            player.seated = null;
+            custodyObjective("⛓️ Sei ammanettato: segui " + c.peer +
+              " fino alla prigione, non puoi scappare");
+          }
+          if (fromPeer) {
+            sendOnlineEvent({ ev: "custodyAck", to: c.peer,
+              from: online.name || game.playerName, id: c.id,
+              stage: stage });
+          }
+        } else {
+          c.ack = !!fromPeer;
+          if (stage === "loaded") {
+            custodyObjective("🚓 " + c.peer +
+              " è dietro ammanettato: sali al volante e portalo alla prigione");
+            custodyGuide(PRISON_FRONT.x, PRISON_FRONT.z, "⛓️", "Prigione");
+          } else if (stage === "toCell") {
+            custodyObjective("⛓️ " + c.peer + " sta entrando in cella");
+            custodyGuide(life.prisonCell.x, life.prisonCell.z,
+              "⛓️", "Cella");
+          }
+        }
+        updateHUD(); sendOnlineState(true);
+        return true;
+      }
+      function sendCustodyStageEvent() {
+        var c = life.custody;
+        if (!c || c.as !== "officer") return false;
+        c.lastEventAt = nowSec();
+        if (c.stage === "loaded") {
+          return sendOnlineEvent({ ev: "custodyLoad", to: c.peer,
+            from: online.name || game.playerName, id: c.id });
+        }
+        if (c.stage === "toCell") {
+          return sendOnlineEvent({ ev: "custodyToCell", to: c.peer,
+            from: online.name || game.playerName, id: c.id });
+        }
+        return sendOnlineEvent({ ev: "custodyStart", to: c.peer,
+          from: online.name || game.playerName, id: c.id,
+          stars: c.stars, method: "arrest" });
+      }
+      function loadPlayerCustodyInCar() {
+        var c = life.custody, car = life.policeCar;
+        if (!c || c.as !== "officer" || c.stage !== "escort" || !car) {
+          return false;
+        }
+        var peer = remoteByName(c.peer);
+        if (!peer) {
+          showGuide("⛓️ " + c.peer + " non è più in città: trasporto annullato.", 5200);
+          return false;
+        }
+        var dPeerCar = Math.hypot(peer.group.position.x - car.position.x,
+          peer.group.position.z - car.position.z);
+        if (dPeerCar > 7) {
+          showGuide("⛓️ " + c.peer + " è ancora lontano dall'auto: aspetta che ti raggiunga ammanettato, poi caricalo dietro.", 6200);
+          beep3d(392, 262, 0.18);
+          return false;
+        }
+        if (life.thiefTransport && life.thiefTransport.stage === "loaded") {
+          showGuide("🚓 Il sedile posteriore è già occupato dal ladro ammanettato!", 5600);
+          return false;
+        }
+        var occupied = false;
+        Object.keys(online.players).forEach(function (id) {
+          var r = online.players[id];
+          if (r.name !== c.peer && r.custody &&
+              r.custody.s === "loaded") occupied = true;
+        });
+        if (occupied) {
+          showGuide("🚓 Il sedile posteriore è già occupato da un altro detenuto!", 5600);
+          return false;
+        }
+        applyCustodyStage("loaded", false);
+        sendCustodyStageEvent();
+        showGuide("⛓️ " + c.peer +
+          " caricato sul sedile posteriore, ammanettato. Ora sali tu al volante e portalo alla prigione davanti alla stazione!", 8200);
+        beep3d(520, 880, 0.18);
+        return true;
+      }
+      function deliverPlayerCustody(via) {
+        var c = life.custody;
+        if (!c || c.as !== "officer" ||
+            (c.stage !== "escort" && c.stage !== "loaded")) return false;
+        applyCustodyStage("toCell", false);
+        sendCustodyStageEvent();
+        showGuide(via === "car"
+          ? "⛓️ Arrivati alla prigione! " + c.peer +
+            " scende ammanettato dall'auto e cammina fino in cella."
+          : "⛓️ Arrivati alla prigione a piedi! " + c.peer +
+            " entra ammanettato e cammina fino in cella.", 7600);
+        beep3d(660, 990, 0.18);
+        return true;
+      }
+      function finishPlayerCustodyOfficer() {
+        var c = life.custody;
+        if (!c || c.as !== "officer" || c.rewarded) return;
+        c.rewarded = true;
+        var peer = c.peer;
+        clearPlayerCustody({ objective: "" });
+        cityGuideTarget = null;
+        if (!shiftBonus(35, peer + " portato in prigione")) {
+          earnMoney(35, peer + " portato in prigione");
+        }
+        showGuide("⛓️ " + peer +
+          " è in cella per 20 secondi: trasporto completato, agente! Bonus +35 € 🚓", 8200);
+        if (life.shift) updateShiftObjective();
+        beep3d(760, 1320, 0.22);
+        burst3d(new THREE.Vector3(life.prisonCell.x, 1.7,
+          life.prisonCell.z), "spark", 14);
+        if (typeof queueAutosave === "function") queueAutosave();
+      }
+      function finishPlayerCustodyDetainee() {
+        var c = life.custody;
+        if (!c || c.as !== "detainee" || c.stage !== "toCell") return;
+        var peer = c.peer, id = c.id;
+        clearPlayerCustody({ objective: "" });
+        if (life.prisonBarsCollider) {
+          life.prisonBarsCollider.disabled = false;
+        }
+        sendOnlineEvent({ ev: "custodyDone", to: peer,
+          from: online.name || game.playerName, id: id });
+        sendToPrison(20, peer + " ti ha portato in prigione ammanettato!");
+      }
+      function handleCustodyEvent(ev) {
+        if (!ev || String(ev.ev || "").indexOf("custody") !== 0) {
+          return false;
+        }
+        var c = life.custody;
+        if (ev.ev === "custodyStart") {
+          acceptPlayerCustody(ev);
+          return true;
+        }
+        if (!c || c.id !== ev.id || c.peer !== ev.from) return true;
+        if (ev.ev === "custodyAck" && c.as === "officer") {
+          c.ack = true;
+          c.lastPeerAt = nowSec();
+          var order = { escort: 0, loaded: 1, toCell: 2 };
+          if (ev.stage && order[ev.stage] > order[c.stage]) {
+            applyCustodyStage(ev.stage, true);
+          }
+        } else if (ev.ev === "custodyReject" && c.as === "officer") {
+          var peer = c.peer;
+          clearPlayerCustody({ objective: "" });
+          if (ev.reason === "innocent") {
+            life.role = "";
+            life.shift = null;
+            life.firedUntil = nowSec() + 60;
+            showGuide("🚓 Oh no! " + peer +
+              " era innocente: sei LICENZIATO dalla polizia per 1 minuto!", 7200);
+            beep3d(392, 196, 0.4);
+          } else {
+            showGuide("⛓️ Non puoi arrestare " + peer +
+              " adesso: è già in custodia, in prigione o non raggiungibile.", 6200);
+            if (life.shift) updateShiftObjective();
+          }
+          updateHUD(); sendOnlineState(true);
+        } else if (ev.ev === "custodyLoad" && c.as === "detainee") {
+          applyCustodyStage("loaded", true);
+        } else if (ev.ev === "custodyToCell" && c.as === "detainee") {
+          applyCustodyStage("toCell", true);
+        } else if (ev.ev === "custodyDone" && c.as === "officer") {
+          finishPlayerCustodyOfficer();
+        } else if (ev.ev === "custodyCancel") {
+          var wasOfficer = c.as === "officer";
+          var stage = c.stage;
+          var restore = !wasOfficer && ev.reason !== "party" &&
+            ev.reason !== "dead" && ev.reason !== "done";
+          clearPlayerCustody({ restore: restore, objective: "",
+            placeBesideCar: !wasOfficer && stage === "loaded" });
+          if (wasOfficer) {
+            showGuide("⛓️ Trasporto di " + ev.from +
+              " annullato: niente bonus.", 6200);
+            if (life.shift) updateShiftObjective();
+          } else if (ev.reason === "party") {
+            showGuide("🎆 Admin abuse: manette tolte, niente ladri durante la festa!", 6200);
+          } else {
+            showGuide("🔓 Manette tolte: " + ev.from +
+              " non può più scortarti, ma hai di nuovo " + life.stars +
+              " stelle ⭐ e la polizia ti cerca!", 7600);
+          }
+          beep3d(392, 262, 0.25);
+        }
+        return true;
+      }
+      function moveCustodyDetainee(dt, tx, tz, speed, groundTarget) {
+        var dx = tx - player.pos.x, dz = tz - player.pos.z;
+        var dist = Math.hypot(dx, dz);
+        var bx = player.pos.x, bz = player.pos.z;
+        if (dist > 0.04 && speed > 0) {
+          var dir = steerAvoidDir(player.pos.x, player.pos.z,
+            dx, dz, speed, life.custody || {});
+          var step = Math.min(dist, speed * dt);
+          var mx = dir[0] * step, mz = dir[1] * step;
+          var steps = Math.max(1, Math.ceil(step / 0.14));
+          for (var i = 0; i < steps; i++) {
+            var sx = mx / steps, sz = mz / steps;
+            if (!npcCollidesAt(player.pos.x + sx, player.pos.z)) {
+              player.pos.x += sx;
+            }
+            if (!npcCollidesAt(player.pos.x, player.pos.z + sz)) {
+              player.pos.z += sz;
+            }
+          }
+        }
+        if (player.vel && dt > 0) {
+          player.vel.x = (player.pos.x - bx) / dt;
+          player.vel.z = (player.pos.z - bz) / dt;
+        }
+        player.groundY += ((groundTarget || 0) - player.groundY) *
+          Math.min(dt * 8, 1);
+        if (Math.abs(player.groundY - (groundTarget || 0)) < 0.01) {
+          player.groundY = groundTarget || 0;
+        }
+        player.pos.y = player.groundY + 1.6;
+        return dist;
+      }
+      function custodyFollowPath(dt, speed, groundTarget) {
+        var c = life.custody;
+        if (!c || !c.path || !c.path.length) return false;
+        var wp = c.path[0];
+        var d = Math.hypot(wp[0] - player.pos.x, wp[1] - player.pos.z);
+        if (d < 0.55) {
+          c.path.shift();
+          if (player.vel) { player.vel.x = 0; player.vel.z = 0; }
+          return true;
+        }
+        moveCustodyDetainee(dt, wp[0], wp[1], speed, groundTarget);
+        return true;
+      }
+      function updatePlayerCustody(dt, t) {
+        var c = life.custody;
+        if (!c || !player.pos) return;
+        var now = nowSec();
+        var peer = remoteByName(c.peer);
+        if (peer) c.lastPeerAt = now;
+        var order = { escort: 0, loaded: 1, toCell: 2 };
+        if (c.as === "officer") {
+          if (!c.ack && now - c.stageAt > 6) {
+            if (peer && peer.custody && peer.custody.i === c.id) {
+              c.ack = true;
+            } else {
+              var peerName = c.peer;
+              cancelPlayerCustody("noAck", true);
+              showGuide("⛓️ " + peerName +
+                " non ha risposto all'arresto: deve aggiornare il gioco con 📲 No-Upd, poi riprova.", 8200);
+              if (life.shift) updateShiftObjective();
+              return;
+            }
+          }
+          if (peer && peer.custody && peer.custody.i === c.id) {
+            if (order[peer.custody.s] > order[c.stage]) {
+              applyCustodyStage(peer.custody.s, true);
+              c = life.custody;
+              if (!c) return;
+            } else if (order[peer.custody.s] < order[c.stage] &&
+                now - c.lastEventAt > 1.6) {
+              sendCustodyStageEvent();
+            }
+          } else if (c.ack && peer && !peer.custody &&
+              now - c.stageAt > 6) {
+            if (c.stage === "toCell" && peer.group.position.x >
+                  life.prisonCell.x1 - 0.6 &&
+                peer.group.position.x < life.prisonCell.x2 + 0.6 &&
+                peer.group.position.z > life.prisonCell.z1 - 0.6 &&
+                peer.group.position.z < life.prisonCell.z2 + 0.6) {
+              finishPlayerCustodyOfficer();
+            } else {
+              clearPlayerCustody({ objective: "" });
+              showGuide("⛓️ Custodia di " + peer.name +
+                " terminata: niente bonus.", 5600);
+              if (life.shift) updateShiftObjective();
+            }
+            return;
+          }
+          if (!peer && c.ack && now - c.lastPeerAt > 8) {
+            handleCustodyPeerLeft(c.peer);
+            return;
+          }
+          if (c.stage === "escort" && c.ack && peer) {
+            var pp = peer.group.position;
+            var peerFront = Math.hypot(pp.x - PRISON_FRONT.x,
+              pp.z - PRISON_FRONT.z);
+            var meFront = Math.hypot(player.pos.x - PRISON_FRONT.x,
+              player.pos.z - PRISON_FRONT.z);
+            var peerInside = pp.x > -34.5 && pp.x < -17.5 &&
+              pp.z > -31.5 && pp.z < -20.5;
+            var meInside = player.pos.x > -34.5 &&
+              player.pos.x < -17.5 && player.pos.z > -31.5 &&
+              player.pos.z < -20.5;
+            var peerCell = Math.hypot(pp.x - life.prisonCell.x,
+              pp.z - life.prisonCell.z);
+            if ((peerFront < 5 && meFront < 7.5) ||
+                (peerInside && meInside) || peerCell < 2.8) {
+              deliverPlayerCustody("foot");
+              return;
+            }
+            var car = life.policeCar;
+            var dPrison = Math.round(meFront);
+            var dCar = car ? Math.hypot(player.pos.x - car.position.x,
+              player.pos.z - car.position.z) : 999;
+            var peerCar = car ? Math.hypot(pp.x - car.position.x,
+              pp.z - car.position.z) : 999;
+            if (car && dCar < 12 && peerCar < 12) {
+              custodyObjective("⛓️ " + c.peer +
+                " ammanettato ti segue: auto vicina 🚓 caricalo dietro, oppure scortalo a piedi alla prigione (" +
+                dPrison + " m)");
+              custodyGuide(car.position.x, car.position.z,
+                "🚓", "Macchina della polizia");
+            } else {
+              custodyObjective("⛓️ Scorta " + c.peer +
+                " ammanettato fino alla prigione: " + dPrison +
+                " m · ti segue a piedi");
+              custodyGuide(PRISON_FRONT.x, PRISON_FRONT.z,
+                "⛓️", "Prigione");
+            }
+          } else if (c.stage === "loaded") {
+            var car2 = life.policeCar;
+            if (c.ack && car2 && !life.drivingPolice &&
+                policeCarNearPrison() &&
+                Math.hypot(player.pos.x - car2.position.x,
+                  player.pos.z - car2.position.z) < 6.5) {
+              deliverPlayerCustody("car");
+              return;
+            }
+            if (life.drivingPolice && car2) {
+              var dP = Math.round(Math.hypot(
+                car2.position.x - PRISON_FRONT.x,
+                car2.position.z - PRISON_FRONT.z));
+              custodyObjective(policeCarNearPrison()
+                ? "⛓️ Sei alla prigione: fermati e scendi, " + c.peer +
+                  " va in cella"
+                : "🚓 Porta " + c.peer + " alla prigione: " + dP +
+                  " m · è ammanettato dietro");
+            } else {
+              custodyObjective("🚓 " + c.peer +
+                " è dietro ammanettato: sali al volante e portalo alla prigione");
+              if (car2) {
+                custodyGuide(car2.position.x, car2.position.z,
+                  "🚓", c.peer + " in macchina");
+              }
+            }
+          } else if (c.stage === "toCell") {
+            custodyObjective("⛓️ " + c.peer + " sta entrando in cella");
+            if (peer && peer.group.position.x >
+                  life.prisonCell.x1 - 0.6 &&
+                peer.group.position.x < life.prisonCell.x2 + 0.6 &&
+                peer.group.position.z > life.prisonCell.z1 - 0.6 &&
+                peer.group.position.z < life.prisonCell.z2 + 0.6) {
+              finishPlayerCustodyOfficer();
+            }
+          }
+          return;
+        }
+        /* detenuto: il movimento lo decide la custodia, non WASD */
+        keys = {}; joy.x = 0; joy.y = 0;
+        var banner = document.getElementById("prisonBanner");
+        if (banner && !life.prisonUntil) {
+          banner.hidden = false;
+          banner.textContent = c.stage === "loaded"
+            ? "⛓️ AMMANETTATO IN AUTO · " + c.peer + " ti porta in prigione"
+            : c.stage === "toCell"
+              ? "⛓️ PRIGIONE · stai entrando in cella"
+              : "⛓️ AMMANETTATO · segui " + c.peer + " fino alla prigione";
+        }
+        if (peer && peer.custody && peer.custody.i === c.id) {
+          if (order[peer.custody.s] > order[c.stage] ||
+              (peer.custody.s === "escort" && c.stage === "loaded")) {
+            applyCustodyStage(peer.custody.s, true);
+            c = life.custody;
+            if (!c) return;
+          }
+        } else if (peer && !peer.custody && c.stage !== "toCell" &&
+            now - c.stageAt > 6) {
+          clearPlayerCustody({ restore: true, objective: "",
+            placeBesideCar: c.stage === "loaded" });
+          showGuide("🔓 Manette tolte: hai di nuovo " + life.stars +
+            " stelle ⭐ e la polizia ti cerca!", 7200);
+          return;
+        }
+        if (!peer && c.stage !== "toCell" &&
+            now - c.lastPeerAt > 8) {
+          handleCustodyPeerLeft(c.peer);
+          return;
+        }
+        if (c.stage === "loaded") {
+          var car3 = life.policeCar;
+          if (!car3) return;
+          var seat = carLocalToWorld(car3, -0.62, 0.38);
+          player.pos.set(seat.x, 1.28 + car3.position.y, seat.z);
+          player.groundY = car3.position.y - 0.32;
+          if (c.carRyPrev == null) c.carRyPrev = car3.rotation.y;
+          var carDelta = Math.atan2(
+            Math.sin(car3.rotation.y - c.carRyPrev),
+            Math.cos(car3.rotation.y - c.carRyPrev));
+          c.carRyPrev = car3.rotation.y;
+          player.yaw += carDelta;
+          if (player.vel) { player.vel.x = 0; player.vel.z = 0; }
+          custodyObjective("🚓 Sei ammanettato sul sedile posteriore: " +
+            c.peer + " ti porta in prigione");
+          custodyGuide(PRISON_FRONT.x, PRISON_FRONT.z, "⛓️", "Prigione");
+          return;
+        }
+        if (c.stage === "toCell") {
+          var dCell = Math.hypot(player.pos.x - life.prisonCell.x,
+            player.pos.z - life.prisonCell.z);
+          if (dCell < 1.15) {
+            finishPlayerCustodyDetainee();
+            return;
+          }
+          if (!c.path || !c.path.length) c.path = custodyCellPath();
+          custodyFollowPath(dt, 2.15, 0);
+          if (now - c.stageAt > 28) {
+            c.cellRetry = (c.cellRetry || 0) + 1;
+            if (c.cellRetry > 1) {
+              finishPlayerCustodyDetainee();
+            } else {
+              player.pos.set(PRISON_FRONT.x, 1.6, PRISON_FRONT.z);
+              player.groundY = 0;
+              c.path = custodyCellPath();
+              c.stageAt = now;
+            }
+          }
+          custodyObjective("⛓️ Sei alla prigione: entri in cella, poi 20 secondi");
+          return;
+        }
+        /* escort a piedi: segue l'agente, aggira i muri col percorso */
+        if (!peer) return;
+        var op = peer.group.position;
+        var officerFront = Math.hypot(op.x - PRISON_FRONT.x,
+          op.z - PRISON_FRONT.z);
+        var myFront = Math.hypot(player.pos.x - PRISON_FRONT.x,
+          player.pos.z - PRISON_FRONT.z);
+        var officerInside = op.x > -34.5 && op.x < -17.5 &&
+          op.z > -31.5 && op.z < -20.5;
+        var myInside = player.pos.x > -34.5 && player.pos.x < -17.5 &&
+          player.pos.z > -31.5 && player.pos.z < -20.5;
+        if ((myFront < 4.8 && officerFront < 7.5) ||
+            (myInside && officerInside)) {
+          applyCustodyStage("toCell", true);
+          return;
+        }
+        var oyaw = peer.targetYaw || 0;
+        var ofx = -Math.sin(oyaw), ofz = -Math.cos(oyaw);
+        var tx = op.x - ofx * 1.45 + ofz * 0.55;
+        var tz = op.z - ofz * 1.45 - ofx * 0.55;
+        var distOfficer = Math.hypot(tx - player.pos.x,
+          tz - player.pos.z);
+        if (distOfficer > 30 ||
+            (Math.abs((op.y || 0) - player.groundY) > 2.6 &&
+             Math.hypot(op.x - player.pos.x,
+               op.z - player.pos.z) < 8)) {
+          if (!npcCollidesAt(tx, tz)) {
+            player.pos.set(tx, (op.y || 0) + 1.6, tz);
+            player.groundY = op.y || 0;
+          } else {
+            player.pos.set(op.x, (op.y || 0) + 1.6, op.z);
+            player.groundY = op.y || 0;
+          }
+          c.path = [];
+          distOfficer = Math.hypot(tx - player.pos.x,
+            tz - player.pos.z);
+        }
+        var speed = distOfficer < 0.5 ? 0
+          : Math.min(7.2, 2.7 + distOfficer * 0.72);
+        var groundTarget = Math.abs((op.y || 0) - player.groundY) <= 2.6
+          ? (op.y || 0) : 0;
+        var blocked = segmentBlocked(player.pos.x, player.pos.z,
+          tx, tz, 0.24);
+        if (blocked || distOfficer > 9) {
+          var finalMoved = !c.pathFinal ||
+            Math.hypot(c.pathFinal[0] - tx, c.pathFinal[1] - tz) > 5;
+          if (!c.path || !c.path.length || finalMoved ||
+              now - (c.pathAt || 0) > 2.2) {
+            c.path = cityPath(player.pos.x, player.pos.z, tx, tz);
+            c.pathFinal = [tx, tz];
+            c.pathAt = now;
+            if (c.path.length > 1 &&
+                Math.hypot(c.path[0][0] - player.pos.x,
+                  c.path[0][1] - player.pos.z) < 0.6) {
+              c.path.shift();
+            }
+          }
+          if (!custodyFollowPath(dt, Math.max(speed, 3.2),
+              groundTarget)) {
+            moveCustodyDetainee(dt, tx, tz, speed, groundTarget);
+          }
+        } else {
+          c.path = [];
+          moveCustodyDetainee(dt, tx, tz, speed, groundTarget);
+        }
+        var dPrison2 = Math.round(myFront);
+        custodyObjective("⛓️ Sei ammanettato: segui " + c.peer +
+          " fino alla prigione (" + dPrison2 + " m), non puoi scappare");
+        custodyGuide(PRISON_FRONT.x, PRISON_FRONT.z, "⛓️", "Prigione");
+      }
+
       /* ---------- comprare e guidare la tua auto ---------- */
       function openElevatorPanel(tower) {
         var upstairs = life.floorY > 1.1 && life.floorTower === tower;
@@ -21523,6 +22873,7 @@
       function jumpPlayer() {
         if (!player.pos || player.seated || life.flight ||
             life.drivingOwn || life.drivingPolice || life.taxiRiding ||
+            (life.custody && life.custody.as === "detainee") ||
             life.deadUntil || player.groundY < -0.2) return;
         if ((life.jumpY || 0) > 0.01 || (life.jumpVy || 0) !== 0) return;
         life.jumpY = 0.01;
@@ -21610,6 +22961,14 @@
         var car = life.ownCar;
         if (!car || !life.ownCarModel || life.drivingOwn ||
             life.drivingPolice || life.taxiRiding) return;
+        if (life.custody) {
+          showGuide(life.custody.as === "detainee"
+            ? "⛓️ Sei ammanettato: non puoi guidare né scappare in auto!"
+            : "⛓️ Stai scortando " + life.custody.peer +
+              ": usa i piedi o l'auto della polizia, non la tua auto.", 6200);
+          beep3d(392, 262, 0.18);
+          return;
+        }
         life.drivingOwn = true;
         life._driveYawPrev = null; life.steerVis = 0;
         life.ownCarSpeed = 0;
@@ -21662,7 +23021,36 @@
       function enterPoliceCar() {
         var car = life.policeCar;
         if (!car || life.drivingPolice || life.taxiRiding) return;
-        if (life.role !== "polizia" && !life.thiefTransport) {
+        if (life.custody && life.custody.as === "detainee") {
+          showGuide("⛓️ Sei ammanettato: sul sedile posteriore ti ci mette " +
+            life.custody.peer + ", non puoi guidare tu!", 6200);
+          beep3d(392, 262, 0.18);
+          return;
+        }
+        if (life.custody && life.custody.as === "officer" &&
+            life.custody.stage === "escort") {
+          showGuide("⛓️ Prima carica " + life.custody.peer +
+            " sul sedile posteriore col pulsante vicino all'auto, oppure scortalo a piedi alla prigione.", 6800);
+          beep3d(392, 262, 0.18);
+          return;
+        }
+        var otherLoaded = null;
+        Object.keys(online.players).forEach(function (id) {
+          var r = online.players[id];
+          if (r.custody && r.custody.s === "loaded" &&
+              !(life.custody && life.custody.as === "officer" &&
+                life.custody.peer === r.name)) {
+            otherLoaded = r;
+          }
+        });
+        if (otherLoaded) {
+          showGuide("🚓 Nell'auto c'è già " + otherLoaded.name +
+            " ammanettato dietro: la guida " +
+            (otherLoaded.custody.p || "il suo agente") + ".", 6200);
+          return;
+        }
+        if (life.role !== "polizia" && !life.thiefTransport &&
+            !(life.custody && life.custody.as === "officer")) {
           showGuide("🚓 La macchina è della polizia: diventa poliziotto in stazione per guidarla.", 5200);
           return;
         }
@@ -21675,7 +23063,15 @@
         syncPoliceCarCollider();
         beep3d(392, 660, 0.16);
         var tr = life.thiefTransport;
-        if (tr && tr.stage === "loaded") {
+        if (life.custody && life.custody.as === "officer" &&
+            life.custody.stage === "loaded") {
+          if (life.custody._obj !== undefined) life.custody._obj = "";
+          setObjective("🚓 Guida fino alla prigione davanti alla stazione: " +
+            life.custody.peer + " è dietro, ammanettato");
+          cityGuideTarget = { x: PRISON_FRONT.x, z: PRISON_FRONT.z, emoji: "⛓️", label: "Prigione" };
+          showGuide("🚓 Al volante! W o joystick su per accelerare, A/D per sterzare, E o pulsante per scendere davanti alla prigione. Porta " +
+            life.custody.peer + " in cella!", 7600);
+        } else if (tr && tr.stage === "loaded") {
           setObjective("🚓 Guida fino alla prigione davanti alla stazione di polizia: il ladro è dietro, ammanettato");
           cityGuideTarget = { x: PRISON_FRONT.x, z: PRISON_FRONT.z, emoji: "⛓️", label: "Prigione" };
           showGuide("🚓 Al volante! W o joystick su per accelerare, A/D per sterzare, E o pulsante per scendere. Porta il ladro alla prigione!", 7600);
@@ -21713,7 +23109,22 @@
         }
         syncPoliceCarCollider();
         var tr = life.thiefTransport;
-        if (tr && tr.stage === "loaded") {
+        if (life.custody && life.custody.as === "officer" &&
+            life.custody.stage === "loaded") {
+          if (policeCarNearPrison()) {
+            deliverPlayerCustody("car");
+          } else {
+            life.custody._obj = "";
+            setObjective("🚓 " + life.custody.peer +
+              " è ancora in macchina, ammanettato: torna al volante e portalo alla prigione");
+            cityGuideTarget = car ? { x: car.position.x, z: car.position.z,
+              emoji: "🚓", label: life.custody.peer + " in macchina" } : null;
+            if (!silent) {
+              showGuide("🚓 Sei sceso: " + life.custody.peer +
+                " resta in macchina, ammanettato sul sedile posteriore. Risali e portalo alla prigione!", 6800);
+            }
+          }
+        } else if (tr && tr.stage === "loaded") {
           if (policeCarNearPrison()) {
             /* scende ammanettato e cammina fino in cella */
             tr.stage = "toCell";
@@ -21777,6 +23188,67 @@
           if (life.prisonUntil || life.deadUntil) {
             updateNpcAnim(thief, dt, t, false, 0);
             return;
+          }
+          /* consegna a piedi: se la prigione è vicina non serve
+             caricarlo in auto; arrivato davanti alla stazione (o
+             già dentro) il ladro entra in cella da solo */
+          var thiefFront = Math.hypot(g.position.x - PRISON_FRONT.x,
+            g.position.z - PRISON_FRONT.z);
+          var playerFront = Math.hypot(player.pos.x - PRISON_FRONT.x,
+            player.pos.z - PRISON_FRONT.z);
+          var thiefInside = g.position.x > -34.5 &&
+            g.position.x < -17.5 && g.position.z > -31.5 &&
+            g.position.z < -20.5;
+          var playerInside = player.pos.x > -34.5 &&
+            player.pos.x < -17.5 && player.pos.z > -31.5 &&
+            player.pos.z < -20.5;
+          var thiefCell = Math.hypot(g.position.x - life.prisonCell.x,
+            g.position.z - life.prisonCell.z);
+          if ((thiefFront < 5 && playerFront < 7.5) ||
+              (thiefInside && playerInside) || thiefCell < 2.8) {
+            tr.stage = "toCell";
+            thief.seatedCar = false;
+            thief.speed = 1.9;
+            thief.path = thiefInside
+              ? [[-29.6, -25.4], [-31.6, -25.7],
+                 [life.prisonCell.x, life.prisonCell.z]]
+              : [[PRISON_FRONT.x, PRISON_FRONT.z]].concat(cellWaypoints());
+            thief.finalTarget = [life.prisonCell.x, life.prisonCell.z];
+            if (cityDoors.polizia) toggleDoor("polizia", true, true);
+            if (life.prisonBarsCollider) {
+              life.prisonBarsCollider.disabled = true;
+            }
+            setObjective("⛓️ Il ladro sta entrando in cella a piedi: seguilo dentro la stazione");
+            cityGuideTarget = { x: life.prisonCell.x,
+              z: life.prisonCell.z, emoji: "⛓️", label: "Cella" };
+            showGuide("⛓️ Arrivati alla prigione a piedi! Il ladro entra ammanettato e cammina fino in cella, senza bisogno dell'auto.", 7600);
+            beep3d(660, 990, 0.18);
+            return;
+          }
+          var escortCar = life.policeCar;
+          var dCarEscort = escortCar ? Math.hypot(
+            player.pos.x - escortCar.position.x,
+            player.pos.z - escortCar.position.z) : 999;
+          var escortObj;
+          if (playerFront <= 22 || playerFront <= dCarEscort) {
+            escortObj = "⛓️ Ladro ammanettato: prigione vicina (" +
+              Math.round(playerFront) +
+              " m), scortalo direttamente a piedi in cella";
+            if (!tr._footGuideAt || now - tr._footGuideAt > 2) {
+              tr._footGuideAt = now;
+              cityGuideTarget = { x: PRISON_FRONT.x, z: PRISON_FRONT.z,
+                emoji: "⛓️", label: "Prigione" };
+            }
+          } else if (dCarEscort < 12) {
+            escortObj = "⛓️ Ladro ammanettato: auto vicina 🚓 caricalo dietro, oppure scortalo a piedi alla prigione (" +
+              Math.round(playerFront) + " m)";
+          } else {
+            escortObj = "⛓️ Ladro ammanettato: caricalo dietro nell'auto della polizia oppure scortalo a piedi alla prigione (" +
+              Math.round(playerFront) + " m)";
+          }
+          if (life._transportObj !== escortObj) {
+            life._transportObj = escortObj;
+            setObjective(escortObj);
           }
           var fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
           var tx = player.pos.x - fx * 1.45 + fz * 0.55;
@@ -21886,7 +23358,10 @@
         life.skyTimer -= dt;
         if (life.skyTimer <= 0) { life.skyTimer = 1.6; applyTimeOfDay(); }
         life.hudTimer -= dt;
-        if (life.hudTimer <= 0) { life.hudTimer = 0.5; updateHUD(); }
+        if (life.hudTimer <= 0) {
+          life.hudTimer = perfQuality.tier >= 2 ? 0.85 : 0.5;
+          updateHUD();
+        }
         /* stamina blu: correndo scende, camminando o fermo risale.
            Guidando, in taxi, seduto o dormendo si recupera più in fretta. */
         if (game.stamina == null) game.stamina = 100;
@@ -22058,9 +23533,14 @@
         updateTraffic(dt, t);
         updateTaxi(dt, t);
         updateAmbientTaxis(dt, t);
-        separateCars(dt);
-        updateCarGridlock(dt, t);
-        keepAiCarsOnRoad(dt, t);
+        /* controlli auto-auto/incastri/fuori-strada: ai livelli
+           prestazioni un fotogramma sì e uno no, tempo accumulato */
+        if (perfQuality.tier < 2 || frameCount3d % 2 === 0) {
+          var carDt = perfQuality.tier >= 2 ? dt * 2 : dt;
+          separateCars(carDt);
+          updateCarGridlock(carDt, t);
+          keepAiCarsOnRoad(carDt, t);
+        }
         var flash = (Math.sin(worldT * (life.alarmUntil > now || life.stars ? 11 : 2.2)) > 0);
         if (life.policeLights) {
           life.policeLights[0].material.color.set(flash ? 0xff3b30 : 0x5d1410);
@@ -22230,7 +23710,9 @@
           /* cittadini lontani: aggiornati a turno, con il tempo
              accumulato, così camminano uguale ma costano 1/npcStep.
              Vicini, polizia che insegue e ladro in fuga: sempre pieni */
-          if (perfQuality.npcStep > 1 && distPlayer > 30 &&
+          if (perfQuality.npcStep > 1 &&
+              distPlayer > (perfQuality.tier >= 3 ? 22
+                : perfQuality.tier >= 2 ? 26 : 30) &&
               !(npc.kind === "polizia" && life.stars > 0) &&
               !(npc === life.thiefNpc && life.thiefNpcEvent)) {
             npc.perfDt = (npc.perfDt || 0) + dt;
@@ -22259,14 +23741,15 @@
             /* ricercato più vicino: io oppure un ospite online con
                le stelle (l'host lo insegue per tutti) */
             var wanted = [];
-            if (life.stars > 0 && !life.prisonUntil) {
+            if (life.stars > 0 && !life.prisonUntil &&
+                !(life.custody && life.custody.as === "detainee")) {
               wanted.push({ x: player.pos.x, z: player.pos.z,
                 player: true, remoteName: null });
             }
             if (worldAuthority()) {
               Object.keys(online.players).forEach(function (id) {
                 var r = online.players[id];
-                if (r.stars > 0) {
+                if (r.stars > 0 && !r.custody) {
                   wanted.push({ x: r.group.position.x,
                     z: r.group.position.z, player: true,
                     remoteName: r.name });
@@ -22455,6 +23938,8 @@
       function onlineExtraLook() {
         return {
           role: life.role, stars: life.stars, cart: cartCount(),
+          custody: typeof custodySyncData === "function"
+            ? custodySyncData() : null,
           houses: Object.keys(life.ownedHouses).join(",")
         };
       }
@@ -22929,7 +24414,7 @@
         }
         if (!bill) return;
         /* 1% di probabilità: banconota d'ORO da 100 invece di 70 */
-        bill.gold = Math.random() < 0.01;
+        bill.gold = Math.random() < 0.20; /* 20% banconote d'oro: 100 money */
         var tx, tz, r = Math.random();
         if (player.pos && r < 0.52) {
           var ang = Math.random() * Math.PI * 2;
@@ -23042,8 +24527,9 @@
         P.haloMat.color.setHSL((t * 0.08) % 1, 0.9, 0.68);
         /* TUTTO arcobaleno: cielo, nebbia e luci cambiano colore */
         var hue = (t * 0.045) % 1;
-        var cTop = new THREE.Color().setHSL(hue, 0.85, 0.6);
-        var cHor = new THREE.Color().setHSL((hue + 0.34) % 1, 0.92, 0.72);
+        if (!P._cTop) { P._cTop = new THREE.Color(); P._cHor = new THREE.Color(); }
+        var cTop = P._cTop.setHSL(hue, 0.85, 0.6);
+        var cHor = P._cHor.setHSL((hue + 0.34) % 1, 0.92, 0.72);
         if (skyDome) {
           skyDome.userData.uniforms.top.value.copy(cTop);
           skyDome.userData.uniforms.horizon.value.copy(cHor);
@@ -23069,7 +24555,9 @@
         P.throwTimer -= dt;
         if (P.throwTimer <= 0) {
           throwPartyBill();
-          P.throwTimer = (PERF_PHONE ? 1.3 : 1.0) + Math.random() * 0.4;
+          P.throwTimer = (perfQuality.tier >= 3 ? 1.7
+            : perfQuality.tier >= 2 ? 1.4
+            : PERF_PHONE ? 1.3 : 1.0) + Math.random() * 0.4;
         }
         P.bills.forEach(function (bill) {
           if (!bill.active) return;
@@ -23189,6 +24677,9 @@
         if (next) adminAbuseSync.refreshAt = Date.now();
         adminAbuseBanner();
         if (next) {
+          if (life.custody && typeof cancelPlayerCustody === "function") {
+            cancelPlayerCustody("party", true);
+          }
           /* niente ladri durante la festa: ruolo e ricercato azzerati */
           if (life.role === "ladro") {
             life.role = "";
@@ -23204,13 +24695,13 @@
           if (museState) museState.wave = 2.4;
           showGuide("👑 ADMIN ABUSE! Al lato della città è apparso il " +
             "DIO MUSE gigante: lancia soldi enormi, chi viene colpito " +
-            "riceve 70 money (1% d'oro = 100 🌟)! Palla da discoteca, " +
+            "riceve 70 money (20% d'oro = 100 🌟)! Palla da discoteca, " +
             "tutto arcobaleno, tutti i Muse ballano felici! 🪩🌈", 12000);
-          setObjective("👑 Dio Muse: fatti colpire dai soldi giganti (+70, oro 1% = +100) e balla! 🪩");
+          setObjective("👑 Dio Muse: fatti colpire dai soldi giganti (+70, oro 20% = +100) e balla! 🪩");
           if (online.connected) {
             addOnlineChat("", "👑 ADMIN ABUSE: il DIO MUSE gigante lancia " +
               "soldi enormi su tutti i server! Colpito = +70 money, " +
-              "banconota d'oro (1%) = +100. Tutti a ballare! 🪩🌈", true);
+              "banconota d'oro (20%) = +100. Tutti a ballare! 🪩🌈", true);
           }
           beep3d(523, 784, 0.22);
           setTimeout(function () { beep3d(659, 988, 0.22); }, 200);
@@ -23348,7 +24839,7 @@
         }).catch(function () {});
         publishAdminAbuseGlobal("adminAbuseStart").then(function (ok) {
           adminLog(ok
-            ? "👑 Admin abuse avviato su TUTTI i server (anche privati): Dio Muse gigante, soldi enormi (+70, oro 1% = +100), discoteca arcobaleno, tutti ballano!"
+            ? "👑 Admin abuse avviato su TUTTI i server (anche privati): Dio Muse gigante, soldi enormi (+70, oro 20% = +100), discoteca arcobaleno, tutti ballano!"
             : "🎆 Admin abuse avviato qui; pubblicazione globale non riuscita (rete/origine): riprovo da solo ogni 2 minuti.");
         });
       }
@@ -23394,6 +24885,7 @@
       function distTo(x, z) { return Math.hypot(player.pos.x - x, player.pos.z - z); }
       function dynActionId() {
         if (!player.pos || player.seated || life.deadUntil || life.prisonUntil) return null;
+        if (life.custody && life.custody.as === "detainee") return null;
         var cands = [];
         function add(id, x, z, radius, ctx, priority) {
           var d = distTo(x, z);
@@ -23411,12 +24903,15 @@
         if (life.role === "polizia") {
           if (life.thiefNpcEvent && !life.thiefTransport && life.thiefNpc && !life.thiefNpc.hidden) {
             add("arresta", life.thiefNpc.group.position.x, life.thiefNpc.group.position.z, 2.3,
-              { kind: "thiefNpc", name: "il ladro" }, 1.2);
+              { kind: "thiefNpc", name: "il ladro", group: life.thiefNpc.group }, 1.2);
           }
           Object.keys(online.players).forEach(function (id) {
             var r = online.players[id];
             add("arresta", r.group.position.x, r.group.position.z, 2.3,
-              { kind: "remote", name: r.name, stars: r.stars || 0, role: r.role || "" }, r.stars ? 1.2 : 0);
+              { kind: "remote", id: id, name: r.name, stars: r.stars || 0,
+                role: r.role || "", custody: r.custody || null,
+                group: r.group },
+              (r.stars || r.role === "ladro" || r.custody) ? 1.2 : 0);
           });
           npcs.forEach(function (npc) {
             if (npc.hidden || npc.kind === "polizia" || npc === life.thiefNpc ||
@@ -23440,10 +24935,11 @@
             currentStep() && currentStep().kind === "cliente") {
           add("serviCliente", life.customerNpc.group.position.x, life.customerNpc.group.position.z, 2.6, {}, 1.0);
         }
-        if (life.policeCar && (life.role === "polizia" || life.thiefTransport)) {
-          add("policeCar", life.policeCar.position.x, life.policeCar.position.z, 3.4, {}, 1.35);
+        if (life.policeCar && (life.role === "polizia" || life.thiefTransport ||
+            (life.custody && life.custody.as === "officer"))) {
+          add("policeCar", life.policeCar.position.x, life.policeCar.position.z, 3.4, {}, 1.6);
         }
-        if (life.ownCar && life.ownCarModel && life.ownCar.visible) {
+        if (!life.custody && life.ownCar && life.ownCarModel && life.ownCar.visible) {
           add("ownCar", life.ownCar.position.x, life.ownCar.position.z, 3.4, {}, 1.35);
         }
         add("concessionaria", DEALER.x, 41.7, 3.2, {}, 0.55);
@@ -23461,7 +24957,7 @@
           add("parlaNpc", npc.group.position.x, npc.group.position.z, 2.2, { npc: npc }, -0.55);
         });
         add("concessionaria", 91.4, 41.9, 2.8, {}, 0.5);
-        if (life.taxiRide && life.taxiRide.stage === "waiting" && life.taxi) {
+        if (!life.custody && life.taxiRide && life.taxiRide.stage === "waiting" && life.taxi) {
           add("saliTaxi", life.taxi.g.position.x, life.taxi.g.position.z, 3.0, {}, 1.3);
         }
         /* punto del turno da raggiungere (pattuglie, banco libri, tavoli) */
@@ -23540,9 +25036,11 @@
           ap.gates.forEach(function (gate, gi) {
             add("gateDoor", gate.x, gate.z + 1.2, 2.5, { airport: apId, gateIdx: gi }, 0.8);
           });
-          add("boardPlane", ap.park[0] + 5.6, ap.park[1] + 2.2, 3.6, { airport: apId }, 0.85);
+          if (!life.custody) {
+            add("boardPlane", ap.park[0] + 5.6, ap.park[1] + 2.2, 3.6, { airport: apId }, 0.85);
+          }
         });
-        add("tunnelIn", -61.2, -4, 2.6, {}, 0.65);
+        if (!life.custody) add("tunnelIn", -61.2, -4, 2.6, {}, 0.65);
         add("tunnelOut", -195.2, 89, 2.6, {}, 0.65);
         add("secretDoor", -173.4, 89, 2.7, {}, 0.85);
         add("secretDoor", -170.6, 89, 2.7, {}, 0.8);
@@ -23771,12 +25269,23 @@
         },
         policeCar: {
           label: function () {
+            var c = life.custody;
+            if (c && c.as === "officer" && c.stage === "escort") {
+              return "⛓️ Metti " + c.peer + " in macchina (sedile posteriore)";
+            }
+            if (c && c.as === "officer" && c.stage === "loaded") {
+              return "🚓 Sali e guida " + c.peer + " fino alla prigione";
+            }
             var tr = life.thiefTransport;
             if (tr && tr.stage === "escort") return "⛓️ Carica il ladro ammanettato in macchina";
             if (tr && tr.stage === "loaded") return "🚓 Sali e guida fino alla prigione";
             return "🚓 Guida la macchina della polizia";
           },
           run: function () {
+            var c = life.custody;
+            if (c && c.as === "officer" && c.stage === "escort") {
+              loadPlayerCustodyInCar(); return;
+            }
             var tr = life.thiefTransport;
             if (tr && tr.stage === "escort") { loadThiefInCar(); return; }
             enterPoliceCar();
@@ -23803,6 +25312,14 @@
         },
         exitPoliceCar: {
           label: function () {
+            var c = life.custody;
+            if (c && c.as === "officer" && c.stage === "loaded" &&
+                policeCarNearPrison()) {
+              return "⛓️ Scendi: " + c.peer + " va in cella";
+            }
+            if (c && c.as === "officer" && c.stage === "loaded") {
+              return "🚓 Scendi (" + c.peer + " resta in macchina)";
+            }
             var tr = life.thiefTransport;
             if (tr && tr.stage === "loaded" && policeCarNearPrison()) {
               return "⛓️ Scendi: il ladro va in cella";
@@ -23883,27 +25400,45 @@
           label: function () {
             var ctx = life.dynCtx;
             if (ctx.kind === "thiefNpc") return "🚓 Arresta il ladro!";
+            if (ctx.kind === "remote" && ctx.custody) {
+              return "⛓️ " + ctx.name + " è già ammanettato" +
+                (ctx.custody.p ? " da " + ctx.custody.p : "");
+            }
             if (ctx.kind === "remote") return ctx.stars
-              ? "🚓 Arresta " + ctx.name + " (" + "⭐".repeat(ctx.stars) + ")"
-              : "🚓 Arresta " + ctx.name + " (sembra innocente…)";
+              ? "🚓 Ammanetta " + ctx.name + " (" + "⭐".repeat(ctx.stars) + ")"
+              : ctx.role === "ladro"
+                ? "🚓 Ammanetta " + ctx.name + " (ladro 🥷)"
+                : "🚓 Arresta " + ctx.name + " (sembra innocente…)";
             return "🚓 Arresta " + ctx.name + " (sembra innocente…)";
           },
           run: function () {
             var ctx = life.dynCtx;
+            if (life.custody && !(ctx.kind === "remote" &&
+                life.custody.peer === ctx.name)) {
+              if (ctx.kind === "thiefNpc" && life.thiefNpcEvent &&
+                  !worldFollowing()) {
+                endThiefEvent(true, false, npcByKind("polizia")[0]);
+                return;
+              }
+              showGuide("⛓️ Stai già scortando " + life.custody.peer +
+                " in prigione: finisci quel trasporto prima di arrestare un altro!", 6200);
+              beep3d(392, 262, 0.18);
+              return;
+            }
             if (ctx.kind === "thiefNpc") {
               if (worldFollowing()) {
                 sendGuestAction("arrestThief", {});
-                showGuide("🚓 Stai arrestando il ladro: l'host lo ammanetta e la polizia lo porta in prigione!", 6200);
+                showGuide("🚓 Stai arrestando il ladro: l'host lo ammanetta e poi lo scorti in prigione, a piedi se è vicina o in auto!", 6800);
                 beep3d(760, 1320, 0.2);
                 return;
               }
-              startThiefTransport(true); return;
+              if (life.thiefNpcEvent) endThiefEvent(true, true);
+              else startThiefTransport(true);
+              return;
             }
-            if (ctx.kind === "remote" && ctx.stars > 0) {
-              sendOnlineEvent({ ev: "arrest", to: ctx.name, from: online.name || game.playerName });
-              showGuide("🚓 Hai arrestato " + ctx.name + "! Va in prigione per 20 secondi.", 5600);
-              if (!shiftBonus(30, "arresto di un ricercato")) earnMoney(30, "arresto di un ricercato");
-              beep3d(760, 1320, 0.2);
+            if (ctx.kind === "remote" &&
+                (ctx.stars > 0 || ctx.role === "ladro" || ctx.custody)) {
+              startPlayerCustody(ctx, "arrest");
               return;
             }
             /* innocente: licenziato per 1 minuto, turno perso */
@@ -25618,8 +27153,15 @@
           }
           return;
         }
+        if (typeof handleCustodyEvent === "function" &&
+            handleCustodyEvent(ev)) {
+          return;
+        }
         if (ev.ev === "arrest") {
-          if (life.stars > 0) {
+          if (life.custody) {
+            showGuide("⛓️ Sei già ammanettato: " + life.custody.peer +
+              " ti sta portando in prigione.", 5200);
+          } else if (life.stars > 0) {
             sendToPrison(20, (ev.from || "Un poliziotto") + " ti ha arrestato!");
           } else {
             showGuide("🚓 " + (ev.from || "Un poliziotto") + " ha provato ad arrestarti, ma sei innocente: viene licenziato per 1 minuto!", 6200);
@@ -25777,6 +27319,10 @@
           life.checkinWaiting = null;
           showGuide("🧑‍✈️ Il giocatore al banco non può farti il check-in ora: usa quello automatico 🤖", 6800);
         } else if (ev.ev === "hurt") {
+          if (life.custody && life.custody.as === "detainee") {
+            showGuide("⛓️ Sei ammanettato e sotto custodia: nessuno può farti male durante il trasporto.", 4600);
+            return;
+          }
           var amount = Math.max(1, Math.min(30, Number(ev.amount) || 8));
           damageHealth(amount, ev.text || ((ev.from || "Un giocatore") +
             (ev.kind === "shot" ? " ti ha sparato!" : " ti ha picchiato!")));
@@ -26375,6 +27921,18 @@
           desc: "annuncio a tutti i player online della città" },
         { cmd: "canceljob", usage: "/canceljob [nome]",
           desc: "annulla un lavoro: il tuo (senza nome) o quello di quel player" },
+        { cmd: "checkjob", usage: "/checkjob <nome>",
+          desc: "vedi che lavoro ha quel player (o tu: /checkjob io)" },
+        { cmd: "jobs", usage: "/jobs",
+          desc: "tutti i lavori e chi li sta facendo adesso" },
+        { cmd: "setjob", usage: "/setjob <nome> <lavoro>",
+          desc: "dai un lavoro a quel player (es. /setjob Christian polizia · /setjob Christian nessuno · /setjob lista)" },
+        { cmd: "where", usage: "/where <nome>",
+          desc: "dove si trova quel player: zona, distanza, auto o manette" },
+        { cmd: "checkmoney", usage: "/checkmoney <nome>",
+          desc: "vedi quanti soldi ha quel player (o tu: /checkmoney io)" },
+        { cmd: "perf", usage: "/perf [nome]",
+          desc: "prestazioni: i tuoi FPS/livello/draw call, o gli FPS di quel player" },
         { cmd: "kick", usage: "/kick <nome> [motivo]",
           desc: "espelli quel player da questa città (può rientrare)" },
         { cmd: "ban", usage: "/ban <nome> [tempo] [motivo]",
@@ -26395,7 +27953,7 @@
       /* comandi che si scrivono senza argomenti (niente spazio
          automatico né suggerimenti di nomi) */
       var ADMIN_NO_ARG_COMMANDS = ["help", "banlist", "players",
-        "tpall", "version", "clear", "stopadminabuse"];
+        "tpall", "version", "clear", "stopadminabuse", "jobs"];
       function adminCommands() {
         return passcodeAdmin
           ? ADMIN_COMMANDS.concat(ADMIN_FULL_COMMANDS)
@@ -26520,12 +28078,17 @@
                 "e /setstars per le stelle, /heal, /revive e " +
                 "/release, /place tp, /sendplace, /spawn e " +
                 "/tpall per i teletrasporti, /players, /info e " +
-                "/say, /canceljob, /kick, /ban, /unban e " +
-                "/banlist, anche da ospite e offline. " +
-                "Scrivi /help per la lista completa.", "ok");
-            if (cityPanelKind === "admin" && cityPanelSub) {
-              cityPanelSub.textContent =
-                "Admin completo attivo: scrivi un comando e premi Invio.";
+                "/say, /checkjob, /jobs, /setjob, /where, " +
+                "/checkmoney, /perf, /canceljob, /kick, /ban, " +
+                "/unban e /banlist. Vale anche da ospite in " +
+                "città create da altri, non solo nella tua o " +
+                "offline. Scrivi /help per la lista completa.", "ok");
+            if (cityPanelKind === "admin") {
+              /* console aperta da bloccata: la ridisegno subito
+                 con chip e suggerimenti dell'admin completo */
+              setTimeout(function () {
+                if (cityPanelKind === "admin") openAdminPanel();
+              }, 60);
             }
             showGuide("🛡️ Admin completo attivo!", 5200);
             beep3d(880, 1320, 0.2);
@@ -26579,6 +28142,17 @@
             cmd === "broadcast") cmd = "say";
         if (cmd === "ver") cmd = "version";
         if (cmd === "cls") cmd = "clear";
+        if (passcodeAdmin) {
+          /* alias dei nuovi comandi: solo admin completo, per
+             gli altri restano sconosciuti come i comandi veri */
+          if (cmd === "job" || cmd === "lavoro" ||
+              cmd === "checklavoro") cmd = "checkjob";
+          if (cmd === "lavori" || cmd === "joblist") cmd = "jobs";
+          if (cmd === "dailavoro" || cmd === "givejob") cmd = "setjob";
+          if (cmd === "dove" || cmd === "posizione") cmd = "where";
+          if (cmd === "soldi" || cmd === "balance") cmd = "checkmoney";
+          if (cmd === "prestazioni") cmd = "perf";
+        }
         if (cmd === "help" || cmd === "?" || cmd === "aiuto") {
           adminHelpLines();
           return false;
@@ -26617,6 +28191,12 @@
         if (cmd === "version") return runVersionCommand();
         if (cmd === "clear") return runClearCommand();
         if (cmd === "canceljob") return runCancelJobCommand(arg);
+        if (cmd === "checkjob") return runCheckJobCommand(arg);
+        if (cmd === "jobs") return runJobsCommand();
+        if (cmd === "setjob") return runSetJobCommand(arg);
+        if (cmd === "where") return runWhereCommand(arg);
+        if (cmd === "checkmoney") return runCheckMoneyCommand(arg);
+        if (cmd === "perf") return runPerfCommand(arg);
         if (cmd === "kick") return runKickCommand(arg);
         if (cmd === "ban") return runBanCommand(arg);
         if (cmd === "unban") return runUnbanCommand(arg);
@@ -28192,7 +29772,10 @@
         return n ? "⭐".repeat(n) + " " + n + "/5" : "0 stelle";
       }
       function applyOwnStars(mode, amount) {
-        var before = Math.max(0, Math.min(5, life.stars || 0));
+        var cuffed = life.custody && life.custody.as === "detainee"
+          ? life.custody : null;
+        var before = Math.max(0, Math.min(5,
+          cuffed ? (cuffed.stars || 0) : (life.stars || 0)));
         var after = before;
         if (mode === "remove") {
           after = amount > 0 ? Math.max(0, before - amount) : 0;
@@ -28203,8 +29786,13 @@
         }
         var police = life.role === "polizia" && after > 0;
         if (police) after = 0; /* in servizio non è ricercato */
-        life.stars = after;
-        if (after > 0) {
+        if (cuffed) {
+          /* ammanettato: le stelle restano memorizzate e la
+             polizia NPC/SWAT non deve riprendere a inseguirlo */
+          cuffed.stars = after;
+          life.stars = 0;
+        } else life.stars = after;
+        if (after > 0 && !cuffed) {
           life.wantedSince = nowSec();
           life.lastSeenByPolice = nowSec();
         } else {
@@ -28352,6 +29940,21 @@
               "a " + label + ", ma sei in volo: atterra prima!",
               6600);
           }
+        } else if (action === "setjob") {
+          var newRole = String(ev.label || "");
+          if (newRole && !ROLES[newRole]) return;
+          var jobOk = newRole ? setRole(newRole)
+            : (quitRole(), !life.role);
+          ack.ok = jobOk ? 1 : 0;
+          ack.note = life.role || "";
+          if (jobOk) {
+            saveAdminState();
+            showGuide("💼 " + who + " ti ha dato il lavoro: " +
+              adminRoleLabel(life.role) + "!", 7000);
+            beep3d(660, 1180, 0.2);
+          }
+        } else if (action === "checkmoney") {
+          ack.balance = Math.round(game.money);
         } else {
           return;
         }
@@ -28392,6 +29995,17 @@
               ? "✈️ " + who + " è in volo: non è stato spostato."
               : "❌ " + who + " non è stato spostato a " +
                 pending.label + ": riprova tra un attimo.";
+        } else if (pending.action === "setjob") {
+          msg = ok
+            ? "💼 Lavoro di " + who + ": " +
+              adminRoleLabel(String(ev.note || "")) + "!"
+            : "❌ Lavoro di " + who + " non cambiato (forse è " +
+              "ammanettato, in prigione, licenziato o in attesa " +
+              "turno): resta " +
+              adminRoleLabel(String(ev.note || "")) + ".";
+        } else if (pending.action === "checkmoney") {
+          msg = "🪙 " + who + " ha " +
+            moneyText(Math.max(0, Number(ev.balance) || 0)) + ".";
         }
         if (!msg) return;
         adminLog(msg, ok ? "ok" : "err");
@@ -28806,6 +30420,222 @@
           { x: place.x, z: place.z, label: label },
           "🌀 Teletrasporto " + found.name + " a " + label + "…");
       }
+      /* ---------- /checkjob /jobs /setjob /where /checkmoney
+         /perf: SOLO admin completo (in ADMIN_FULL_COMMANDS:
+         admin normale e ospiti non li vedono in /help, chip o
+         suggerimenti e per loro sono comandi sconosciuti) --- */
+      function adminJobText(role, custody) {
+        var text = adminRoleLabel(role);
+        if (custody) {
+          text += custody.a === "detainee"
+            ? " · ⛓️ ammanettato da " + (custody.p || "un poliziotto") +
+              (custody.s === "loaded" ? " (dietro in auto)"
+                : custody.s === "toCell" ? " (sta entrando in cella)"
+                : " (scortato a piedi)")
+            : " · ⛓️ sta scortando " + (custody.p || "un ladro") +
+              " in prigione";
+        }
+        return text;
+      }
+      function runCheckJobCommand(arg) {
+        if (!requireFullAdmin("checkjob")) return false;
+        var found = parseOptionalTarget(arg,
+          "/checkjob <nome> — esempio /checkjob Christian " +
+          "oppure /checkjob io");
+        if (!found) return false;
+        if (found.self) {
+          var extra = life.shift && ROLES[life.shift.role]
+            ? " · turno in corso (passo " + (life.shift.step + 1) +
+              "/" + life.shift.steps.length + ")"
+            : life.deliveryJob ? " · 📦 consegna Musonia in corso" : "";
+          adminLog("💼 " + found.name + " (tu): lavoro " +
+            adminJobText(life.role, life.custody
+              ? { a: life.custody.as, s: life.custody.stage,
+                  p: life.custody.peer } : null) + extra, "ok");
+          return false;
+        }
+        adminLog("💼 " + found.name + ": lavoro " +
+          adminJobText(found.remote.role, found.remote.custody) +
+          " · " + adminStarsText(found.remote.stars), "ok");
+        return false;
+      }
+      function runJobsCommand() {
+        if (!requireFullAdmin("jobs")) return false;
+        var byRole = {};
+        function add(name, role) {
+          var key = role && ROLES[role] ? role : "";
+          if (!byRole[key]) byRole[key] = [];
+          byRole[key].push(name);
+        }
+        add((online.name || game.playerName || "Tu") + " (tu)", life.role);
+        onlinePlayerList().forEach(function (r) { add(r.name, r.role); });
+        adminLog("💼 Lavori in città adesso:", "help");
+        Object.keys(ROLES).forEach(function (id) {
+          adminLog(ROLES[id].emoji + " " + ROLES[id].name + ": " +
+            (byRole[id] ? byRole[id].join(", ") : "nessuno"), "dim");
+        });
+        adminLog("🏙️ Cittadino (nessun lavoro): " +
+          (byRole[""] ? byRole[""].join(", ") : "nessuno"), "dim");
+        return false;
+      }
+      function findRoleForCommand(query) {
+        var q = adminPlaceNorm(query);
+        if (!q || q === "nessuno" || q === "cittadino" ||
+            q === "none" || q === "niente") return { role: "" };
+        var ids = Object.keys(ROLES);
+        var tiers = [
+          ids.filter(function (id) { return id === q; }),
+          ids.filter(function (id) {
+            return adminPlaceNorm(ROLES[id].name) === q;
+          }),
+          ids.filter(function (id) {
+            return id.indexOf(q) === 0 ||
+              adminPlaceNorm(ROLES[id].name).indexOf(q) === 0;
+          }),
+          ids.filter(function (id) {
+            return id.indexOf(q) >= 0 ||
+              adminPlaceNorm(ROLES[id].name).indexOf(q) >= 0;
+          })
+        ];
+        for (var i = 0; i < tiers.length; i++) {
+          if (tiers[i].length === 1) return { role: tiers[i][0] };
+          if (tiers[i].length > 1) return { ambiguous: tiers[i] };
+        }
+        return { notFound: true };
+      }
+      function adminJobListLines() {
+        adminLog("💼 Lavori per /setjob (basta l'inizio del nome):",
+          "help");
+        adminLog(Object.keys(ROLES).map(function (id) {
+          return ROLES[id].emoji + " " + id;
+        }).join(" · ") + " · 🏙️ nessuno", "dim");
+      }
+      function runSetJobCommand(arg) {
+        if (!requireFullAdmin("setjob")) return false;
+        var text = String(arg || "").trim();
+        if (!text || adminPlaceNorm(text) === "lista" ||
+            adminPlaceNorm(text) === "list") {
+          if (!text) {
+            adminLog("⚠️ Uso: /setjob <nome> <lavoro> — esempio " +
+              "/setjob Christian polizia. Ecco i lavori:", "err");
+          }
+          adminJobListLines();
+          return false;
+        }
+        var found = findOnlinePlayerPrefix(text);
+        if (adminTargetError(found, found.query || text)) return false;
+        var query = String(found.rest || "").trim();
+        if (!query || adminPlaceNorm(query) === "lista") {
+          adminLog("⚠️ Uso: /setjob " + found.name +
+            " <lavoro> — esempio /setjob " + found.name +
+            " polizia. Ecco i lavori:", "err");
+          adminJobListLines();
+          return false;
+        }
+        var roleFound = findRoleForCommand(query);
+        if (roleFound.ambiguous) {
+          adminLog("⚠️ Più lavori con quel nome: " +
+            roleFound.ambiguous.map(function (id) {
+              return ROLES[id].emoji + " " + ROLES[id].name;
+            }).join(", ") + ". Scrivi il nome intero.", "err");
+          return false;
+        }
+        if (roleFound.notFound) {
+          adminLog("❌ Nessun lavoro chiamato «" + query +
+            "». Scrivi /setjob lista per vederli tutti.", "err");
+          beep3d(392, 262, 0.18);
+          return false;
+        }
+        var role = roleFound.role;
+        var label = role ? ROLES[role].emoji + " " + ROLES[role].name
+          : "🏙️ Cittadino (nessun lavoro)";
+        if (found.self) {
+          var okSelf = role ? setRole(role) : (quitRole(), !life.role);
+          adminLog(okSelf
+            ? "💼 Il tuo lavoro ora è: " + label + "."
+            : "❌ " + (guideTextNow() ||
+                "Lavoro non cambiato: riprova tra un attimo."),
+            okSelf ? "ok" : "err");
+          if (okSelf) saveAdminState();
+          return false;
+        }
+        return sendAdminAction(found, "setjob", { label: role },
+          "💼 Do a " + found.name + " il lavoro: " + label + "…");
+      }
+      function runWhereCommand(arg) {
+        if (!requireFullAdmin("where")) return false;
+        var found = parseOptionalTarget(arg,
+          "/where <nome> — esempio /where Christian");
+        if (!found) return false;
+        if (found.self) {
+          adminLog("📍 " + found.name + " (tu): " +
+            adminRegionLabel(player.pos.x, player.pos.z) + " (" +
+            Math.round(player.pos.x) + ", " +
+            Math.round(player.pos.z) + ") · " +
+            adminJobText(life.role, life.custody
+              ? { a: life.custody.as, s: life.custody.stage,
+                  p: life.custody.peer } : null), "ok");
+          return false;
+        }
+        var r = found.remote;
+        var tx = r.target ? Number(r.target.x) : r.group.position.x;
+        var tz = r.target ? Number(r.target.z) : r.group.position.z;
+        var dist = Math.round(Math.hypot(tx - player.pos.x,
+          tz - player.pos.z));
+        adminLog("📍 " + r.name + ": " + adminRegionLabel(tx, tz) +
+          " (" + Math.round(tx) + ", " + Math.round(tz) + ") · " +
+          dist + " m da te · " + (r.inCar ? "🚗 in auto" : "🚶 a piedi") +
+          " · " + adminJobText(r.role, r.custody), "ok");
+        return false;
+      }
+      function runCheckMoneyCommand(arg) {
+        if (!requireFullAdmin("checkmoney")) return false;
+        var found = parseOptionalTarget(arg,
+          "/checkmoney <nome> — esempio /checkmoney Christian " +
+          "oppure /checkmoney io");
+        if (!found) return false;
+        if (found.self) {
+          adminLog("🪙 " + found.name + " (tu) hai " +
+            moneyText(game.money) + ".", "ok");
+          return false;
+        }
+        return sendAdminAction(found, "checkmoney", {},
+          "🪙 Chiedo a " + found.name + " quanti soldi ha…");
+      }
+      function runPerfCommand(arg) {
+        if (!requireFullAdmin("perf")) return false;
+        var found = parseOptionalTarget(arg,
+          "/perf [nome] — esempio /perf oppure /perf Christian");
+        if (!found) return false;
+        if (!found.self) {
+          var fps = Number(found.remote.fps) || 0;
+          adminLog(fps
+            ? "🎮 " + found.name + ": " + fps + " FPS — " + fpsWord(fps)
+            : "🎮 FPS di " + found.name + " non disponibili: deve " +
+              "aggiornare con 📲 No-Upd (o sta ancora entrando).",
+            fps ? "ok" : "err");
+          return false;
+        }
+        adminLog("🎮 Prestazioni tue: " +
+          (myFps() ? myFps() + " FPS — " + fpsWord(myFps())
+            : "FPS non ancora misurati") +
+          " · livello " + perfTier().name +
+          " · risoluzione ×" + perfQuality.ratio.toFixed(2) +
+          " · ombre " + (perfQuality.shadows
+            ? perfQuality.shadowSize + "px" : "spente") +
+          " · vista " + Math.round(perfQuality.cullRange *
+            viewRangeFactor()) + " m", "help");
+        adminLog("🎨 " + (perfQuality.calls || "—") + " draw call · " +
+          (perfQuality.tris
+            ? Math.round(perfQuality.tris / 1000) + "k triangoli · "
+            : "") + cullStats.hidden + "/" + cullStats.total +
+          " entità nascoste dal culling" +
+          (mergeStats.before
+            ? " · pezzi fusi " + mergeStats.before + "→" +
+              mergeStats.after : "") +
+          " · obiettivo 30 FPS stabili.", "dim");
+        return false;
+      }
       function runVersionCommand() {
         if (!requireFullAdmin("version")) return false;
         adminLog("🎮 Versione del gioco: " +
@@ -28977,6 +30807,26 @@
                     { value: "/ban " + banBase,
                       label: "permanente" }
                   ];
+                } else if (p.cmd === "setjob" &&
+                    p.arg.trim().indexOf(" ") >= 0) {
+                  var jobFound = findOnlinePlayerPrefix(p.arg);
+                  if (jobFound.remote || jobFound.self) {
+                    var jobFrag = adminPlaceNorm(jobFound.rest);
+                    chips = Object.keys(ROLES).filter(function (id) {
+                      return !jobFrag || id.indexOf(jobFrag) === 0 ||
+                        adminPlaceNorm(ROLES[id].name)
+                          .indexOf(jobFrag) === 0;
+                    }).map(function (id) {
+                      return { value: "/setjob " + jobFound.query +
+                          " " + id,
+                        label: ROLES[id].emoji + " " + ROLES[id].name };
+                    });
+                    if (!jobFrag || "nessuno".indexOf(jobFrag) === 0) {
+                      chips.push({ value: "/setjob " +
+                          jobFound.query + " nessuno",
+                        label: "🏙️ Nessun lavoro" });
+                    }
+                  }
                 } else if (p.cmd === "sendplace" &&
                     p.arg.trim().indexOf(" ") >= 0) {
                   var sendFound = findOnlinePlayerPrefix(p.arg);
@@ -29043,7 +30893,7 @@
                   }).map(function (n) {
                     return { value: "/" + p.cmd + " " + n.value +
                         (["ban", "sendplace", "money",
-                          "moneyremove", "setmoney",
+                          "moneyremove", "setmoney", "setjob",
                           "removestars", "addstars", "setstars"]
                           .indexOf(p.cmd) >= 0 ? " " : ""),
                       label: n.label };
@@ -29195,8 +31045,9 @@
         });
         Object.keys(online.players).forEach(function (id) {
           var r = online.players[id];
-          consider({ isRemote: true, name: r.name, kind: r.role || "cittadino",
-            role: r.role || "", stars: r.stars || 0, group: r.group },
+          consider({ isRemote: true, id: id, name: r.name, kind: r.role || "cittadino",
+            role: r.role || "", stars: r.stars || 0,
+            custody: r.custody || null, group: r.group },
             r.group.position.x, r.group.position.y, r.group.position.z);
         });
         return best;
@@ -29444,9 +31295,10 @@
       /* ---------- pistole, pugni, ambulanza, SWAT ---------- */
       function updateWeaponUI() {
         var w = life.weapon;
+        var cuffed = !!(life.custody && life.custody.as === "detainee");
         var btn = document.getElementById("gtaShootBtn");
         if (btn) {
-          btn.hidden = !(w.has && w.ammo > 0 && !w.holstered);
+          btn.hidden = cuffed || !(w.has && w.ammo > 0 && !w.holstered);
           btn.textContent = "🔫 Spara · G (" + w.ammo + ")";
         }
         var hol = document.getElementById("gtaHolsterBtn");
@@ -29458,7 +31310,7 @@
         var drop = document.getElementById("gtaDropBtn");
         if (drop) drop.hidden = !w.has;
         if (life.gunView) {
-          life.gunView.visible = !!(w.has && w.ammo > 0 && !w.holstered &&
+          life.gunView.visible = !!(!cuffed && w.has && w.ammo > 0 && !w.holstered &&
             !life.drivingOwn && !life.drivingPolice && !life.taxiRiding &&
             !life.flight && !player.seated);
         }
@@ -29576,6 +31428,7 @@
       }
       function combatBlocked() {
         return !player.pos || modalPanelOpen() || life.deadUntil || life.prisonUntil ||
+          (life.custody && life.custody.as === "detainee") ||
           life.drivingOwn || life.drivingPolice || life.taxiRiding || life.flight ||
           player.seated;
       }
@@ -29617,8 +31470,9 @@
         });
         Object.keys(online.players).forEach(function (id) {
           var r = online.players[id];
-          consider({ isRemote: true, name: r.name, kind: r.role || "cittadino",
-            role: r.role || "", stars: r.stars || 0, group: r.group },
+          consider({ isRemote: true, id: id, name: r.name, kind: r.role || "cittadino",
+            role: r.role || "", stars: r.stars || 0,
+            custody: r.custody || null, group: r.group },
             r.group.position.x, r.group.position.y, r.group.position.z);
         });
         var fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
@@ -29639,14 +31493,12 @@
           }
         } else if (best.isRemote) {
           var wantedShot = (best.stars || 0) > 0 || best.role === "ladro";
-          if (life.role === "polizia" && wantedShot) {
-            sendOnlineEvent({ ev: "arrest", to: best.name,
-              from: online.name || game.playerName });
-            showGuide("⛓️ Hai fermato e ammanettato " + best.name +
-              "! Va in prigione per 20 secondi. Niente stelle per te, agente 🚓", 6400);
-            if (!shiftBonus(30, "arresto di un ricercato")) {
-              earnMoney(30, "arresto di un ricercato");
-            }
+          if (best.custody) {
+            showGuide("⛓️ " + best.name + " è già ammanettato" +
+              (best.custody.p ? " da " + best.custody.p : "") +
+              ": lo stanno portando in prigione, non sparargli!", 6200);
+          } else if (life.role === "polizia" && wantedShot) {
+            startPlayerCustody(best, "shot");
           } else if (life.role === "polizia") {
             showGuide("🚓 Sei un poliziotto: non sparare agli innocenti! Niente stelle, ma fai attenzione agente.", 5400);
           } else {
@@ -29766,15 +31618,12 @@
           }
         } else if (target.isRemote) {
           var wantedPunch = (target.stars || 0) > 0 || target.role === "ladro";
-          if (officer && wantedPunch) {
-            sendOnlineEvent({ ev: "arrest", to: target.name,
-              from: online.name || game.playerName });
-            showGuide("⛓️ Pugno e manette! Hai arrestato " + target.name +
-              ": va in prigione per 20 secondi. Niente stelle per te, agente 🚓", 6600);
-            if (!shiftBonus(30, "arresto di un ricercato")) {
-              earnMoney(30, "arresto di un ricercato");
-            }
-            beep3d(760, 1320, 0.2);
+          if (target.custody) {
+            showGuide("⛓️ " + target.name + " è già ammanettato" +
+              (target.custody.p ? " da " + target.custody.p : "") +
+              ": lo stanno portando in prigione!", 6200);
+          } else if (officer && wantedPunch) {
+            startPlayerCustody(target, "punch");
           } else if (officer) {
             showGuide("🚓 Sei un poliziotto: non picchiare gli innocenti! Niente stelle, ma i ladri ammanettali con un pugno o col pulsante Arresta ⛓️", 6200);
           } else {
@@ -29873,13 +31722,14 @@
         /* bersaglio SWAT: io a 4+ stelle, oppure (da host) un
            ospite online a 4+ stelle: stessa SWAT per tutti */
         var swTarget = null;
-        if (life.stars >= 4 && !life.prisonUntil && !life.deadUntil) {
+        if (life.stars >= 4 && !life.prisonUntil && !life.deadUntil &&
+            !(life.custody && life.custody.as === "detainee")) {
           swTarget = { x: player.pos.x, z: player.pos.z,
             y: player.groundY, stars: life.stars, name: null };
         } else if (worldAuthority()) {
           Object.keys(online.players).forEach(function (id) {
             var r = online.players[id];
-            if (!swTarget && r.stars >= 4) {
+            if (!swTarget && r.stars >= 4 && !r.custody) {
               swTarget = { x: r.group.position.x, z: r.group.position.z,
                 y: r.group.position.y, stars: r.stars, name: r.name };
             }
@@ -30114,7 +31964,7 @@
         if (worldAuthority()) {
           Object.keys(online.players).forEach(function (id) {
             var r = online.players[id];
-            if (!r.stars || r.stars < 3) return;
+            if (!r.stars || r.stars < 3 || r.custody) return;
             var copR = npcByKind("polizia").filter(function (n) {
               var d = Math.hypot(r.group.position.x - n.group.position.x,
                 r.group.position.z - n.group.position.z);
@@ -32832,7 +34682,10 @@
             moveRemoteVehicle(r.taxiG, r.veh.taxi, dt);
           }
           var parts = r.group.userData.parts;
-          if (parts && parts.body) parts.body.visible = !r.inCar;
+          if (parts && parts.body) {
+            parts.body.visible = !r.inCar ||
+              !!(r.custody && r.custody.s === "loaded");
+          }
         });
         if (typeof life === "undefined") return;
         var now = performance.now();
@@ -32985,6 +34838,7 @@
         var driving = !!((life.drivingOwn && life.ownCar) ||
           (life.drivingPolice && life.policeCar));
         var inTaxi = !!life.taxiRiding;
+        var cuffed = !!(life.custody && life.custody.as === "detainee");
         var seated = !!player.seated;
         var lying = seated && /letto/i.test(String(player.seated));
         var flying = !!life.flight;
@@ -32997,7 +34851,18 @@
           ? Math.sin(bobPhase) * Math.min(0.62, 0.3 + moving * 0.07) : 0;
         var breathe = REDUCED3D ? 0 : Math.sin(t * 1.9) * 0.02;
         var target;
-        if (driving) {
+        if (cuffed) {
+          /* braccia dietro la schiena, ammanettato: a piedi le
+             gambe camminano, dietro in auto restano sedute */
+          var cuffSeated = player.seated === "custodyCar";
+          target = { armLX: 0.92, armRX: 0.92, armLZ: 0.16, armRZ: -0.16,
+            legLX: cuffSeated ? -1.24 : -swing,
+            legRX: cuffSeated ? -1.24 : swing,
+            kneeL: cuffSeated ? 1.16 : Math.max(0, swing) * 0.85,
+            kneeR: cuffSeated ? 1.16 : Math.max(0, -swing) * 0.85,
+            scale: cuffSeated ? 0.82 : 1, back: cuffSeated ? 0.12 : 0.02,
+            drop: cuffSeated ? 0.8 : 0 };
+        } else if (driving) {
           var steerVis = life.steerVis || 0;
           target = { armLX: -1.08 - steerVis * 0.22, armRX: -1.08 + steerVis * 0.22,
             armLZ: 0.62, armRZ: -0.62, legLX: -1.28, legRX: -1.28,
@@ -33056,6 +34921,19 @@
       function updatePlayer(dt) {
         if (life.flight) return; /* la camera la muove updateFlight */
         updateRoadBtn();
+        if (life.custody && life.custody.as === "detainee") {
+          /* ammanettato: WASD/joystick non muovono, non ci si alza
+             dal sedile posteriore; la posizione la decide
+             updatePlayerCustody, qui la camera la segue soltanto */
+          keys = {}; joy.x = 0; joy.y = 0;
+          life.isRunning = false; life.isMovingOnFoot = false;
+          camera.position.set(player.pos.x, player.pos.y, player.pos.z);
+          camera.rotation.order = "YXZ";
+          camera.rotation.y = player.yaw;
+          camera.rotation.x = player.pitch;
+          camera.rotation.z = 0;
+          return;
+        }
         if ((life.drivingPolice && life.policeCar) ||
             (life.drivingOwn && life.ownCar)) {
           var drivingOwnNow = !!(life.drivingOwn && life.ownCar);
@@ -33312,6 +35190,11 @@
 
       var raycaster = null;
       function updateInteract() {
+        if (life.custody && life.custody.as === "detainee") {
+          currentAction = null;
+          actionBtn.classList.remove("show");
+          return;
+        }
         var found = null;
         var distMuse = Math.hypot(player.pos.x - muse.position.x, player.pos.z - muse.position.z);
         raycaster.setFromCamera({ x: 0, y: 0 }, camera);
@@ -33522,7 +35405,7 @@
         perfQuality.ratioCap = startTier.ratioCap;
         perfQuality.ratioFloor = startTier.ratioFloor;
         perfQuality.ratio = Math.min(window.devicePixelRatio || 1,
-          PERF_PHONE ? 0.78 : 1.5);
+          PERF_PHONE ? 0.78 : 1.25);
         renderer.setPixelRatio(perfQuality.ratio);
         maxAniso = Math.min(PERF_PHONE ? 2 : 8,
           renderer.capabilities.getMaxAnisotropy() || 4);
@@ -33822,12 +35705,15 @@
         { name: "Prestazioni", ratioCap: 0.82, ratioFloor: 0.50, shadowEvery: 40, shadowSize: 512,  shadowHalf: 15, shadows: true,  cullRange: 74,  fogNear: 30, fogFar: 86,  lod: 0.68, cullEvery: 0.16, interactEvery: 0.19, npcStep: 3 },
         { name: "Ultra",       ratioCap: 0.68, ratioFloor: 0.40, shadowEvery: 0,  shadowSize: 512,  shadowHalf: 13, shadows: false, cullRange: 60,  fogNear: 24, fogFar: 72,  lod: 0.52, cullEvery: 0.20, interactEvery: 0.24, npcStep: 4 }
       ] : [
-        { name: "Qualità",     ratioCap: 1.60, ratioFloor: 1.00, shadowEvery: 8,  shadowSize: 2048, shadowHalf: 24, shadows: true, cullRange: 115, fogNear: 44, fogFar: 128, lod: 1.00, cullEvery: 0.12, interactEvery: 0.12, npcStep: 1 },
-        { name: "Bilanciato",  ratioCap: 1.40, ratioFloor: 0.85, shadowEvery: 14, shadowSize: 2048, shadowHalf: 22, shadows: true, cullRange: 110, fogNear: 42, fogFar: 122, lod: 0.92, cullEvery: 0.14, interactEvery: 0.14, npcStep: 1 },
-        { name: "Prestazioni", ratioCap: 1.15, ratioFloor: 0.70, shadowEvery: 24, shadowSize: 1024, shadowHalf: 19, shadows: true, cullRange: 95,  fogNear: 38, fogFar: 108, lod: 0.82, cullEvery: 0.18, interactEvery: 0.18, npcStep: 2 },
-        { name: "Ultra",       ratioCap: 0.90, ratioFloor: 0.55, shadowEvery: 40, shadowSize: 1024, shadowHalf: 16, shadows: true, cullRange: 80,  fogNear: 32, fogFar: 92,  lod: 0.70, cullEvery: 0.22, interactEvery: 0.22, npcStep: 3 }
+        { name: "Qualità",     ratioCap: 1.50, ratioFloor: 1.00, shadowEvery: 10, shadowSize: 2048, shadowHalf: 23, shadows: true,  cullRange: 112, fogNear: 42, fogFar: 124, lod: 0.98, cullEvery: 0.12, interactEvery: 0.12, npcStep: 1 },
+        { name: "Bilanciato",  ratioCap: 1.25, ratioFloor: 0.80, shadowEvery: 16, shadowSize: 1024, shadowHalf: 20, shadows: true,  cullRange: 98,  fogNear: 36, fogFar: 108, lod: 0.88, cullEvery: 0.15, interactEvery: 0.16, npcStep: 2 },
+        { name: "Prestazioni", ratioCap: 1.00, ratioFloor: 0.62, shadowEvery: 28, shadowSize: 512,  shadowHalf: 17, shadows: true,  cullRange: 82,  fogNear: 30, fogFar: 92,  lod: 0.74, cullEvery: 0.19, interactEvery: 0.20, npcStep: 3 },
+        { name: "Ultra",       ratioCap: 0.82, ratioFloor: 0.45, shadowEvery: 0,  shadowSize: 512,  shadowHalf: 14, shadows: false, cullRange: 64,  fogNear: 24, fogFar: 74,  lod: 0.56, cullEvery: 0.24, interactEvery: 0.26, npcStep: 4 }
       ];
-      var PERF_START_TIER = PERF_PHONE ? 2 : 0; /* telefono: si parte leggeri, si sale solo se va forte */
+      /* anche su PC si parte leggeri (Bilanciato): se va forte la
+         qualità risale da sola, se è un PC debole non si parte a
+         9 FPS con risoluzione e ombre al massimo */
+      var PERF_START_TIER = PERF_PHONE ? 2 : 1;
       var perfQuality = {
         ratio: 1, ratioCap: 1, ratioFloor: 0.65, fps: 0, emaMs: 33.3, timer: 0,
         tier: PERF_START_TIER, goodStreak: 0, cooldown: 0, measured: false,
@@ -33971,11 +35857,16 @@
             if (v.zone === zone) return true;
             /* vicino alla porta (e non dentro un altro edificio) si
                vede dentro: l'interno resta disegnato */
-            if (!v.zone && !zone.sealed && perfDistToZone(zone, v.x, v.z) < 8) return true;
+            var doorRange = perfQuality.tier >= 3 ? 5
+              : perfQuality.tier >= 2 ? 6 : 8;
+            if (!v.zone && !zone.sealed && perfDistToZone(zone, v.x, v.z) < doorRange) return true;
           } else {
             if (!v.zone) return true;
-            /* da dentro: fuori si vede solo il vicinato della porta */
-            if (perfDistToZone(v.zone, ex, ez) - er < 20) return true;
+            /* da dentro: fuori si vede solo il vicinato della porta
+               (ai livelli prestazioni ancora meno: i muri coprono) */
+            var outsideRange = perfQuality.tier >= 3 ? 10
+              : perfQuality.tier >= 2 ? 13 : 20;
+            if (perfDistToZone(v.zone, ex, ez) - er < outsideRange) return true;
           }
         }
         return false;
@@ -34102,7 +35993,7 @@
           var key = keyFn ? keyFn(m) : "";
           if (key == null) return;
           key += "|" + perfMatKey(m) + "|" + (m.castShadow ? 1 : 0) +
-            (PERF_PHONE ? 0 : (m.receiveShadow ? 1 : 0)) + "|" + m.renderOrder + "|" + (m.userData.actId || "");
+            0 + "|" + m.renderOrder + "|" + (m.userData.actId || "");
           if (!groups[key]) { groups[key] = []; order.push(key); }
           groups[key].push(m);
         });
@@ -34135,7 +36026,7 @@
         var groups = {}, order = [];
         found.forEach(function (m) {
           var key = perfMatKey(m) + "|" + (m.castShadow ? 1 : 0) +
-            (PERF_PHONE ? 0 : (m.receiveShadow ? 1 : 0)) + "|" + m.renderOrder + "|" + (m.userData.actId || "");
+            0 + "|" + m.renderOrder + "|" + (m.userData.actId || "");
           if (!groups[key]) { groups[key] = []; order.push(key); }
           groups[key].push(m);
         });
@@ -34250,10 +36141,10 @@
         candidates.forEach(function (m) {
           m.getWorldPosition(tmpV);
           var zone = perfEntityZone(tmpV.x, tmpV.y, tmpV.z);
-          var cell = PERF_PHONE ? 24 : 18;
+          var cell = 24;
           var key = Math.floor(tmpV.x / cell) + "," + Math.floor(tmpV.z / cell) + "," +
             (zone ? zone.id : "out") + "|" + perfMatKey(m) + "|" +
-            (m.castShadow ? 1 : 0) + (PERF_PHONE ? 0 : (m.receiveShadow ? 1 : 0)) + "|" +
+            (m.castShadow ? 1 : 0) + 0 + "|" +
             m.renderOrder + "|" + (m.userData.actId || "");
           if (!groups[key]) { groups[key] = { meshes: [], zone: zone }; order.push(key); }
           groups[key].meshes.push(m);
@@ -34535,7 +36426,9 @@
                vengono mai nascosti dall'occlusione di un edificio. */
             var edgeDist = Math.hypot(e.x - camera.position.x,
               e.z - camera.position.z) - e.r;
-            var seen = edgeDist < 9 ||
+            var nearKeep = perfQuality.tier >= 3 ? 7
+              : perfQuality.tier >= 2 ? 8 : 9;
+            var seen = edgeDist < nearKeep ||
               ((e.r > 7 || perfOcclusionOk(e.zone, e.x, e.z, e.r, viewers)) &&
               cullSeen(viewers, e.x, e.y, e.z, e.r, null));
             if (seen) {
@@ -34657,23 +36550,46 @@
         if (!renderer || modalPanelOpen() || !buildState.done) return;
         if (!(rawDt > 0)) return;
         var ms = Math.min(rawDt, 0.2) * 1000;
-        perfQuality.emaMs += (ms - perfQuality.emaMs) * 0.08;
+        perfQuality.emaMs += (ms - perfQuality.emaMs) * 0.12;
         perfQuality.timer += rawDt;
         if (perfQuality.cooldown > 0) perfQuality.cooldown -= rawDt;
-        if (perfQuality.timer < 0.6) return;
+        if (perfQuality.timer < 0.45) return;
         perfQuality.timer = 0;
         perfQuality.fps = Math.round(1000 / Math.max(perfQuality.emaMs, 1));
         perfQuality.measured = true;
         var fps = perfQuality.fps;
         if (perfOpts.perfMode) {
-          if (fps < 27) {
+          if (fps < 18) {
+            /* emergenza vera (es. 9 FPS su PC): niente gradini
+               lenti, si va subito a Ultra + risoluzione minima.
+               Vicino al giocatore i dettagli restano: si taglia
+               lontano, ombre e pixel, non la città intorno a te */
+            perfQuality.goodStreak = 0;
+            if (perfQuality.tier < PERF_TIERS.length - 1) {
+              applyPerfTier(PERF_TIERS.length - 1, true);
+            }
+            applyPixelRatio(perfQuality.ratioFloor, true);
+            perfQuality.cooldown = 6;
+            applyPerfCulling();
+          } else if (fps < 24) {
+            perfQuality.goodStreak = 0;
+            if (perfQuality.tier < 2) {
+              applyPerfTier(2, true);
+              perfQuality.cooldown = 2.5;
+            } else if (perfQuality.cooldown <= 0 &&
+                perfQuality.tier < PERF_TIERS.length - 1) {
+              applyPerfTier(perfQuality.tier + 1);
+              perfQuality.cooldown = 2.5;
+            }
+            applyPixelRatio(perfQuality.ratio - 0.12, true);
+          } else if (fps < 27) {
             perfQuality.goodStreak = 0;
             if (perfQuality.cooldown <= 0 && perfQuality.tier < PERF_TIERS.length - 1) {
               applyPerfTier(perfQuality.tier + 1);
               perfQuality.cooldown = 3.5;
-              if (fps < 20) applyPixelRatio(perfQuality.ratio - 0.12, fps < 15);
+              applyPixelRatio(perfQuality.ratio - 0.08, false);
             } else {
-              applyPixelRatio(perfQuality.ratio - 0.1, fps < 15);
+              applyPixelRatio(perfQuality.ratio - 0.08, false);
             }
           } else if (fps < 30) {
             perfQuality.goodStreak = 0;
@@ -35010,6 +36926,16 @@
             transport = { stage: "inCell", byPlayer: !!tr.byPlayer, cellLeft: 20 };
           }
         }
+        /* in custodia da detenuto stelle/ruolo sono azzerati in
+           partita: nel salvataggio vanno quelli veri, così
+           ricaricando non si scappa liberi senza stelle */
+        var custodySave = life.custody && life.custody.as === "detainee"
+          ? life.custody : null;
+        var savedPos = player.pos ? { x: player.pos.x, z: player.pos.z } : null;
+        if (custodySave && custodySave.stage === "loaded" && life.policeCar) {
+          var beside = carLocalToWorld(life.policeCar, -0.62, 1.7);
+          savedPos = { x: beside.x, z: beside.z };
+        }
         var btnScale = Math.round((parseFloat(
           overlay.style.getPropertyValue("--ui")) || 1) * 100);
         function boxVal(id) {
@@ -35020,12 +36946,12 @@
           v: 1,
           savedAt: Date.now(),
           pos: player.pos ? {
-            x: Math.round((life.flight ? AIRPORTS[life.flight.from].spawn[0] : player.pos.x) * 100) / 100,
-            z: Math.round((life.flight ? AIRPORTS[life.flight.from].spawn[1] : player.pos.z) * 100) / 100,
+            x: Math.round((life.flight ? AIRPORTS[life.flight.from].spawn[0] : savedPos.x) * 100) / 100,
+            z: Math.round((life.flight ? AIRPORTS[life.flight.from].spawn[1] : savedPos.z) * 100) / 100,
             yaw: Math.round(player.yaw * 1000) / 1000,
             pitch: Math.round(player.pitch * 1000) / 1000,
-            groundY: player.groundY || 0,
-            seated: player.seated || "",
+            groundY: custodySave ? 0 : (player.groundY || 0),
+            seated: custodySave ? "" : (player.seated || ""),
             prisonLeft: remainingSec(life.prisonUntil),
             deadLeft: remainingSec(life.deadUntil)
           } : null,
@@ -35042,7 +36968,12 @@
             delivery: game.delivery ? Object.assign({}, game.delivery) : null
           },
           life: {
-            role: life.role || "", stars: life.stars || 0,
+            role: custodySave
+              ? (custodySave.wasThief ? "ladro" : (life.role || ""))
+              : (life.role || ""),
+            stars: custodySave
+              ? Math.max(1, Math.min(5, custodySave.stars || 1))
+              : (life.stars || 0),
             jobCooldowns: cooldowns,
             robCooldownLeft: remainingSec(life.robCooldownUntil),
             thiefBanLeft: remainingSec(life.thiefBanUntil),
@@ -35289,6 +37220,9 @@
           return;
         }
         var g = data.game || {}, l = data.life || {}, st = data.settings || {};
+        /* applicare un salvataggio/MTransfer chiude una custodia
+           attiva in modo controllato e avvisa l'altro giocatore */
+        if (life.custody) cancelPlayerCustody("save", true);
         /* esci da auto/taxi/sonno prima di ripristinare */
         if (life.drivingPolice) exitPoliceCar(true);
         if (life.drivingOwn) exitOwnCar(true);
@@ -35535,7 +37469,7 @@
             officer: null, until: 0, rewarded: false };
           setThiefCuffed(true);
           thief.group.position.set(player.pos.x + 1.6, 0, player.pos.z + 1.6);
-          setObjective("⛓️ Il ladro ammanettato ti segue ancora: portalo alla macchina della polizia 🚓");
+          setObjective("⛓️ Il ladro ammanettato ti segue ancora: caricalo in auto 🚓 oppure, se la prigione è vicina, scortalo a piedi in cella");
           cityGuideTarget = life.policeCar ? { x: life.policeCar.position.x,
             z: life.policeCar.position.z, emoji: "🚓", label: "Macchina della polizia" } : null;
         }
@@ -36128,9 +38062,9 @@
            più delicata (occlusione/culling), tenendo merge e risoluzione */
         if (buildState.done && perfQuality.measured && isOpen &&
             !modalPanelOpen()) {
-          if (perfQuality.fps > 0 && perfQuality.fps < 12) {
+          if (perfQuality.fps > 0 && perfQuality.fps < 15) {
             if (!frameHealth.lowFpsSince) frameHealth.lowFpsSince = nowMs;
-            else if (nowMs - frameHealth.lowFpsSince > 7000 &&
+            else if (nowMs - frameHealth.lowFpsSince > 4000 &&
                 !frameHealth.autoDegraded) {
               frameHealth.autoDegraded = true;
               repairCityRendering("fps", true);
@@ -36169,8 +38103,13 @@
           cullKnown = new Set();
           cullExcludedCache = null;
           drawBudget.extra = 0;
-          if (reason === "culling" || reason === "fps") {
+          /* solo se il culling è il sospettato va in pausa: con
+             FPS bassi sospenderlo disegnava TUTTA la città e
+             peggiorava proprio il lag che doveva curare */
+          if (reason === "culling") {
             cullSuspendedUntil = performance.now() + 45000;
+          } else if (reason === "fps") {
+            cullSuspendedUntil = 0;
           }
           /* particelle e oggetti temporanei ripuliti */
           for (var i = particles.length - 1; i >= 0; i--) {
@@ -36178,15 +38117,19 @@
             particles[i].sp.material.dispose();
           }
           particles = [];
-          /* livello prestazioni più prudente + ombre/risoluzione sane */
-          if (scene && perfOpts.perfMode &&
-              perfQuality.tier < PERF_TIERS.length - 1) {
-            applyPerfTier(perfQuality.tier + 1, true);
+          /* FPS bassi: livello Ultra subito (culling più forte,
+             ombre spente, vista più corta) + risoluzione minima */
+          if (scene && perfOpts.perfMode) {
+            applyPerfTier(reason === "fps"
+              ? PERF_TIERS.length - 1
+              : Math.min(PERF_TIERS.length - 1, perfQuality.tier + 1), true);
           }
           if (renderer) {
             renderer.shadowMap.needsUpdate = true;
-            applyPixelRatio(Math.max(perfQuality.ratioFloor,
-              perfQuality.ratio - 0.08), true);
+            applyPixelRatio(reason === "fps"
+              ? perfQuality.ratioFloor
+              : Math.max(perfQuality.ratioFloor,
+                  perfQuality.ratio - 0.08), true);
             resize3d();
           }
           applyPerfCulling();
@@ -36365,6 +38308,10 @@
         safeStep("cucina", updateCook, dt, t);
         safeStep("citta", updateCity, dt, t);
         safeStep("eventi", updateExpansion, dt, t);
+        /* custodia veri player: dopo il movimento dell'agente e
+           prima dell'online, così il detenuto lo segue (o resta
+           dietro in auto) e la posizione parte aggiornata */
+        safeStep("custodia", updatePlayerCustody, dt, t);
         safeStep("festaAdmin", updateAdminParty, dt, t);
         safeStep("minimappa", updateMinimap, dt, t);
         safeStep("social", updateSocial, dt, t);
