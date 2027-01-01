@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="game-version" content="2027.01.01.10" />
+    <meta name="game-version" content="2027.01.01.11" />
     <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <link rel="icon" href="data:," />
@@ -3178,10 +3178,11 @@
                   </div>
                 </div>
                 <div class="mtransfer-box" id="noupdChangelogBox">
-                  <h3>🆕 Changelog dell'update <span id="noupdChangelogVersion">2027.01.01.10</span></h3>
+                  <h3>🆕 Changelog dell'update <span id="noupdChangelogVersion">2027.01.01.11</span></h3>
                   <p class="settings-note">Lo vedi prima di aggiornare e resta qui anche dopo l'aggiornamento.</p>
                   <div id="noupdChangelogBody">
                     <ul class="settings-note" style="margin:8px 0 0;padding-left:20px;line-height:1.55">
+                      <li>⛓️💸 <strong>Quando finisci in prigione paghi una multa di 200 €</strong>, tolti subito dai tuoi soldi appena entri in cella (vale per ogni arresto: polizia, SWAT o un vero player poliziotto che ti scorta in cella). Se hai <strong>meno di 200 €</strong> paghi tutto quello che hai e resti a <strong>0 €</strong>, senza debiti.</li>
                       <li>💫 <strong>La morte dura 30 secondi</strong>: resti a terra nel posto esatto in cui sei morto e <strong>altri Muse o altri player possono rianimarti lì</strong> (un cittadino corre da te!). Se muori <strong>da ladro</strong> nessun Muse normale prova a risvegliarti: solo <strong>ladri e player ladri</strong> possono farlo, e dopo i 30 secondi <strong>ti risvegli nel covo dei ladri</strong> 🥷</li>
                       <li>🥷 Il <strong>covo dei ladri è più bello e realistico</strong>: pavimento di assi, tavolo con mappa e monete, casse, barili, sacchi di soldi, lingotti d'oro, cassaforte, branda, lanterna, lucine e cartello RICERCATO.</li>
                       <li>🌙 Alle <strong>22:00 nel gioco tutti i Muse vanno a dormire</strong> (cittadini a casa, negozianti al loro posto, Muse originale nel suo letto), <strong>tranne i ladri e la polizia</strong> che restano svegli. Se <strong>tutti i player dormono in un letto per 10 secondi</strong>, la notte si salta e ci si risveglia alle <strong>7:00</strong> ☀️</li>
@@ -21383,6 +21384,16 @@
             life.custody.as === "officer" ? "officerPrison" : "done", true);
         }
         var c = life.prisonCell;
+        /* Multa di 200 € appena finisci in prigione: si paga una
+           volta sola per arresto (non se sei già in cella) e non
+           si va sotto 0: se hai meno di 200 € paghi tutto quello
+           che hai e resti a 0, senza debiti. */
+        var alreadyInPrison = !!(life.prisonUntil &&
+          nowSec() < life.prisonUntil);
+        var prisonFine = alreadyInPrison
+          ? 0 : Math.min(200, Math.max(0, Math.round(game.money)));
+        game.money = Math.max(0, game.money - prisonFine);
+        if (typeof queueAutosave === "function") queueAutosave();
         life.prisonUntil = nowSec() + (seconds || 20);
         life.stars = 0;
         if (life.role === "ladro") life.role = "";
@@ -21396,7 +21407,15 @@
         closeCityPanel(); closePhone();
         updateHUD(); sendOnlineState(true);
         showGuide("⛓️ Arrestato! " + (reason || "") + " Prigione per " + (seconds || 20) +
-          " secondi. Dopo, niente ladro per 1 minuto.", 7000);
+          " secondi. " + (alreadyInPrison
+            ? "💸 Multa già pagata per questo arresto."
+            : prisonFine >= 200
+            ? "💸 Multa pagata: -200 €."
+            : prisonFine > 0
+              ? "💸 Multa di 200 €: hai pagato " + prisonFine +
+                " € (tutto quello che avevi) e resti a 0 €."
+              : "💸 Multa di 200 €: non avevi soldi, resti a 0 €.") +
+          " Dopo, niente ladro per 1 minuto.", 8500);
         beep3d(392, 196, 0.4);
         burst3d(new THREE.Vector3(c.x, 1.8, c.z), "spark", 12);
       }
