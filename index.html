@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="game-version" content="2026.12.31.21" />
+    <meta name="game-version" content="2027.01.01.1" />
     <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <link rel="icon" href="data:," />
@@ -2244,6 +2244,8 @@
         top: calc(168px + env(safe-area-inset-top, 0px)); max-width: min(560px, calc(100vw - 28px));
         background: rgba(20,26,40,0.94); color: #ffd94d; border: 3px solid #ffd94d; border-radius: 18px;
         padding: 10px 18px; font-weight: 900; text-align: center; box-shadow: 0 16px 36px rgba(0,0,0,0.5); }
+      .admin-abuse-banner { display: none; top: 64px; background: linear-gradient(90deg, #7a2e8f, #c92418, #7a2e8f); }
+      .admin-abuse-banner.show { display: block; }
       .prison-banner[hidden] { display: none; }
       .contacts-bar { flex: none; display: flex; gap: 8px; overflow-x: auto; padding: 10px 12px 2px;
         background: rgba(255,253,246,0.7); }
@@ -3280,6 +3282,7 @@
         <p id="deathText">L'ambulanza ti porta in ospedale… rinasci tra 15 secondi.</p></div>
       </div>
       <div class="prison-banner" id="prisonBanner" hidden></div>
+      <div class="prison-banner admin-abuse-banner" id="adminAbuseBanner">🎆 ADMIN ABUSE · FESTA 2027 su tutti i server · niente ladri, niente rapine 🕊️</div>
       <div class="life-overlay" id="recoveryOverlay" hidden style="background:rgba(10,32,38,0.72);z-index:60">
         <div class="life-overlay-card"><div class="life-overlay-ico">🔧</div>
         <strong>La città si è impallata</strong>
@@ -4767,7 +4770,8 @@
       var cityGuideTarget = null, guideTimer = 0, currentPlace = "";
       var game = {
         money: 35, hunger: 80, energy: 90, stamina: 100, shifts: 0, deliveries: 0,
-        inventory: {}, upgrades: {}, delivery: null, playerName: "Ospite"
+        inventory: {}, upgrades: {}, delivery: null, playerName: "Ospite",
+        festa2027: { cinema: false, mall: false, piazza: false, done: false }
       };
       var FOODS_SHOP = [
         { id: "mela", emoji: "🍎", name: "Mela croccante", price: 5, hunger: 18, energy: 4, desc: "Fresca e leggera: perfetta tra un lavoro e l'altro." },
@@ -4847,7 +4851,11 @@
         vivaio: { name: "Vivaio", emoji: "🌿", x: -47, z: 35.6, guide: "Il vivaio è a sud-ovest, sul lungomare: è il posto di lavoro del giardiniere 🌿" },
         torriEst: { name: "Quartiere delle Torri · est", emoji: "🏙️", x: 82, z: 12.7, guide: "A est la città continua con palazzi alti, torri e l'Hotel Muse sul lungomare 🏙️" },
         torri: { name: "Quartiere delle Torri", emoji: "🏙️", x: -82, z: 12.7, guide: "A ovest la città continua con palazzi alti e torri: segui la strada lunga 🏙️" },
-        aeroporto: { name: "Aeroporto Muse", emoji: "✈️", x: 139, z: -5, guide: "L'aeroporto è a est, oltre il parco: check-in, porta col codice giusto e voli per MuseIsland e NewMuse City ✈️" }
+        aeroporto: { name: "Aeroporto Muse", emoji: "✈️", x: 139, z: -5, guide: "L'aeroporto è a est, oltre il parco: check-in, porta col codice giusto e voli per MuseIsland e NewMuse City ✈️" },
+        cinema: { name: "Cinema Muse", emoji: "🎬", x: -26, z: -48.6, guide: "Il Cinema Muse è nel nuovo Quartiere Festa, in Via Capodanno a nord: biglietto, poltrona e film sullo schermo grande 🎬" },
+        centroCommerciale: { name: "Centro Commerciale Muse", emoji: "🛍️", x: 22, z: -48.6, guide: "Il Centro Commerciale Muse è nel Quartiere Festa, in Via Capodanno a nord: negozi, food court e fontana 🛍️" },
+        piazzaFesta: { name: "Piazza della Festa 2027", emoji: "🎆", x: 0, z: -37.4, guide: "La Piazza della Festa 2027 è a nord, oltre Via Nord: palco con musica, lucine, neve leggera e fuochi d'artificio 🎆" },
+        quartiereFesta: { name: "Quartiere Festa · Via Capodanno", emoji: "🎉", x: 0, z: -43.3, guide: "Il Quartiere Festa è la nuova zona a nord, in Via Capodanno: Cinema Muse, Centro Commerciale Muse e Piazza della Festa 2027 🎉" }
       };
 
       /* ---------- concessionaria: modelli, colori, prezzi ----------
@@ -8753,6 +8761,16 @@
         yield;
         yield* detailExteriorsGen();
         yield* buildExpansionGen();
+        yield;
+        /* nuovo Quartiere Festa a nord: Via Capodanno, Cinema Muse,
+           Centro Commerciale Muse e Piazza della Festa 2027 */
+        buildFestaDistrict();
+        registerFestaActions();
+        spawnNpc("Maschera Luna 🎬", "#8f2438", "maschera", -29.5, -51.6, { mode: "stay" });
+        spawnNpc("Commessa Stella 🛍️", "#14555a", "commesso", 25.5, -51.6, { mode: "stay" });
+        spawnNpc("DJ Festa 🎧", "#7a2e8f", "dj", 3.2, -38.2, { mode: "stay" });
+        spawnNpc("Cittadina Neve ❄️", "#35b6e8", "cittadino", -40, -43.3, { mode: "wander" });
+        spawnNpc("Cittadino Fuoco 🎆", "#f0ad3c", "cittadino", 48, -48.7, { mode: "wander" });
         Object.keys(upgradeGroups).forEach(function (id) { upgradeGroups[id].visible = !!game.upgrades[id]; });
         Object.keys(baseHomeGroups).forEach(function (id) { baseHomeGroups[id].visible = !game.upgrades[id]; });
         if (life.poolCollider) life.poolCollider.disabled = !game.upgrades.pool;
@@ -12042,6 +12060,10 @@
         if (x > -15.5 && x < -0.5 && z > -31.5 && z < -20.5) return { id: "biblioteca", name: "Biblioteca", emoji: "📚" };
         if (x > 1.5 && x < 18.5 && z > -31.5 && z < -20.5) return { id: "ospedale", name: "Ospedale", emoji: "🏥" };
         if (x > 21.5 && x < 32.5 && z > -31.5 && z < -20.5) return { id: "detective", name: "Agenzia investigativa", emoji: "🕵️" };
+        if (x > -38.5 && x < -13.5 && z > -64 && z < -50) return { id: "cinema", name: "Cinema Muse", emoji: "🎬" };
+        if (x > 4.5 && x < 39.5 && z > -64 && z < -50) return { id: "centroCommerciale", name: "Centro Commerciale Muse", emoji: "🛍️" };
+        if (x > -17.5 && x < 17.5 && z > -44.5 && z < -34) return { id: "piazzaFesta", name: "Piazza della Festa 2027", emoji: "🎆" };
+        if (z < -34 && z > -66 && x > -92 && x < 92) return { id: "quartiereFesta", name: "Quartiere Festa · Via Capodanno", emoji: "🎉" };
         if (x > 37.5 && x < 56.5 && z > -32.5 && z < -17.5) return { id: "tech", name: "Tech & Giochi", emoji: "🎮" };
         if (x > 37.5 && x < 56.5 && z > -7.5 && z < 7.5) return { id: "alimentari", name: "Alimentari Gigante", emoji: "🥦" };
         if (x > 37.5 && x < 56.5 && z > 12.5 && z < 27.5) return { id: "mobili", name: "Mobili & Casa", emoji: "🛋️" };
@@ -12076,15 +12098,21 @@
          La stessa rotta si vede come linea gialla sulla mappa. */
       var navArrows = [], navArrowGroup = null;
       var navState = { route: [], key: "", at: 0, total: 0, tx: 0, tz: 0 };
-      var NAV_H_ROADS = [-16, 10.2, 34], NAV_V_ROADS = [-82, -34, 34, 82, 139];
+      var NAV_H_ROADS = [-46, -16, 10.2, 34], NAV_V_ROADS = [-82, -34, 34, 82, 139];
       function navRoadSnap(x, z) {
         var best = null, bd = 1e9;
         NAV_H_ROADS.forEach(function (rz) {
-          var px = Math.max(-108, Math.min(139, x)), d = Math.abs(z - rz);
+          var px = rz === -46 ? Math.max(-88, Math.min(88, x))
+            : Math.max(-108, Math.min(139, x));
+          var d = Math.hypot(x - px, z - rz);
           if (d < bd) { bd = d; best = { x: px, z: rz }; }
         });
         NAV_V_ROADS.forEach(function (rx) {
-          var pz = Math.max(-16, Math.min(34, z)), d = Math.abs(x - rx);
+          /* Via Capodanno si raggiunge da x=-82, 34, 82:
+             x=-34 passerebbe sulla polizia, x=139 è l'aeroporto */
+          var zMin = (rx === -82 || rx === 34 || rx === 82) ? -46 : -16;
+          var pz = Math.max(zMin, Math.min(34, z));
+          var d = Math.hypot(x - rx, z - pz);
           if (d < bd) { bd = d; best = { x: rx, z: pz }; }
         });
         return best;
@@ -12116,8 +12144,14 @@
           NAV_H_ROADS.forEach(function (rz) { nodes.push({ x: rx, z: rz }); });
         });
         function linked(p, q) {
-          return (Math.abs(p.z - q.z) < 0.01 && NAV_H_ROADS.indexOf(p.z) >= 0) ||
-            (Math.abs(p.x - q.x) < 0.01 && NAV_V_ROADS.indexOf(p.x) >= 0);
+          if (Math.abs(p.z - q.z) < 0.01 && NAV_H_ROADS.indexOf(p.z) >= 0) {
+            return p.z !== -46 || (Math.abs(p.x) <= 88 && Math.abs(q.x) <= 88);
+          }
+          if (Math.abs(p.x - q.x) < 0.01 && NAV_V_ROADS.indexOf(p.x) >= 0) {
+            if (p.x === -34 || p.x === 139) return p.z >= -16 && q.z >= -16;
+            return true;
+          }
+          return false;
         }
         var dist = nodes.map(function () { return 1e9; }), prev = [], done = [];
         dist[0] = 0;
@@ -12290,6 +12324,8 @@
         [-356, -113, 76, 10, "#b9c9d8"], [-212, -113, 76, 10, "#b9c9d8"],
         [-356, -133, 216, 10, "#dfe9ff"], [-356, -76, 70, 9, "#f6e3c2"],
         [-204, -76, 68, 9, "#f6e3c2"], [-264, -68, 38, 7, "#46525a"],
+        [-38, -63.5, 24, 13, "#5e1f38"], [5, -63.5, 34, 13, "#bfe8ef"],
+        [-17, -44, 34, 9.6, "#e8d9f2"],
         [-198, 80, 44, 18, "#2b2f36"]
       ];
       function updateMinimap(dt, t) {
@@ -12377,8 +12413,10 @@
         [-16, 10.2, 34].forEach(function (rz) {
           worldRect(-112, rz - 2.6, rz === 10.2 ? 254 : 224, 5.2, "#46525a");
         });
+        worldRect(-88, -48.6, 176, 5.2, "#46525a");
         [-82, -34, 34, 82, 139].forEach(function (rx) {
-          worldRect(rx - 2.6, -16, 5.2, 50, "#46525a");
+          var north = (rx === -82 || rx === 34 || rx === 82);
+          worldRect(rx - 2.6, north ? -46 : -16, 5.2, north ? 80 : 50, "#46525a");
         });
         g.strokeStyle = "rgba(255,243,214,0.85)"; g.lineWidth = 2;
         g.setLineDash([9, 8]);
@@ -12386,8 +12424,11 @@
           var a = pt(-112, rz), b = pt(rz === 10.2 ? 142 : 112, rz);
           g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
         });
+        var fa = pt(-88, -46), fb = pt(88, -46);
+        g.beginPath(); g.moveTo(fa[0], fa[1]); g.lineTo(fb[0], fb[1]); g.stroke();
         [-82, -34, 34, 82, 139].forEach(function (rx) {
-          var a = pt(rx, -16), b = pt(rx, 34);
+          var north = (rx === -82 || rx === 34 || rx === 82);
+          var a = pt(rx, north ? -46 : -16), b = pt(rx, 34);
           g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
         });
         g.setLineDash([]);
@@ -12575,8 +12616,8 @@
          tu, giocatori online, Muse, ladro, polizia, SWAT, mezzi
          di servizio, traffico, destinazione e percorso giallo. */
       var MAP_REGIONS = {
-        citta: { name: "🏙️ Città", x1: -112, x2: 112, z1: -36, z2: 62, bg: "#8fce9b",
-          note: "🏙️ Città di Muse intera: torri visitabili con ascensore, Hotel Muse e Concessionaria sul lungomare est, covo e botola del tunnel dietro la banca, basi di polizia, ambulanza, pompieri e meccanico. A est, oltre il parco, c'è l'aeroporto ✈️" },
+        citta: { name: "🏙️ Città", x1: -112, x2: 112, z1: -68, z2: 62, bg: "#8fce9b",
+          note: "🏙️ Città di Muse intera: a nord il nuovo Quartiere Festa in Via Capodanno con Cinema Muse 🎬, Centro Commerciale Muse 🛍️ e Piazza della Festa 2027 🎆 (missione con premio 120 €); torri visitabili con ascensore, Hotel Muse e Concessionaria sul lungomare est, covo e botola del tunnel dietro la banca. A est, oltre il parco, c'è l'aeroporto ✈️" },
         aeroporto: { name: "✈️ Aeroporto", x1: 104, x2: 180, z1: -38, z2: 30, bg: "#a8c69a",
           note: "✈️ Aeroporto Muse: check-in automatico o da un giocatore online, porta col codice giusto del biglietto e volo di 1 minuto per MuseIsland 🏝️ o NewMuse City 🗽" },
         museIsland: { name: "🏝️ MuseIsland", x1: 205, x2: 286, z1: 55, z2: 136, bg: "#1e8fd6",
@@ -12593,7 +12634,8 @@
       }
       function phoneMapPlaces(region) {
         if (region === "citta") {
-          var list = ["torri", "farmacia", "banca", "palestra", "vivaio", "polizia",
+          var list = ["cinema", "centroCommerciale", "piazzaFesta",
+            "torri", "farmacia", "banca", "palestra", "vivaio", "polizia",
             "biblioteca", "ospedale", "detective", "muse", "work", "home", "shop",
             "caffe", "lotti", "tech", "alimentari", "mobili", "musonia", "hotel",
             "concessionaria", "torriEst", "mare"].map(function (id) {
@@ -12608,6 +12650,8 @@
               .replace("Terreni in vendita", "Terreni")
               .replace("Spiaggia e mare", "Mare")
               .replace("Casa di Muse", "Casa Muse")
+              .replace("Centro Commerciale Muse", "Centro Comm.")
+              .replace("Piazza della Festa 2027", "Piazza Festa")
               .replace("Tech & Giochi", "Tech")
               .replace("Mobili & Casa", "Mobili")
               .replace("Hotel Muse", "Hotel")
@@ -12791,8 +12835,10 @@
           [-16, 10.2, 34].forEach(function (rz) {
             rect(-112, rz - 2.6, rz === 10.2 ? 254 : 224, 5.2, "#46525a");
           });
+          rect(-88, -48.6, 176, 5.2, "#46525a");
           [-82, -34, 34, 82, 139].forEach(function (rx) {
-            rect(rx - 2.6, -16, 5.2, 50, "#46525a");
+            var north = (rx === -82 || rx === 34 || rx === 82);
+            rect(rx - 2.6, north ? -46 : -16, 5.2, north ? 80 : 50, "#46525a");
           });
           g.strokeStyle = "rgba(255,243,214,0.85)"; g.lineWidth = 2;
           g.setLineDash([10, 8]);
@@ -12800,8 +12846,11 @@
             g.beginPath(); g.moveTo(X(-112), Y(rz));
             g.lineTo(X(rz === 10.2 ? 142 : 112), Y(rz)); g.stroke();
           });
+          g.beginPath(); g.moveTo(X(-88), Y(-46)); g.lineTo(X(88), Y(-46)); g.stroke();
           [-82, -34, 34, 82, 139].forEach(function (rx) {
-            g.beginPath(); g.moveTo(X(rx), Y(-16)); g.lineTo(X(rx), Y(34)); g.stroke();
+            var north = (rx === -82 || rx === 34 || rx === 82);
+            g.beginPath(); g.moveTo(X(rx), Y(north ? -46 : -16));
+            g.lineTo(X(rx), Y(34)); g.stroke();
           });
           g.setLineDash([]);
         }
@@ -12817,6 +12866,7 @@
         if (phoneMapRegion === "citta") {
           label(-82, -8, "TORRI OVEST"); label(82, -8, "TORRI EST");
           label(-58, -19.5, "Via Nord", 14); label(58, -19.5, "Via Nord", 14);
+          label(0, -66.5, "🎉 QUARTIERE FESTA · VIA CAPODANNO 🎆", 15);
           label(-58, 6.5, "Via Centrale", 14); label(58, 6.5, "Via Centrale", 14);
           label(0, 42.5, "🏖️ SPIAGGIA"); label(0, 55, "🌊 MARE 🌊");
           label(-107, 0, "Parco", 13); label(107, 0, "Parco", 13);
@@ -13417,6 +13467,10 @@
             newMuseCity: ["🗽 NewMuse City", "Grattacieli, taxi gialli e la statua Muse: la New York dei Muse."],
             tunnel: ["🕳️ Tunnel segreto", "Il passaggio nascosto dei ladri, dietro il covo."],
             caveau: ["💰 Caveau dei ladri", "Armi, munizioni e deposito di soldi. Shhh!"],
+            cinema: ["🎬 Cinema Muse", "Biglietteria e stand popcorn in lobby: scegli il film, siediti in poltrona e guardalo sullo schermo grande."],
+            centroCommerciale: ["🛍️ Centro Commerciale Muse", "Fontana, negozi e food court: compra qualcosa e completa la Missione Festa 2027."],
+            piazzaFesta: ["🎆 Piazza della Festa 2027", "Palco con musica, lucine e tubi rossi per i fuochi: balla o lancia i fuochi d'artificio!"],
+            quartiereFesta: ["🎉 Quartiere Festa · Via Capodanno", "La nuova zona a nord: Cinema Muse, Centro Commerciale Muse e Piazza della Festa 2027."],
             city: ["🏙️ Città di Muse", "Esplora pure: apri la mappa sul telefono se ti perdi."]
           };
           var tt = titles[place.id] || titles.city;
@@ -13855,8 +13909,8 @@
             : "; non ha ancora un'auto personale") +
           (online.connected ? "; città online attiva, altri giocatori visibili: " + Object.keys(online.players).length : "; non è in una stanza online") +
           "; ora reale " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) +
-          ". Luoghi della città grande: Casa di Muse, casa tua azzurra e gialla, negozio, lavoro, stazione di polizia (puoi diventare poliziotto; arrestare un innocente = licenziato 1 minuto), agenzia del detective, ladro con stelle ricercato dalla polizia (prigione 20 secondi), biblioteca (Muse ci lavora come bibliotecario), ospedale (rinasci lì se muori), banca, farmacia, palestra, Alimentari Gigante, Mobili & Casa (letti veri), Tech & Giochi, magazzino Musonia, terreni in vendita sul lungomare (casa costruita in 15 secondi), concessionaria Muse Motors sul lungomare est oltre l'Hotel Muse (prima utilitaria GRATIS una volta sola, poi 300 euro; Berlina 600, SUV 1000, Sportiva 1800; auto personale guidabile e salvata), spiaggia e mare a sud. La mappa sul telefono è aggiornata con tutta la città lunga e, scegliendo una destinazione o facendo un lavoro, frecce gialle sulla strada guidano fino al luogo. La città è lunghissima: a est e ovest ci sono i quartieri delle Torri con palazzi alti e l'Hotel Muse sul lungomare est (camera 30 € per dormire). Le auto del traffico hanno un Muse al volante: sorpassano chi è fermo in strada, fanno retromarcia se bloccate, si spostano quando le sorpassi, mantengono la distanza, se si incastrano tra loro si sbuggano da sole (una fa retromarcia e si accosta, l'altra passa piano) e se un'auto guidata dall'AI finisce per sbaglio fuori strada o dentro una casa viene rimessa automaticamente sulla corsia giusta più vicina; mentre guidi la tua auto o quella della polizia c'è il pulsante Torna sulla strada che la raddrizza sulla corsia più vicina e premendo R (o il pulsante Salta) l'auto salta in alto di un bel po' e atterra in sicurezza; anche il tassista è un Muse e sa sorpassare; in città girano più taxi gialli con tassisti Muse che vanno a prendere gli altri Muse cittadini, li caricano e li portano a destinazione. Nei negozi si prende il carrello, si prendono i prodotti dagli scaffali e si paga in cassa automatica o da un giocatore cassiere. Sul telefono c'è Musonia per ordinare pacchi a casa. " +
-          "Novità: avvicinandosi a ogni Muse, quello reagisce con una frase (Gemini) anche in base al lavoro del giocatore; con F (o pulsante Parla) il giocatore scrive qualcosa al Muse più vicino e lui risponde con Gemini; parolaccia a un poliziotto = 1 stella, pugno a un poliziotto = 3 stelle, a 4 stelle arriva la SWAT; premendo Rapina si diventa ladro automaticamente; la polizia ha le pistole e sparando a un poliziotto durante una rapina arriva l'ambulanza a soccorrerlo; dietro il covo c'è una botola con tunnel segreto, porta segreta e caveau dei ladri con armi e deposito di soldi; a est c'è l'Aeroporto Muse con check-in automatico o da un giocatore online, porta col codice giusto del biglietto e voli di 1 minuto per MuseIsland (isola con palme) e NewMuse City (grattacieli stile New York), con ritorno allo stesso modo; online ci sono le città pubbliche in lista: chi preme Unisciti manda una richiesta all'host e, se accettato, sceglie il nome e spawna nell'ultimo posto in cui si trovava. Online il mondo è veramente condiviso e uguale per tutti: l'host simula cittadini, Muse originale, ladro e rapine, polizia, SWAT, ambulanze, taxi, traffico, porte e ora del giorno, e gli ospiti vedono lo stesso mondo in tempo reale; se l'host esce, un ospite diventa host di riserva. I poliziotti hanno la vita: dopo alcuni pugni o colpi svengono a terra e dopo pochi secondi arriva l'ambulanza a soccorrerli. Ovviamente anche polizia e SWAT possono sparare al giocatore ricercato con proiettili veri: tolgono vita, possono mancare se scappi o guidi, e se la vita arriva a zero muori e l'ambulanza ti porta in ospedale, dove rinasci dopo 15 secondi. Sul telefono c'è l'app No-Upd che controlla gli aggiornamenti e li applica senza ricaricare la pagina a mano, salvando posizione e rientrando nella stanza online. Le auto hanno interni veri (sedili, cruscotto con strumenti e schermo, volante che gira, console, portiere) e guidando o a piedi, guardando giù, il giocatore si vede gambe e parte del busto; lo sprint con Shift è molto veloce e consuma la stamina blu. Il PC ha il sistema operativo MuseOS: desktop con Cestino, il browser Chuse sempre in incognito (non si può togliere) e le app in versione PC (Musonia, MuseMessages, Giochi, Mappa, Taxi, MuseCalls, MTransfer, No-Upd, Impostazioni, Inventario, Online, Negozio e Console si aprono in finestre larghe sul desktop del PC, mai sul telefono, con gli stessi dati), finestre trascinabili, menu Start e barra delle applicazioni. Sul desktop MuseOS c'è anche il MuseStore dove scaricare app nuove: VoiceMuse (videochiamate con la faccia del proprio Muse: chiama Muse o i player online, niente telecamera vera, la voce diventa parole lette a voce dall'altra parte con la bocca che si muove) e SkinChanger (personalizza pelliccia, viso, guance, accessori come corona e cuffie, fantasie, occhi e forma del proprio Muse; la skin si salva sul dispositivo e gli altri player online ti vedono subito diverso). Le app scaricate compaiono sul desktop e si possono disinstallare dal MuseStore. Il mouse del PC sta sempre sopra tutte le schermate. Dal menu MuseOS ci sono i pulsanti Riavvia il PC e Spegni il PC che funzionano davvero: spegnendo il PC il giocatore si alza dalla sedia e il monitor si spegne, e quando torna al computer MuseOS si riavvia da solo con la schermata di avvio; riavviando resta seduto e il desktop riparte pulito. La mappa è aggiornata ovunque: minimappa GTA con covo, tunnel, caveau, aeroporti, servizi, SWAT, traffico e indicatori al bordo, e mappa sul telefono a regioni (Città, Aeroporto, MuseIsland, NewMuse City, Tunnel/Caveau) con giocatori online, Muse, ladro e polizia in tempo reale. Console admin stile Minecraft: l'admin normale ce l'ha SOLO chi ha creato la città online (chi entra col codice o diventa host di riserva no) e la apre col tasto / o col pulsante Console sul telefono/dock e SCRIVE i comandi: /tp nome (va da quel player), /tphere nome (quel player arriva da lui), /fps nome (vede i suoi FPS veri), /wantedstars nome (vede le sue stelle da ricercato), /help. Senza permessi admin la console è bloccata. Niente teletrasporti a edifici o luoghi e niente altri comandi per l'admin normale: niente dare stelle, spawn, tempo o espulsioni. Solo l'admin completo (sbloccato con un comando nascosto) ha in più /money nome importo per dare soldi a un player o a sé e /moneyremove nome importo per toglierli (mai sotto 0), sincronizzati e salvati sul suo dispositivo, /place tp nome posto per teletrasportarsi a un luogo (banca, negozio, aeroporto, MuseIsland, NewMuse City, covo, caveau...; /place tp lista mostra i posti) e /canceljob [nome] per annullare il lavoro suo (senza nome o /canceljob io) o di un altro player online: niente paga, turno e consegne in corso cancellati, torna cittadino, /kick nome [motivo] per espellere un player dalla città online (può rientrare), /ban nome [tempo] [motivo] per bannarlo SOLO da quella città (senza tempo = permanente; tempo tipo 10m, 2h, 7g oppure 10 minuti), /unban nome per sbannarlo e /banlist per vedere i bannati di quella città. /removestars [nome] [numero] toglie le stelle da ricercato (senza numero le toglie tutte, senza nome le toglie a sé), /addstars [nome] [numero] le aggiunge, /setstars [nome] numero le imposta, /heal [nome] rimette vita/fame/energia/stamina al massimo, /revive [nome] rianima, /release [nome] libera dalla prigione, /setmoney nome importo imposta i soldi esatti, /spawn [nome] riporta allo spawn davanti a casa di Muse, /sendplace nome posto teletrasporta quel player a un posto, /tpall porta tutti i player online dall'admin, /players elenca i player online con lavoro/stelle/FPS, /info [nome] mostra lavoro/stelle/FPS/posizione, /say messaggio è un annuncio a tutti, /version e /clear pulisce la console. Tutti questi comandi extra, kick e ban compresi, sono solo dell'admin completo, mai dell'admin normale. " +
+          ". Luoghi della città grande: Casa di Muse, casa tua azzurra e gialla, negozio, lavoro, stazione di polizia (puoi diventare poliziotto; arrestare un innocente = licenziato 1 minuto), agenzia del detective, ladro con stelle ricercato dalla polizia (prigione 20 secondi), biblioteca (Muse ci lavora come bibliotecario), ospedale (rinasci lì se muori), banca, farmacia, palestra, Alimentari Gigante, Mobili & Casa (letti veri), Tech & Giochi, magazzino Musonia, terreni in vendita sul lungomare (casa costruita in 15 secondi), concessionaria Muse Motors sul lungomare est oltre l'Hotel Muse (prima utilitaria GRATIS una volta sola, poi 300 euro; Berlina 600, SUV 1000, Sportiva 1800; auto personale guidabile e salvata), spiaggia e mare a sud. A nord c'è il nuovo Quartiere Festa in Via Capodanno: Cinema Muse (biglietto, poltrona, film sullo schermo grande), Centro Commerciale Muse (negozi, food court, fontana) e Piazza della Festa 2027 (palco con musica, lucine, neve leggera, fuochi d'artificio di notte); missione Festa 2027: film + acquisto al centro commerciale + ballo o fuochi in piazza = premio 120 euro. La mappa sul telefono è aggiornata con tutta la città lunga e, scegliendo una destinazione o facendo un lavoro, frecce gialle sulla strada guidano fino al luogo. La città è lunghissima: a est e ovest ci sono i quartieri delle Torri con palazzi alti e l'Hotel Muse sul lungomare est (camera 30 € per dormire). Le auto del traffico hanno un Muse al volante: sorpassano chi è fermo in strada, fanno retromarcia se bloccate, si spostano quando le sorpassi, mantengono la distanza, se si incastrano tra loro si sbuggano da sole (una fa retromarcia e si accosta, l'altra passa piano) e se un'auto guidata dall'AI finisce per sbaglio fuori strada o dentro una casa viene rimessa automaticamente sulla corsia giusta più vicina; mentre guidi la tua auto o quella della polizia c'è il pulsante Torna sulla strada che la raddrizza sulla corsia più vicina e premendo R (o il pulsante Salta) l'auto salta in alto di un bel po' e atterra in sicurezza; anche il tassista è un Muse e sa sorpassare; in città girano più taxi gialli con tassisti Muse che vanno a prendere gli altri Muse cittadini, li caricano e li portano a destinazione. Nei negozi si prende il carrello, si prendono i prodotti dagli scaffali e si paga in cassa automatica o da un giocatore cassiere. Sul telefono c'è Musonia per ordinare pacchi a casa. " +
+          "Novità: avvicinandosi a ogni Muse, quello reagisce con una frase (Gemini) anche in base al lavoro del giocatore; con F (o pulsante Parla) il giocatore scrive qualcosa al Muse più vicino e lui risponde con Gemini; parolaccia a un poliziotto = 1 stella, pugno a un poliziotto = 3 stelle, a 4 stelle arriva la SWAT; premendo Rapina si diventa ladro automaticamente; la polizia ha le pistole e sparando a un poliziotto durante una rapina arriva l'ambulanza a soccorrerlo; dietro il covo c'è una botola con tunnel segreto, porta segreta e caveau dei ladri con armi e deposito di soldi; a est c'è l'Aeroporto Muse con check-in automatico o da un giocatore online, porta col codice giusto del biglietto e voli di 1 minuto per MuseIsland (isola con palme) e NewMuse City (grattacieli stile New York), con ritorno allo stesso modo; online ci sono le città pubbliche in lista: chi preme Unisciti manda una richiesta all'host e, se accettato, sceglie il nome e spawna nell'ultimo posto in cui si trovava. Online il mondo è veramente condiviso e uguale per tutti: l'host simula cittadini, Muse originale, ladro e rapine, polizia, SWAT, ambulanze, taxi, traffico, porte e ora del giorno, e gli ospiti vedono lo stesso mondo in tempo reale; se l'host esce, un ospite diventa host di riserva. I poliziotti hanno la vita: dopo alcuni pugni o colpi svengono a terra e dopo pochi secondi arriva l'ambulanza a soccorrerli. Ovviamente anche polizia e SWAT possono sparare al giocatore ricercato con proiettili veri: tolgono vita, possono mancare se scappi o guidi, e se la vita arriva a zero muori e l'ambulanza ti porta in ospedale, dove rinasci dopo 15 secondi. Sul telefono c'è l'app No-Upd che controlla gli aggiornamenti e li applica senza ricaricare la pagina a mano, salvando posizione e rientrando nella stanza online. Le auto hanno interni veri (sedili, cruscotto con strumenti e schermo, volante che gira, console, portiere) e guidando o a piedi, guardando giù, il giocatore si vede gambe e parte del busto; lo sprint con Shift è molto veloce e consuma la stamina blu. Il PC ha il sistema operativo MuseOS: desktop con Cestino, il browser Chuse sempre in incognito (non si può togliere) e le app in versione PC (Musonia, MuseMessages, Giochi, Mappa, Taxi, MuseCalls, MTransfer, No-Upd, Impostazioni, Inventario, Online, Negozio e Console si aprono in finestre larghe sul desktop del PC, mai sul telefono, con gli stessi dati), finestre trascinabili, menu Start e barra delle applicazioni. Sul desktop MuseOS c'è anche il MuseStore dove scaricare app nuove: VoiceMuse (videochiamate con la faccia del proprio Muse: chiama Muse o i player online, niente telecamera vera, la voce diventa parole lette a voce dall'altra parte con la bocca che si muove) e SkinChanger (personalizza pelliccia, viso, guance, accessori come corona e cuffie, fantasie, occhi e forma del proprio Muse; la skin si salva sul dispositivo e gli altri player online ti vedono subito diverso). Le app scaricate compaiono sul desktop e si possono disinstallare dal MuseStore. Il mouse del PC sta sempre sopra tutte le schermate. Dal menu MuseOS ci sono i pulsanti Riavvia il PC e Spegni il PC che funzionano davvero: spegnendo il PC il giocatore si alza dalla sedia e il monitor si spegne, e quando torna al computer MuseOS si riavvia da solo con la schermata di avvio; riavviando resta seduto e il desktop riparte pulito. La mappa è aggiornata ovunque: minimappa GTA con covo, tunnel, caveau, aeroporti, servizi, SWAT, traffico e indicatori al bordo, e mappa sul telefono a regioni (Città, Aeroporto, MuseIsland, NewMuse City, Tunnel/Caveau) con giocatori online, Muse, ladro e polizia in tempo reale. Console admin stile Minecraft: l'admin normale ce l'ha SOLO chi ha creato la città online (chi entra col codice o diventa host di riserva no) e la apre col tasto / o col pulsante Console sul telefono/dock e SCRIVE i comandi: /tp nome (va da quel player), /tphere nome (quel player arriva da lui), /fps nome (vede i suoi FPS veri), /wantedstars nome (vede le sue stelle da ricercato), /help. Senza permessi admin la console è bloccata. Niente teletrasporti a edifici o luoghi e niente altri comandi per l'admin normale: niente dare stelle, spawn, tempo o espulsioni. Solo l'admin completo (sbloccato con un comando nascosto) ha in più /money nome importo per dare soldi a un player o a sé e /moneyremove nome importo per toglierli (mai sotto 0), sincronizzati e salvati sul suo dispositivo, /place tp nome posto per teletrasportarsi a un luogo (banca, negozio, aeroporto, MuseIsland, NewMuse City, covo, caveau...; /place tp lista mostra i posti) e /canceljob [nome] per annullare il lavoro suo (senza nome o /canceljob io) o di un altro player online: niente paga, turno e consegne in corso cancellati, torna cittadino, /kick nome [motivo] per espellere un player dalla città online (può rientrare), /ban nome [tempo] [motivo] per bannarlo SOLO da quella città (senza tempo = permanente; tempo tipo 10m, 2h, 7g oppure 10 minuti), /unban nome per sbannarlo e /banlist per vedere i bannati di quella città. /removestars [nome] [numero] toglie le stelle da ricercato (senza numero le toglie tutte, senza nome le toglie a sé), /addstars [nome] [numero] le aggiunge, /setstars [nome] numero le imposta, /heal [nome] rimette vita/fame/energia/stamina al massimo, /revive [nome] rianima, /release [nome] libera dalla prigione, /setmoney nome importo imposta i soldi esatti, /spawn [nome] riporta allo spawn davanti a casa di Muse, /sendplace nome posto teletrasporta quel player a un posto, /tpall porta tutti i player online dall'admin, /players elenca i player online con lavoro/stelle/FPS, /info [nome] mostra lavoro/stelle/FPS/posizione, /say messaggio è un annuncio a tutti, /version e /clear pulisce la console. Solo admin completo anche /startadminabuse 2027newyear: festa admin abuse di Capodanno su TUTTI i server anche privati e offline (fuochi, neve, musica ovunque; durante l'abuse nessuno può essere ladro e nessuno può essere derubato) e /stopadminabuse per fermarlo ovunque. Tutti questi comandi extra, kick e ban compresi, sono solo dell'admin completo, mai dell'admin normale. " +
           "Se il giocatore è poliziotto, picchiare o sparare NON gli dà stelle: un pugno a un ladro lo ammanetta e lo arresta, e può sempre ammanettare i ladri. La pistola si ripone col pulsante Riponi pistola o tasto H (poi Tira fuori pistola per riprenderla) e si butta via col pulsante Butta via pistola o tasto X. Le chiamate MuseCalls si chiudono sempre col pulsante Chiudi chiamata, anche mentre il mezzo sta arrivando. " +
           "Se il giocatore ti chiede di incontrarvi in un luogo (es. 'incontriamoci al mare'), accetta con entusiasmo e nomina chiaramente il luogo: il gioco ti farà camminare davvero fin lì. " +
           "Rispondi in italiano come Muse del gioco, caldo e concreto; se serve indica il prossimo passo nel gioco.";
@@ -14017,8 +14071,22 @@
             : "Non hai ancora un'auto: alla concessionaria sul lungomare est la prima utilitaria è GRATIS 🎁";
           return "Sì, puoi comprare un'auto alla Concessionaria Muse Motors, sul lungomare est oltre l'Hotel Muse 🚗 Prezzi: Utilitaria 300 € (la prima volta gratis, poi 300 €), Berlina 600 €, SUV 1.000 €, Sportiva 1.800 €. " + carInfo + " Apri la mappa sul telefono e tocca 🚗 Auto: le frecce gialle ti portano lì!";
         }
+        if (/cinema|film|popcorn/.test(text)) {
+          return "Il Cinema Muse è nel nuovo Quartiere Festa, in Via Capodanno a nord 🎬 Compra il biglietto alla biglietteria (8-10 €), siediti in poltrona e guarda il film sullo schermo grande: alla fine energia +18 ⚡ e tappa della Missione Festa 2027!";
+        }
+        if (/centro commerciale|shopping|fontana/.test(text)) {
+          return "Il Centro Commerciale Muse è in Via Capodanno, nel Quartiere Festa a nord 🛍️ Negozi di vestiti, giocattoli, regali e tech, food court e fontana centrale: compra qualcosa per la Missione Festa 2027!";
+        }
+        if (/capodanno|festa 2027|fuochi|palco|quartiere festa|via capodanno|neve/.test(text)) {
+          return "Buon 2027! 🎆 Nel nuovo Quartiere Festa a nord (Via Capodanno) c'è la Piazza della Festa col palco: balla con la musica o lancia i fuochi dai tubi rossi, con neve leggera e lucine. Missione Festa 2027: film al cinema + acquisto al centro commerciale + ballo o fuochi in piazza = premio 120 €!";
+        }
+        if (/admin ?abuse/.test(text)) {
+          return (typeof life !== "undefined" && life.adminAbuse)
+            ? "Sì, l'admin abuse Festa 2027 è ATTIVO su tutti i server 🎆 Fuochi e neve ovunque: durante la festa nessuno può essere ladro e nessuno può essere derubato. Lo ferma solo l'admin completo con /stopadminabuse."
+            : "L'admin abuse è una festa speciale che solo l'admin completo può avviare con /startadminabuse 2027newyear, su tutti i server anche privati 🎆 Durante l'abuse niente ladri e niente rapine; si ferma con /stopadminabuse.";
+        }
         if (/admin|comandi|espell|teletrasport/.test(text)) {
-          return "Console admin 🛡️ stile Minecraft: l'admin normale ce l'ha solo chi ha creato la città online. Preme / (o il pulsante Console sul telefono) e scrive i comandi: /tp nome per andare da un player, /tphere nome per farlo arrivare da lui, /fps nome per vedere i suoi FPS, /wantedstars nome per vedere le sue stelle. Senza permessi è bloccata, e niente TP a edifici! L'admin completo ha anche /removestars (senza numero toglie tutte le stelle), /addstars, /setstars, /heal, /revive, /release, /setmoney, /spawn, /sendplace, /tpall, /players, /info, /say, /money, /kick e /ban.";
+          return "Console admin 🛡️ stile Minecraft: l'admin normale ce l'ha solo chi ha creato la città online. Preme / (o il pulsante Console sul telefono) e scrive i comandi: /tp nome per andare da un player, /tphere nome per farlo arrivare da lui, /fps nome per vedere i suoi FPS, /wantedstars nome per vedere le sue stelle. Senza permessi è bloccata, e niente TP a edifici! L'admin completo ha anche /removestars (senza numero toglie tutte le stelle), /addstars, /setstars, /heal, /revive, /release, /setmoney, /spawn, /sendplace, /tpall, /players, /info, /say, /money, /kick, /ban e la festa admin abuse su tutti i server: /startadminabuse 2027newyear e /stopadminabuse (durante l'abuse niente ladri e niente rapine).";
         }
         if (/mappa|frecce|navigatore|percorso|strada per/.test(text)) {
           return "La mappa è aggiornata ovunque 🗺️ Minimappa GTA con covo, tunnel, aeroporti, servizi e SWAT; sul telefono mappa a regioni: Città, Aeroporto, MuseIsland, NewMuse City e Tunnel/Caveau, con giocatori online, ladro e polizia dal vivo. Tocca un posto e le frecce gialle ti portano lì!";
@@ -15789,7 +15857,7 @@
         punchCooldownUntil: 0, shotCooldownUntil: 0, pendingAmbulance: null,
         vaultMoneyUntil: 0, secretDoorOpen: false, travel: null, flight: null,
         swat: null, socialTimer: 0, geminiSocialBusy: false, geminiSocialAt: 0,
-        talkTarget: null, region: "citta"
+        talkTarget: null, region: "citta", festa: null, adminAbuse: ""
       };
       var ROLES = {
         polizia: { emoji: "🚓", name: "Poliziotto", place: "polizia", shiftPay: 58,
@@ -16001,8 +16069,8 @@
         });
       })();
       /* ---------- grafo delle strade per Muse e cittadini ---------- */
-      var PATH_ROWS = [-19.8, -13.9, 7.7, 12.7, 31.9, 36.1, 43];
-      var PATH_COLS = [-94, -82, -70, -47, -34, -26, -20, -13, -8, 0, 8, 10, 15, 16, 20.5, 27, 34, 47, 70, 82, 94];
+      var PATH_ROWS = [-48.7, -43.3, -19.8, -13.9, 7.7, 12.7, 31.9, 36.1, 43];
+      var PATH_COLS = [-94, -82, -70, -47, -34, -26, -20, -13, -8, 0, 8, 10, 15, 16, 20.5, 22, 27, 34, 47, 70, 82, 94];
       var pathNodes = [], pathEdges = {};
       (function buildPathGraph() {
         function key(x, z) { return x + "," + z; }
@@ -16020,6 +16088,8 @@
           for (var i = 0; i < PATH_COLS.length - 1; i++) link([PATH_COLS[i], z], [PATH_COLS[i + 1], z]);
         });
         var verticals = {
+          "-48.7,-43.3": [-82, -26, 0, 22, 34, 82],
+          "-43.3,-19.8": [-82, 34, 82],
           "-19.8,-13.9": PATH_COLS, "7.7,12.7": PATH_COLS, "31.9,36.1": [-34, -20, -13, 0, 15, 27, 34],
           "36.1,43": [-70, -34, -20, -8, 0, 8, 20.5, 34, 70],
           "-13.9,7.7": [-82, -34, 34, 82], "12.7,31.9": [-82, -34, -20, 8.5, 15, 34, 82]
@@ -17656,6 +17726,622 @@
           }
         });
       }
+      /* ============================================================
+         QUARTIERE FESTA (nuova zona a nord, oltre Via Nord):
+         Via Capodanno con Cinema Muse, Centro Commerciale Muse
+         e Piazza della Festa 2027 (palco, lucine, fuochi, neve).
+         Casa di Muse e Muse non cambiano: si aggiunge solo città.
+         ============================================================ */
+      var FESTA_FILMS = [
+        { id: "stelle", emoji: "⭐", name: "Le Stelle di Muse", price: 8,
+          desc: "Muse rosso e peloso insegue una stella cadente sopra la città.",
+          sky: "#16265e", ground: "#2c4a7c", accent: "#ffd94d", kind: "star" },
+        { id: "mare", emoji: "🌊", name: "Muse al Mare", price: 8,
+          desc: "Barche, onde e un tuffo gigante al tramonto sul lungomare.",
+          sky: "#7fd4f2", ground: "#1173b8", accent: "#ff8c5a", kind: "sea" },
+        { id: "citta", emoji: "🏙️", name: "La Città in Festa", price: 10,
+          desc: "Fuochi d'artificio, neve leggera e tutti i Muse in piazza.",
+          sky: "#1b1f4b", ground: "#3a3f7a", accent: "#ff7fa5", kind: "city" }
+      ];
+      function festaFilmById(id) {
+        return FESTA_FILMS.filter(function (f) { return f.id === id; })[0] || FESTA_FILMS[0];
+      }
+      function drawCinemaScreen(film, sceneIdx, playing) {
+        var f = life.festa;
+        if (!f || !f.screenCtx) return;
+        var g = f.screenCtx, w = 640, h = 360;
+        var grad = g.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, film.sky); grad.addColorStop(1, film.ground);
+        g.fillStyle = grad; g.fillRect(0, 0, w, h);
+        var rnd = seededRand(film.id.length * 977 + sceneIdx * 131);
+        for (var i = 0; i < 70; i++) {
+          g.fillStyle = "rgba(255,255,255," + (0.35 + rnd() * 0.6) + ")";
+          g.beginPath(); g.arc(rnd() * w, rnd() * h * 0.62, 1 + rnd() * 2.4, 0, Math.PI * 2); g.fill();
+        }
+        if (film.kind === "sea") {
+          g.fillStyle = film.accent;
+          g.beginPath(); g.arc(500, 92, 44, 0, Math.PI * 2); g.fill();
+          g.strokeStyle = "rgba(255,255,255,0.85)"; g.lineWidth = 5;
+          for (var r = 0; r < 4; r++) {
+            g.beginPath();
+            for (var x = 0; x <= w; x += 16) {
+              var y = 238 + r * 28 + Math.sin(x / 46 + sceneIdx * 1.7 + r) * 7;
+              if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
+            }
+            g.stroke();
+          }
+          g.fillStyle = "#8a5a33";
+          g.beginPath(); g.moveTo(150, 232); g.lineTo(300, 232);
+          g.lineTo(268, 262); g.lineTo(182, 262); g.closePath(); g.fill();
+          g.fillStyle = "#ffffff";
+          g.beginPath(); g.moveTo(226, 128); g.lineTo(226, 228);
+          g.lineTo(292, 228); g.closePath(); g.fill();
+        } else if (film.kind === "city") {
+          for (var b = 0; b < 9; b++) {
+            var bw = 52 + rnd() * 30, bh = 90 + rnd() * 130;
+            g.fillStyle = b % 2 ? "#252a5e" : "#30366e";
+            g.fillRect(b * 74 + 6, h - bh, bw, bh);
+            g.fillStyle = "#ffd98a";
+            for (var wy = 0; wy < 5; wy++) for (var wx = 0; wx < 3; wx++) {
+              if (rnd() > 0.45) g.fillRect(b * 74 + 16 + wx * 16, h - bh + 14 + wy * 24, 8, 11);
+            }
+          }
+          [[150, 80, "#ffd94d"], [330, 58, "#ff7fa5"], [500, 96, "#7fd4f2"]].forEach(function (fw, fi) {
+            g.strokeStyle = fw[2]; g.lineWidth = 4;
+            for (var s = 0; s < 10; s++) {
+              var a = s / 10 * Math.PI * 2 + sceneIdx * 0.35 + fi;
+              var rr = 26 + ((sceneIdx + fi) % 3) * 12;
+              g.beginPath(); g.moveTo(fw[0], fw[1]);
+              g.lineTo(fw[0] + Math.cos(a) * rr, fw[1] + Math.sin(a) * rr); g.stroke();
+            }
+          });
+        } else {
+          g.fillStyle = "#f6ecd2";
+          g.beginPath(); g.arc(528, 76, 34, 0, Math.PI * 2); g.fill();
+          g.fillStyle = film.sky;
+          g.beginPath(); g.arc(546, 64, 30, 0, Math.PI * 2); g.fill();
+          g.fillStyle = film.accent;
+          var sx = 130 + sceneIdx * 62, sy = 84 + (sceneIdx % 3) * 26;
+          g.beginPath();
+          for (var p = 0; p < 10; p++) {
+            var ang = p / 10 * Math.PI * 2 - Math.PI / 2;
+            var rad = p % 2 ? 17 : 42;
+            var px = sx + Math.cos(ang) * rad, py = sy + Math.sin(ang) * rad;
+            if (p === 0) g.moveTo(px, py); else g.lineTo(px, py);
+          }
+          g.closePath(); g.fill();
+          g.strokeStyle = "rgba(255,217,77,0.75)"; g.lineWidth = 6;
+          g.beginPath(); g.moveTo(sx - 92, sy + 34); g.lineTo(sx - 34, sy + 8); g.stroke();
+        }
+        /* Muse protagonista: corpo rosso a pera, faccia crema, cappellino */
+        var mx = 320 + Math.sin(sceneIdx * 1.3) * 46, my = 252;
+        g.fillStyle = "#c92418";
+        g.beginPath(); g.ellipse(mx, my, 44, 58, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#fff0d4";
+        g.beginPath(); g.ellipse(mx, my - 30, 29, 21, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#1c1210";
+        g.beginPath(); g.arc(mx - 10, my - 34, 3.4, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(mx + 10, my - 34, 3.4, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "#1c1210"; g.lineWidth = 3;
+        g.beginPath(); g.arc(mx, my - 24, 8, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
+        g.fillStyle = "#ff9d8f";
+        g.beginPath(); g.ellipse(mx - 20, my - 22, 7, 5, 0, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.ellipse(mx + 20, my - 22, 7, 5, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#c1271b";
+        g.beginPath(); g.moveTo(mx - 30, my - 66); g.lineTo(mx + 18, my - 96);
+        g.lineTo(mx + 34, my - 62); g.closePath(); g.fill();
+        g.fillStyle = "#ffffff";
+        g.beginPath(); g.arc(mx + 20, my - 94, 10, 0, Math.PI * 2); g.fill();
+        g.fillRect(mx - 32, my - 68, 68, 10);
+        g.fillStyle = "rgba(8,14,28,0.72)"; g.fillRect(0, h - 58, w, 58);
+        g.fillStyle = "#ffffff"; g.textAlign = "center"; g.textBaseline = "middle";
+        g.font = "800 31px 'Baloo 2', sans-serif";
+        g.fillText((playing ? "▶ " : "🎬 ") + film.emoji + " " + film.name +
+          (playing ? " · scena " + (sceneIdx + 1) : " · tra poco in sala!"), w / 2, h - 29);
+        if (f.screenTex) f.screenTex.needsUpdate = true;
+      }
+      function festaWall(cx, cz, w, d, h, wallMat, doorX) {
+        var x1 = cx - w / 2, x2 = cx + w / 2, z1 = cz - d / 2, z2 = cz + d / 2, t = 0.24;
+        wallBox(x1, x2, z1 - t / 2, z1 + t / 2, h, wallMat);
+        wallBox(x1, doorX - 0.68, z2 - t / 2, z2 + t / 2, h, wallMat);
+        wallBox(doorX + 0.68, x2, z2 - t / 2, z2 + t / 2, h, wallMat);
+        var lintel = box(scene, 1.36, h - 2.5, t, doorX, 2.5 + (h - 2.5) / 2, z2, wallMat);
+        occluders.push(lintel);
+        wallBox(x1 - t / 2, x1 + t / 2, z1, z2, h, wallMat);
+        wallBox(x2 - t / 2, x2 + t / 2, z1, z2, h, wallMat);
+        var roof = box(scene, w + 0.7, 0.28, d + 0.7, cx, h + 0.14, cz,
+          texMat("plaster", 0xfaf5e8, 1, 6, 3));
+        roof.castShadow = false;
+        box(scene, w + 0.74, 0.34, 0.18, cx, h + 0.42, z2 + 0.3, wallMat).castShadow = false;
+        box(scene, w + 0.74, 0.34, 0.18, cx, h + 0.42, z1 - 0.3, wallMat).castShadow = false;
+        box(scene, 0.18, 0.34, d + 0.74, x1 - 0.3, h + 0.42, cz, wallMat).castShadow = false;
+        box(scene, 0.18, 0.34, d + 0.74, x2 + 0.3, h + 0.42, cz, wallMat).castShadow = false;
+        [-w / 4, w / 4].forEach(function (lx) {
+          cyl(scene, 0.17, 0.21, 0.09, cx + lx, h - 0.06, cz, mat(0xe8e2d2, 0.5, 0.3), 14).castShadow = false;
+          var bulbMat = new THREE.MeshBasicMaterial({ color: 0xfff0c8 });
+          lampMats.push(bulbMat);
+          cyl(scene, 0.13, 0.13, 0.035, cx + lx, h - 0.12, cz, bulbMat, 14).castShadow = false;
+          addGlow(scene, cx + lx, h - 0.24, cz, 1.2);
+        });
+      }
+      function festaGlass(x, y, z, w, h, ry) {
+        var gm = texMat("glass", 0x9fd8f2, 0.14, 3, 1, 0.2);
+        glassMats.push(gm);
+        var m = box(scene, w, h, 0.1, x, y, z, gm, ry || 0);
+        m.castShadow = false;
+        return m;
+      }
+      function buildFestaDistrict() {
+        var F = life.festa = {
+          bulbMats: [], fireTimer: 1.2, snow: null, snowPos: null,
+          fw: null, fwPos: null, fwCol: null, fwVel: null, fwLife: null,
+          fwNext: 0, screenCtx: null, screenTex: null,
+          cinema: null, danceUntil: 0, musicTimer: 0, musicStep: 0
+        };
+        /* terreno nuovo a nord + neve leggera sul prato */
+        var ground = flat(196, 40, 0, -52, texMat("grass", 0xe4f2df, 1, 64, 14), -0.02);
+        ground.receiveShadow = true;
+        flat(196, 7, 0, -36.5, texMat("grass", 0xd8eed6, 1, 64, 3), -0.015).receiveShadow = true;
+        /* Via Capodanno + tre collegamenti verticali alle strade esistenti */
+        roadStrip(176, 4.3, 0, -46);
+        [-82, 34, 82].forEach(function (rx) { roadStrip(4.3, 30.5, rx, -31); });
+        walkStrip(176, 1.05, 0, -48.68); walkStrip(176, 1.05, 0, -43.32);
+        [-82, 34, 82].forEach(function (rx) {
+          walkStrip(1.05, 30.5, rx - 2.68, -31);
+          walkStrip(1.05, 30.5, rx + 2.68, -31);
+        });
+        var paintMat = texMat("paint", 0xffffff, 0.9, 1.4, 1.4);
+        for (var dx = -86; dx <= 86; dx += 3.4) {
+          if ([-82, -26, 0, 22, 34, 82].some(function (cx) { return Math.abs(dx - cx) < 3; })) continue;
+          flat(1.25, 0.17, dx, -46, paintMat, 0.045).castShadow = false;
+        }
+        [-82, 34, 82].forEach(function (rx) {
+          for (var dz = -42; dz <= -19; dz += 3.4) {
+            flat(0.17, 1.25, rx, dz, paintMat, 0.045).castShadow = false;
+          }
+          crosswalk(rx, -46, true);
+        });
+        [-26, 0, 22].forEach(function (cx) { crosswalk(cx, -46, true); });
+        for (var lx = -84; lx <= 84; lx += 14) {
+          streetLamp(lx, -43.1); streetLamp(lx + 7, -48.9);
+        }
+        [-82, 34, 82].forEach(function (rx) {
+          streetLamp(rx - 2.9, -38); streetLamp(rx + 2.9, -27);
+        });
+        roadSign(-31.2, -43.2, 0, "🎆", "#7a2e8f");
+        roadSign(31.2, -43.2, Math.PI, "🎬", "#8f2438");
+        roadSign(79.3, -43.2, Math.PI, "🛍️", "#14555a");
+        addSign(0, 3.1, -43.05, 0, 7.6, "🎆 VIA CAPODANNO · QUARTIERE FESTA", "#7a2e8f", "#ffffff");
+        [-44, 46, 64].forEach(function (tx, i) {
+          tree(tx, -41.6, 1.05, i % 2 ? "pine" : null);
+          tree(tx + 4, -51.5, 0.95, "pine");
+        });
+        bench(-14, -43.1, Math.PI); bench(14, -43.1, Math.PI);
+        parkedCar(-58, -42.6, 0, 0x7a4fd0); parkedCar(58, -49.4, Math.PI, 0xd94a35);
+        parkedCar(73.6, -42.6, 0, 0x35b6e8);
+
+        /* ---------- CINEMA MUSE ---------- */
+        var ccx = -26, ccz = -57, cw = 24, cd = 13, ch = 5.4;
+        flat(cw, cd, ccx, ccz, texMat("carpet", 0x5e1f38, 1, 10, 6), 0.04).receiveShadow = true;
+        festaWall(ccx, ccz, cw, cd, ch, plasterMat(0x3a2a52), ccx);
+        makeCityDoor("cinema", ccx, ccz + cd / 2, 0, 0x8f2438, "Cinema Muse");
+        doorAction("cinema", "Cinema Muse");
+        addSign(ccx, ch - 0.55, ccz + cd / 2 + 0.22, 0, 10.5,
+          "🎬 CINEMA MUSE", "#8f2438", "#ffd98a");
+        /* pensilina con lampadine da cinema (lampeggiano a turno) */
+        box(scene, 9.5, 0.22, 2.1, ccx, 3.05, ccz + cd / 2 + 1.0, mat(0x8f2438, 0.65));
+        box(scene, 9.5, 0.5, 0.14, ccx, 2.82, ccz + cd / 2 + 2.0, mat(0xffd98a, 0.6)).castShadow = false;
+        var bulbCols = [0xffd94d, 0xff7fa5, 0x7fd4f2];
+        for (var bi = 0; bi < 3; bi++) {
+          var bm = new THREE.MeshBasicMaterial({ color: bulbCols[bi] });
+          bm.userData.base = new THREE.Color(bulbCols[bi]);
+          F.bulbMats.push(bm);
+        }
+        for (var bx = -4.4; bx <= 4.41; bx += 0.55) {
+          var bulb = ball(scene, 0.085, ccx + bx, 2.82, ccz + cd / 2 + 2.12,
+            F.bulbMats[Math.abs(Math.round(bx / 0.55)) % 3]);
+          bulb.castShadow = false;
+        }
+        addGlow(scene, ccx, 2.9, ccz + cd / 2 + 2.2, 3.2);
+        festaGlass(ccx - 7.6, 1.7, ccz + cd / 2 + 0.14, 5.6, 2.5);
+        festaGlass(ccx + 7.6, 1.7, ccz + cd / 2 + 0.14, 5.6, 2.5);
+        /* locandine fuori */
+        FESTA_FILMS.forEach(function (film, i) {
+          var px = ccx - 7.6 + i * 7.6;
+          if (i === 1) px = ccx + 7.6;
+          var poster = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 2.35),
+            stdMat({ map: canvasTexture(256, 352, function (g, w, h) {
+              var grad = g.createLinearGradient(0, 0, 0, h);
+              grad.addColorStop(0, film.sky); grad.addColorStop(1, film.ground);
+              g.fillStyle = grad; g.fillRect(0, 0, w, h);
+              g.font = "104px serif"; g.textAlign = "center";
+              g.fillText(film.emoji, w / 2, 138);
+              g.fillStyle = "#c92418";
+              g.beginPath(); g.ellipse(w / 2, 228, 34, 44, 0, 0, Math.PI * 2); g.fill();
+              g.fillStyle = "#fff0d4";
+              g.beginPath(); g.ellipse(w / 2, 204, 22, 16, 0, 0, Math.PI * 2); g.fill();
+              g.fillStyle = "#ffffff"; g.font = "800 27px 'Baloo 2', sans-serif";
+              var words = film.name.split(" ");
+              g.fillText(words.slice(0, 2).join(" "), w / 2, 304);
+              g.fillText(words.slice(2).join(" "), w / 2, 334);
+            }), roughness: 0.7 }));
+          poster.position.set(i === 2 ? ccx + 10.4 : px, 1.75, ccz + cd / 2 + 0.3);
+          scene.add(poster);
+          box(scene, 1.86, 2.5, 0.07, poster.position.x, 1.75,
+            ccz + cd / 2 + 0.24, mat(0x22262c, 0.55, 0.4)).castShadow = false;
+        });
+        /* dentro: tappeto rosso, biglietteria, popcorn, sala con schermo */
+        flat(3.2, 11.5, ccx, ccz + 0.4, fabricMat(0xb03040), 0.06).castShadow = false;
+        counterMesh(ccx - 6.4, ccz + 4.4, Math.PI, "🎟️ BIGLIETTERIA");
+        counterMesh(ccx + 6.4, ccz + 4.4, Math.PI, "🍿 POPCORN");
+        [[-9.6, 0xd94a35], [-6.4, 0xf0ad3c], [6.4, 0x35b6e8], [9.6, 0xff7fa5]].forEach(function (pp) {
+          ball(scene, 0.34, ccx + pp[0], 1.55, ccz + 4.4, mat(pp[1], 0.6));
+          cyl(scene, 0.2, 0.26, 0.5, ccx + pp[0], 1.25, ccz + 4.4, mat(0xffffff, 0.7), 12);
+        });
+        /* schermo vero (canvas): il film si muove scena dopo scena */
+        var screenCanvas = document.createElement("canvas");
+        screenCanvas.width = 640; screenCanvas.height = 360;
+        F.screenCtx = screenCanvas.getContext("2d");
+        F.screenTex = new THREE.CanvasTexture(screenCanvas);
+        F.screenTex.colorSpace = THREE.SRGBColorSpace;
+        box(scene, 13.4, 5.0, 0.24, ccx, 2.85, ccz - cd / 2 + 0.28, mat(0x14181f, 0.7));
+        var screen = new THREE.Mesh(new THREE.PlaneGeometry(12.6, 4.35),
+          new THREE.MeshBasicMaterial({ map: F.screenTex, transparent: true, opacity: 0.99 }));
+        screen.position.set(ccx, 2.85, ccz - cd / 2 + 0.44);
+        screen.castShadow = false; screen.receiveShadow = false;
+        scene.add(screen);
+        addGlow(scene, ccx, 2.9, ccz - cd / 2 + 1.1, 5.2);
+        [-7.3, 7.3].forEach(function (ox) {
+          box(scene, 1.5, ch - 0.4, 0.3, ccx + ox, (ch - 0.4) / 2, ccz - cd / 2 + 0.35,
+            fabricMat(0x8f2438));
+          collide(ccx + ox - 0.8, ccx + ox + 0.8, ccz - cd / 2, ccz - cd / 2 + 0.55, 2, 0.04);
+        });
+        /* poltrone rosse in file, corridoio centrale libero */
+        [-58.6, -56.9, -55.2].forEach(function (rz, row) {
+          [-33.2, -31.7, -30.2, -28.7, -23.3, -21.8, -20.3, -18.8].forEach(function (sx) {
+            box(scene, 1.15, 0.42, 0.95, sx, 0.42 + row * 0.14, rz, fabricMat(0xb03040));
+            box(scene, 1.15, 0.95, 0.24, sx, 0.88 + row * 0.14, rz + 0.48, fabricMat(0x8f2438));
+            box(scene, 0.16, 0.3, 0.8, sx - 0.62, 0.72 + row * 0.14, rz, woodMat(0x5d3a22, 0.5, 0.8)).castShadow = false;
+            box(scene, 0.16, 0.3, 0.8, sx + 0.62, 0.72 + row * 0.14, rz, woodMat(0x5d3a22, 0.5, 0.8)).castShadow = false;
+          });
+          collide(ccx - 8.2, ccx - 1.7, rz - 0.55, rz + 0.65, 2, 0.04);
+          collide(ccx + 1.7, ccx + 8.2, rz - 0.55, rz + 0.65, 2, 0.04);
+        });
+        plantPot(scene, ccx - 10.8, 0, ccz + 5.2, 1.25);
+        plantPot(scene, ccx + 10.8, 0, ccz + 5.2, 1.25);
+        drawCinemaScreen(FESTA_FILMS[2], 0, false);
+
+        /* ---------- CENTRO COMMERCIALE MUSE ---------- */
+        var mcx = 22, mcz = -57, mw = 34, md = 13, mh = 5.8;
+        flat(mw, md, mcx, mcz, texMat("tile", 0xffffff, 0.42, 18, 7), 0.04).receiveShadow = true;
+        festaWall(mcx, mcz, mw, md, mh, plasterMat(0xd9e6f2), mcx);
+        makeCityDoor("centroCommerciale", mcx, mcz + md / 2, 0, 0x14555a,
+          "Centro Commerciale Muse");
+        doorAction("centroCommerciale", "Centro Commerciale Muse");
+        addSign(mcx, mh - 0.55, mcz + md / 2 + 0.22, 0, 13.5,
+          "🛍️ CENTRO COMMERCIALE MUSE", "#14555a", "#ffffff");
+        box(scene, 11, 0.22, 2.3, mcx, 3.2, mcz + md / 2 + 1.05, mat(0x14555a, 0.6));
+        festaGlass(mcx - 10.5, 1.85, mcz + md / 2 + 0.14, 11, 2.9);
+        festaGlass(mcx + 10.5, 1.85, mcz + md / 2 + 0.14, 11, 2.9);
+        addGlow(scene, mcx, 3.1, mcz + md / 2 + 1.6, 3.4);
+        /* dentro: fontana centrale, balconata decorativa, 4 negozi */
+        var fountain = cyl(scene, 2.5, 2.7, 0.55, mcx, 0.28, mcz + 1.2,
+          texMat("stone", 0xd8d0bc, 0.95, 5, 1), 26);
+        fountain.castShadow = false;
+        cyl(scene, 2.25, 2.25, 0.1, mcx, 0.56, mcz + 1.2,
+          texMat("glass", 0x7fd4f2, 0.15, 3, 3, 0.25), 26).castShadow = false;
+        cyl(scene, 0.18, 0.3, 1.5, mcx, 1.05, mcz + 1.2,
+          texMat("stone", 0xbdb29c, 0.95, 1, 1), 14);
+        ball(scene, 0.42, mcx, 1.98, mcz + 1.2,
+          texMat("glass", 0xbfeaff, 0.1, 1, 1, 0.3)).castShadow = false;
+        collide(mcx - 2.7, mcx + 2.7, mcz - 1.5, mcz + 3.9, 2, 0.04);
+        box(scene, mw - 3, 0.22, 1.7, mcx, 3.55, mcz - md / 2 + 1.15,
+          texMat("tile", 0xe8f2f5, 0.5, 14, 1)).castShadow = false;
+        for (var rail = -14; rail <= 14; rail += 2) {
+          cyl(scene, 0.035, 0.035, 0.85, mcx + rail, 4.05, mcz - md / 2 + 1.95,
+            mat(0x9aa4aa, 0.35, 0.8), 8).castShadow = false;
+        }
+        box(scene, mw - 3, 0.07, 0.07, mcx, 4.48, mcz - md / 2 + 1.95,
+          mat(0x14555a, 0.5, 0.4)).castShadow = false;
+        var mallShops = [
+          { x: mcx - 12.4, z: mcz - 3.4, ry: Math.PI, label: "👕 VESTITI MUSE",
+            colors: [0xd94a35, 0x35b6e8, 0xff7fa5, 0xf0ad3c] },
+          { x: mcx - 4.2, z: mcz - 3.4, ry: Math.PI, label: "🧸 GIOCATTOLI",
+            colors: [0xff7fa5, 0xf0ad3c, 0x7a4fd0, 0x3aa655] },
+          { x: mcx + 4.2, z: mcz - 3.4, ry: Math.PI, label: "🎁 REGALI 2027",
+            colors: [0xffd94d, 0xd94a35, 0x1d7a72, 0xffffff] },
+          { x: mcx + 12.4, z: mcz - 3.4, ry: Math.PI, label: "📱 TECH & MUSICA",
+            colors: [0x315c9e, 0x35b6e8, 0x7a4fd0, 0x101c22] }
+        ];
+        mallShops.forEach(function (sh) {
+          shelfMesh(sh.x, sh.z, sh.ry, sh.label, sh.colors);
+          addSign(sh.x, 3.15, sh.z + 0.62, 0, 4.6, sh.label, "#14555a", "#ffffff");
+        });
+        counterMesh(mcx - 11.5, mcz + 4.6, Math.PI, "🍔 FOOD COURT");
+        counterMesh(mcx + 11.5, mcz + 4.6, Math.PI, "🧾 INFORMAZIONI");
+        [[-6.5, 4.8], [6.5, 4.8], [-6.5, -0.6], [6.5, -0.6]].forEach(function (tp) {
+          cyl(scene, 0.75, 0.75, 0.08, mcx + tp[0], 0.78, mcz + tp[1],
+            texMat("marble", 0xffffff, 0.3, 2, 2), 20).castShadow = false;
+          cyl(scene, 0.07, 0.07, 0.75, mcx + tp[0], 0.38, mcz + tp[1],
+            mat(0x5d666c, 0.4, 0.8), 10);
+          collide(mcx + tp[0] - 0.8, mcx + tp[0] + 0.8,
+            mcz + tp[1] - 0.8, mcz + tp[1] + 0.8, 2, 0.04);
+        });
+        simpleSofa(scene, mcx - 14.6, mcz + 2.4, Math.PI / 2, 0x14555a, 0xffd98a);
+        simpleSofa(scene, mcx + 14.6, mcz + 2.4, -Math.PI / 2, 0x7a2e8f, 0xffd98a);
+        plantPot(scene, mcx - 15.8, 0, mcz + 5.2, 1.3);
+        plantPot(scene, mcx + 15.8, 0, mcz + 5.2, 1.3);
+
+        /* ---------- PIAZZA DELLA FESTA 2027 ---------- */
+        flat(34, 9.6, 0, -39.2, texMat("stone", 0xe2d7c2, 0.95, 22, 6), 0.05)
+          .receiveShadow = true;
+        flat(34, 0.5, 0, -34.65, fabricMat(0x7a2e8f), 0.065).castShadow = false;
+        /* arco d'ingresso col 2027 */
+        [-3.4, 3.4].forEach(function (ox) {
+          box(scene, 0.55, 4.4, 0.55, ox, 2.2, -35.2, mat(0x7a2e8f, 0.65));
+          ball(scene, 0.42, ox, 4.62, -35.2, mat(0xffd94d, 0.45, 0.5));
+          collide(ox - 0.32, ox + 0.32, -35.52, -34.88, 2, 0.04);
+        });
+        box(scene, 8.2, 0.5, 0.5, 0, 4.35, -35.2, mat(0x7a2e8f, 0.65));
+        addSign(0, 4.35, -34.9, 0, 6.8, "🎆 FESTA 2027 🎆", "#7a2e8f", "#ffd94d");
+        addSign(0, 4.35, -35.5, Math.PI, 6.8, "🎆 FESTA 2027 🎆", "#7a2e8f", "#ffd94d");
+        /* palco con fondale, casse e luci */
+        box(scene, 13, 0.55, 4.6, 0, 0.28, -41.6, woodMat(0x6e451f, 6, 2));
+        collide(-6.5, 6.5, -43.9, -39.3, 2, 0.04);
+        box(scene, 13, 4.6, 0.3, 0, 2.85, -43.75, fabricMat(0x2c1e52));
+        addSign(0, 4.15, -43.52, 0, 9.5, "🎉 BUON 2027! 🎉", "#2c1e52", "#ffd94d");
+        [-7.6, 7.6].forEach(function (ox) {
+          box(scene, 1.15, 2.5, 1.0, ox, 1.25, -41.8, mat(0x1c2226, 0.7));
+          [0.75, 1.45, 2.05].forEach(function (sy) {
+            var cone = cyl(scene, 0.34, 0.2, 0.16, ox, sy, -41.24, mat(0x3a4046, 0.55, 0.5), 18);
+            cone.rotation.x = Math.PI / 2;
+          });
+          collide(ox - 0.62, ox + 0.62, -42.35, -41.25, 2, 0.04);
+        });
+        [-5.4, -2.7, 0, 2.7, 5.4].forEach(function (ox, i) {
+          var spot = ball(scene, 0.17, ox, 5.35, -43.4, F.bulbMats[i % 3]);
+          spot.castShadow = false;
+          addGlow(scene, ox, 5.3, -43.1, 1.5);
+        });
+        box(scene, 12.4, 0.16, 0.16, 0, 5.5, -43.45, mat(0x2c383e, 0.45, 0.7)).castShadow = false;
+        /* tubi dei fuochi d'artificio ai lati del palco */
+        [-9.5, 9.5, -13.5, 13.5].forEach(function (ox) {
+          cyl(scene, 0.22, 0.28, 1.05, ox, 0.53, -42.6, mat(0x8f2438, 0.55, 0.4), 14);
+          cyl(scene, 0.17, 0.17, 0.1, ox, 1.08, -42.6, mat(0x1c2226, 0.7), 14).castShadow = false;
+          collide(ox - 0.32, ox + 0.32, -42.92, -42.28, 2, 0.04);
+        });
+        /* fili di lucine sopra la piazza */
+        var stringCols = [0xffd94d, 0xff7fa5, 0x7fd4f2, 0x9fe8b0];
+        for (var si2 = 0; si2 < 4; si2++) {
+          var sm2 = new THREE.MeshBasicMaterial({ color: stringCols[si2] });
+          sm2.userData.base = new THREE.Color(stringCols[si2]);
+          F.bulbMats.push(sm2);
+        }
+        [[-15, -36.2], [15, -36.2], [-15, -42.8], [15, -42.8]].forEach(function (pp) {
+          cyl(scene, 0.06, 0.09, 4.6, pp[0], 2.3, pp[1], mat(0x2c383e, 0.45, 0.7), 10);
+          collide(pp[0] - 0.16, pp[0] + 0.16, pp[1] - 0.16, pp[1] + 0.16, 2, 0.04);
+        });
+        [[-15, -36.2, 15, -36.2], [-15, -42.8, 15, -42.8],
+         [-15, -36.2, -15, -42.8], [15, -36.2, 15, -42.8],
+         [-15, -36.2, 15, -42.8], [15, -36.2, -15, -42.8]].forEach(function (ln, li) {
+          var steps = 26;
+          for (var s2 = 1; s2 < steps; s2++) {
+            var k = s2 / steps;
+            var sag = Math.sin(k * Math.PI) * 0.85;
+            var bulb2 = ball(scene, 0.075,
+              ln[0] + (ln[2] - ln[0]) * k, 4.55 - sag,
+              ln[1] + (ln[3] - ln[1]) * k,
+              F.bulbMats[3 + ((s2 + li) % 4)]);
+            bulb2.castShadow = false;
+          }
+        });
+        addGlow(scene, 0, 4.0, -39.5, 6.5);
+        /* albero della festa con neve e palline */
+        tree(-12.5, -37.6, 1.35, "pine"); tree(12.5, -37.6, 1.35, "pine");
+        [[-12.5, -37.6], [12.5, -37.6]].forEach(function (tp, ti) {
+          for (var oi = 0; oi < 14; oi++) {
+            var oa = oi * 2.4 + ti, orad = 0.55 + (oi % 4) * 0.22;
+            var orn = ball(scene, 0.09,
+              tp[0] + Math.cos(oa) * orad, 3.1 + (oi % 5) * 0.55,
+              tp[1] + Math.sin(oa) * orad,
+              F.bulbMats[oi % F.bulbMats.length]);
+            orn.castShadow = false;
+          }
+          ball(scene, 0.2, tp[0], 6.95, tp[1], mat(0xffd94d, 0.4, 0.6)).castShadow = false;
+        });
+        bench(-8, -36.9, 0); bench(8, -36.9, 0);
+        flowerBed(-18.5, -39.5, 3.6, 1.1); flowerBed(18.5, -39.5, 3.6, 1.1);
+        addSign(-10.5, 1.65, -36.35, 0, 3.6, "🎆 MISSIONE FESTA 2027", "#7a2e8f", "#ffffff");
+        box(scene, 0.14, 1.5, 0.14, -12.1, 0.75, -36.45, woodMat(0x6e451f, 0.4, 1.4));
+        box(scene, 0.14, 1.5, 0.14, -8.9, 0.75, -36.45, woodMat(0x6e451f, 0.4, 1.4));
+        collide(-12.2, -8.8, -36.6, -36.3, 2, 0.04);
+
+        /* neve leggera sul quartiere (punti: leggera sul telefono) */
+        var snowN = PERF_PHONE ? 260 : 420;
+        F.snowPos = new Float32Array(snowN * 3);
+        for (var ni = 0; ni < snowN; ni++) {
+          F.snowPos[ni * 3] = -58 + Math.random() * 116;
+          F.snowPos[ni * 3 + 1] = Math.random() * 15;
+          F.snowPos[ni * 3 + 2] = -66 + Math.random() * 34;
+        }
+        var snowGeo = new THREE.BufferGeometry();
+        snowGeo.setAttribute("position", new THREE.BufferAttribute(F.snowPos, 3));
+        F.snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({
+          color: 0xffffff, size: 0.16, transparent: true, opacity: 0.9,
+          depthWrite: false
+        }));
+        F.snow.frustumCulled = false;
+        scene.add(F.snow);
+        /* fuochi d'artificio: pool di punti riusata, niente allocazioni */
+        var fwN = PERF_PHONE ? 520 : 900;
+        F.fwPos = new Float32Array(fwN * 3);
+        F.fwCol = new Float32Array(fwN * 3);
+        F.fwVel = new Float32Array(fwN * 3);
+        F.fwLife = new Float32Array(fwN);
+        for (var fi2 = 0; fi2 < fwN; fi2++) F.fwPos[fi2 * 3 + 1] = -30;
+        var fwGeo = new THREE.BufferGeometry();
+        fwGeo.setAttribute("position", new THREE.BufferAttribute(F.fwPos, 3));
+        fwGeo.setAttribute("color", new THREE.BufferAttribute(F.fwCol, 3));
+        F.fw = new THREE.Points(fwGeo, new THREE.PointsMaterial({
+          size: 0.34, vertexColors: true, transparent: true, opacity: 0.96,
+          depthWrite: false, blending: THREE.AdditiveBlending
+        }));
+        F.fw.frustumCulled = false;
+        scene.add(F.fw);
+      }
+      function launchFirework(x, y, z) {
+        var F = life.festa;
+        if (!F || !F.fw) return;
+        F.fwAlive = true;
+        var cols = [[1, 0.85, 0.3], [1, 0.5, 0.65], [0.5, 0.85, 1],
+          [0.62, 0.95, 0.7], [0.85, 0.62, 1], [1, 0.62, 0.35]];
+        var col = cols[Math.floor(Math.random() * cols.length)];
+        var n = PERF_PHONE ? 46 : 72;
+        for (var i = 0; i < n; i++) {
+          var idx = F.fwNext;
+          F.fwNext = (F.fwNext + 1) % F.fwLife.length;
+          var th = Math.random() * Math.PI * 2;
+          var ph = Math.acos(2 * Math.random() - 1);
+          var sp = 3.4 + Math.random() * 3.6;
+          F.fwPos[idx * 3] = x; F.fwPos[idx * 3 + 1] = y; F.fwPos[idx * 3 + 2] = z;
+          F.fwVel[idx * 3] = Math.sin(ph) * Math.cos(th) * sp;
+          F.fwVel[idx * 3 + 1] = Math.cos(ph) * sp;
+          F.fwVel[idx * 3 + 2] = Math.sin(ph) * Math.sin(th) * sp;
+          F.fwCol[idx * 3] = col[0]; F.fwCol[idx * 3 + 1] = col[1];
+          F.fwCol[idx * 3 + 2] = col[2];
+          F.fwLife[idx] = 1.25 + Math.random() * 0.85;
+        }
+        if (player.pos && Math.hypot(player.pos.x - x, player.pos.z - z) < 85) {
+          beep3d(150 + Math.random() * 90, 60, 0.34);
+        }
+      }
+      function launchFireworkShow(count) {
+        for (var i = 0; i < (count || 5); i++) {
+          (function (k) {
+            setTimeout(function () {
+              launchFirework(-34 + Math.random() * 68,
+                17 + Math.random() * 11, -56 + Math.random() * 17);
+            }, k * 420);
+          })(i);
+        }
+      }
+      function festaMusicNote() {
+        var F = life.festa;
+        if (!F) return;
+        var notes = [523, 659, 784, 1047, 784, 659, 880, 784,
+          659, 587, 523, 659, 784, 880, 1047, 880];
+        var f = notes[F.musicStep % notes.length];
+        F.musicStep++;
+        beep3d(f, f * 1.01, 0.24);
+        if (F.musicStep % 4 === 0) beep3d(262, 261, 0.3);
+      }
+      function updateFesta(dt, t) {
+        var F = life.festa;
+        if (!F || !player.pos) return;
+        var abuse = !!life.adminAbuse;
+        var nearDistrict = player.pos.z < -26 && Math.abs(player.pos.x) < 95;
+        /* lampadine che lampeggiano a turno */
+        if (!REDUCED3D) {
+          F.bulbMats.forEach(function (m, i) {
+            var k = 0.55 + 0.75 * (0.5 + 0.5 *
+              Math.sin(t * (abuse ? 7 : 3.4) + i * 1.7));
+            if (m.userData.base) {
+              m.color.copy(m.userData.base).multiplyScalar(k);
+            }
+          });
+        }
+        /* neve: cade solo nel quartiere (o ovunque durante l'abuse) */
+        if (F.snow) {
+          F.snow.visible = nearDistrict || abuse;
+          if (F.snow.visible && !REDUCED3D) {
+            var pos = F.snowPos;
+            var cx = abuse && !nearDistrict ? player.pos.x : 0;
+            var cz = abuse && !nearDistrict ? player.pos.z : -49;
+            for (var i = 0; i < pos.length; i += 3) {
+              pos[i + 1] -= dt * (0.85 + (i % 7) * 0.09);
+              pos[i] += Math.sin(t * 1.4 + i) * dt * 0.35;
+              if (pos[i + 1] < 0.05) {
+                pos[i] = cx - 58 + Math.random() * 116;
+                pos[i + 1] = 13 + Math.random() * 3;
+                pos[i + 2] = cz - 17 + Math.random() * 34;
+              }
+            }
+            F.snow.geometry.attributes.position.needsUpdate = true;
+          }
+        }
+        /* fuochi: di notte in piazza, sempre durante l'admin abuse */
+        var hour = (typeof gameHour === "number") ? gameHour : 12;
+        var night = hour >= 19.4 || hour < 5.6;
+        F.fireTimer -= dt;
+        if (F.fireTimer <= 0) {
+          if (abuse) {
+            F.fireTimer = 1.5 + Math.random() * 0.9;
+            launchFirework(player.pos.x - 26 + Math.random() * 52,
+              17 + Math.random() * 11, player.pos.z - 30 + Math.random() * 22);
+          } else if (night && nearDistrict) {
+            F.fireTimer = 2.1 + Math.random() * 1.6;
+            launchFirework(-34 + Math.random() * 68,
+              17 + Math.random() * 11, -56 + Math.random() * 17);
+          } else {
+            F.fireTimer = 0.7;
+          }
+        }
+        if (F.fw && F.fwAlive) {
+          var anyAlive = false;
+          for (var j = 0; j < F.fwLife.length; j++) {
+            if (F.fwLife[j] <= 0) continue;
+            anyAlive = true;
+            F.fwLife[j] -= dt;
+            if (F.fwLife[j] <= 0) { F.fwPos[j * 3 + 1] = -30; continue; }
+            F.fwVel[j * 3 + 1] -= dt * 3.1;
+            F.fwVel[j * 3] *= (1 - dt * 0.55);
+            F.fwVel[j * 3 + 2] *= (1 - dt * 0.55);
+            F.fwPos[j * 3] += F.fwVel[j * 3] * dt;
+            F.fwPos[j * 3 + 1] += F.fwVel[j * 3 + 1] * dt;
+            F.fwPos[j * 3 + 2] += F.fwVel[j * 3 + 2] * dt;
+          }
+          F.fwAlive = anyAlive;
+          F.fw.visible = anyAlive || abuse || (night && nearDistrict);
+          if (anyAlive) {
+            F.fw.geometry.attributes.position.needsUpdate = true;
+            F.fw.geometry.attributes.color.needsUpdate = true;
+          }
+        }
+        /* film in sala: scene che cambiano, poi fine e premio energia */
+        if (F.cinema) {
+          F.cinema.timer -= dt;
+          F.cinema.sceneTimer -= dt;
+          if (F.cinema.sceneTimer <= 0) {
+            F.cinema.sceneTimer = 1.9;
+            F.cinema.scene++;
+            drawCinemaScreen(F.cinema.film, F.cinema.scene, true);
+          }
+          if (F.cinema.timer <= 0) {
+            var doneFilm = F.cinema.film;
+            F.cinema = null;
+            drawCinemaScreen(doneFilm, 0, false);
+            game.energy = Math.min(100, game.energy + 18);
+            updateHUD(); queueAutosave();
+            showGuide("🎬 Fine del film «" + doneFilm.name + "»! " +
+              "Che bello: energia +18 ⚡ Alzati pure quando vuoi.", 7200);
+            beep3d(784, 1175, 0.22);
+            festaMissionStep("cinema");
+          }
+        }
+        /* musica del palco mentre balli / durante l'abuse vicino alla piazza */
+        var dancing = nowSec() < F.danceUntil;
+        if (dancing || (abuse && nearDistrict)) {
+          F.musicTimer -= dt;
+          if (F.musicTimer <= 0) {
+            F.musicTimer = 0.27;
+            festaMusicNote();
+          }
+          if (dancing && !REDUCED3D && Math.random() < dt * 2.2) {
+            burst3d(new THREE.Vector3(player.pos.x, 2.0, player.pos.z), "spark", 5);
+          }
+        }
+      }
+
       function* buildExpansionGen() {
         var preExisting = new Set();
         scene.traverse(function (o) { preExisting.add(o); });
@@ -18311,6 +18997,13 @@
           ["spiaggia", 3, 43.5, "🏖️", "Spiaggia"],
           ["mare", 3, 43.5, "🌊", "Spiaggia e mare"],
           ["molo", 3, 43.5, "🌊", "Molo sul mare"],
+          ["cinema muse", -26, -48.7, "🎬", "Cinema Muse"],
+          ["cinema", -26, -48.7, "🎬", "Cinema Muse"],
+          ["centro commerciale muse", 22, -48.7, "🛍️", "Centro Commerciale Muse"],
+          ["centro commerciale", 22, -48.7, "🛍️", "Centro Commerciale Muse"],
+          ["piazza della festa", 0, -37.6, "🎆", "Piazza della Festa"],
+          ["quartiere festa", 0, -43.3, "🎉", "Quartiere Festa"],
+          ["via capodanno", 0, -46, "🎆", "Via Capodanno"],
           ["via nord", null, -16, "🏙️", "Via Nord"],
           ["strada nord", null, -16, "🏙️", "Via Nord"],
           ["via centrale", null, 10.2, "🏙️", "Via Centrale"],
@@ -19708,6 +20401,10 @@
       }
       function setRole(roleId) {
         var now = nowSec();
+        if (roleId === "ladro" && life.adminAbuse) {
+          showGuide("🎆 Admin abuse Festa 2027 attivo: durante la festa non si può essere ladri e nessuno può essere derubato! 🕊️", 6200);
+          beep3d(392, 262, 0.2); return false;
+        }
         if (roleId === "ladro" && now < life.thiefBanUntil) {
           showGuide("🥷 Non puoi fare il ladro ancora per " + Math.ceil(life.thiefBanUntil - now) + " secondi (dopo la prigione).", 4600);
           beep3d(240, 160, 0.18); return false;
@@ -19805,6 +20502,13 @@
         updateHUD(); sendOnlineState(true);
       }
       function ensureThiefRole() {
+        if (life.adminAbuse) {
+          if (life.role === "ladro") { life.role = ""; life.shift = null; }
+          showGuide("🎆 Admin abuse Festa 2027 attivo: niente ladri e niente rapine durante la festa! 🕊️", 6200);
+          beep3d(392, 262, 0.2);
+          updateHUD(); sendOnlineState(true);
+          return false;
+        }
         if (life.role === "ladro") return true;
         if (nowSec() < life.thiefBanUntil) {
           showGuide("🥷 Non puoi fare il ladro ancora per " +
@@ -20077,7 +20781,11 @@
         { keys: ["lavoro", "ufficio"], id: "work", name: "Lavoro", at: "davanti all'ufficio del lavoro", emoji: "💼", x: 16, z: 6.6 },
         { keys: ["terreni", "lotti"], id: "lotti", name: "Terreni", at: "sul lungomare, ai terreni in vendita", emoji: "🏗️", x: 0, z: 33.4 },
         { keys: ["concessionaria", "auto nuova"], id: "concessionaria", name: "Concessionaria", at: "alla concessionaria sul lungomare est", emoji: "🚗", x: 94, z: 38.3 },
-        { keys: ["hotel"], id: "hotel", name: "Hotel Muse", at: "davanti all'Hotel Muse", emoji: "🏨", x: 70, z: 35.6 }
+        { keys: ["hotel"], id: "hotel", name: "Hotel Muse", at: "davanti all'Hotel Muse", emoji: "🏨", x: 70, z: 35.6 },
+        { keys: ["cinema"], id: "cinema", name: "Cinema Muse", at: "davanti al Cinema Muse, nel Quartiere Festa", emoji: "🎬", x: -26, z: -48.7 },
+        { keys: ["centro commerciale", "centro comm"], id: "centroCommerciale", name: "Centro Commerciale Muse", at: "davanti al Centro Commerciale Muse", emoji: "🛍️", x: 22, z: -48.7 },
+        { keys: ["piazza della festa", "piazza festa", "palco", "fuochi"], id: "piazzaFesta", name: "Piazza della Festa", at: "in Piazza della Festa, davanti al palco", emoji: "🎆", x: 0, z: -37.6 },
+        { keys: ["quartiere festa", "via capodanno"], id: "quartiereFesta", name: "Quartiere Festa", at: "in Via Capodanno, nel Quartiere Festa", emoji: "🎉", x: 0, z: -43.3 }
       ];
       function findPlaceInText(text) {
         var t = " " + normalizeText(text) + " ";
@@ -20255,6 +20963,7 @@
       }
       function startThiefEvent() {
         var thief = life.thiefNpc;
+        if (life.adminAbuse) return; /* festa: nessuno viene derubato */
         if (!thief || life.thiefNpcEvent || life.thiefTransport) return;
         var roll = Math.random(), spot;
         if (roll < 0.26 && muse && muse.visible) {
@@ -21118,6 +21827,7 @@
       }
       function updateExpansion(dt, t) {
         if (!player.pos) return;
+        if (typeof updateFesta === "function") updateFesta(dt, t);
         var now = nowSec();
         /* ciclo giorno/notte: un giorno intero in circa 8 minuti */
         gameHour = (gameHour + dt * 24 / 480) % 24;
@@ -21409,8 +22119,12 @@
         processAmbulanceQueue();
         /* evento ladro NPC: lo fa partire solo l'host */
         if (!worldFollowing() && !life.thiefNpcEvent && !life.thiefTransport) {
-          life.thiefEventTimer -= dt;
-          if (life.thiefEventTimer <= 0) startThiefEvent();
+          if (life.adminAbuse) {
+            life.thiefEventTimer = Math.max(life.thiefEventTimer, 120);
+          } else {
+            life.thiefEventTimer -= dt;
+            if (life.thiefEventTimer <= 0) startThiefEvent();
+          }
         }
       }
       function updatePeople(dt, t, now) {
@@ -21714,6 +22428,463 @@
         if (bind) bind();
         beep3d(660, 990, 0.13);
       }
+
+      /* ---------- missione Festa 2027 + pannelli del quartiere ---------- */
+      function festaMission() {
+        if (!game.festa2027 || typeof game.festa2027 !== "object") {
+          game.festa2027 = { cinema: false, mall: false, piazza: false, done: false };
+        }
+        return game.festa2027;
+      }
+      function festaMissionText() {
+        var m = festaMission();
+        function mark(done) { return done ? "✅" : "⬜"; }
+        return mark(m.cinema) + " film al Cinema Muse · " +
+          mark(m.mall) + " acquisto al Centro Commerciale · " +
+          mark(m.piazza) + " ballo o fuochi in Piazza della Festa";
+      }
+      function festaMissionStep(step) {
+        var m = festaMission();
+        if (m.done || m[step]) return;
+        m[step] = true;
+        queueAutosave();
+        if (m.cinema && m.mall && m.piazza) {
+          m.done = true;
+          queueAutosave();
+          launchFireworkShow(7);
+          earnMoney(120, "🎆 Missione Festa 2027 completata!");
+          setObjective("🎆 Missione Festa 2027 completata! Buon 2027! 🎉");
+          showGuide("🎆 MISSIONE FESTA 2027 COMPLETATA! Cinema, centro " +
+            "commerciale e piazza: premio +120 €. Buon anno! 🎉", 9000);
+        } else {
+          setObjective("🎆 Missione Festa 2027: " + festaMissionText());
+          showGuide("🎆 Missione Festa 2027: " + festaMissionText() +
+            " · premio finale 120 €!", 7600);
+        }
+      }
+      function openFestaMissionPanel() {
+        var m = festaMission();
+        var html = statsHtml() +
+          '<p class="city-note">Festeggia il 2027 nel nuovo Quartiere Festa, ' +
+          'in fondo a Via Capodanno (a nord, oltre Via Nord):</p>' +
+          '<div class="city-grid">' +
+          '<article class="city-item"><span class="ico">🎬</span><strong>' +
+          (m.cinema ? "✅" : "⬜") + ' Cinema Muse</strong>' +
+          '<p>Compra il biglietto alla biglietteria, siediti in poltrona e guarda tutto il film sullo schermo grande.</p></article>' +
+          '<article class="city-item"><span class="ico">🛍️</span><strong>' +
+          (m.mall ? "✅" : "⬜") + ' Centro Commerciale Muse</strong>' +
+          '<p>Entra e compra qualcosa: popcorn, una bibita, una maglietta o un peluche Muse.</p></article>' +
+          '<article class="city-item"><span class="ico">🎆</span><strong>' +
+          (m.piazza ? "✅" : "⬜") + ' Piazza della Festa</strong>' +
+          '<p>Balla davanti al palco con la musica, oppure lancia i fuochi d\'artificio dai tubi rossi.</p></article>' +
+          '</div>' +
+          '<p class="city-note" style="margin-top:12px">' +
+          (m.done ? "🏆 Missione completata: hai già ricevuto il premio di 120 €. Buon 2027! 🎉"
+            : "🏆 Premio finale: <strong>120 €</strong> quando completi tutte e tre le tappe.") +
+          '</p><div class="city-row" style="margin-top:12px">' +
+          '<button type="button" class="city-btn gold" id="festaGoCinema">🎬 Guidami al cinema</button>' +
+          '<button type="button" class="city-btn teal" id="festaGoMall">🛍️ Guidami al centro commerciale</button>' +
+          '<button type="button" class="city-btn" id="festaGoPiazza">🎆 Guidami in piazza</button></div>';
+        openCustomPanel("🎆 Missione Festa 2027",
+          "Il nuovo Quartiere Festa: Via Capodanno, cinema, centro commerciale e piazza col palco.",
+          html, function () {
+            [["festaGoCinema", -26, -48.6, "🎬", "Cinema Muse"],
+             ["festaGoMall", 22, -48.6, "🛍️", "Centro Commerciale Muse"],
+             ["festaGoPiazza", 0, -37.4, "🎆", "Piazza della Festa"]].forEach(function (b) {
+              var el = document.getElementById(b[0]);
+              if (el) el.addEventListener("click", function () {
+                closeCityPanel();
+                cityGuideTarget = { x: b[1], z: b[2], emoji: b[3], label: b[4] };
+                showGuide(b[3] + " Segui il segnale: " + b[4] + " è nel Quartiere Festa, a nord!", 5200);
+              });
+            });
+          });
+        if (!m.done) setObjective("🎆 Missione Festa 2027: " + festaMissionText());
+      }
+      function openCinemaPanel() {
+        var F = life.festa;
+        var html = statsHtml() +
+          '<p class="city-note">Scegli il film: paghi il biglietto, ti siedi ' +
+          'in poltrona e lo guardi sullo schermo grande (dura pochi secondi). ' +
+          'Alla fine: energia +18 ⚡ e tappa della Missione Festa 2027 🎆</p>' +
+          '<div class="city-grid">' + FESTA_FILMS.map(function (film) {
+            return '<article class="city-item"><span class="ico">' + film.emoji +
+              '</span><strong>' + escHtml(film.name) + '</strong><p>' +
+              escHtml(film.desc) + '</p><span class="price">🎟️ ' +
+              moneyText(film.price) + '</span>' +
+              '<button type="button" class="city-btn" data-film="' + film.id + '"' +
+              (game.money < film.price ? ' disabled' : '') +
+              '>Compra il biglietto e siediti 🎬</button></article>';
+          }).join("") + '</div>' +
+          (F && F.cinema ? '<p class="city-note" style="margin-top:12px">▶ Ora in sala: «' +
+            escHtml(F.cinema.film.name) + '»</p>' : "");
+        openCustomPanel("🎬 Cinema Muse",
+          "Biglietteria · Quartiere Festa, Via Capodanno", html, function () {
+            cityPanelBody.querySelectorAll("[data-film]").forEach(function (b) {
+              b.addEventListener("click", function () {
+                var film = festaFilmById(b.getAttribute("data-film"));
+                if (game.money < film.price) {
+                  showGuide("🎟️ Ti mancano " + moneyText(film.price - game.money) +
+                    " per il biglietto: vai a lavorare un po' 💼", 5200);
+                  return;
+                }
+                game.money -= film.price;
+                updateHUD(); queueAutosave();
+                closeCityPanel();
+                startCinemaFilm(film);
+              });
+            });
+          });
+      }
+      function startCinemaFilm(film) {
+        var F = life.festa;
+        if (!F) return;
+        F.cinema = { film: film, timer: 12, scene: 0, sceneTimer: 1.9 };
+        drawCinemaScreen(film, 0, true);
+        player.seated = "cinemaSeat";
+        player.seatInfo = { id: "cinemaSeat", x: -26, y: 1.28, z: -56.9,
+          groundY: 0, yaw: 0, stand: [-26, 1.6, -54.2, 0] };
+        player.pos.set(-26, 1.28, -56.9);
+        player.groundY = 0; player.yaw = 0; player.pitch = 0.02;
+        keys = {}; joy.x = 0; joy.y = 0;
+        beep3d(523, 784, 0.2);
+        setTimeout(function () { beep3d(659, 988, 0.2); }, 180);
+        showGuide("🎬 «" + film.name + "» sta iniziando! Goditi il film: " +
+          "lo schermo cambia scena dopo scena 🍿", 6800);
+      }
+      var MALL_ITEMS = [
+        { id: "popcorn", emoji: "🍿", name: "Popcorn grandi", price: 4,
+          desc: "Caldi e croccanti: fame +30 🍽️", hunger: 30, energy: 4 },
+        { id: "bibita", emoji: "🥤", name: "Bibita frizzante", price: 3,
+          desc: "Freschissima: energia +16 ⚡", hunger: 6, energy: 16 },
+        { id: "panino", emoji: "🥪", name: "Panino della food court", price: 7,
+          desc: "Fame +45 🍽️ ed energia +10 ⚡", hunger: 45, energy: 10 },
+        { id: "maglietta", emoji: "👕", name: "Maglietta Festa 2027", price: 15,
+          desc: "Rossa con la scritta 2027: energia +12 ⚡ e tanta festa!", hunger: 0, energy: 12 },
+        { id: "peluche", emoji: "🧸", name: "Peluche Muse", price: 20,
+          desc: "Morbido, rosso e col cappellino: energia +20 ⚡", hunger: 0, energy: 20 },
+        { id: "regalo", emoji: "🎁", name: "Regalo di Capodanno", price: 12,
+          desc: "Una sorpresa per festeggiare: energia +14 ⚡", hunger: 4, energy: 14 }
+      ];
+      function openMallPanel() {
+        var html = statsHtml() +
+          '<p class="city-note">Benvenuto al Centro Commerciale Muse! ' +
+          'Compra qualcosa: lo usi subito e vale come tappa della ' +
+          'Missione Festa 2027 🎆</p><div class="city-grid">' +
+          MALL_ITEMS.map(function (item) {
+            return '<article class="city-item"><span class="ico">' + item.emoji +
+              '</span><strong>' + escHtml(item.name) + '</strong><p>' +
+              escHtml(item.desc) + '</p><span class="price">🪙 ' +
+              moneyText(item.price) + '</span>' +
+              '<button type="button" class="city-btn teal" data-mall="' + item.id + '"' +
+              (game.money < item.price ? ' disabled' : '') +
+              '>Compra ' + item.emoji + '</button></article>';
+          }).join("") + '</div>';
+        openCustomPanel("🛍️ Centro Commerciale Muse",
+          "Negozi, food court e fontana · Quartiere Festa, Via Capodanno",
+          html, function () {
+            cityPanelBody.querySelectorAll("[data-mall]").forEach(function (b) {
+              b.addEventListener("click", function () {
+                var item = MALL_ITEMS.filter(function (i) {
+                  return i.id === b.getAttribute("data-mall");
+                })[0];
+                if (!item) return;
+                if (game.money < item.price) {
+                  showGuide("🪙 Ti mancano " + moneyText(item.price - game.money) +
+                    ": vai a lavorare un po' e torna! 💼", 5200);
+                  return;
+                }
+                game.money -= item.price;
+                game.hunger = Math.min(100, game.hunger + item.hunger);
+                game.energy = Math.min(100, game.energy + item.energy);
+                updateHUD(); queueAutosave();
+                closeCityPanel();
+                beep3d(784, 1175, 0.18);
+                burst3d(new THREE.Vector3(player.pos.x, 1.7, player.pos.z), "spark", 12);
+                showGuide(item.emoji + " Comprato: " + item.name + "! 🍽️ " +
+                  Math.round(game.hunger) + "/100 · ⚡ " + Math.round(game.energy) + "/100", 5600);
+                festaMissionStep("mall");
+              });
+            });
+          });
+      }
+      function festaDance() {
+        var F = life.festa;
+        if (!F) return;
+        F.danceUntil = nowSec() + 14;
+        F.musicTimer = 0;
+        player.yaw = 0;
+        launchFireworkShow(3);
+        burst3d(new THREE.Vector3(player.pos.x, 2.0, player.pos.z), "spark", 16);
+        showGuide("🎵 Musica! Balla davanti al palco della Piazza della " +
+          "Festa: buon 2027! 🎆🎉", 6400);
+        festaMissionStep("piazza");
+      }
+      function festaFireworksAction() {
+        launchFireworkShow(6);
+        showGuide("🎆 Fuochi d'artificio sulla Piazza della Festa! " +
+          "Guarda in alto: buon 2027! 🎉", 6400);
+        festaMissionStep("piazza");
+      }
+      /* azioni toccabili del quartiere (registrate una volta sola) */
+      function registerFestaActions() {
+        if (ACTIONS.cinemaBiglietti) return;
+        ACTIONS.cinemaBiglietti = {
+          label: function () { return "🎟️ Biglietteria: scegli il film"; },
+          run: function () { openCinemaPanel(); }
+        };
+        ACTIONS.cinemaPopcorn = {
+          label: function () { return "🍿 Stand popcorn: compra qualcosa"; },
+          run: function () { openMallPanel(); }
+        };
+        ACTIONS.cinemaSeat = {
+          label: function () {
+            return life.festa && life.festa.cinema
+              ? "🎬 Stai guardando il film… (alzati)"
+              : "🎬 Alzati dalla poltrona";
+          },
+          run: function () { standUp(); }
+        };
+        ACTIONS.mallShop = {
+          label: function () { return "🛍️ Compra al Centro Commerciale Muse"; },
+          run: function () { openMallPanel(); }
+        };
+        ACTIONS.festaBalla = {
+          label: function () { return "🎵 Balla davanti al palco (musica!)"; },
+          run: function () { festaDance(); }
+        };
+        ACTIONS.festaFuochi = {
+          label: function () { return "🎆 Lancia i fuochi d'artificio"; },
+          run: function () { festaFireworksAction(); }
+        };
+        ACTIONS.festaMissione = {
+          label: function () { return "🎆 Missione Festa 2027"; },
+          run: function () { openFestaMissionPanel(); }
+        };
+      }
+
+      /* ============================================================
+         ADMIN ABUSE GLOBALE (solo admin completo/plus)
+         /startadminabuse 2027newyear · /stopadminabuse
+         L'evento vale su TUTTI i server, anche privati e offline:
+         l'admin firma l'evento con la chiave dell'admin completo e
+         lo pubblica nel box globale del Worker esistente (endpoint
+         /save già usato da MTransfer). Ogni client lo scarica ogni
+         pochi secondi e lo applica SOLO se la firma è valida e
+         l'evento è più recente dell'ultimo visto: nessuno può
+         falsificarlo senza la chiave. L'admin lo ripubblica ogni
+         2 minuti (heartbeat) finché è attivo, così chi entra dopo
+         lo vede subito. Durante l'abuse: niente ladri, niente
+         rapine, nessuno può essere derubato.
+         ============================================================ */
+      var ADMIN_ABUSE_CODE = "admin-abuse-globale-2027";
+      var ADMIN_ABUSE_URL = "https://muse-gemini-proxy.nintendo-vittorio15.workers.dev/save";
+      var adminAbuseSync = { lastTs: 0, heartbeat: null, heartbeatState: "",
+        heartbeatLeft: 0, refreshAt: 0, polling: false, pollTimer: null };
+      function adminAbuseActive() { return !!life.adminAbuse; }
+      function adminAbuseBanner() {
+        var el = document.getElementById("adminAbuseBanner");
+        if (el) el.classList.toggle("show", adminAbuseActive());
+      }
+      function endThiefEventForAbuse() {
+        if (!life.thiefNpcEvent) return;
+        life.thiefNpcEvent = null;
+        if (life.thiefNpc) {
+          life.thiefNpc.hidden = true;
+          life.thiefNpc.group.visible = false;
+          life.thiefNpc.path = [];
+        }
+        life.thiefEventTimer = Math.max(life.thiefEventTimer || 0, 240);
+        life.alarmUntil = 0;
+      }
+      function applyAdminAbuse(eventId, source) {
+        var next = eventId === "2027newyear" ? "2027newyear" : "";
+        if ((life.adminAbuse || "") === next) { adminAbuseBanner(); return false; }
+        life.adminAbuse = next;
+        if (next) adminAbuseSync.refreshAt = Date.now();
+        adminAbuseBanner();
+        if (next) {
+          /* niente ladri durante la festa: ruolo e ricercato azzerati */
+          if (life.role === "ladro") {
+            life.role = "";
+            life.shift = null;
+          }
+          life.stars = 0;
+          life.robberyUntil = 0;
+          endThiefEventForAbuse();
+          updateHUD();
+          launchFireworkShow(8);
+          if (life.festa) life.festa.fireTimer = 0.4;
+          if (museState) museState.wave = 2.4;
+          showGuide("🎆 ADMIN ABUSE · FESTA 2027 IN TUTTA LA CITTÀ! " +
+            "Fuochi, neve e musica ovunque: durante la festa non si " +
+            "può essere ladri e nessuno può essere derubato. Buon anno! 🎉", 11000);
+          setObjective("🎆 Admin abuse Festa 2027: festeggia! Niente ladri, niente rapine 🕊️");
+          if (online.connected) {
+            addOnlineChat("", "🎆 ADMIN ABUSE: è iniziata la Festa 2027 " +
+              "su tutti i server! Niente ladri e niente rapine durante la festa.", true);
+          }
+          beep3d(523, 784, 0.22);
+          setTimeout(function () { beep3d(659, 988, 0.22); }, 200);
+          setTimeout(function () { beep3d(784, 1319, 0.3); }, 400);
+        } else {
+          showGuide("🎆 Admin abuse finito: la Festa 2027 si chiude. " +
+            "La città torna normale (ladri e rapine di nuovo possibili).", 8200);
+          if (online.connected) {
+            addOnlineChat("", "🎆 Admin abuse finito su tutti i server: " +
+              "la città torna normale.", true);
+          }
+          beep3d(784, 523, 0.24);
+        }
+        sendOnlineState(true);
+        return true;
+      }
+      function adminAbuseSignedEvent(action) {
+        var ev = { ev: "adminAction", action: action, toId: "",
+          amount: "", x: "", z: "", label: "2027newyear", text: "",
+          from: online.name || game.playerName || "Admin",
+          fromId: online.myId || "globale", ts: Date.now() };
+        return signAdminTp(ev).then(function (sig) {
+          ev.sig = sig;
+          return ev;
+        });
+      }
+      function publishAdminAbuseGlobal(action) {
+        return adminAbuseSignedEvent(action).then(function (ev) {
+          adminAbuseSync.lastTs = Math.max(adminAbuseSync.lastTs, ev.ts);
+          if (action === "adminAbuseStart") {
+            adminAbuseSync.refreshAt = Date.now();
+          }
+          var body = { data: { adminAbuse: ev }, ttlSeconds: 0 };
+          return fetch(ADMIN_ABUSE_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json",
+              "X-MTransfer-Code": ADMIN_ABUSE_CODE },
+            body: JSON.stringify(body)
+          }).then(function (res) { return !!res.ok; })
+            .catch(function () { return false; });
+        }).catch(function () { return false; });
+      }
+      function setAdminAbuseHeartbeat(action) {
+        adminAbuseSync.heartbeatState = action || "";
+        if (adminAbuseSync.heartbeat) {
+          clearInterval(adminAbuseSync.heartbeat);
+          adminAbuseSync.heartbeat = null;
+        }
+        if (!action) return;
+        /* lo stop si ripubblica solo per qualche minuto: così non
+           può cancellare un nuovo start lanciato dopo da un altro
+           admin; lo start invece continua finché la festa è attiva */
+        adminAbuseSync.heartbeatLeft =
+          action === "adminAbuseStop" ? 4 : Infinity;
+        adminAbuseSync.heartbeat = setInterval(function () {
+          if (!adminAbuseSync.heartbeatState) return;
+          if (adminAbuseSync.heartbeatLeft <= 0) {
+            setAdminAbuseHeartbeat("");
+            return;
+          }
+          adminAbuseSync.heartbeatLeft--;
+          publishAdminAbuseGlobal(adminAbuseSync.heartbeatState);
+        }, 120000);
+      }
+      function pollAdminAbuseGlobal() {
+        if (adminAbuseSync.polling) return;
+        adminAbuseSync.polling = true;
+        fetch(ADMIN_ABUSE_URL, {
+          headers: { "X-MTransfer-Code": ADMIN_ABUSE_CODE },
+          cache: "no-store"
+        }).then(function (res) {
+          if (!res.ok) return null;
+          return res.json();
+        }).then(function (data) {
+          adminAbuseSync.polling = false;
+          var ev = data && data.save && data.save.data &&
+            data.save.data.adminAbuse;
+          if (!ev || (ev.action !== "adminAbuseStart" &&
+              ev.action !== "adminAbuseStop")) return;
+          var ts = Number(ev.ts) || 0;
+          /* solo eventi nuovi e recenti: niente replay di vecchi start */
+          if (ts <= adminAbuseSync.lastTs) return;
+          if (Math.abs(Date.now() - ts) > 10 * 60 * 1000) return;
+          verifyAdminTp(ev, ev.fromId || "globale", true).then(function (ok) {
+            if (!ok) return;
+            adminAbuseSync.lastTs = Math.max(adminAbuseSync.lastTs, ts);
+            if (ev.action === "adminAbuseStart") {
+              adminAbuseSync.refreshAt = Date.now();
+            }
+            applyAdminAbuse(ev.action === "adminAbuseStart" &&
+              ev.label === "2027newyear" ? "2027newyear" : "", "globale");
+          }).catch(function () {});
+        }).catch(function () { adminAbuseSync.polling = false; });
+      }
+      function startAdminAbusePolling() {
+        if (adminAbuseSync.pollTimer) return;
+        pollAdminAbuseGlobal();
+        adminAbuseSync.pollTimer = setInterval(function () {
+          pollAdminAbuseGlobal();
+          /* se l'admin che ha avviato la festa chiude tutto e non
+             ripubblica più, dopo 15 minuti la festa si chiude da
+             sola ovunque invece di restare bloccata per sempre */
+          if (life.adminAbuse && adminAbuseSync.refreshAt &&
+              Date.now() - adminAbuseSync.refreshAt > 15 * 60 * 1000 &&
+              adminAbuseSync.heartbeatState !== "adminAbuseStart") {
+            applyAdminAbuse("", "scadenza");
+          }
+        }, 12000);
+      }
+      function runStartAdminAbuse(arg) {
+        if (!passcodeAdmin) {
+          adminLog("❌ /startadminabuse è solo dell'admin completo.", "err");
+          return;
+        }
+        var eventId = String(arg || "").trim().toLowerCase();
+        if (eventId !== "2027newyear") {
+          adminLog("🎆 Evento admin abuse disponibile: /startadminabuse 2027newyear");
+          return;
+        }
+        applyAdminAbuse("2027newyear", "admin");
+        setAdminAbuseHeartbeat("adminAbuseStart");
+        /* subito nella stanza corrente (firmato) + globale per tutti i server */
+        adminAbuseSignedEvent("adminAbuseStart").then(function (ev) {
+          adminAbuseSync.lastTs = Math.max(adminAbuseSync.lastTs, ev.ts);
+          sendOnlineEvent(ev);
+        }).catch(function () {});
+        publishAdminAbuseGlobal("adminAbuseStart").then(function (ok) {
+          adminLog(ok
+            ? "🎆 Admin abuse Festa 2027 avviato su TUTTI i server (anche privati): niente ladri, niente rapine."
+            : "🎆 Admin abuse avviato qui; pubblicazione globale non riuscita (rete/origine): riprovo da solo ogni 2 minuti.");
+        });
+      }
+      function runStopAdminAbuse() {
+        if (!passcodeAdmin) {
+          adminLog("❌ /stopadminabuse è solo dell'admin completo.", "err");
+          return;
+        }
+        var wasActive = adminAbuseActive();
+        applyAdminAbuse("", "admin");
+        setAdminAbuseHeartbeat("adminAbuseStop");
+        adminAbuseSignedEvent("adminAbuseStop").then(function (ev) {
+          adminAbuseSync.lastTs = Math.max(adminAbuseSync.lastTs, ev.ts);
+          sendOnlineEvent(ev);
+        }).catch(function () {});
+        publishAdminAbuseGlobal("adminAbuseStop").then(function (ok) {
+          adminLog(ok
+            ? "🎆 Admin abuse fermato su TUTTI i server." +
+              (wasActive ? "" : " (Qui non era attivo, ma lo stop vale ovunque.)")
+            : "🎆 Admin abuse fermato qui; stop globale non pubblicato (rete/origine): riprovo da solo ogni 2 minuti.");
+        });
+      }
+      /* chiamato da applyAdminAction: firma già verificata */
+      function handleAdminAbuseEvent(ev, fromId) {
+        if (!ev || (ev.action !== "adminAbuseStart" &&
+            ev.action !== "adminAbuseStop")) return false;
+        adminAbuseSync.lastTs = Math.max(adminAbuseSync.lastTs,
+          Number(ev.ts) || 0);
+        applyAdminAbuse(ev.action === "adminAbuseStart" &&
+          ev.label === "2027newyear" ? "2027newyear" : "", "stanza");
+        return true;
+      }
+
       function distTo(x, z) { return Math.hypot(player.pos.x - x, player.pos.z - z); }
       function dynActionId() {
         if (!player.pos || player.seated || life.deadUntil || life.prisonUntil) return null;
@@ -21772,7 +22943,7 @@
         add("concessionaria", DEALER.x, 41.7, 3.2, {}, 0.55);
         (life.towers || []).forEach(function (tower) {
           add("ascensore", tower.elevX, tower.elevZ, 2.7, { tower: tower }, 0.6);
-          if (player.groundY < 0.6 &&
+          if (!life.adminAbuse && player.groundY < 0.6 &&
               (life.homeRobCooldown[tower.id] || 0) < nowSec()) {
             add("rapinaCasa", tower.doorX, tower.doorZ, 2.6, { tower: tower }, 0.55);
           }
@@ -21806,9 +22977,19 @@
         if (life.role === "cuoco" && currentStep() && currentStep().kind === "cucina") {
           add("ordiniCaffe", cafeCounter[0], cafeCounter[1], 2.7, {}, 0.7);
         }
-        robPoints.forEach(function (point) {
+        if (!life.adminAbuse) robPoints.forEach(function (point) {
           add("rapina", point.x, point.z, 2.6, { point: point }, life.role === "ladro" ? 0.7 : -0.3);
         });
+        /* Quartiere Festa: cinema, centro commerciale, piazza */
+        add("cinemaBiglietti", -32.4, -51.4, 3.1, {}, 0.65);
+        add("cinemaPopcorn", -19.6, -51.4, 3.1, {}, 0.6);
+        add("mallShop", 22, -53.4, 4.2, {}, 0.55);
+        add("mallShop", 10.5, -51.2, 3.0, {}, 0.6);
+        add("mallShop", 33.5, -51.2, 3.0, {}, 0.6);
+        add("festaBalla", 0, -38.2, 3.4, {}, 0.65);
+        add("festaFuochi", -9.5, -41.6, 2.9, {}, 0.6);
+        add("festaFuochi", 9.5, -41.6, 2.9, {}, 0.6);
+        add("festaMissione", -10.5, -37.3, 2.9, {}, 0.6);
         var shop = shopAt(player.pos.x, player.pos.z);
         if (shop) {
           add("carrelli", shop.carts[0], shop.carts[1], 2.7, { shop: shop }, 0.35);
@@ -22772,16 +23953,18 @@
          fino alla strada più vicina a te, sali, e guida pian piano
          sulle strade (corsia giusta, frena per auto e pedoni) fino
          alla destinazione. Tariffa mostrata prima, annulla possibile. */
-      var TAXI_H_ROADS = [-16, 10.2, 34], TAXI_V_ROADS = [-82, -34, 34, 82];
+      var TAXI_H_ROADS = [-46, -16, 10.2, 34], TAXI_V_ROADS = [-82, -34, 34, 82];
       function roadSnap(x, z) {
         var best = null;
         TAXI_H_ROADS.forEach(function (rz) {
-          var px = Math.max(-82, Math.min(82, x));
+          var px = rz === -46 ? Math.max(-88, Math.min(88, x))
+            : Math.max(-82, Math.min(82, x));
           var d = Math.hypot(x - px, z - rz);
           if (!best || d < best.d) best = { x: px, z: rz, d: d };
         });
         TAXI_V_ROADS.forEach(function (rx) {
-          var pz = Math.max(-16, Math.min(34, z));
+          var zMin = (rx === -82 || rx === 34 || rx === 82) ? -46 : -16;
+          var pz = Math.max(zMin, Math.min(34, z));
           var d = Math.hypot(x - rx, z - pz);
           if (!best || d < best.d) best = { x: rx, z: pz, d: d };
         });
@@ -22793,8 +23976,13 @@
           TAXI_H_ROADS.forEach(function (rz) { nodes.push({ x: rx, z: rz }); });
         });
         function linked(a, b) {
-          if (Math.abs(a.z - b.z) < 0.01 && TAXI_H_ROADS.indexOf(a.z) >= 0) return true;
-          if (Math.abs(a.x - b.x) < 0.01 && TAXI_V_ROADS.indexOf(a.x) >= 0) return true;
+          if (Math.abs(a.z - b.z) < 0.01 && TAXI_H_ROADS.indexOf(a.z) >= 0) {
+            return a.z !== -46 || (Math.abs(a.x) <= 88 && Math.abs(b.x) <= 88);
+          }
+          if (Math.abs(a.x - b.x) < 0.01 && TAXI_V_ROADS.indexOf(a.x) >= 0) {
+            if (a.x === -34) return a.z >= -16 && b.z >= -16;
+            return true;
+          }
           return false;
         }
         var dist = nodes.map(function () { return Infinity; });
@@ -23716,7 +24904,9 @@
             '</button></div>';
         }
         html += '<div class="musonia-grid" style="margin-top:10px">' +
-          Object.keys(PLACES).map(function (id) {
+          Object.keys(PLACES).filter(function (id) {
+            return typeof PLACES[id].x === "number" && typeof PLACES[id].z === "number";
+          }).map(function (id) {
             var p = PLACES[id], info = taxiFare(p);
             var near = Math.hypot(player.pos.x - p.x, player.pos.z - p.z) < 6;
             return '<article class="musonia-item"><span class="ico">' + p.emoji + '</span>' +
@@ -24690,12 +25880,16 @@
         { cmd: "version", usage: "/version",
           desc: "versione del gioco, città online e tuoi permessi" },
         { cmd: "clear", usage: "/clear",
-          desc: "pulisci il log di questa console" }
+          desc: "pulisci il log di questa console" },
+        { cmd: "startadminabuse", usage: "/startadminabuse 2027newyear",
+          desc: "🎆 admin abuse Festa 2027 su TUTTI i server (anche privati): fuochi, neve e musica ovunque; durante la festa niente ladri e niente rapine" },
+        { cmd: "stopadminabuse", usage: "/stopadminabuse",
+          desc: "🎆 ferma l'admin abuse attivo su tutti i server" }
       ];
       /* comandi che si scrivono senza argomenti (niente spazio
          automatico né suggerimenti di nomi) */
       var ADMIN_NO_ARG_COMMANDS = ["help", "banlist", "players",
-        "tpall", "version", "clear"];
+        "tpall", "version", "clear", "stopadminabuse"];
       function adminCommands() {
         return passcodeAdmin
           ? ADMIN_COMMANDS.concat(ADMIN_FULL_COMMANDS)
@@ -24836,10 +26030,12 @@
           }
           return false;
         }
-        adminConsoleHistory.push(text);
+        var logText = cmd === "startadminabuse"
+          ? "/startadminabuse •••" : text;
+        adminConsoleHistory.push(logText);
         if (adminConsoleHistory.length > 40) adminConsoleHistory.shift();
         adminConsoleHistIdx = -1;
-        adminLog("> " + (text.charAt(0) === "/" ? text : "/" + text), "cmd");
+        adminLog("> " + (logText.charAt(0) === "/" ? logText : "/" + logText), "cmd");
         if (!isAdmin()) {
           adminLog("❌ Console bloccata: l'admin normale ce l'ha " +
             "solo chi ha creato questa città online.", "err");
@@ -24919,6 +26115,8 @@
         if (cmd === "ban") return runBanCommand(arg);
         if (cmd === "unban") return runUnbanCommand(arg);
         if (cmd === "banlist") return runBanListCommand(arg);
+        if (cmd === "startadminabuse") { runStartAdminAbuse(arg); return false; }
+        if (cmd === "stopadminabuse") { runStopAdminAbuse(); return false; }
         if (!arg) {
           adminLog("⚠️ Scrivi anche il nome del giocatore: " +
             known.usage, "err");
@@ -26565,7 +27763,10 @@
         var ack = { ev: "adminActionAck", toId: fromId,
           ref: ev.ts, action: action, ok: 1, note: "",
           from: online.name || game.playerName };
-        if (action === "say") {
+        if (action === "adminAbuseStart" || action === "adminAbuseStop") {
+          handleAdminAbuseEvent(ev, fromId);
+          return; /* evento globale: niente conferma */
+        } else if (action === "say") {
           if (String(fromId || "") ===
               String(online.myId || "")) return;
           var text = String(ev.text || "").slice(0, 180);
@@ -27439,7 +28640,7 @@
          secondi per le reazioni; altrimenti battuta locale immediata.
          ============================================================ */
       function inWorldBounds(x, z) {
-        if (x >= -111.6 && x <= 111.6 && z >= -35.6 && z <= 61.6) return true; /* città */
+        if (x >= -111.6 && x <= 111.6 && z >= -66.5 && z <= 61.6) return true; /* città + Quartiere Festa */
         if (x > 104 && x <= 178.5 && z >= -36.5 && z <= 28.5) return true; /* aeroporto */
         if (x >= -198 && x <= -154 && z >= 80 && z <= 98) return true; /* tunnel+caveau */
         if (x >= 205 && x <= 286 && z >= 55 && z <= 136) return true; /* MuseIsland */
@@ -27462,7 +28663,9 @@
         pompiere: "pompiere", meccanico: "meccanico", cassiere: "cassiere",
         muse: "il Muse originale, bibliotecario e padrone di casa",
         pilota: "pilota d'aereo", hostess: "assistente di volo",
-        isolano: "abitante di MuseIsland", newyorkese: "abitante di NewMuse City"
+        isolano: "abitante di MuseIsland", newyorkese: "abitante di NewMuse City",
+        maschera: "maschera del Cinema Muse", commesso: "commesso del Centro Commerciale Muse",
+        dj: "DJ della Piazza della Festa"
       };
       function npcJobLabel(kind) { return NPC_JOB_LABELS[kind] || kind || "cittadino"; }
       function playerJobLabel() {
@@ -30352,6 +31555,15 @@
         }
       }
       function applyThiefMirror(ev, nowS) {
+        if (life.adminAbuse) {
+          life.thiefNpcEvent = null;
+          if (life.thiefNpc && !life.thiefTransport) {
+            life.thiefNpc.hidden = true;
+            life.thiefNpc.group.visible = false;
+            life.thiefNpc.path = [];
+          }
+          return;
+        }
         var prev = life.thiefNpcEvent;
         if (ev.th) {
           var key = ev.th.id + ":" + ev.th.k + ":" + ev.th.n;
@@ -30675,6 +31887,7 @@
             showGuide("🏗️ " + from + " sta costruendo una casa sul lungomare!", 5600);
           }
         } else if (ev.act === "vaultLoot") {
+          if (life.adminAbuse) return; /* festa: niente rapine */
           life.vaultMoneyUntil = nowSec() + 600;
           life.alarmUntil = nowSec() + 25;
           showGuide("💰 " + from + " ha svuotato il deposito del caveau dei ladri: allarme partito!", 7200);
@@ -30713,6 +31926,7 @@
           if (typeof ev.fire === "number") fireOn = !!ev.fire;
           if (typeof ev.fridge === "number") fridgeOpen = !!ev.fridge;
         } else if (ev.act === "robbery") {
+          if (life.adminAbuse) return; /* festa: niente rapine */
           life.alarmUntil = nowSec() + 25;
           spawnClues(Number(ev.x) || 0, Number(ev.z) || 0);
         }
@@ -31773,7 +32987,7 @@
 
       function init3d() {
         renderer = new THREE.WebGLRenderer({
-          antialias: true, powerPreference: "high-performance", stencil: false
+          antialias: !PERF_PHONE, powerPreference: "high-performance", stencil: false
         });
         if (renderer.debug) renderer.debug.checkShaderErrors = false;
         /* si parte dal livello iniziale della modalità prestazioni
@@ -31783,7 +32997,7 @@
         perfQuality.ratioCap = startTier.ratioCap;
         perfQuality.ratioFloor = startTier.ratioFloor;
         perfQuality.ratio = Math.min(window.devicePixelRatio || 1,
-          PERF_PHONE ? 0.9 : 1.5);
+          PERF_PHONE ? 0.78 : 1.5);
         renderer.setPixelRatio(perfQuality.ratio);
         maxAniso = Math.min(PERF_PHONE ? 2 : 8,
           renderer.capabilities.getMaxAnisotropy() || 4);
@@ -31918,7 +33132,7 @@
           ];
           var totalW = tasks.reduce(function (a, t) { return a + t.w; }, 0);
           var doneW = 0, idx = 0;
-          var budget = PERF_PHONE ? 12 : 22;
+          var budget = PERF_PHONE ? 10 : 22;
           buildState.resume = function () {
             if (!buildState.slicing && idx < tasks.length) {
               requestAnimationFrame(slice);
@@ -32078,17 +33292,17 @@
          dettagli piccoli e frequenza degli aggiornamenti lontani.
          Contenuti, gameplay, ruoli e online non cambiano mai. */
       var PERF_TIERS = PERF_PHONE ? [
-        { name: "Qualità",     ratioCap: 1.15, ratioFloor: 0.80, shadowEvery: 10, shadowSize: 1024, shadowHalf: 22, shadows: true,  cullRange: 115, fogNear: 44, fogFar: 128, lod: 1.00, cullEvery: 0.12, interactEvery: 0.12, npcStep: 1 },
-        { name: "Bilanciato",  ratioCap: 1.00, ratioFloor: 0.65, shadowEvery: 18, shadowSize: 1024, shadowHalf: 19, shadows: true,  cullRange: 95,  fogNear: 38, fogFar: 108, lod: 0.85, cullEvery: 0.15, interactEvery: 0.15, npcStep: 2 },
-        { name: "Prestazioni", ratioCap: 0.85, ratioFloor: 0.52, shadowEvery: 32, shadowSize: 512,  shadowHalf: 16, shadows: true,  cullRange: 80,  fogNear: 32, fogFar: 92,  lod: 0.70, cullEvery: 0.20, interactEvery: 0.20, npcStep: 3 },
-        { name: "Ultra",       ratioCap: 0.70, ratioFloor: 0.42, shadowEvery: 0,  shadowSize: 512,  shadowHalf: 14, shadows: false, cullRange: 66,  fogNear: 26, fogFar: 78,  lod: 0.55, cullEvery: 0.25, interactEvery: 0.25, npcStep: 4 }
+        { name: "Qualità",     ratioCap: 1.10, ratioFloor: 0.78, shadowEvery: 12, shadowSize: 1024, shadowHalf: 21, shadows: true,  cullRange: 108, fogNear: 42, fogFar: 120, lod: 0.96, cullEvery: 0.11, interactEvery: 0.12, npcStep: 1 },
+        { name: "Bilanciato",  ratioCap: 0.95, ratioFloor: 0.62, shadowEvery: 24, shadowSize: 1024, shadowHalf: 18, shadows: true,  cullRange: 88,  fogNear: 36, fogFar: 100, lod: 0.82, cullEvery: 0.13, interactEvery: 0.15, npcStep: 2 },
+        { name: "Prestazioni", ratioCap: 0.82, ratioFloor: 0.50, shadowEvery: 40, shadowSize: 512,  shadowHalf: 15, shadows: true,  cullRange: 74,  fogNear: 30, fogFar: 86,  lod: 0.68, cullEvery: 0.16, interactEvery: 0.19, npcStep: 3 },
+        { name: "Ultra",       ratioCap: 0.68, ratioFloor: 0.40, shadowEvery: 0,  shadowSize: 512,  shadowHalf: 13, shadows: false, cullRange: 60,  fogNear: 24, fogFar: 72,  lod: 0.52, cullEvery: 0.20, interactEvery: 0.24, npcStep: 4 }
       ] : [
         { name: "Qualità",     ratioCap: 1.60, ratioFloor: 1.00, shadowEvery: 8,  shadowSize: 2048, shadowHalf: 24, shadows: true, cullRange: 115, fogNear: 44, fogFar: 128, lod: 1.00, cullEvery: 0.12, interactEvery: 0.12, npcStep: 1 },
         { name: "Bilanciato",  ratioCap: 1.40, ratioFloor: 0.85, shadowEvery: 14, shadowSize: 2048, shadowHalf: 22, shadows: true, cullRange: 110, fogNear: 42, fogFar: 122, lod: 0.92, cullEvery: 0.14, interactEvery: 0.14, npcStep: 1 },
         { name: "Prestazioni", ratioCap: 1.15, ratioFloor: 0.70, shadowEvery: 24, shadowSize: 1024, shadowHalf: 19, shadows: true, cullRange: 95,  fogNear: 38, fogFar: 108, lod: 0.82, cullEvery: 0.18, interactEvery: 0.18, npcStep: 2 },
         { name: "Ultra",       ratioCap: 0.90, ratioFloor: 0.55, shadowEvery: 40, shadowSize: 1024, shadowHalf: 16, shadows: true, cullRange: 80,  fogNear: 32, fogFar: 92,  lod: 0.70, cullEvery: 0.22, interactEvery: 0.22, npcStep: 3 }
       ];
-      var PERF_START_TIER = PERF_PHONE ? 1 : 0;
+      var PERF_START_TIER = PERF_PHONE ? 2 : 0; /* telefono: si parte leggeri, si sale solo se va forte */
       var perfQuality = {
         ratio: 1, ratioCap: 1, ratioFloor: 0.65, fps: 0, emaMs: 33.3, timer: 0,
         tier: PERF_START_TIER, goodStreak: 0, cooldown: 0, measured: false,
@@ -32193,7 +33407,9 @@
         ["torre9", -102.6, -85.4, -8.6, 3.6, 3.6, 0],
         ["torre10", -78.6, -61.4, 13.4, 26.6, 3.6, 0],
         ["torre11", -102.6, -85.4, 13.4, 26.6, 3.6, 0],
-        ["torre12", -78.6, -61.4, 36.4, 46.6, 3.6, 0]
+        ["torre12", -78.6, -61.4, 36.4, 46.6, 3.6, 0],
+        ["cinema", -38, -14, -63.5, -50.5, 5.4, 0],
+        ["centroCommerciale", 5, 39, -63.5, -50.5, 5.8, 0]
       ].map(function (z) {
         return { id: z[0], x1: z[1], x2: z[2], z1: z[3], z2: z[4], h: z[5], sealed: !!z[6] };
       });
@@ -32900,7 +34116,7 @@
            continuo sul telefono degrada la scena, quindi al massimo
            una volta ogni 4 secondi (salvo emergenza) */
         var nowMs = performance.now();
-        if (!force && nowMs - lastPixelRatioAt < 4000) return;
+        if (!force && nowMs - lastPixelRatioAt < 2500) return;
         lastPixelRatioAt = nowMs;
         perfQuality.ratio = r;
         renderer.setPixelRatio(r);
@@ -32917,38 +34133,38 @@
         perfQuality.emaMs += (ms - perfQuality.emaMs) * 0.08;
         perfQuality.timer += rawDt;
         if (perfQuality.cooldown > 0) perfQuality.cooldown -= rawDt;
-        if (perfQuality.timer < 0.9) return;
+        if (perfQuality.timer < 0.6) return;
         perfQuality.timer = 0;
         perfQuality.fps = Math.round(1000 / Math.max(perfQuality.emaMs, 1));
         perfQuality.measured = true;
         var fps = perfQuality.fps;
         if (perfOpts.perfMode) {
-          if (fps < 25) {
+          if (fps < 27) {
             perfQuality.goodStreak = 0;
             if (perfQuality.cooldown <= 0 && perfQuality.tier < PERF_TIERS.length - 1) {
               applyPerfTier(perfQuality.tier + 1);
-              perfQuality.cooldown = 6;
-              if (fps < 17) applyPixelRatio(perfQuality.ratio - 0.1);
+              perfQuality.cooldown = 3.5;
+              if (fps < 20) applyPixelRatio(perfQuality.ratio - 0.12, fps < 15);
             } else {
-              applyPixelRatio(perfQuality.ratio - 0.1);
+              applyPixelRatio(perfQuality.ratio - 0.1, fps < 15);
             }
-          } else if (fps < 29) {
+          } else if (fps < 30) {
             perfQuality.goodStreak = 0;
             if (perfQuality.ratio > perfQuality.ratioFloor + 0.01) {
-              applyPixelRatio(perfQuality.ratio - 0.07);
+              applyPixelRatio(perfQuality.ratio - 0.06);
             } else if (perfQuality.cooldown <= 0 && perfQuality.tier < PERF_TIERS.length - 1) {
               applyPerfTier(perfQuality.tier + 1);
-              perfQuality.cooldown = 6;
+              perfQuality.cooldown = 3.5;
             }
-          } else if (fps > 48) {
+          } else if (fps > 55) {
             if (perfQuality.ratio < perfQuality.ratioCap - 0.01) {
               applyPixelRatio(perfQuality.ratio + 0.05);
               perfQuality.goodStreak = 0;
-            } else if (fps > 52 && perfQuality.tier > 0) {
+            } else if (fps > 58 && perfQuality.tier > 0) {
               perfQuality.goodStreak++;
-              if (perfQuality.goodStreak >= 4 && perfQuality.cooldown <= 0) {
+              if (perfQuality.goodStreak >= 6 && perfQuality.cooldown <= 0) {
                 applyPerfTier(perfQuality.tier - 1);
-                perfQuality.cooldown = 8;
+                perfQuality.cooldown = 10;
                 perfQuality.goodStreak = 0;
               }
             } else perfQuality.goodStreak = 0;
@@ -33295,6 +34511,7 @@
             inventory: Object.assign({}, game.inventory),
             upgrades: Object.assign({}, game.upgrades),
             playerName: game.playerName || "Ospite",
+            festa2027: Object.assign({}, festaMission()),
             delivery: game.delivery ? Object.assign({}, game.delivery) : null
           },
           life: {
@@ -33471,7 +34688,7 @@
           : region === "museIsland" ? [212, 278, 62, 128]
           : region === "newMuseCity" ? [-360, -130, -140, -53]
           : region === "caveau" ? [-196, -156, 82, 96]
-          : [-110, 110, -34, 58];
+          : [-110, 110, -65, 58];
         var x = Math.max(bounds[0], Math.min(bounds[1], rawX));
         var z = Math.max(bounds[2], Math.min(bounds[3], rawZ));
         if (region !== "citta") {
@@ -33574,6 +34791,10 @@
         game.inventory = (g.inventory && typeof g.inventory === "object") ? g.inventory : {};
         game.upgrades = (g.upgrades && typeof g.upgrades === "object") ? g.upgrades : {};
         game.playerName = String(g.playerName || "Ospite").slice(0, 24);
+        game.festa2027 = (g.festa2027 && typeof g.festa2027 === "object")
+          ? { cinema: !!g.festa2027.cinema, mall: !!g.festa2027.mall,
+              piazza: !!g.festa2027.piazza, done: !!g.festa2027.done }
+          : { cinema: false, mall: false, piazza: false, done: false };
         game.delivery = (g.delivery && g.delivery.destName) ? g.delivery : null;
         if (game.delivery && typeof setCarrying === "function") {
           setCarrying({ type: "pacco", emoji: "📦",
@@ -33581,6 +34802,7 @@
         }
         applyUpgradeVisibility();
         life.role = ROLES[l.role] ? l.role : "";
+        if (life.adminAbuse && life.role === "ladro") life.role = "";
         life.shift = null;
         /* un poliziotto salvato con le stelle (vecchio bug) riparte pulito */
         life.stars = life.role === "polizia" ? 0
@@ -33644,7 +34866,7 @@
           applyCarModelVisual(life.ownCar, life.ownCarModel, life.ownCarColor);
           life.ownCar.position.set(
             Math.max(-110, Math.min(110, Number(l.ownCar.x) || DEALER.bayX)), 0,
-            Math.max(-34, Math.min(46.5, Number(l.ownCar.z) || DEALER.bayZ)));
+            Math.max(-65, Math.min(46.5, Number(l.ownCar.z) || DEALER.bayZ)));
           life.ownCar.rotation.y = Number(l.ownCar.ry) || 0;
           life.ownCar.visible = true;
           life.drivingOwn = false;
@@ -33666,7 +34888,7 @@
         if (l.policeCar && life.policeCar) {
           life.policeCar.position.set(
             Math.max(-110, Math.min(110, Number(l.policeCar.x) || -19.5)), 0,
-            Math.max(-34, Math.min(46, Number(l.policeCar.z) || -18.9)));
+            Math.max(-65, Math.min(46, Number(l.policeCar.z) || -18.9)));
           life.policeCar.rotation.y = Number(l.policeCar.ry) || 0;
           syncPoliceCarCollider();
         }
@@ -34696,6 +35918,7 @@
 
       function open3d() {
         if (typeof updateAdminUI === "function") updateAdminUI();
+        if (typeof startAdminAbusePolling === "function") startAdminAbusePolling();
         overlay.classList.add("open");
         document.body.style.overflow = "hidden";
         isOpen = true;
