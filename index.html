@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="game-version" content="2027.01.01.12" />
+    <meta name="game-version" content="2027.01.01.13" />
     <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <link rel="icon" href="data:," />
@@ -2352,6 +2352,286 @@
         .house3d { --minimap-w: min(calc(104px * var(--ui, 1)), 38vw); }
       }
 
+      /* Guidando, «Torna sulla strada» e «Salta in auto» stanno in
+         fila nella colonna delle azioni (anche da PC), e la colonna
+         delle azioni sta sempre SOPRA la dock Telefono/Inventario/
+         Online/Console con spazio vero: mai impallate. */
+      .house3d .gta-actions, .house3d.admin-on .gta-actions {
+        bottom: calc(calc(256px * var(--ui, 1)) +
+          max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .house3d .gta-actions .h3d-roadbtn {
+        position: static; display: none; width: 100%; max-width: none;
+      }
+      .house3d .gta-actions .h3d-roadbtn.show { display: block; }
+
+      /* ---------- Telefono: pulsanti mai impallati uno sopra l'altro ----------
+         Zone fisse e separate, con altezze esatte in unità --ui così le
+         distanze restano giuste a ogni grandezza (60% di default sul
+         telefono, ma anche 100% o più):
+         · in alto a destra: «Il tuo Muse» ed «Esci», stessa larghezza;
+         · sotto il titolo: le pillole HUD a tutta larghezza;
+         · in basso a sinistra: minimappa + joystick;
+         · sopra minimappa/joystick, a sinistra: il pulsante azione;
+         · in basso a destra: Telefono/Inventario/Online/Console in
+           colonna, e SOPRA di loro (con un vero spazio) Parla/Pugno/
+           Salta e, guidando, Torna sulla strada/Salta in auto;
+         · quando apri telefono, pannelli, frigo, chat o invito, i
+           pulsanti dietro spariscono invece di restare sotto. */
+      @media (max-width: 700px), (pointer: coarse) and (max-height: 520px) {
+        .house3d {
+          --right-col: min(calc(190px * var(--ui, 1)), 46vw);
+          --minimap-w: min(calc(96px * var(--ui, 1)), 30vw);
+          --safe-b: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        }
+        .house3d .h3d-hint { display: none; }
+
+        /* alto: titolo a sinistra, pulsanti a destra, HUD sotto */
+        .house3d .h3d-top {
+          gap: 8px;
+          padding: calc(10px + env(safe-area-inset-top, 0px)) 10px 0;
+        }
+        .house3d .h3d-title {
+          max-width: calc(100vw - var(--right-col) - 30px);
+          padding: calc(8px * var(--ui, 1)) calc(12px * var(--ui, 1));
+        }
+        .house3d .h3d-title strong { font-size: 1.05rem; }
+        .house3d .h3d-title span { display: none; }
+        .house3d .h3d-top-actions { gap: calc(8px * var(--ui, 1)); }
+        .house3d .h3d-exit, .house3d .h3d-look {
+          width: var(--right-col);
+          height: calc(46px * var(--ui, 1)); min-height: 0;
+          padding: 0 calc(10px * var(--ui, 1));
+          font-size: 0.85rem; line-height: 1.15;
+          white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .house3d .city-hud {
+          top: calc(calc(112px * var(--ui, 1)) + 16px + env(safe-area-inset-top, 0px));
+          left: 10px; max-width: calc(100vw - 20px);
+          gap: calc(6px * var(--ui, 1));
+        }
+        .house3d .city-pill {
+          padding: calc(6px * var(--ui, 1)) calc(10px * var(--ui, 1));
+          font-size: 0.82rem;
+        }
+        /* obiettivo/notizie e banner: fascia sotto l'HUD, mai sui pulsanti */
+        .house3d .h3d-topstack {
+          top: calc(calc(232px * var(--ui, 1)) + 24px + env(safe-area-inset-top, 0px));
+          left: 10px; right: calc(var(--right-col) + 22px);
+          width: auto; transform: none; align-items: stretch;
+        }
+        .house3d .prison-banner, .house3d .flight-banner {
+          top: calc(calc(232px * var(--ui, 1)) + 24px + env(safe-area-inset-top, 0px));
+          left: 10px; right: calc(var(--right-col) + 22px);
+          width: auto; max-width: none; transform: none;
+        }
+        .house3d:has(> #prisonBanner:not([hidden])) .h3d-topstack,
+        .house3d:has(> .flight-banner.show) .h3d-topstack { visibility: hidden; }
+        .house3d .h3d-quest {
+          top: calc(calc(360px * var(--ui, 1)) + 28px + env(safe-area-inset-top, 0px));
+          left: 10px;
+          width: min(calc(308px * var(--ui, 1)), calc(100vw - var(--right-col) - 32px));
+          max-height: calc(100% - calc(360px * var(--ui, 1)) - 230px);
+          overflow-y: auto;
+        }
+
+        /* basso a sinistra: minimappa e joystick affiancati */
+        .house3d .gta-minimap {
+          left: 10px;
+          bottom: calc(12px + var(--safe-b));
+        }
+        .house3d .gta-minimap-place {
+          left: 3px; top: 3px; max-width: calc(100% - 6px);
+        }
+        .house3d.touch .h3d-joy, .house3d.joy-always .h3d-joy {
+          left: calc(var(--minimap-w) + 24px);
+          bottom: calc(18px + var(--safe-b));
+          width: min(calc(92px * var(--ui, 1)),
+            calc(100vw - var(--minimap-w) - var(--right-col) - 56px));
+          height: auto; aspect-ratio: 1;
+        }
+        .house3d .h3d-joy-knob {
+          width: calc(46px * var(--ui, 1)); height: calc(46px * var(--ui, 1));
+          max-width: 58%; max-height: 58%;
+        }
+
+        /* pulsante azione: a sinistra, sopra minimappa/joystick,
+           senza mai arrivare sotto la colonna di destra */
+        .house3d .h3d-action {
+          left: 12px; right: calc(var(--right-col) + 22px);
+          width: auto; max-width: none;
+          bottom: calc(calc(168px * var(--ui, 1)) + var(--safe-b));
+          min-height: calc(52px * var(--ui, 1));
+          padding: calc(10px * var(--ui, 1)) calc(16px * var(--ui, 1));
+          font-size: 1rem; line-height: 1.25;
+          white-space: normal; text-align: center;
+          transform: translateY(14px) scale(0.96);
+        }
+        .house3d .h3d-action.show { transform: none; }
+        .house3d .h3d-action:active { transform: scale(0.97); }
+        .house3d .h3d-carried, .house3d.touch .h3d-carried {
+          left: 12px; right: calc(var(--right-col) + 22px);
+          width: auto; max-width: none; transform: none;
+          bottom: calc(calc(232px * var(--ui, 1)) + var(--safe-b));
+        }
+        .house3d .h3d-buildpill {
+          left: 12px; right: calc(var(--right-col) + 22px);
+          width: auto; transform: none; text-align: center;
+          bottom: calc(calc(272px * var(--ui, 1)) + var(--safe-b));
+        }
+
+        /* basso a destra: dock in colonna con altezza esatta
+           (4 pulsanti da 50 + 3 spazi da 8 = 224 unità --ui),
+           azioni sopra di lei con 10 unità di spazio vero */
+        .house3d .city-dock {
+          right: 10px; width: var(--right-col);
+          bottom: calc(calc(12px * var(--ui, 1)) + var(--safe-b));
+          gap: calc(8px * var(--ui, 1));
+        }
+        .house3d .city-dock button {
+          width: 100%;
+          height: calc(50px * var(--ui, 1)); min-height: 0;
+          padding: 0 calc(10px * var(--ui, 1));
+          font-size: 0.88rem; line-height: 1.15;
+          white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .house3d .gta-actions, .house3d.admin-on .gta-actions {
+          right: 10px; width: var(--right-col);
+          bottom: calc(calc(246px * var(--ui, 1)) + var(--safe-b));
+          gap: calc(8px * var(--ui, 1));
+          align-items: stretch;
+        }
+        .house3d .gta-actions button {
+          width: 100%;
+          height: calc(48px * var(--ui, 1)); min-height: 0;
+          padding: 0 calc(10px * var(--ui, 1));
+          font-size: 0.88rem; line-height: 1.15;
+          white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        /* guidando, Torna sulla strada e Salta in auto stanno nella
+           stessa colonna delle azioni: in fila, mai sopra gli altri */
+        .house3d .gta-actions .h3d-roadbtn {
+          position: static; display: none; max-width: none;
+        }
+        .house3d .gta-actions .h3d-roadbtn.show { display: block; }
+
+        /* pannelli temporanei: a tutta larghezza in basso (i pulsanti
+           dietro sono nascosti), senza coprire titolo e HUD */
+        .house3d .talk-box, .house3d .h3d-food, .house3d .h3d-invite {
+          left: 12px; right: 12px;
+          width: auto; max-width: none;
+          bottom: calc(12px + var(--safe-b));
+          max-height: calc(100% - calc(232px * var(--ui, 1)) - 44px);
+          overflow-y: auto; z-index: 27;
+        }
+        .house3d .h3d-invite { transform: translateY(14px) scale(0.96); }
+        .house3d .h3d-invite.show { transform: none; }
+        .house3d .h3d-food { transform: none; }
+        .house3d .h3d-food-grid {
+          grid-template-columns: repeat(auto-fit, minmax(calc(88px * var(--ui, 1)), 1fr));
+        }
+        /* app del telefono in gioco: tre colonne vere dentro la
+           cornice, nomi lunghi (MuseMessages, FindMyFriends) a capo
+           invece di spingere la terza colonna fuori dallo schermo */
+        .house3d .phone-home {
+          padding: calc(18px * var(--ui, 1)) calc(14px * var(--ui, 1));
+        }
+        .house3d .phone-apps {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: calc(10px * var(--ui, 1));
+        }
+        .house3d .phone-app {
+          min-width: 0;
+          padding: calc(10px * var(--ui, 1)) calc(4px * var(--ui, 1));
+          font-size: 0.95rem; overflow-wrap: anywhere;
+        }
+        .house3d .memory-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .house3d .game-tabs button { min-width: 0; overflow-wrap: anywhere; }
+
+        /* telefono/pannelli aperti: i pulsanti dietro spariscono,
+           così non si vedono mai impallati sotto il pannello */
+        .house3d:has(> .phone-wrap.open) .city-dock,
+        .house3d:has(> .phone-wrap.open) .gta-actions,
+        .house3d:has(> .phone-wrap.open) .h3d-action,
+        .house3d:has(> .phone-wrap.open) .h3d-carried,
+        .house3d:has(> .phone-wrap.open) .h3d-buildpill,
+        .house3d:has(> .talk-box.open) .city-dock,
+        .house3d:has(> .talk-box.open) .gta-actions,
+        .house3d:has(> .talk-box.open) .h3d-action,
+        .house3d:has(> .talk-box.open) .h3d-joy,
+        .house3d:has(> .talk-box.open) .gta-minimap,
+        .house3d:has(> .h3d-food.open) .city-dock,
+        .house3d:has(> .h3d-food.open) .gta-actions,
+        .house3d:has(> .h3d-food.open) .h3d-action,
+        .house3d:has(> .h3d-food.open) .h3d-joy,
+        .house3d:has(> .h3d-food.open) .gta-minimap,
+        .house3d:has(> .h3d-invite.show) .city-dock,
+        .house3d:has(> .h3d-invite.show) .gta-actions,
+        .house3d:has(> .h3d-invite.show) .h3d-action,
+        .house3d:has(> .h3d-invite.show) .h3d-joy,
+        .house3d:has(> .h3d-invite.show) .gta-minimap,
+        .house3d:has(> .city-panel.open) .city-dock,
+        .house3d:has(> .city-panel.open) .gta-actions,
+        .house3d:has(> .city-panel.open) .h3d-action,
+        .house3d:has(> .city-panel.open) .h3d-joy,
+        .house3d:has(> .city-panel.open) .gta-minimap,
+        .house3d:has(> .city-panel.open) .city-hud,
+        .house3d:has(> .city-panel.open) .h3d-topstack,
+        .house3d:has(> .h3d-pc.open) .city-dock,
+        .house3d:has(> .h3d-pc.open) .gta-actions,
+        .house3d:has(> .h3d-pc.open) .h3d-action,
+        .house3d:has(> .h3d-pc.open) .h3d-joy,
+        .house3d:has(> .h3d-pc.open) .gta-minimap,
+        .house3d:has(> .h3d-pc.open) .city-hud,
+        .house3d:has(> .h3d-pc.open) .h3d-topstack,
+        .house3d:has(> .h3d-tvpanel.open) .city-dock,
+        .house3d:has(> .h3d-tvpanel.open) .gta-actions,
+        .house3d:has(> .h3d-tvpanel.open) .h3d-action,
+        .house3d:has(> .h3d-tvpanel.open) .h3d-joy,
+        .house3d:has(> .h3d-tvpanel.open) .gta-minimap,
+        .house3d:has(> .h3d-tvpanel.open) .city-hud,
+        .house3d:has(> .h3d-tvpanel.open) .h3d-topstack {
+          visibility: hidden; pointer-events: none;
+        }
+      }
+
+      /* Telefono in orizzontale (schermo basso): la dock diventa una
+         griglia 2×2 e le azioni si abbassano, così la colonna di
+         destra non arriva mai fino ai pulsanti in alto. */
+      @media (pointer: coarse) and (max-height: 520px) {
+        .house3d .city-dock {
+          display: grid; grid-template-columns: 1fr 1fr;
+          width: min(calc(336px * var(--ui, 1)), 60vw);
+        }
+        .house3d .city-dock button { height: calc(46px * var(--ui, 1)); }
+        .house3d .gta-actions, .house3d.admin-on .gta-actions {
+          bottom: calc(calc(122px * var(--ui, 1)) + var(--safe-b));
+        }
+        .house3d .gta-actions button { height: calc(44px * var(--ui, 1)); }
+        .house3d .h3d-action {
+          right: calc(min(calc(336px * var(--ui, 1)), 60vw) + 22px);
+          bottom: calc(calc(156px * var(--ui, 1)) + var(--safe-b));
+        }
+        .house3d .h3d-carried, .house3d.touch .h3d-carried {
+          right: calc(min(calc(336px * var(--ui, 1)), 60vw) + 22px);
+          bottom: calc(calc(216px * var(--ui, 1)) + var(--safe-b));
+        }
+        .house3d .h3d-topstack, .house3d .prison-banner, .house3d .flight-banner {
+          top: calc(calc(196px * var(--ui, 1)) + 20px + env(safe-area-inset-top, 0px));
+        }
+        .house3d .h3d-quest {
+          top: calc(calc(232px * var(--ui, 1)) + 24px + env(safe-area-inset-top, 0px));
+          max-height: calc(100% - calc(232px * var(--ui, 1)) - 130px);
+        }
+        .house3d:has(> .h3d-quest.show) .h3d-topstack { visibility: hidden; }
+        .house3d .phone-wrap { height: min(calc(540px * var(--ui, 1)), 92dvh); }
+        .house3d .talk-box, .house3d .h3d-food, .house3d .h3d-invite {
+          right: 12px;
+          bottom: calc(12px + var(--safe-b));
+          max-height: calc(100% - calc(196px * var(--ui, 1)) - 36px);
+        }
+      }
+
     </style>
   </head>
   <body>
@@ -2623,8 +2903,6 @@
         <div class="h3d-food-row" id="h3dFoodRow"></div>
       </div>
       <button type="button" class="h3d-action" id="h3dAction"></button>
-      <button type="button" class="h3d-roadbtn" id="h3dRoadBtn">🛣️ Torna sulla strada</button>
-      <button type="button" class="h3d-roadbtn h3d-jumpbtn" id="h3dJumpBtn">🚀 Salta · R</button>
       <div class="h3d-topstack">
         <div class="city-objective" id="cityObjective" aria-live="polite"></div>
         <div class="h3d-guide" id="h3dGuide" aria-live="polite"></div>
@@ -2929,6 +3207,8 @@
       </div>
       <div class="h3d-bubble npc-bubble" id="npcBubble" aria-live="polite"></div>
       <div class="gta-actions" aria-label="Parla, picchia, spara, riponi o butta via la pistola">
+        <button type="button" class="h3d-roadbtn" id="h3dRoadBtn">🛣️ Torna sulla strada</button>
+        <button type="button" class="h3d-roadbtn h3d-jumpbtn" id="h3dJumpBtn">🚀 Salta · R</button>
         <button type="button" class="talk-btn" id="gtaTalkBtn">💬 Parla · F</button>
         <button type="button" id="gtaPunchBtn">👊 Pugno · Q</button>
         <button type="button" class="jump-btn" id="gtaJumpBtn">🦘 Salta · Spazio</button>
@@ -3178,10 +3458,12 @@
                   </div>
                 </div>
                 <div class="mtransfer-box" id="noupdChangelogBox">
-                  <h3>🆕 Changelog dell'update <span id="noupdChangelogVersion">2027.01.01.12</span></h3>
+                  <h3>🆕 Changelog dell'update <span id="noupdChangelogVersion">2027.01.01.13</span></h3>
                   <p class="settings-note">Lo vedi prima di aggiornare e resta qui anche dopo l'aggiornamento.</p>
                   <div id="noupdChangelogBody">
                     <ul class="settings-note" style="margin:8px 0 0;padding-left:20px;line-height:1.55">
+                      <li>📱💻 <strong>A Tech &amp; Giochi la sezione cellulari/PC è vera:</strong> niente più solo TV e un PC a caso! In esposizione ci sono <strong>due tavoli veri</strong> coi cartellini <strong>modello + prezzo</strong>: <strong>MusePhone Mini 199 €, MusePhone 299 €, MusePhone Pro 499 €</strong> e <strong>MuseBook 799 €, MuseBook Pro 1.099 €, PC Gaming RGB 1.199 €</strong>. Ogni scaffale mostra i suoi prodotti (cellulari, PC, console &amp; TV, giochi, audio) e gli stessi modelli/prezzi valgono nel <strong>lavoro da venditore online</strong>. Al bancone c'è la scatola del <strong>MusePhone sostitutivo gratuito con gli stessi dati</strong> (listino 299 €) per quando il tuo è rotto o rubato e bloccato con MuseLock; e se compri un cellulare nuovo con telefono rotto/bloccato, torna subito in funzione coi tuoi dati.</li>
+                      <li>📱 <strong>Dal telefono i pulsanti non sono più impallati uno sopra l'altro!</strong> <strong>Telefono / Inventario / Online / Console</strong> stanno in colonna in basso a destra e <strong>Parla / Pugno / Salta</strong> stanno sopra di loro con spazio vero in mezzo; guidando, <strong>🛣️ Torna sulla strada</strong> e <strong>🚀 Salta in auto</strong> si mettono in fila nella stessa colonna invece di coprire minimappa e dock. Il <strong>pulsante azione</strong> (apri, prendi, rapina…) sta a sinistra sopra minimappa e joystick, le pillole in alto non coprono più «Il tuo Muse» ed «Esci», e quando apri il <strong>telefono o un pannello</strong> i pulsanti dietro spariscono invece di restare sotto. Vale in verticale, in orizzontale e a ogni grandezza della schermata.</li>
                       <li>💻🛍️ <strong>Il lavoro da Tech &amp; Giochi è più vero: c'è un vero ufficio vendite online</strong> dietro gli scaffali, con vetrata, <strong>10 postazioni PC</strong>, colleghi Muse seduti a lavorare, lavagna delle vendite, stampante e pacchi da spedire. Quando prendi il lavoro hai <strong>il tuo posto</strong>: la scrivania centrale con la scritta «⭐ IL TUO POSTO», sedia dorata e <strong>doppio monitor</strong>. Ti siedi al tuo PC e <strong>vendi prodotti Muse online</strong> (ordini veri con cliente, prodotto e prezzo: MusePhone, MuseBook, PC gaming, console…), poi stampi le etichette, prepari i pacchi, torni al PC per altre vendite e consegni i pacchi al bancone per il corriere. Paga <strong>58 €</strong> a fine turno, errori -4 €.</li>
                       <li>⛓️💸 <strong>Quando finisci in prigione paghi una multa di 200 €</strong>, tolti subito dai tuoi soldi appena entri in cella (vale per ogni arresto: polizia, SWAT o un vero player poliziotto che ti scorta in cella). Se hai <strong>meno di 200 €</strong> paghi tutto quello che hai e resti a <strong>0 €</strong>, senza debiti.</li>
                       <li>💫 <strong>La morte dura 30 secondi</strong>: resti a terra nel posto esatto in cui sei morto e <strong>altri Muse o altri player possono rianimarti lì</strong> (un cittadino corre da te!). Se muori <strong>da ladro</strong> nessun Muse normale prova a risvegliarti: solo <strong>ladri e player ladri</strong> possono farlo, e dopo i 30 secondi <strong>ti risvegli nel covo dei ladri</strong> 🥷</li>
@@ -4844,9 +5126,9 @@
         { id: "lamp", emoji: "⭐", name: "Lampada stella", price: 55, desc: "Una luce calda a forma di stella accanto al divano." },
         { id: "poster", emoji: "🖼️", name: "Poster pixel", price: 50, desc: "Arte pixel colorata per le pareti azzurre." },
         { id: "sofa", emoji: "🛋️", name: "Divano blu supercomodo", price: 95, desc: "Sostituisce il divano base: morbido come una nuvola." },
-        { id: "tv", emoji: "📺", name: "TV gaming gigante", price: 130, desc: "Schermo enorme per film, giochi e partite con gli amici." },
-        { id: "console", emoji: "🎮", name: "Console + controller", price: 150, desc: "La postazione da gioco completa sotto la TV." },
-        { id: "pc", emoji: "💻", name: "PC gaming RGB", price: 190, desc: "Monitor curvo, tastiera luminosa e tanta potenza." },
+        { id: "tv", emoji: "📺", name: "TV MuseVision 55\"", price: 899, desc: "TV nuova da 55 pollici di Tech & Giochi: schermo enorme per film, giochi e partite con gli amici. Si installa a casa tua." },
+        { id: "console", emoji: "🎮", name: "Console MusePlay", price: 449, desc: "Console nuova di Tech & Giochi con controller: la postazione da gioco completa sotto la TV di casa tua." },
+        { id: "pc", emoji: "🖥️", name: "PC Gaming RGB", price: 1199, desc: "PC nuovo di Tech & Giochi: monitor curvo, tastiera luminosa, torre RGB e tanta potenza. Si installa a casa tua." },
         { id: "pool", emoji: "🏊", name: "Piscina in giardino", price: 260, desc: "Una piscina vera dietro casa tua, con ombrellone." },
         { id: "bed", emoji: "🛏️", name: "Letto grande comodo", price: 140, desc: "Letto matrimoniale con coperta blu: dormirci ricarica energia e vita." },
         { id: "table", emoji: "🍽️", name: "Tavolo da pranzo", price: 85, desc: "Tavolo vero con quattro sedie, per mangiare come si deve." },
@@ -4866,7 +5148,7 @@
         detective: { name: "Agenzia investigativa", emoji: "🕵️", x: 27, z: -19.6, guide: "L'agenzia del detective è a nord-est 🕵️" },
         alimentari: { name: "Alimentari Gigante", emoji: "🥦", x: 36.6, z: 0, guide: "L'Alimentari Gigante è a est, oltre la strada verticale 🥦" },
         mobili: { name: "Mobili & Casa", emoji: "🛋️", x: 36.6, z: 20, guide: "Mobili & Casa è a sud-est: letti, tavoli e divani veri 🛋️" },
-        tech: { name: "Tech & Giochi", emoji: "🎮", x: 36.6, z: -25, guide: "Tech & Giochi è a nord-est: console, PC, TV giganti e dietro gli scaffali l'ufficio vendite online col tuo posto al PC 💻" },
+        tech: { name: "Tech & Giochi", emoji: "🎮", x: 36.6, z: -25, guide: "Tech & Giochi è a nord-est: cellulari nuovi MusePhone e PC nuovi in esposizione con i prezzi, console & TV nel loro reparto e dietro gli scaffali l'ufficio vendite online col tuo posto al PC 💻" },
         farmacia: { name: "Farmacia", emoji: "💊", x: -36.6, z: -25, guide: "La farmacia è a nord-ovest: medicine e vitamine 💊" },
         banca: { name: "Banca", emoji: "🏦", x: -36.6, z: 0, guide: "La banca è a ovest, con la cassaforte dorata 🏦" },
         palestra: { name: "Palestra", emoji: "🏋️", x: -36.6, z: 20, guide: "La palestra è a sud-ovest 🏋️" },
@@ -13225,6 +13507,16 @@
         } else {
           html += '<p class="city-note">Nessun upgrade ancora: lavora, guadagna soldi e comprali al negozio. Compariranno davvero dentro casa tua.</p>';
         }
+        var ownedTech = TECH_CATALOG.filter(function (t) { return game.upgrades[t.id]; });
+        html += '<h3 style="font-family:\'Baloo 2\',sans-serif;margin:20px 0 10px">📱💻 I tuoi prodotti Tech &amp; Giochi (' + ownedTech.length + '/' + TECH_CATALOG.length + ')</h3>';
+        if (ownedTech.length) {
+          html += '<div class="city-grid">' + ownedTech.map(function (t) {
+            return '<article class="city-item"><span class="ico">' + t.emoji + '</span><strong>' + escHtml(t.name) +
+              '</strong><p>Comprato nuovo a Tech &amp; Giochi · listino ' + moneyText(t.price) + ' ✓</p></article>';
+          }).join("") + '</div>';
+        } else {
+          html += '<p class="city-note">Nessun cellulare o PC nuovo ancora: a Tech &amp; Giochi trovi MusePhone Mini 199 €, MusePhone 299 €, MusePhone Pro 499 €, MuseBook 799 € e MuseBook Pro 1.099 € in esposizione.</p>';
+        }
         cityPanelBody.innerHTML = html;
         document.getElementById("invPhoneBtn").addEventListener("click", function () { closeCityPanel(); openPhone("home"); });
         var guideCarBtn = document.getElementById("invGuideCar");
@@ -13250,7 +13542,8 @@
         var html = statsHtml() +
           '<div class="city-tabs" role="group" aria-label="Reparti del negozio">' +
           '<button type="button" id="shopTabFood" aria-pressed="' + (shopTab === "food") + '">🍎 Cibo</button>' +
-          '<button type="button" id="shopTabUpgrades" aria-pressed="' + (shopTab === "upgrades") + '">🏡 Upgrade casa tua</button></div>' +
+          '<button type="button" id="shopTabUpgrades" aria-pressed="' + (shopTab === "upgrades") + '">🏡 Upgrade casa tua</button>' +
+          '<button type="button" id="shopTabTech" aria-pressed="' + (shopTab === "tech") + '">📱💻 Tech &amp; Giochi</button></div>' +
           '<div class="city-grid">';
         if (shopTab === "food") {
           FOODS_SHOP.forEach(function (food) {
@@ -13259,6 +13552,18 @@
               (n ? ' · ne hai ' + n : '') + '</strong><p>' + escHtml(food.desc) + '</p>' +
               '<span class="price">🪙 ' + moneyText(food.price) + ' · 🍽️ +' + food.hunger + '</span>' +
               '<button type="button" class="city-btn" data-guide-shop="food">Dove lo trovo? 🛒</button></article>';
+          });
+        } else if (shopTab === "tech") {
+          allProducts().filter(function (p) {
+            return ["cellulari", "pc", "console", "audio", "giochi"].indexOf(p.cat) >= 0;
+          }).forEach(function (u) {
+            var ownedT = !!game.upgrades[u.id];
+            html += '<article class="city-item"><span class="ico">' + u.emoji + '</span><strong>' + escHtml(u.name) +
+              '</strong><p>' + escHtml(u.desc) + '</p><span class="price">' +
+              (ownedT ? 'Già tuo ✓' : '🪙 ' + moneyText(u.price) + ' · in esposizione a Tech &amp; Giochi') + '</span>' +
+              '<button type="button" class="city-btn teal" data-guide-shop="tech"' +
+              (ownedT ? ' disabled' : '') + '>' +
+              (ownedT ? 'Già tuo ✓' : 'Dove lo trovo? 📱💻') + '</button></article>';
           });
         } else {
           UPGRADES_SHOP.forEach(function (u) {
@@ -13279,13 +13584,17 @@
         cityPanelBody.innerHTML = html;
         document.getElementById("shopTabFood").addEventListener("click", function () { shopTab = "food"; renderShop(); });
         document.getElementById("shopTabUpgrades").addEventListener("click", function () { shopTab = "upgrades"; renderShop(); });
+        document.getElementById("shopTabTech").addEventListener("click", function () { shopTab = "tech"; renderShop(); });
         var gw = document.getElementById("shopGuideWork");
         if (gw) gw.addEventListener("click", function () { closeCityPanel(); guideToPlace("work"); });
         cityPanelBody.querySelectorAll("[data-guide-shop]").forEach(function (b) {
           b.addEventListener("click", function () {
             closeCityPanel();
-            guideToPlace(b.getAttribute("data-guide-shop") === "food" ? "alimentari" : "mobili");
-            showGuide("🛒 Prendi il carrello all'ingresso, prendi i prodotti dagli scaffali e paga in cassa automatica o dal cassiere!", 5600);
+            var destShop = b.getAttribute("data-guide-shop");
+            guideToPlace(destShop === "food" ? "alimentari" : destShop === "tech" ? "tech" : "mobili");
+            showGuide(destShop === "tech"
+              ? "📱💻 A Tech & Giochi: cellulari nuovi a sinistra, PC nuovi a destra, con modelli e prezzi in esposizione. Carrello, scaffale e cassa!"
+              : "🛒 Prendi il carrello all'ingresso, prendi i prodotti dagli scaffali e paga in cassa automatica o dal cassiere!", 5600);
           });
         });
       }
@@ -16479,23 +16788,50 @@
         giardiniere: { emoji: "🌿", name: "Giardiniere", place: "lotti", shiftPay: 50,
           desc: "Annaffia le 5 aiuole indicate dal segnale, in giro per la città. Aiuola sbagliata = niente progresso e paga ridotta!" }
       };
+      /* Catalogo unico di Tech & Giochi: gli STESSI modelli e prezzi
+         si vedono in vetrina 3D, sugli scaffali cellulari/PC, nel
+         lavoro da venditore online e per il telefono sostitutivo.
+         TV, console e PC Gaming stanno in UPGRADES_SHOP (si
+         installano a casa tua) con gli stessi nomi e prezzi. */
+      var TECH_CATALOG = [
+        { id: "musephoneMini", emoji: "📱", name: "MusePhone Mini", price: 199, cat: "cellulari",
+          desc: "Cellulare nuovo compatto: schermo da 5,4\", fotocamera, 128 GB e tutte le app Muse già pronte." },
+        { id: "musephone", emoji: "📱", name: "MusePhone", price: 299, cat: "cellulari",
+          desc: "Cellulare nuovo: schermo luminoso da 6,1\", fotocamera doppia, 256 GB, MuseMessages e FindMyFriends pronti. È lo stesso modello del sostitutivo gratuito al bancone (stessi dati) se il tuo è rotto o rubato e bloccato." },
+        { id: "musephonePro", emoji: "📱", name: "MusePhone Pro", price: 499, cat: "cellulari",
+          desc: "Cellulare nuovo top: schermo grande da 6,7\", fotocamera Pro, 512 GB e batteria che dura tantissimo." },
+        { id: "musebook", emoji: "💻", name: "MuseBook", price: 799, cat: "pc",
+          desc: "PC portatile nuovo: schermo da 14\", 512 GB, MuseOS e MuseStore già installati, perfetto per lavorare e giocare." },
+        { id: "musebookPro", emoji: "💻", name: "MuseBook Pro", price: 1099, cat: "pc",
+          desc: "PC portatile nuovo Pro: schermo da 16\", 1 TB, scheda grafica potente e batteria lunga per le giornate piene." },
+        { id: "cuffie", emoji: "🎧", name: "Cuffie MuseSound", price: 79, cat: "audio",
+          desc: "Cuffie nuove senza fili con microfono: musica, chiamate VoiceMuse e giochi senza disturbare nessuno." },
+        { id: "musewatch", emoji: "⌚", name: "MuseWatch", price: 199, cat: "audio",
+          desc: "Orologio nuovo collegato al MusePhone: notifiche, mappa e FindMyFriends sul polso." },
+        { id: "giocoKart", emoji: "🏎️", name: "MuseKart 2", price: 59, cat: "giochi",
+          desc: "Gioco nuovo per Console MusePlay: corse pazze in città con gli amici." },
+        { id: "giocoAvventura", emoji: "🗺️", name: "Avventura Muse", price: 69, cat: "giochi",
+          desc: "Gioco nuovo per Console MusePlay: esplora MuseIsland e NewMuse City e risolvi i misteri." }
+      ];
       var PRODUCT_CAT = {
         mela: "cibo", succo: "cibo", panino: "cibo", gelato: "cibo", pizza: "cibo", torta: "cibo",
         kebab: "cibo", pane: "cibo", formaggio: "cibo", latte: "cibo", cioccolata: "cibo", biscotti: "cibo",
         acqua: "cibo", caffe: "cibo", insalata: "cibo", medicina: "farmacia", vitamine: "farmacia",
-        rug: "mobili", plant: "mobili", lamp: "mobili", poster: "mobili", sofa: "mobili",
+        rug: "mobili", plant: "mobili", lamp: "mobili", poster: "poster", sofa: "mobili",
         bed: "mobili", table: "mobili", shelf: "mobili", wardrobe: "mobili", desk: "mobili",
-        fridgeBig: "mobili", pool: "mobili", tv: "tech", console: "tech", pc: "tech"
+        fridgeBig: "mobili", pool: "mobili", tv: "console", console: "console", pc: "pc"
       };
       function productById(id) {
         var f = foodById(id);
         if (f) return { id: f.id, emoji: f.emoji, name: f.name, price: f.price, desc: f.desc, kind: "food", cat: PRODUCT_CAT[id] || "cibo" };
         var u = UPGRADES_SHOP.filter(function (x) { return x.id === id; })[0];
         if (u) return { id: u.id, emoji: u.emoji, name: u.name, price: u.price, desc: u.desc, kind: "upgrade", cat: PRODUCT_CAT[id] || "mobili" };
+        var t = TECH_CATALOG.filter(function (x) { return x.id === id; })[0];
+        if (t) return { id: t.id, emoji: t.emoji, name: t.name, price: t.price, desc: t.desc, kind: "tech", cat: t.cat };
         return null;
       }
       function allProducts() {
-        return FOODS_SHOP.concat(UPGRADES_SHOP).map(function (p) { return productById(p.id); });
+        return FOODS_SHOP.concat(UPGRADES_SHOP).concat(TECH_CATALOG).map(function (p) { return productById(p.id); });
       }
       /* negozi fisici: scaffali veri, carrelli, cassa automatica e bancone */
       var SHOPS = [
@@ -16504,7 +16840,7 @@
           shelves: [
             { x: 4.15, z: 19.35, cat: "cibo", label: "🍎 CIBO" },
             { x: 11.85, z: 19.35, cat: "mobili", label: "🏡 CASA" },
-            { x: 8, z: 21.9, cat: "tech", label: "✨ UPGRADE" }
+            { x: 8, z: 21.9, cat: "upgrade", label: "✨ UPGRADE" }
           ] },
         { id: "alimentari", name: "Alimentari Gigante", emoji: "🥦", bounds: [38, 56, -7.5, 7.5],
           carts: [41.2, 5.6], selfCheckout: [52.8, 5.6], counter: [47, 5.4],
@@ -16529,12 +16865,12 @@
         { id: "tech", name: "Tech & Giochi", emoji: "🎮", bounds: [38, 56, -32.5, -17.5],
           carts: [41.2, -19.4], selfCheckout: [52.8, -19.4], counter: [47, -19.6],
           shelves: [
-            { x: 42.5, z: -22.6, cat: "tech", label: "📱 CELLULARI NUOVI" },
-            { x: 47, z: -22.6, cat: "tech", label: "🎮 CONSOLE" },
-            { x: 51.5, z: -22.6, cat: "tech", label: "💻 PC NUOVI" },
-            { x: 42.5, z: -25.2, cat: "tech", label: "🕹️ GIOCHI" },
-            { x: 47, z: -25.2, cat: "mobili", label: "🖼️ POSTER" },
-            { x: 51.5, z: -25.2, cat: "tech", label: "🎧 AUDIO" }
+            { x: 42.5, z: -22.6, cat: "cellulari", label: "📱 CELLULARI NUOVI" },
+            { x: 47, z: -22.6, cat: "console", label: "🎮 CONSOLE & TV" },
+            { x: 51.5, z: -22.6, cat: "pc", label: "💻 PC NUOVI" },
+            { x: 42.5, z: -25.2, cat: "giochi", label: "🕹️ GIOCHI" },
+            { x: 47, z: -25.2, cat: "poster", label: "🖼️ POSTER" },
+            { x: 51.5, z: -25.2, cat: "audio", label: "🎧 AUDIO & WATCH" }
           ] },
         { id: "farmacia", name: "Farmacia", emoji: "💊", bounds: [-56, -38, -32.5, -17.5],
           carts: [-52.8, -19.4], selfCheckout: [-41.2, -19.4], counter: [-47, -19.6],
@@ -19080,23 +19416,101 @@
             roleDesks.push({ role: "venditoreTech", x: 47, z: -27.38, prio: 0.8,
               label: "⭐ Il tuo posto: diventa venditore online" });
             var techSign = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 0.72),
-              stdMat({ map: signTexture("📱 CELLULARI & PC NUOVI 💻", "#14555a", "#ffffff"), roughness: 0.75 }));
-            techSign.position.set(47, 2.85, -20.35); techSign.rotation.y = Math.PI; scene.add(techSign);
-            /* vetrina sul bancone: telefoni nuovi in fila e un portatile */
-            [-1.7, -1.15, -0.6].forEach(function (ox, i) {
-              var ph = box(scene, 0.34, 0.62, 0.05, 47 + ox, 1.45, -19.75,
-                mat([0x22262c, 0x315c9e, 0xd94a35][i], 0.35, 0.6));
-              ph.rotation.x = -0.28;
-              var scr2 = box(scene, 0.28, 0.52, 0.02, 47 + ox, 1.46, -19.79,
-                new THREE.MeshBasicMaterial({ color: [0xbfeaf7, 0xd8ffe9, 0xfff0c8][i] }));
-              scr2.rotation.x = -0.28; scr2.castShadow = false;
-            });
-            box(scene, 0.95, 0.06, 0.65, 48.35, 1.16, -19.7, mat(0x8a939a, 0.35, 0.8));
-            var lapScr = box(scene, 0.95, 0.62, 0.05, 48.35, 1.48, -19.98, mat(0x26343a, 0.4, 0.6));
-            lapScr.rotation.x = 0.22;
-            var lapFace = box(scene, 0.85, 0.52, 0.02, 48.35, 1.48, -19.94,
-              new THREE.MeshBasicMaterial({ color: 0xd8f2ff }));
-            lapFace.rotation.x = 0.22; lapFace.castShadow = false;
+              stdMat({ map: signTexture("📱 CELLULARI & PC 💻", "#14555a", "#ffffff"), roughness: 0.75 }));
+            techSign.position.set(47, 2.85, -20.35); scene.add(techSign);
+            /* ----- ESPOSIZIONE CELLULARI & PC NUOVI -----
+               Due tavoli veri davanti agli scaffali giusti: a sinistra
+               i cellulari nuovi (Mini, MusePhone, Pro), a destra i PC
+               nuovi (MuseBook, MuseBook Pro, PC Gaming RGB), ognuno
+               col cartellino modello + prezzo del catalogo. Niente TV
+               in mezzo ai telefoni: TV e console stanno nel loro
+               reparto centrale. */
+            function techPriceTag(tx, ty, tz, line1, line2) {
+              var tex = canvasTexture(512, 176, function (g, w, h) {
+                g.fillStyle = "rgba(255,253,246,0.97)";
+                g.beginPath(); g.roundRect(10, 10, w - 20, h - 20, 34); g.fill();
+                g.strokeStyle = "#14555a"; g.lineWidth = 7; g.stroke();
+                g.textAlign = "center"; g.textBaseline = "middle";
+                g.fillStyle = "#0e3a40";
+                g.font = "800 52px 'Baloo 2', sans-serif";
+                g.fillText(line1, w / 2, 58);
+                g.fillStyle = "#b3540e";
+                g.font = "800 58px 'Baloo 2', sans-serif";
+                g.fillText(line2, w / 2, 126);
+              });
+              var sp = new THREE.Sprite(new THREE.SpriteMaterial({
+                map: tex, transparent: true, depthWrite: false }));
+              sp.scale.set(1.3, 0.45, 1); sp.position.set(tx, ty, tz);
+              scene.add(sp);
+            }
+            function displayTable(cx, label) {
+              box(scene, 3.6, 0.09, 0.92, cx, 0.92, -21.05, woodMat(0xe8eef2, 3, 0.7));
+              box(scene, 3.6, 0.78, 0.08, cx, 0.48, -20.64, mat(0x315c9e, 0.7));
+              [-1.62, 1.62].forEach(function (ox) {
+                box(scene, 0.09, 0.88, 0.8, cx + ox, 0.44, -21.05, mat(0x26343a, 0.5, 0.5));
+              });
+              var lab = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.44),
+                stdMat({ map: signTexture(label, "#14555a", "#ffffff"), roughness: 0.8 }));
+              lab.position.set(cx, 0.52, -20.58); scene.add(lab);
+              collide(cx - 1.82, cx + 1.82, -21.52, -20.58, 0, 0.04);
+            }
+            function displayPhone(px, w, h, bodyCol, scrCol, model, price) {
+              var stand = box(scene, w * 0.8, 0.05, 0.34, px, 0.99, -21.02, mat(0x26343a, 0.45, 0.6));
+              stand.rotation.x = 0.18;
+              var ph = box(scene, w, h, 0.045, px, 0.99 + h / 2, -21.1,
+                mat(bodyCol, 0.32, 0.65));
+              ph.rotation.x = -0.16;
+              var scr = box(scene, w * 0.86, h * 0.88, 0.015, px, 1.0 + h / 2, -21.06,
+                new THREE.MeshBasicMaterial({ color: scrCol }));
+              scr.rotation.x = -0.16; scr.castShadow = false;
+              ball(scene, 0.022, px, 0.99 + h * 0.92, -21.04,
+                mat(0x101c22, 0.35), 1, 1, 0.5).castShadow = false;
+              techPriceTag(px, 1.32 + h, -21.05, model, price);
+            }
+            function displayLaptop(px, w, bodyCol, scrCol, model, price) {
+              box(scene, w, 0.05, 0.62, px, 0.99, -21.0, mat(bodyCol, 0.35, 0.7));
+              box(scene, w * 0.82, 0.015, 0.3, px, 1.02, -20.94,
+                mat(0x2c3438, 0.6)).castShadow = false;
+              var lid = box(scene, w, w * 0.64, 0.045, px, 1.02 + w * 0.3, -21.3,
+                mat(0x26343a, 0.4, 0.6));
+              lid.rotation.x = 0.14;
+              var face = box(scene, w * 0.9, w * 0.54, 0.015, px, 1.03 + w * 0.3, -21.26,
+                new THREE.MeshBasicMaterial({ color: scrCol }));
+              face.rotation.x = 0.14; face.castShadow = false;
+              techPriceTag(px, 1.55 + w * 0.62, -21.05, model, price);
+            }
+            displayTable(42.5, "📱 CELLULARI NUOVI");
+            displayPhone(41.35, 0.34, 0.62, 0x35b6e8, 0xd8f2ff, "MusePhone Mini", "199 €");
+            displayPhone(42.5, 0.4, 0.74, 0x22262c, 0xbfeaf7, "MusePhone", "299 €");
+            displayPhone(43.65, 0.46, 0.86, 0x7a4fd0, 0xffe3f2, "MusePhone Pro", "499 €");
+            displayTable(51.5, "💻 PC NUOVI");
+            displayLaptop(50.25, 0.95, 0x8a939a, 0xd8f2ff, "MuseBook", "799 €");
+            displayLaptop(51.35, 1.05, 0x3a4046, 0xd8ffe9, "MuseBook Pro", "1.099 €");
+            /* PC Gaming RGB: monitor, tastiera e torre con striscia RGB */
+            box(scene, 0.98, 0.6, 0.05, 52.55, 1.42, -21.28, mat(0x22262c, 0.4, 0.6));
+            box(scene, 0.9, 0.52, 0.015, 52.55, 1.42, -21.24,
+              new THREE.MeshBasicMaterial({ color: 0x2a1a4e })).castShadow = false;
+            box(scene, 0.09, 0.32, 0.07, 52.55, 1.06, -21.28, mat(0x3a4046, 0.5, 0.6));
+            box(scene, 0.78, 0.03, 0.26, 52.5, 0.99, -20.92, mat(0x2c3438, 0.6)).castShadow = false;
+            box(scene, 0.3, 0.72, 0.62, 53.18, 1.33, -21.12, mat(0x22262c, 0.45, 0.6));
+            box(scene, 0.035, 0.62, 0.06, 53.02, 1.33, -20.9,
+              new THREE.MeshBasicMaterial({ color: 0xff5a8a })).castShadow = false;
+            box(scene, 0.035, 0.62, 0.06, 53.02, 1.33, -21.12,
+              new THREE.MeshBasicMaterial({ color: 0x35b6e8 })).castShadow = false;
+            techPriceTag(52.8, 2.18, -21.05, "PC Gaming RGB", "1.199 €");
+            addGlow(scene, 42.5, 1.8, -20.7, 1.7);
+            addGlow(scene, 51.5, 1.9, -20.7, 1.7);
+            /* al bancone: scatola del MusePhone sostitutivo con gli
+               stessi dati, pronto se il tuo è rotto o rubato e bloccato */
+            box(scene, 0.72, 0.16, 0.5, 45.55, 1.2, -19.72, mat(0xffffff, 0.85));
+            box(scene, 0.74, 0.05, 0.52, 45.55, 1.3, -19.72, mat(0x14555a, 0.7));
+            var replPh = box(scene, 0.36, 0.66, 0.045, 45.55, 1.66, -19.78,
+              mat(0x22262c, 0.32, 0.65));
+            replPh.rotation.x = -0.16;
+            var replScr = box(scene, 0.31, 0.58, 0.015, 45.55, 1.67, -19.74,
+              new THREE.MeshBasicMaterial({ color: 0xbfeaf7 }));
+            replScr.rotation.x = -0.16; replScr.castShadow = false;
+            techPriceTag(45.55, 2.28, -19.72, "MusePhone sostitutivo", "gratis · stessi dati");
             addGlow(scene, 47, 1.7, -19.2, 1.6);
             /* ----- UFFICIO VENDITE ONLINE (dietro gli scaffali) -----
                Vetrata con entrate ai lati, 10 postazioni PC in due
@@ -22251,6 +22665,19 @@
           if (!p) return;
           if (p.kind === "food") game.inventory[id] = (game.inventory[id] || 0) + items[id];
           else { game.upgrades[id] = true; applyUpgradeVisibility(); }
+          /* comprare un cellulare nuovo a Tech & Giochi (o su Musonia)
+             rimette in funzione il telefono rotto o bloccato con
+             MuseLock, con gli stessi dati; se è rubato e non ancora
+             bloccato, prima va bloccato: niente scorciatoie */
+          if (p.cat === "cellulari" &&
+              (life.phoneState === "broken" || life.phoneState === "locked")) {
+            life.phoneState = "ok";
+            life.phoneDataStolen = false;
+            life.phoneStealDeadline = 0;
+            life.phoneStealCooldownUntil = nowSec() + 600;
+            phoneDockLabel();
+            showGuide("🆕📱 " + p.name + " nuovo in mano, con gli stessi dati di prima: app, MuseMessages, mappa, FindMyFriends e salvataggio sono tutti qui!", 8600);
+          }
         });
         updateHUD();
       }
@@ -22263,7 +22690,9 @@
         refreshCartVisual(); updateHUD(); sendOnlineState(true);
         showGuide("🧾 Pagato " + moneyText(total) + (viaCashier ? " dal cassiere" : " in cassa automatica") +
           "! Prodotti nell'inventario" + (Object.keys(items).some(function (id) { return productById(id).kind === "upgrade"; })
-            ? " e mobili installati a casa tua 🏡" : " 🎒") + ". Riporta il carrello per riavere 1 €.", 6400);
+            ? " e mobili/PC/TV installati a casa tua 🏡"
+            : Object.keys(items).some(function (id) { return productById(id).kind === "tech"; })
+              ? " e i prodotti tech nuovi sono tuoi 📱💻" : " 🎒") + ". Riporta il carrello per riavere 1 €.", 6400);
         beep3d(880, 1568, 0.2);
         setTimeout(function () { beep3d(1174, 1760, 0.18); }, 160);
         if (player.pos) burst3d(new THREE.Vector3(player.pos.x, player.groundY + 1.7, player.pos.z), "spark", 14);
@@ -26697,9 +27126,16 @@
       }
       function openShelfPanel(shop, shelf) {
         var products = allProducts().filter(function (p) { return p.cat === shelf.cat; });
-        /* niente doppioni strani: in ogni scaffale una selezione sensata */
+        /* niente doppioni strani: in ogni scaffale una selezione sensata.
+           A Tech & Giochi ogni reparto ha i suoi modelli veri:
+           cellulari nuovi, PC nuovi, console & TV, giochi, audio. */
         if (shop.id === "shop" && shelf.cat === "mobili") {
-          products = products.filter(function (p) { return ["rug", "plant", "lamp", "poster", "sofa"].indexOf(p.id) >= 0; });
+          products = allProducts().filter(function (p) { return ["rug", "plant", "lamp", "poster", "sofa"].indexOf(p.id) >= 0; });
+        }
+        if (shelf.cat === "upgrade") {
+          products = allProducts().filter(function (p) {
+            return ["rug", "plant", "lamp", "poster", "sofa", "tv", "console", "pc"].indexOf(p.id) >= 0;
+          });
         }
         var html = statsHtml();
         if (!life.cart) {
@@ -26708,7 +27144,7 @@
         }
         html += '<div class="city-grid">' + products.map(function (p) {
           var inCart = life.cart ? (life.cart.items[p.id] || 0) : 0;
-          var owned = p.kind === "upgrade" && game.upgrades[p.id];
+          var owned = p.kind !== "food" && game.upgrades[p.id];
           return '<article class="city-item"><span class="ico">' + p.emoji + '</span><strong>' +
             escHtml(p.name) + (inCart ? ' · nel carrello ×' + inCart : '') + '</strong><p>' + escHtml(p.desc) + '</p>' +
             '<span class="price">🪙 ' + moneyText(p.price) + (owned ? ' · già tuo ✓' : '') + '</span>' +
@@ -27292,7 +27728,7 @@
           label: function () {
             return life.phoneState === "stolen"
               ? "🔐 Prima blocca il telefono rubato con MuseLock sul PC!"
-              : "🆕 Prendi un telefono nuovo con gli stessi dati";
+              : "🆕 MusePhone nuovo sostitutivo · stessi dati";
           },
           run: function () { replacePhone(); }
         }
@@ -27496,10 +27932,10 @@
         /* Dal tuo posto in ufficio, sul doppio monitor: MuseStore
            ONLINE. Arrivano ordini veri da clienti in città: scegli
            il prodotto giusto da spedire, senza sbagliare ordine. */
-        var products = [["📱", "MusePhone", 299], ["📱", "MusePhone Pro", 499],
-          ["💻", "MuseBook", 799], ["🖥️", "PC Gaming RGB", 1199],
-          ["🎮", "Console MusePlay", 449], ["📺", "TV MuseVision 55\"", 899],
-          ["🎧", "Cuffie MuseSound", 79], ["⌚", "MuseWatch", 199]];
+        var products = TECH_CATALOG.concat(
+          UPGRADES_SHOP.filter(function (u) {
+            return ["tv", "console", "pc"].indexOf(u.id) >= 0;
+          })).map(function (p) { return [p.emoji, p.name, p.price]; });
         var customers = [["Luna", "Quartiere delle Torri"], ["Teo", "Lungomare"],
           ["Mia", "Via Capodanno"], ["Elia", "Centro città"],
           ["Sofia", "Quartiere Festa"], ["Nico", "Hotel Muse"],
@@ -27642,7 +28078,7 @@
       }
       function replacePhone() {
         if (life.phoneState === "ok") {
-          showGuide("📱 Il tuo telefono funziona benissimo: niente sostitutivo, ma in vetrina ci sono MusePhone e PC nuovi!", 5600);
+          showGuide("📱 Il tuo telefono funziona benissimo: niente sostitutivo. In esposizione ci sono MusePhone Mini 199 €, MusePhone 299 €, MusePhone Pro 499 € e i PC nuovi MuseBook 799 €, MuseBook Pro 1.099 € e PC Gaming RGB 1.199 €!", 7600);
           return;
         }
         if (life.phoneState === "stolen") {
@@ -27658,7 +28094,7 @@
         phoneDockLabel(); updateHUD(); queueAutosave();
         beep3d(660, 1320, 0.22);
         burst3d(new THREE.Vector3(player.pos.x, 1.7, player.pos.z), "spark", 12);
-        showGuide("🆕📱 Ecco il telefono NUOVO, con gli stessi dati di prima: app, MuseMessages, mappa, FindMyFriends e salvataggio sono tutti qui! " +
+        showGuide("🆕📱 Ecco il MusePhone NUOVO sostitutivo (listino 299 €, per te gratuito al bancone), con gli stessi dati di prima: app, MuseMessages, mappa, FindMyFriends e salvataggio sono tutti qui! " +
           (wasBroken ? "Attento a non inciampare di nuovo 🤕" : "Il ladro è rimasto con un telefono bloccato e inutile 🔐"), 9200);
         if (!life.shift) setObjective("");
         cityGuideTarget = null;
@@ -27809,7 +28245,7 @@
         }
         html += '<div class="musonia-grid" style="margin-top:14px">' + products.map(function (p) {
           var qty = life.musoniaCart[p.id] || 0;
-          var owned = p.kind === "upgrade" && game.upgrades[p.id];
+          var owned = p.kind !== "food" && game.upgrades[p.id];
           return '<article class="musonia-item"><span class="ico">' + p.emoji + '</span><strong>' + escHtml(p.name) + '</strong>' +
             '<p>' + escHtml(p.desc) + '</p><span class="price">🪙 ' + moneyText(p.price) + (owned ? ' · già tuo ✓' : '') + '</span>' +
             '<div class="city-row" style="gap:6px">' +
@@ -33193,7 +33629,7 @@
           detective: ["Shh… sto seguendo una pista. Hai visto qualcosa? 🕵️"],
           cuoco: ["Ciao! Oggi pizza margherita profumatissima! 🍕"],
           kebabbaro: ["Ciao! Kebab completo, piccante o vegetariano? Lo spiedo gira! 🥙"],
-          venditoreTech: ["Ciao! Qui vendiamo cellulari e PC nuovi 📱💻 E dietro gli scaffali c'è l'ufficio vendite online: quando prendi il lavoro, la scrivania centrale ⭐ è il tuo posto!"],
+          venditoreTech: ["Ciao! Qui vendiamo cellulari e PC nuovi 📱💻 MusePhone Mini 199 €, MusePhone 299 €, MusePhone Pro 499 €, MuseBook 799 €, MuseBook Pro 1.099 € e PC Gaming RGB 1.199 €, tutti in esposizione coi cartellini! E dietro gli scaffali c'è l'ufficio vendite online: quando prendi il lavoro, la scrivania centrale ⭐ è il tuo posto!"],
           bagnino: ["Occhio al mare: nuota solo dove tocco io! 🛟"],
           bibliotecario: ["Silenzio in biblioteca… ma un saluto ci sta. 📚"],
           ladro: ["Shhh! Non hai visto niente, capito? 🥷"],
