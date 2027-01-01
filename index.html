@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="game-version" content="2027.01.01.5" />
+    <meta name="game-version" content="2027.01.01.6" />
     <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <link rel="icon" href="data:," />
@@ -3155,14 +3155,12 @@
                   </div>
                 </div>
                 <div class="mtransfer-box" id="noupdChangelogBox">
-                  <h3>🆕 Changelog dell'update <span id="noupdChangelogVersion">2027.01.01.5</span></h3>
+                  <h3>🆕 Changelog dell'update <span id="noupdChangelogVersion">2027.01.01.6</span></h3>
                   <p class="settings-note">Lo vedi prima di aggiornare e resta qui anche dopo l'aggiornamento.</p>
                   <div id="noupdChangelogBody">
                     <ul class="settings-note" style="margin:8px 0 0;padding-left:20px;line-height:1.55">
-                      <li>🦸 Admin abuse con trasformazione: prima della festa il Muse originale arriva davanti a te, si mette un mantello viola e oro, fa la posa da eroe e dopo un po' si teletrasporta (tippa!) diventando lui il DIO MUSE gigante col mantello, al lato della città.</li>
-                      <li>🎧 Musica admin abuse davvero gasata, generata nel gioco senza file esterni: riser che sale mentre Muse si mette il mantello, drop fortissimo al teletrasporto e poi cassa, basso, piatti e melodia dance sincronizzati con la festa e i Muse che ballano.</li>
-                      <li>👑 Durante la festa il Muse originale non c'è più in giro: è lui il Dio Muse. Con /stopadminabuse la musica si spegne, il Dio sparisce e Muse torna normale al suo posto, senza mantello.</li>
-                      <li>💸 Resta tutto il resto: soldi giganti +70, banconote d'oro al 20% = +100, palla da discoteca, città arcobaleno, niente ladri e niente rapine durante l'abuse.</li>
+                      <li>📱 Da telefono la grandezza di tutta la schermata parte <strong>al minimo (60%)</strong> di default: pulsanti, testi, HUD, minimappa, joystick e telefono più piccoli, così si vede più città. Vale anche per chi aveva già un salvataggio col vecchio default grande: viene messo al minimo una volta sola.</li>
+                      <li>🖥️ Se la vuoi più grande, la cambi quando vuoi in Telefono → Impostazioni → «Dimensione di tutta la schermata» (slider o pulsanti Piccola / Normale / Grande): la tua scelta viene salvata e rispettata. Da PC il default resta 100%.</li>
                     </ul>
                   </div>
                 </div>
@@ -16525,7 +16523,7 @@
          pagina 2D resta normale. */
       var isPhoneDevice = window.matchMedia("(pointer: coarse)").matches ||
         ("ontouchstart" in window) || window.innerWidth < 820;
-      var uiScalePct = isPhoneDevice ? 112 : 100;
+      var uiScalePct = isPhoneDevice ? 60 : 100;
       var baseRootFontPx = parseFloat(
         getComputedStyle(document.documentElement).fontSize) || 16;
       function applyRootUiScale() {
@@ -16548,12 +16546,12 @@
         if (isPhoneDevice) overlay.classList.add("touch");
         var info = document.getElementById("deviceInfo");
         if (info) info.innerHTML = isPhoneDevice
-          ? "📱 <strong>Telefono rilevato:</strong> joystick e schermata grandi, pronti per le dita. Puoi ridimensionare tutto qui sotto."
+          ? "📱 <strong>Telefono rilevato:</strong> joystick pronto per le dita e grandezza della schermata al minimo (60%) di default, così vedi più città. Puoi ingrandire tutto qui sotto."
           : "💻 <strong>PC rilevato:</strong> cammini con W A S D, tocchi con E, schermata compatta. Puoi ridimensionare tutto qui sotto.";
-        applyBtnScale(isPhoneDevice ? 112 : 100);
+        applyBtnScale(isPhoneDevice ? 60 : 100);
         var range = document.getElementById("btnScaleRange");
         if (range) range.addEventListener("input", function () { applyBtnScale(Number(range.value)); });
-        [["btnScaleSmall", 80], ["btnScaleNormal", isPhoneDevice ? 112 : 100], ["btnScaleBig", 140]]
+        [["btnScaleSmall", 60], ["btnScaleNormal", 100], ["btnScaleBig", 140]]
           .forEach(function (pair) {
             var b = document.getElementById(pair[0]);
             if (b) b.addEventListener("click", function () { applyBtnScale(pair[1]); beep3d(660, 990, 0.1); });
@@ -25209,6 +25207,12 @@
       }
       function applyAdminAbuse(eventId, source) {
         var next = eventId === "2027newyear" ? "2027newyear" : "";
+        /* la festa parte SOLO dall'admin+ locale (/startadminabuse
+           con passcode) o da un evento admin firmato ricevuto dalla
+           stanza o dal canale globale: nessun avvio automatico o
+           di test all'apertura del 3D */
+        if (next && source !== "admin" && source !== "stanza" &&
+            source !== "globale") return false;
         /* LA CAUSA DEL "RIPARTE DA SOLO": chi aveva avviato la festa
            continuava a ripubblicare lo start ogni 2 minuti anche
            dopo aver ricevuto lo stop, riavviandola ovunque. Ora:
@@ -37582,7 +37586,8 @@
             shadowMode: perfOpts.shadowMode,
             fpsCap30: boxVal("fpsCap30"),
             smallDecor: boxVal("smallDecorCull"),
-            cullingDefaultV2: true
+            cullingDefaultV2: true,
+            phoneScaleMinV1: true
           },
           progress: { gameHour: Math.round(gameHour * 100) / 100 }
         };
@@ -37922,7 +37927,13 @@
         /* trasporto del ladro, se era in corso */
         restoreThiefTransport(l.transport);
         /* impostazioni */
-        if (st.btnScale) applyBtnScale(Math.max(60, Math.min(180, Number(st.btnScale))));
+        /* da telefono la grandezza parte AL MINIMO (60%) di default:
+           un vecchio salvataggio (prima di phoneScaleMinV1) aveva il
+           vecchio default grande salvato da solo, quindi viene messo
+           al minimo una volta; da li in poi la scelta dell'utente
+           viene rispettata e salvata */
+        if (isPhoneDevice && !st.phoneScaleMinV1) applyBtnScale(60);
+        else if (st.btnScale) applyBtnScale(Math.max(60, Math.min(180, Number(st.btnScale))));
         function setBox(id, val) {
           var b = document.getElementById(id);
           if (b && val != null) b.checked = !!val;
